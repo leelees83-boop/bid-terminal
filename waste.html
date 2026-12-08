@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>폐기물 입찰 | 입찰 터미널</title>
+<meta name="description" content="건설폐기물·생활폐기물·지정폐기물·음식물류·재활용·해양폐기물 6분류로 보는 폐기물 입찰. 필요한 허가, 공고문에서 갈리는 지점, 전북에서 확인된 최근 개찰 낙찰률, 지금 열린 공고.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gasoek+One&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root{
+    --bg:#04060c;--line:rgba(255,255,255,.09);--ink:#eef1f8;--muted:#aab4c8;
+    --cyan:#3ce0c8;--blue:#4f7cff;--violet:#a98bff;--amber:#ffc46b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);line-height:1.75;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+  a{color:inherit}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 22px;position:relative;z-index:3}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,"D2Coding",monospace}
+  ::selection{background:rgba(60,224,200,.28)}
+
+  /* top bar */
+  .top{position:sticky;top:0;z-index:60;border-bottom:1px solid rgba(150,190,255,.14);
+    background:linear-gradient(to bottom,rgba(4,6,12,.94),rgba(4,6,12,.78));
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .top-in{max-width:1000px;margin:0 auto;padding:13px 22px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+  .brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+  .brand-ko{font-family:"Gasoek One","Pretendard Variable",sans-serif;font-size:clamp(22px,4.6vw,30px);line-height:1.1;
+    background:linear-gradient(96deg,#ffffff 6%,#c9e6ff 34%,#a98bff 66%,#7ff0dc 96%);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#eaf3ff}
+  .brand-en{font-family:"Orbitron",monospace;font-weight:700;font-size:9.5px;letter-spacing:.34em;color:#9dc0e6}
+  .top-nav{display:flex;align-items:center;gap:14px;font-size:12.5px;color:#a4b0c6}
+  .top-nav a{text-decoration:none;padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.14)}
+  .top-nav a.cur{border-color:rgba(60,224,200,.45);color:#7ff0dc;background:rgba(60,224,200,.08)}
+  .top-nav a.tel{border-color:rgba(169,139,255,.45);color:#d9ccff;background:rgba(169,139,255,.1)}
+
+  /* hero */
+  .hero{position:relative;padding:64px 0 46px;overflow:hidden;
+    background:
+      radial-gradient(120% 90% at 82% -10%,rgba(60,224,200,.16),transparent 58%),
+      radial-gradient(90% 80% at 0% 10%,rgba(169,139,255,.14),transparent 60%),
+      linear-gradient(180deg,rgba(4,6,12,.78),rgba(4,6,12,.94)),
+      url(assets/terminal.jpg) center 42%/cover no-repeat}
+  .hero::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:radial-gradient(1.4px 1.4px at 22% 26%,#dff6ff 40%,transparent 41%),
+      radial-gradient(1.2px 1.2px at 68% 58%,#cfe6ff 40%,transparent 41%),
+      radial-gradient(1.6px 1.6px at 44% 78%,#ffffff 40%,transparent 41%),
+      radial-gradient(1.2px 1.2px at 86% 34%,#d8ecff 40%,transparent 41%);
+    background-size:520px 520px;opacity:.35;animation:drift 120s linear infinite}
+  @keyframes drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-180px,90px,0)}}
+  .tag{display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--cyan);border:1px solid rgba(60,224,200,.35);background:rgba(60,224,200,.07);
+    padding:7px 14px;border-radius:999px;font-weight:700}
+  .pulse{width:6px;height:6px;border-radius:50%;background:var(--cyan);animation:pulse 1.8s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(60,224,200,.6)}50%{opacity:.5;box-shadow:0 0 0 7px rgba(60,224,200,0)}}
+  h1{font-size:clamp(31px,6.6vw,56px);line-height:1.2;letter-spacing:-.035em;font-weight:800;margin:20px 0 0}
+  h1 .grad{background:linear-gradient(100deg,#3ce0c8,#4f7cff 55%,#a98bff);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{font-size:16px;color:#b3bccd;max-width:56ch;margin-top:18px}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-top:34px;border:1px solid var(--line);
+    border-radius:14px;overflow:hidden;background:var(--line)}
+  .kpi{background:#070a12;padding:18px 14px}
+  .kpi b{display:block;font-size:clamp(20px,4.6vw,28px);font-weight:800;letter-spacing:-.02em;color:#eaf3ff;
+    font-family:ui-monospace,Menlo,monospace}
+  .kpi span{display:block;font-size:11.5px;color:#8794ab;margin-top:5px;line-height:1.4}
+  .kpi:nth-child(1) b{color:#7ff0dc}.kpi:nth-child(2) b{color:#c9b8ff}.kpi:nth-child(3) b{color:#ffc46b}
+  .stamp{margin-top:12px;font-size:11px;color:#6f7c93;font-family:ui-monospace,Menlo,monospace;letter-spacing:.02em}
+
+  /* sections */
+  section{padding:64px 0;position:relative;scroll-margin-top:76px}
+  .eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:12px}
+  h2{font-size:clamp(24px,4.2vw,34px);letter-spacing:-.025em;font-weight:800;line-height:1.35}
+  .sub{color:var(--muted);font-size:14.5px;margin-top:12px;max-width:56ch}
+  .rule{height:1px;background:var(--line);margin:0}
+
+  /* 분류 카드 */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:32px}
+  .card{border:1px solid rgba(255,255,255,.11);border-radius:16px;padding:22px 20px;position:relative;
+    background:linear-gradient(170deg,rgba(20,26,44,.72),rgba(8,11,20,.9))}
+  .card .no{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.2em;color:#7ff0dc;opacity:.9}
+  .card h3{font-size:17.5px;margin:8px 0 4px;letter-spacing:-.015em}
+  .card .what{font-size:13px;color:#93a0b8;margin-bottom:12px}
+  .card dl{display:grid;gap:9px;margin-top:2px}
+  .card dt{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#6f7c93;font-weight:700}
+  .card dd{font-size:13.2px;color:#c2ccdd;line-height:1.65}
+  .card dd b{color:#eef1f8;font-weight:700}
+  .card .ex{display:block;margin-top:12px;padding-top:11px;border-top:1px dashed rgba(255,255,255,.1);
+    font-size:11.8px;color:#8f9cb4}
+  .card .ex a{color:#7ff0dc;text-decoration:none;border-bottom:1px solid rgba(60,224,200,.35)}
+  .badge{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:3px 8px;border-radius:6px;
+    border:1px solid rgba(255,196,107,.4);color:#ffc46b;background:rgba(255,196,107,.09);vertical-align:1px}
+
+  /* 체크리스트 */
+  .checks{margin-top:28px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:rgba(9,13,22,.7)}
+  .chk{display:grid;grid-template-columns:34px 150px 1fr;gap:12px;padding:16px 18px;border-top:1px solid rgba(255,255,255,.06);
+    font-size:13.2px;align-items:start}
+  .chk:first-child{border-top:0}
+  .chk .n{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7ff0dc}
+  .chk .k{font-weight:700;color:#e6ecf7;font-size:13px}
+  .chk .v{color:#a9b5c9}
+  .chk .v em{font-style:normal;color:#ffc46b}
+
+  /* 개찰 경향 */
+  .trend{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:28px}
+  .tbox{border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:18px 18px;
+    background:linear-gradient(170deg,rgba(24,20,44,.66),rgba(8,11,20,.9))}
+  .tbox b{display:block;font-family:ui-monospace,Menlo,monospace;font-size:clamp(22px,5vw,30px);letter-spacing:-.02em}
+  .tbox span{display:block;font-size:11.8px;color:#8794ab;margin-top:4px}
+  .table{margin-top:24px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:rgba(8,11,19,.82)}
+  .trow{display:grid;grid-template-columns:78px 1fr 92px 66px;gap:10px;padding:12px 16px;border-top:1px solid rgba(255,255,255,.06);
+    font-size:13px;align-items:center;text-decoration:none;color:inherit}
+  .trow:first-child{border-top:0}
+  .thead{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#6f7c93;font-weight:700;background:rgba(255,255,255,.03)}
+  .trow .date{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#8794ab}
+  .trow .nm{color:#dde5f2;line-height:1.45}
+  .trow .nm i{display:block;font-style:normal;font-size:11.5px;color:#8794ab;margin-top:2px}
+  .trow .rate{font-family:ui-monospace,Menlo,monospace;font-size:13.5px;color:#7ff0dc;text-align:right;font-weight:700}
+  .trow .bid{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#a9b5c9;text-align:right}
+  a.trow:hover{background:rgba(60,224,200,.05)}
+  .caveat{margin-top:14px;font-size:11.6px;color:#7d899f;line-height:1.75}
+  .caveat b{color:#a9b5c9}
+  .insight{margin-top:16px;font-size:13.2px;color:#aeb9cc;line-height:1.85;border-left:2px solid rgba(60,224,200,.5);padding:2px 0 2px 14px}
+  .insight b{color:#eef1f8;font-weight:700}
+
+  /* 열린 공고 */
+  .otable{margin-top:22px;border:1px solid rgba(60,224,200,.2);border-radius:14px;overflow:hidden;background:rgba(8,12,20,.85)}
+  .orow{display:grid;grid-template-columns:54px 1fr 100px 84px;gap:12px;padding:13px 16px;align-items:center;
+    border-top:1px solid rgba(255,255,255,.055);text-decoration:none;color:inherit;font-size:13px}
+  .orow:first-child{border-top:0}
+  a.orow:hover{background:rgba(60,224,200,.055)}
+  .orow .dd{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;font-weight:700;color:#7ff0dc;
+    border:1px solid rgba(60,224,200,.32);background:rgba(60,224,200,.08);border-radius:7px;padding:4px 0;text-align:center}
+  .orow.hot .dd{color:#ffc46b;border-color:rgba(255,196,107,.42);background:rgba(255,196,107,.1)}
+  .orow.over{opacity:.42}
+  .orow.over .dd{color:#8a94a8;border-color:rgba(150,160,180,.26);background:rgba(150,160,180,.07)}
+  .orow .tt{min-width:0}
+  .orow .nm{display:block;color:#dde5f2;line-height:1.45;font-weight:600}
+  .orow .mt{display:block;font-size:11.4px;color:#8794ab;margin-top:2px}
+  .orow .mt em{font-style:normal;color:#7ff0dc;opacity:.9}
+  .orow .amt{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#c8d2e4;text-align:right;white-space:nowrap}
+  .orow .due{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#9fb0c9;text-align:right;white-space:nowrap}
+  .oempty{padding:26px 16px;text-align:center;color:#8794ab;font-size:13px}
+
+  /* 상담 */
+  .contact{margin:20px 0 0;border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:34px 24px;text-align:center;
+    background:radial-gradient(120% 140% at 50% 0%,rgba(79,124,255,.2),transparent 62%),rgba(8,11,19,.7)}
+  .contact h2{font-size:clamp(22px,4.4vw,30px)}
+  .contact p{color:var(--muted);font-size:14px;margin-top:10px}
+  .cta{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:26px}
+  .cta a{padding:18px 6px;border-radius:12px;font-weight:800;font-size:17px;text-decoration:none;text-align:center;
+    letter-spacing:-.02em;transition:transform .18s ease}
+  .cta a:hover{transform:translateY(-2px)}
+  .c-cyan{background:linear-gradient(120deg,#3ce0c8,#4f7cff);color:#03121a}
+  .c-violet{background:linear-gradient(120deg,#a98bff,#6b5bff);color:#0a0620}
+  .c-amber{background:linear-gradient(120deg,#ffc46b,#ff8a5b);color:#241000}
+  .cta-note{margin-top:12px;font-size:11.5px;color:#7d899f}
+
+  footer{border-top:1px solid var(--line);margin-top:50px;padding:28px 0 40px;font-size:12px;color:#8794ab}
+  footer .row{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:6px}
+  footer b{color:#c2ccdd;font-weight:600;margin-right:5px}
+  footer a{color:#c2ccdd;text-decoration:none}
+  .copy{margin-top:14px;font-size:11px;color:#6f7c93}
+
+  @media (max-width:700px){
+    section{padding:52px 0}
+    .hero{padding:44px 0 34px}
+    .kpis{grid-template-columns:1fr 1fr}
+    .kpi:nth-child(3){grid-column:1/-1}
+    .chk{grid-template-columns:26px 1fr;gap:6px 10px}
+    .chk .v{grid-column:2}
+    .trow{grid-template-columns:66px 1fr;row-gap:4px}
+    .trow .rate,.trow .bid{grid-column:2;text-align:left}
+    .trow .bid{font-size:11px}
+    .thead{display:none}
+    .orow{grid-template-columns:50px 1fr;row-gap:5px}
+    .orow .amt,.orow .due{grid-column:2;text-align:left}
+    .cta a{font-size:16px;padding:16px 4px}
+    .top-nav a.tel{display:none}
+    .top-nav{font-size:12px;gap:8px}
+  }
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="top-in">
+    <a class="brand" href="index.html">
+      <span>
+        <span class="brand-ko">입찰 터미널</span><br>
+        <span class="brand-en">BID TERMINAL</span>
+      </span>
+    </a>
+    <div class="top-nav">
+      <a href="index.html">홈</a>
+      <a class="cur" href="waste.html">폐기물 입찰</a>
+      <a class="tel" href="tel:01099470078">전화 상담</a>
+    </div>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="tag"><span class="pulse"></span>Waste Bid · 폐기물 입찰</div>
+    <h1>폐기물 입찰은<br><span class="grad">면허에서 갈립니다</span></h1>
+    <p class="lead">
+      같은 "폐기물 처리 용역"이라도 건설폐기물인지, 음식물류인지, 해양쓰레기인지에 따라 필요한 허가와 참가자격이 다릅니다.
+      6분류로 나눠 <b>무엇을 갖고 있어야 들어갈 수 있는지</b>, <b>공고문에서 어디서 갈리는지</b>, <b>지금 열린 공고</b>를 한 장에 모았습니다.
+    </p>
+    <div class="kpis">
+      <div class="kpi"><b data-kpi="open">–</b><span>지금 열린 폐기물·건설폐기물 공고</span></div>
+      <div class="kpi"><b data-kpi="median">–</b><span>확인한 최근 개찰 낙찰률 중앙값</span></div>
+      <div class="kpi"><b data-kpi="count">–</b><span>직접 확인한 개찰 사례</span></div>
+    </div>
+    <div class="stamp">기준 <span data-kpi="stamp">–</span> · 전북특별자치도 · 나라장터 공개 공고</div>
+  </div>
+</header>
+
+<main>
+<section id="types" style="padding-top:10px">
+  <div class="wrap">
+    <div class="eyebrow">01 · Classification</div>
+    <h2>폐기물 6분류</h2>
+    <p class="sub">분류마다 근거 법과 필요한 허가가 다릅니다. 아래 "필요한 것"은 실제 공고문에 적힌 참가자격을 기준으로 정리했습니다.</p>
+
+    <div class="grid">
+      <article class="card">
+        <div class="no">01 / CONSTRUCTION</div>
+        <h3>건설폐기물</h3>
+        <p class="what">공사·해체·철거 현장에서 나오는 폐콘크리트, 폐아스콘, 건설폐재류, 혼합건설폐기물</p>
+        <dl>
+          <dt>필요한 것</dt>
+          <dd><b>건설폐기물 중간처리업</b>(업종 1253) + <b>건설폐기물 수집·운반업</b>(6728).
+            중간처리업만 있으면 「건설폐기물의 재활용 촉진에 관한 법률 시행규칙」 [별표2] 수집·운반 장비기준을 갖춰 참가하는 방식이 많습니다.</dd>
+          <dt>공고에서 갈리는 것</dt>
+          <dd>본점 소재지(전북 / 시·군), 톤당 처리단가, 운반거리(정산이 안 되는 공고가 많음), 수탁처리능력 확인서</dd>
+        </dl>
+        <span class="ex">확인된 공고 — <a href="#open">연포지구(김제) · 오궁초 폐교(임실)</a></span>
+      </article>
+
+      <article class="card">
+        <div class="no">02 / MUNICIPAL</div>
+        <h3>생활폐기물</h3>
+        <p class="what">가정·사업장에서 나오는 생활폐기물, 매립장 침출수, 소각용 쓰레기</p>
+        <dl>
+          <dt>필요한 것</dt>
+          <dd>「폐기물관리법」 제25조에 따른 <b>폐기물 수집·운반업 · 처분업 · 재활용업</b> 허가.
+            침출수·분뇨는 <b>분뇨수집·운반업(정화조청소업)</b> 등 별도 업종이 걸리는 공고도 있습니다.</dd>
+          <dt>공고에서 갈리는 것</dt>
+          <dd>영업구역과 본점 소재지(예: 완주군 소재 업체만), 보유 차량(진공흡입식 1대 이상), 최근 2년 행정처분 이력</dd>
+        </dl>
+        <span class="ex">확인된 공고 — <a href="https://work.00data.kr/projects/R26BK01877353" target="_blank" rel="noopener noreferrer">2027년 비봉매립장 침출수 수집·운반(완주)</a></span>
+      </article>
+
+      <article class="card">
+        <div class="no">03 / HAZARDOUS</div>
+        <h3>지정폐기물 <span class="badge">확인 필요</span></h3>
+        <p class="what">부식성·유해성 등 지정폐기물 — 일반 폐기물 허가로 대체되지 않는 별도 허가 대상입니다.</p>
+        <dl>
+          <dt>필요한 것</dt>
+          <dd>폐기물관리법상 <b>지정폐기물 처리업</b>(수집·운반 / 처분 / 재활용) 허가.
+            시설·장비·기술능력 기준과 검사 요건이 따로 붙습니다.</dd>
+          <dt>공고에서 갈리는 것</dt>
+          <dd>허가증 영업대상 폐기물의 품목 표기, 처리시설의 지정폐기물 취급 범위</dd>
+        </dl>
+        <span class="ex">이번 수집분(전북 용역)에서는 지정폐기물 전용 공고를 확인하지 못했습니다 — <b>확인 필요</b></span>
+      </article>
+
+      <article class="card">
+        <div class="no">04 / FOOD WASTE</div>
+        <h3>음식물류 폐기물</h3>
+        <p class="what">음식물류 폐기물의 수집·운반과 재활용(사료화·퇴비화)·처리 대행</p>
+        <dl>
+          <dt>필요한 것</dt>
+          <dd>음식물류 폐기물 처리업 허가 + 허가증 <b>영업대상 폐기물에 "음식물류 폐기물" 명시</b>.
+            처리시설 용량이 참가자격으로 걸립니다(예: 1일 105톤 이상).</dd>
+          <dt>공고에서 갈리는 것</dt>
+          <dd>처리시설 위치(예: 발주 시청 30km 이내), 관외 업체는 수집·운반 대행업체 협의서류 제출, 실적 인정범위(음식물류폐기물 51-38-01 처리용역 100%)</dd>
+        </dl>
+        <span class="ex">확인된 공고 — <a href="https://work.00data.kr/projects/R26BK01884404" target="_blank" rel="noopener noreferrer">익산시 음식물류 처리대행(2년 52,662톤, 추정 67.8억)</a></span>
+      </article>
+
+      <article class="card">
+        <div class="no">05 / RECYCLING</div>
+        <h3>재활용 (중간·최종·종합)</h3>
+        <p class="what">준설토, 슬러지, 폐합성수지처럼 재활용으로 처리하는 폐기물</p>
+        <dl>
+          <dt>필요한 것</dt>
+          <dd><b>폐기물 중간재활용업</b>(6770) · <b>최종재활용업</b>(6778) · <b>종합재활용업</b>(6786) 허가 중 하나.
+            허가증 영업대상 폐기물에 <b>그 품목이 적혀 있어야</b> 합니다.</dd>
+          <dt>공고에서 갈리는 것</dt>
+          <dd>영업대상 표기 — "하수준설토", "유기성오니(탈수처리오니)", "폐합성수지". 같은 재활용업이라도 품목이 없으면 참가 불가. 자체 처리능력(예: 연 1,000톤 이상)도 걸립니다.</dd>
+        </dl>
+        <span class="ex">확인된 공고 — <a href="https://work.00data.kr/projects/R26BK01874340" target="_blank" rel="noopener noreferrer">익산 준설폐기물</a> · <a href="https://work.00data.kr/projects/R26BK01880992" target="_blank" rel="noopener noreferrer">완주 탈수슬러지</a></span>
+      </article>
+
+      <article class="card">
+        <div class="no">06 / MARINE</div>
+        <h3>해양폐기물</h3>
+        <p class="what">해안가·선상집하장에 쌓인 해양쓰레기(폐합성수지류 등)의 수거·운반·처리</p>
+        <dl>
+          <dt>필요한 것</dt>
+          <dd>수거·처리 근거는 「해양폐기물 및 해양오염퇴적물 관리법」 체계이고,
+            나라장터 참가자격은 <b>폐기물관리법 허가</b>로 겁니다 — 중간처분업(소각전문, 1257) 등 5개 업종 중 하나 + 수집·운반업(사업장배출시설계, 1227) 또는 [별표7] 차량기준 충족.</dd>
+          <dt>공고에서 갈리는 것</dt>
+          <dd>허가증 영업대상에 "폐합성수지" 명시, 공동수급(분담이행)으로 면허를 보완할 수 있는지</dd>
+        </dl>
+        <span class="ex">확인된 공고 — <a href="https://gongong.kr/notice/R26BK01867547" target="_blank" rel="noopener noreferrer">군산 2026 해양쓰레기 정화사업 1차(971톤, 3.5억 · 12.8 개찰 87.14%·10개사)</a></span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><div class="rule"></div></div>
+
+<section id="check">
+  <div class="wrap">
+    <div class="eyebrow">02 · Checklist</div>
+    <h2>공고문에서 보는 6가지</h2>
+    <p class="sub">면허가 있어도 지역·품목·실적에서 막히는 일이 많습니다. 실제 공고문이 참가자격으로 거는 항목은 이 여섯 가지로 정리됩니다.</p>
+    <div class="checks">
+      <div class="chk"><span class="n">01</span><span class="k">지역제한</span><span class="v">본점 소재지, 영업구역. <em>전북 / 시·군 / 전국</em>이 공고마다 다릅니다 — 군산에 있으면 "남원시 소재 업체만", "익산시 소재 업체만" 공고는 들어갈 수 없습니다.</span></div>
+      <div class="chk"><span class="n">02</span><span class="k">업종·면허</span><span class="v">업종코드(1253·6728·6770 등)만 보지 말고 <em>허가증 영업대상 폐기물 품목</em>까지 봅니다. 품목이 없으면 그 공고는 탈락입니다.</span></div>
+      <div class="chk"><span class="n">03</span><span class="k">처리능력</span><span class="v">시설 용량(톤/일), 수탁처리능력 확인서, 3일분 이상 보관시설, 보유 차량·장비(진공흡입식·덤프 등).</span></div>
+      <div class="chk"><span class="n">04</span><span class="k">실적</span><span class="v">최근 5년(창업·소기업은 7년) 이행실적. <em>동등 이상 용역의 범위</em>가 어디까지인지가 갈림길입니다.</span></div>
+      <div class="chk"><span class="n">05</span><span class="k">적격심사</span><span class="v">낙찰하한율(86.745 / 87.745 / 88 / 90%), 통과 점수, 배점표. 전북 용역은 「전북특별자치도 일반용역 적격심사 세부기준」, 건설폐기물은 환경부 고시 평가기준을 씁니다.</span></div>
+      <div class="chk"><span class="n">06</span><span class="k">마감 전 별도 제출</span><span class="v">폐기물처리업허가증 사본, 공동수급협정서, 관외 업체의 대행업체 협의서류 — <em>투찰 전에</em> 내지 않으면 개찰 전 사전판정에서 빠집니다.</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><div class="rule"></div></div>
+
+<section id="trend">
+  <div class="wrap">
+    <div class="eyebrow">03 · Recent Awards</div>
+    <h2>최근 개찰, 낙찰률은 어디서 갈렸나</h2>
+    <p class="sub">전북에서 공개된 폐기물·건설폐기물 용역 개찰 결과 중 확인한 건들입니다. 비율은 개찰 결과에 표기된 값 그대로입니다.</p>
+
+    <div class="trend">
+      <div class="tbox"><b data-kpi="median">–</b><span>낙찰률 중앙값</span></div>
+      <div class="tbox"><b data-kpi="range">–</b><span>확인된 낙찰률 범위</span></div>
+      <div class="tbox"><b data-kpi="bidders">–</b><span>참가 업체 수(중앙값 / 최소~최대)</span></div>
+    </div>
+    <p class="insight">
+      낙찰하한율을 확인한 <b>4건</b>은 모두 하한선 위 <b>0.03~0.83%p</b> 구간에서 낙찰났습니다(군산 조촌동 90.000%→90.260%, 순창 광역지구 85.495%→85.520%, 군산 요죽공원 88.000%→88.830%, 군산 해양쓰레기 86.745%→87.140%).
+      경쟁 업체는 같은 폐기물 용역이라도 <b>2곳</b>만 들어온 단가계약부터 <b>152곳</b>이 몰린 6억대 건까지 벌어졌습니다 — 먼저 볼 것은 “어느 하한율이 적용되는 공고인가”와 “이 지역·업종에 몇 곳이 들어오는가”입니다.
+    </p>
+
+    <div class="table" id="awards">
+      <div class="trow thead"><span>개찰일</span><span>공고</span><span>낙찰률</span><span>참가</span></div>
+      <div class="oempty">불러오는 중…</div>
+    </div>
+    <p class="caveat">
+      <b>이 숫자의 범위</b> — 전체 낙찰 통계가 아니라 <span data-kpi="count">–</span>건의 공개된 개찰 결과를 직접 확인해 계산한 값입니다(2026-11-03 ~ 12-08).
+      단가계약 건은 낙찰률이 단가 기준이라 계약금액과 다릅니다. 표의 각 줄을 누르면 원문을 볼 수 있습니다.
+      적격심사 결과에 따라 낙찰자가 바뀔 수 있으므로 계약 전 확인이 필요합니다.
+    </p>
+  </div>
+</section>
+
+<div class="wrap"><div class="rule"></div></div>
+
+<section id="open">
+  <div class="wrap">
+    <div class="eyebrow">04 · Open Now</div>
+    <h2>지금 열린 폐기물·건설폐기물 공고</h2>
+    <p class="sub">전북특별자치도 용역 공고 중 폐기물·건설폐기물로 추린 것입니다. 마감이 지난 공고는 흐리게 표시합니다.</p>
+    <div class="otable" id="open-table">
+      <div class="oempty">불러오는 중…</div>
+    </div>
+    <p class="caveat">
+      <b>확인 시점</b> <span data-kpi="stamp">–</span> 기준입니다. 마감일·금액·참가자격은 나라장터 공고문 원문에서 다시 확인하세요.
+      공고명·발주처·추정가격·마감·지역제한·낙찰하한율은 공개된 공고 원문에서 확인한 값입니다.
+    </p>
+
+    <div class="contact">
+      <h2>이 공고, 우리 회사로 되는지부터</h2>
+      <p>보유 면허와 본점 소재지만 알려 주시면, 이번 주 폐기물 공고 중 들어갈 수 있는 건만 추려 드립니다.<br>안 되는 건 이유도 함께 적어 드립니다.</p>
+      <div class="cta">
+        <a class="c-cyan" href="sms:01099470078?body=%5B%ED%8F%90%EA%B8%B0%EB%AC%BC%20%EC%9E%85%EC%B0%B0%20%EC%83%81%EB%8B%B4%5D%0A%ED%9A%8C%EC%82%AC%EB%AA%85%3A%0A%EB%B3%B4%EC%9C%A0%20%ED%97%88%EA%B0%80%3A%0A%EB%B3%B8%EC%A0%90%20%EC%86%8C%EC%9E%AC%EC%A7%80%3A%0A%EA%B4%80%EC%8B%AC%20%EA%B3%B5%EA%B3%A0%3A">문자</a>
+        <a class="c-violet" href="tel:01099470078">전화</a>
+        <a class="c-amber" href="mailto:leelees83@naver.com?subject=%ED%8F%90%EA%B8%B0%EB%AC%BC%20%EC%9E%85%EC%B0%B0%20%EC%83%81%EB%8B%B4%20%EB%AC%B8%EC%9D%98">메일</a>
+      </div>
+      <div class="cta-note">상담만으로 계약이나 결제가 되지 않습니다.</div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="row">
+      <span><b>상호</b>입찰 터미널</span>
+      <span><b>대표</b>이강영</span>
+      <span><b>사업자등록번호</b>304-39-01444</span>
+      <span><b>대표전화</b><a href="tel:01099470078">010-9947-0078</a></span>
+      <span><b>이메일</b><a href="mailto:leelees83@naver.com">leelees83@naver.com</a></span>
+    </div>
+    <div class="row"><span><b>사업장 소재지</b>전북특별자치도 군산시</span></div>
+    <div class="row"><span><b>업태</b>전문, 과학 및 기술서비스업</span><span><b>종목</b>경영 컨설팅업</span></div>
+    <div class="copy">© 입찰 터미널 · 건설 · 폐기물 · 입찰 대행</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var KST = 9*3600*1000;
+  function parts(ms){ var t = new Date(ms + KST); return {y:t.getUTCFullYear(),m:t.getUTCMonth()+1,d:t.getUTCDate(),h:t.getUTCHours(),mi:t.getUTCMinutes()}; }
+  function dayDiff(a,b){ return Math.round((Date.UTC(b.y,b.m-1,b.d) - Date.UTC(a.y,a.m-1,a.d))/86400000); }
+  function p2(n){ return n<10 ? '0'+n : ''+n; }
+  function comma(n){ return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function money(n){
+    if(!n) return '–';
+    if(n >= 100000000) return parseFloat((n/100000000).toFixed(n>=1000000000?1:2)) + '억';
+    if(n >= 10000000) return comma(Math.round(n/10000)) + '만';
+    return comma(n) + '원';
+  }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function median(a){ var s=a.slice().sort(function(x,y){return x-y}); var n=s.length; if(!n) return null;
+    return n%2 ? s[(n-1)/2] : (s[n/2-1]+s[n/2])/2; }
+  function setKpi(key, val){ var els = document.querySelectorAll('[data-kpi="'+key+'"]'); for(var i=0;i<els.length;i++) els[i].textContent = val; }
+
+  function renderAwards(rows){
+    var box = document.getElementById('awards');
+    if(!box) return;
+    if(!rows.length){ box.innerHTML = '<div class="oempty">확인된 개찰 결과가 없습니다.</div>'; return; }
+    var head = '<div class="trow thead"><span>개찰일</span><span>공고</span><span>낙찰률</span><span>참가</span></div>';
+    var body = rows.map(function(r){
+      var d = parts(new Date(r.date + 'T00:00:00+09:00').getTime());
+      return '<a class="trow" href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">' +
+        '<span class="date">'+p2(d.m)+'.'+p2(d.d)+'</span>' +
+        '<span class="nm">'+esc(r.title)+'<i>'+esc(r.org)+' · '+esc(r.winner)+' · '+esc(r.amount_note||'')+(r.floor_rate?' · 하한 '+r.floor_rate+'%':'')+'</i></span>' +
+        '<span class="rate">'+r.rate.toFixed(2)+'%</span>' +
+        '<span class="bid">'+r.bidders+'곳</span></a>';
+    }).join('');
+    box.innerHTML = head + body;
+  }
+
+  function renderOpen(rows){
+    var box = document.getElementById('open-table');
+    if(!box) return;
+    var now = parts(Date.now());
+    var open = 0;
+    var sorted = rows.slice().sort(function(a,b){ return new Date(a.deadline) - new Date(b.deadline); });
+    var body = sorted.map(function(it){
+      var ms = new Date(it.deadline).getTime();
+      var dl = parts(ms);
+      var over = ms < Date.now();
+      var diff = dayDiff(now, dl);
+      if(!over) open++;
+      var dd = over ? '마감' : (diff > 0 ? 'D-'+diff : 'D-DAY');
+      var cls = 'orow' + (over ? ' over' : '') + (!over && diff <= 1 ? ' hot' : '');
+      return '<a class="'+cls+'" href="'+esc(it.url)+'" target="_blank" rel="noopener noreferrer">' +
+        '<span class="dd">'+esc(dd)+'</span>' +
+        '<span class="tt"><span class="nm">'+esc(it.title)+'</span>' +
+          '<span class="mt">'+esc(it.org)+' <em>'+esc(it.kind)+'</em>'+(it.region?' · 지역 '+esc(it.region):'')+(it.floor_rate?' · 하한 '+it.floor_rate+'%':'')+'</span></span>' +
+        '<span class="amt">'+esc(money(it.price))+'<br><span style="font-size:10px;color:#7d899f">'+esc(it.price_note||'')+'</span></span>' +
+        '<span class="due">'+p2(dl.m)+'.'+p2(dl.d)+' '+p2(dl.h)+':'+p2(dl.mi)+'</span></a>';
+    }).join('');
+    box.innerHTML = body || '<div class="oempty">지금 열린 공고가 없습니다.</div>';
+    return open;
+  }
+
+  fetch('assets/notices.json', {cache:'no-cache'}).then(function(r){
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return r.json();
+  }).then(function(data){
+    var meta = data.meta || {};
+    var awards = data.awards || [];
+    var openRows = data.waste_open || [];
+
+    var stamp = '–';
+    if(meta.collected_at){
+      var t = parts(new Date(meta.collected_at).getTime());
+      stamp = t.y+'.'+p2(t.m)+'.'+p2(t.d)+' '+p2(t.h)+':'+p2(t.mi);
+    }
+    setKpi('stamp', stamp);
+
+    var open = renderOpen(openRows);
+    renderAwards(awards);
+
+    var rates = awards.map(function(r){ return r.rate; });
+    var bids = awards.map(function(r){ return r.bidders; });
+    setKpi('open', open == null ? '–' : open);
+    setKpi('count', awards.length);
+    if(rates.length){
+      var med = median(rates);
+      setKpi('median', med.toFixed(2) + '%');
+      setKpi('range', Math.min.apply(null,rates).toFixed(2) + '~' + Math.max.apply(null,rates).toFixed(2) + '%');
+    }
+    if(bids.length){
+      setKpi('bidders', median(bids) + ' / ' + Math.min.apply(null,bids) + '~' + Math.max.apply(null,bids) + '곳');
+    }
+  }).catch(function(){
+    var a = document.getElementById('awards'), o = document.getElementById('open-table');
+    if(a) a.innerHTML = '<div class="oempty">개찰 결과를 불러오지 못했습니다.</div>';
+    if(o) o.innerHTML = '<div class="oempty">공고 목록을 불러오지 못했습니다. 새로고침해 주세요.</div>';
+  });
+})();
+</script>
+
+</body>
+</html>

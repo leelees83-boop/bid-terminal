@@ -1,0 +1,332 @@
+{
+  "meta": {
+    "collected_at": "2026-12-09T02:10:00+09:00",
+    "collected_label": "2026-12-09 02:10",
+    "source": "나라장터(국가종합전자조달) 공개 공고",
+    "sources_used": [
+      "공공일감(work.00data.kr)",
+      "나라장터 입찰(narais.com)"
+    ],
+    "scope": "전북특별자치도 · 용역 · 폐기물·건설폐기물",
+    "scan_total": 319,
+    "scan_total_note": "수집 시점에 마감 전으로 집계된 전북 용역 공고 수(마감 임박 순 목록). 이 중 폐기물·건설폐기물 8건을 추렸습니다.",
+    "note": "공고번호·발주처·추정가격·마감·지역제한·낙찰하한율은 공개된 공고 원문에서 확인한 값입니다. 자격·배점·물량은 공고문과 첨부를 봐야 확정됩니다."
+  },
+  "hero": [
+    {
+      "id": "R26BK01884404-000",
+      "title": "익산시 음식물류 폐기물 처리대행 용역",
+      "org": "전북특별자치도 익산시",
+      "price": 6778893921,
+      "price_note": "추정가격 · 2년 단가계약",
+      "deadline": "2026-12-15T10:00:00+09:00",
+      "opened": "2026-12-11T10:00:00+09:00",
+      "region": "처리시설이 익산시청 30km 이내",
+      "floor_rate": 87.745,
+      "method": "적격심사",
+      "tags": [
+        "폐기물",
+        "음식물류",
+        "재공고"
+      ],
+      "point": "2027.2~2029.1 · 예정물량 52,662톤 · 1일 105톤 이상 시설",
+      "url": "https://work.00data.kr/projects/R26BK01884404",
+      "verified": "공공일감 · 나라장터 입찰(narais)"
+    },
+    {
+      "id": "R26BK01874993-000",
+      "title": "남원시 대산매립장 순환이용 정비사업 건설폐기물 처리 용역 (장기계속)",
+      "org": "전북특별자치도 남원시",
+      "price": 182170909,
+      "price_note": "추정가격",
+      "deadline": "2026-12-10T12:00:00+09:00",
+      "opened": "2026-12-02T23:00:00+09:00",
+      "region": "전북특별자치도",
+      "floor_rate": 87.745,
+      "method": "적격심사",
+      "tags": [
+        "폐기물",
+        "건설폐기물"
+      ],
+      "point": "폐콘크리트 4,078.6톤 · 폐아스콘 98.2톤 처리",
+      "url": "https://work.00data.kr/projects/R26BK01874993",
+      "verified": "공공일감 · 나라장터 입찰(narais)"
+    },
+    {
+      "id": "R26BK01861539-000",
+      "title": "오궁초(폐교) 본관동 외 2개동 건설폐기물처리용역",
+      "org": "전북특별자치도교육청 전북특별자치도임실교육지원청",
+      "price": 111247273,
+      "price_note": "추정가격",
+      "deadline": "2026-12-10T10:00:00+09:00",
+      "opened": null,
+      "region": "전북특별자치도",
+      "floor_rate": 87.745,
+      "method": "적격심사",
+      "tags": [
+        "폐기물",
+        "건설폐기물"
+      ],
+      "point": "폐교 5개 동 철거 · 폐콘크리트 1,297.87톤 등 1,861톤",
+      "url": "https://work.00data.kr/projects/R26BK01861539",
+      "verified": "공공일감 · 나라장터 입찰(narais)"
+    },
+    {
+      "id": "R26BK01880992-001",
+      "title": "2027년 탈수슬러지 위탁처리(비상용) 단가계약 용역",
+      "org": "전북특별자치도 완주군",
+      "price": 160000000,
+      "price_note": "추정가격 · 단가계약",
+      "deadline": "2026-12-11T10:00:00+09:00",
+      "opened": null,
+      "region": "전북특별자치도",
+      "floor_rate": 87.745,
+      "method": "적격심사",
+      "tags": [
+        "폐기물",
+        "슬러지",
+        "정정"
+      ],
+      "point": "연 1,000톤 · 영업대상에 유기성오니(탈수처리오니) 명시 필요",
+      "url": "https://work.00data.kr/projects/R26BK01880992",
+      "verified": "공공일감 · 나라장터 입찰(narais)"
+    },
+    {
+      "id": "R26BK01886063-000",
+      "title": "수홍1제 주변 농로 정비공사 폐기물 위탁처리 용역",
+      "org": "전북특별자치도 남원시",
+      "price": 24190000,
+      "price_note": "추정가격",
+      "deadline": "2026-12-11T12:00:00+09:00",
+      "opened": null,
+      "region": "남원시 소재 업체만",
+      "floor_rate": null,
+      "method": "확인 필요",
+      "tags": [
+        "폐기물",
+        "건설폐기물"
+      ],
+      "point": "폐콘크리트 656톤 · 운반 285㎥ · 현장 남원시 대강면",
+      "url": "https://work.00data.kr/projects/R26BK01886063",
+      "verified": "공공일감 · 나라장터 입찰(narais)"
+    }
+  ],
+  "waste_open": [
+    {
+      "id": "R26BK01884404-000",
+      "title": "익산시 음식물류 폐기물 처리대행 용역",
+      "org": "익산시",
+      "kind": "음식물류",
+      "price": 6778893921,
+      "price_note": "추정 · 2년 단가",
+      "deadline": "2026-12-15T10:00:00+09:00",
+      "region": "익산시청 30km 내",
+      "floor_rate": 87.745,
+      "url": "https://work.00data.kr/projects/R26BK01884404"
+    },
+    {
+      "id": "R26BK01874993-000",
+      "title": "남원시 대산매립장 순환이용 정비사업 건설폐기물 처리 용역",
+      "org": "남원시",
+      "kind": "건설폐기물",
+      "price": 182170909,
+      "price_note": "추정",
+      "deadline": "2026-12-10T12:00:00+09:00",
+      "region": "전북",
+      "floor_rate": 87.745,
+      "url": "https://work.00data.kr/projects/R26BK01874993"
+    },
+    {
+      "id": "R26BK01861539-000",
+      "title": "오궁초(폐교) 본관동 외 2개동 건설폐기물처리용역",
+      "org": "임실교육지원청",
+      "kind": "건설폐기물",
+      "price": 111247273,
+      "price_note": "추정",
+      "deadline": "2026-12-10T10:00:00+09:00",
+      "region": "전북",
+      "floor_rate": 87.745,
+      "url": "https://work.00data.kr/projects/R26BK01861539"
+    },
+    {
+      "id": "R26BK01880992-001",
+      "title": "2027년 탈수슬러지 위탁처리(비상용) 단가계약 용역",
+      "org": "완주군",
+      "kind": "슬러지",
+      "price": 160000000,
+      "price_note": "추정 · 단가",
+      "deadline": "2026-12-11T10:00:00+09:00",
+      "region": "전북",
+      "floor_rate": 87.745,
+      "url": "https://work.00data.kr/projects/R26BK01880992"
+    },
+    {
+      "id": "R26BK01886063-000",
+      "title": "수홍1제 주변 농로 정비공사 폐기물 위탁처리 용역",
+      "org": "남원시",
+      "kind": "건설폐기물",
+      "price": 24190000,
+      "price_note": "추정",
+      "deadline": "2026-12-11T12:00:00+09:00",
+      "region": "남원시만",
+      "floor_rate": null,
+      "url": "https://work.00data.kr/projects/R26BK01886063"
+    },
+    {
+      "id": "R26BK01865190-000",
+      "title": "연포지구 배수개선사업 건설폐기물처리용역",
+      "org": "한국농어촌공사 동진지사",
+      "kind": "건설폐기물",
+      "price": 200000000,
+      "price_note": "추정",
+      "deadline": "2026-12-09T10:00:00+09:00",
+      "region": "전북",
+      "floor_rate": 86.745,
+      "url": "https://work.00data.kr/projects/R26BK01865190"
+    },
+    {
+      "id": "R26BK01874340-000",
+      "title": "익산 노후하수관로 정비사업 2단계(모현동 17-1LINE) 준설폐기물 처리용역",
+      "org": "익산시 상하수도사업단",
+      "kind": "재활용·준설토",
+      "price": 16120000,
+      "price_note": "추정",
+      "deadline": "2026-12-09T12:00:00+09:00",
+      "region": "전북",
+      "floor_rate": 90,
+      "url": "https://work.00data.kr/projects/R26BK01874340"
+    },
+    {
+      "id": "R26BK01875886-000",
+      "title": "환경기초시설 악취개선사업(3차분) 건설폐기물(혼합건설폐기물, 폐아스콘, 폐콘크리트) 처리용역",
+      "org": "익산시 상하수도사업단",
+      "kind": "건설폐기물",
+      "price": 39470000,
+      "price_note": "추정",
+      "deadline": "2026-12-09T12:00:00+09:00",
+      "region": "익산시만",
+      "floor_rate": null,
+      "url": "https://work.00data.kr/projects/R26BK01875886"
+    }
+  ],
+  "awards": [
+    {
+      "date": "2026-11-03",
+      "title": "2026년 전주시 소각용 생활쓰레기 처리용역(단가계약)(5차)",
+      "org": "전주시",
+      "rate": 88.07,
+      "bidders": 2,
+      "winner": "이도**(마스킹 표기)",
+      "amount_note": "단가계약",
+      "url": "https://www.modoobid.co.kr/result/2610S01792189000/2026/srv",
+      "source": "모두입찰"
+    },
+    {
+      "date": "2026-11-11",
+      "title": "2026년 전주시 소각용 생활쓰레기 처리용역(단가계약)(6차)",
+      "org": "전주시",
+      "rate": 87.01,
+      "bidders": 2,
+      "winner": "(주)엔아이티",
+      "amount_note": "단가계약",
+      "url": "https://bid.scpark.org/award/R26BK01811331/000",
+      "source": "입찰공고 알림"
+    },
+    {
+      "date": "2026-11-17",
+      "title": "남원시 대산매립장 순환이용 정비사업 폐합성수지 운반처리용역(총차분)",
+      "org": "남원시",
+      "rate": 87.29,
+      "bidders": 11,
+      "winner": "주식회사 지에스(마스킹 표기)",
+      "amount_note": "낙찰 29,620,039원",
+      "url": "https://www.modoobid.co.kr/result/2611S01825026000/2026/srv",
+      "source": "모두입찰"
+    },
+    {
+      "date": "2026-11-18",
+      "title": "2025년 조촌동4 교통사고 잦은 곳 개선사업 폐기물 처리용역",
+      "org": "군산시",
+      "rate": 90.26,
+      "bidders": 8,
+      "winner": "주식회사 대산건설환경",
+      "amount_note": "낙찰 12,973,430원",
+      "url": "https://gongong.kr/notice/R26BK01826150",
+      "source": "공공알림",
+      "floor_rate": 90.0,
+      "gap": 0.26
+    },
+    {
+      "date": "2026-11-25",
+      "title": "광역지구 농어촌생활용수 개발사업 폐기물처리용역",
+      "org": "순창군",
+      "rate": 85.52,
+      "bidders": 152,
+      "winner": "유신환경 유한회사",
+      "amount_note": "낙찰 598,939,700원",
+      "url": "https://gongong.kr/notice/R26BK01839209",
+      "source": "공공알림",
+      "floor_rate": 85.495,
+      "gap": 0.025
+    },
+    {
+      "date": "2026-11-27",
+      "title": "태평지구 농촌공간정비사업 건설폐기물 처리 용역",
+      "org": "한국농어촌공사 전주·완주·임실지사",
+      "rate": 87.85,
+      "bidders": 51,
+      "winner": "유한회사 도형",
+      "amount_note": "낙찰 152,533,770원",
+      "url": "https://gongong.kr/notice/R26BK01842051",
+      "source": "공공알림"
+    },
+    {
+      "date": "2026-11-27",
+      "title": "지평선고등학교 남고기숙사 증개축공사 건설폐기물 처리용역",
+      "org": "지평선고등학교",
+      "rate": 88.1,
+      "bidders": 45,
+      "winner": "주식회사 대림환경",
+      "amount_note": "낙찰 72,752,300원",
+      "url": "https://gongong.kr/notice/R26BK01841880",
+      "source": "공공알림"
+    },
+    {
+      "date": "2026-11-30",
+      "title": "광역 소각장 반입 불가 생활폐기물 7차 위탁처리용역(단가계약)",
+      "org": "김제시",
+      "rate": 89.62,
+      "bidders": 2,
+      "winner": "유한회사 대신(마스킹 표기)",
+      "amount_note": "단가계약",
+      "url": "https://www.modoobid.co.kr/result/2611S01852990000/2026/srv",
+      "source": "모두입찰"
+    },
+    {
+      "date": "2026-12-02",
+      "title": "요죽공원 재조성공사 건설폐기물처리용역(2차)",
+      "org": "군산시",
+      "rate": 88.83,
+      "bidders": 5,
+      "winner": "주식회사 대산건설환경",
+      "amount_note": "낙찰 26,315,150원",
+      "url": "https://gongong.kr/notice/R26BK01860521",
+      "source": "공공알림",
+      "floor_rate": 88.0,
+      "gap": 0.83
+    },
+    {
+      "date": "2026-12-08",
+      "title": "2026년 해양쓰레기 정화사업 해양폐기물 처리용역 1차(단가계약)",
+      "org": "군산시",
+      "rate": 87.14,
+      "bidders": 10,
+      "winner": "태영이엔티",
+      "amount_note": "단가계약",
+      "url": "https://gongong.kr/notice/R26BK01867547",
+      "source": "공공알림 · 서울비드",
+      "floor_rate": 86.745,
+      "gap": 0.395
+    }
+  ]
+}

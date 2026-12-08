@@ -63,6 +63,9 @@
   .brand-side .live{display:inline-flex;align-items:center;gap:7px;color:#7ff0dc}
   .brand-side .live i{width:6px;height:6px;border-radius:50%;background:#3ce0c8;box-shadow:0 0 10px #3ce0c8;
     animation:blink 2.4s ease-in-out infinite}
+  .brand-side .side-link{color:#c9b8ff;text-decoration:none;border:1px solid rgba(169,139,255,.34);
+    background:rgba(169,139,255,.08);padding:5px 11px;border-radius:999px;letter-spacing:.06em}
+  .brand-side .side-link:hover{border-color:rgba(169,139,255,.6);color:#e4dcff}
   @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
   @media (max-width:560px){
     .topbar{padding:16px 0 14px}
@@ -171,6 +174,10 @@
   .btn.line{border:1px solid rgba(255,255,255,.2);color:#fff;background:rgba(255,255,255,.06);backdrop-filter:blur(8px)}
   .btn.line:hover{border-color:rgba(60,224,200,.55)}
   .cta-mail{display:none}
+  .hero-link{display:inline-block;margin-top:18px;font-size:12.5px;color:#a9b5c9;text-decoration:none;
+    border-bottom:1px solid rgba(169,139,255,.45);padding-bottom:2px;letter-spacing:.01em;
+    animation:rise 1.1s .3s cubic-bezier(.2,.7,.2,1) both}
+  .hero-link:hover{color:#e4dcff;border-bottom-color:rgba(169,139,255,.9)}
   .cta-mail .btn{width:100%;justify-content:center}
   .cta.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:30px 0 0;flex-wrap:nowrap}
   .cta.row3 .btn{justify-content:center;padding:22px 6px;font-size:20px;font-weight:800;white-space:nowrap;letter-spacing:-.03em;border-radius:13px}
@@ -454,6 +461,53 @@
   .dock-row .st{font-size:11.5px;font-size:11.5px;padding:4px 10px;border-radius:999px;border:1px solid rgba(60,224,200,.3);color:var(--cyan);background:rgba(60,224,200,.08);white-space:nowrap}
   .dock-row.warn .st{border-color:rgba(255,180,84,.4);color:#ffb454;background:rgba(255,180,84,.08)}
 
+  /* ================= NOTICE BOARD (실제 공고) ================= */
+  .nb{margin-top:22px;border:1px solid rgba(60,224,200,.2);border-radius:16px;overflow:hidden;
+    background:linear-gradient(180deg,rgba(11,17,30,.95),rgba(6,9,16,.97));box-shadow:0 30px 90px rgba(0,0,0,.55)}
+  .nb-bar{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.07);
+    background:rgba(255,255,255,.025);flex-wrap:wrap}
+  .nb-bar .dots{display:flex;gap:6px;flex:0 0 auto}
+  .nb-bar .dots i{width:8px;height:8px;border-radius:50%;background:#2b3a52;display:block}
+  .nb-bar .dots i:first-child{background:rgba(255,120,120,.65)}
+  .nb-bar .dots i:nth-child(2){background:rgba(255,206,140,.65)}
+  .nb-bar .dots i:nth-child(3){background:rgba(60,224,200,.65)}
+  .nb-bar .ttl{font-size:11.5px;color:#9fb0c9;letter-spacing:.02em;flex:1 1 220px;min-width:0}
+  .nb-bar .stamp{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.08em;color:#7ff0dc;
+    border:1px solid rgba(60,224,200,.3);background:rgba(60,224,200,.07);padding:4px 9px;border-radius:999px;white-space:nowrap}
+  .nb-row{display:grid;grid-template-columns:58px 1fr 112px 98px;gap:14px;align-items:center;
+    padding:15px 18px;border-top:1px solid rgba(255,255,255,.055);text-decoration:none;color:inherit;
+    transition:background .18s ease}
+  .nb-row:first-child{border-top:0}
+  .nb-row:hover{background:rgba(60,224,200,.055)}
+  .nb-row .dday{font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;letter-spacing:.06em;
+    color:#7ff0dc;border:1px solid rgba(60,224,200,.32);background:rgba(60,224,200,.08);
+    border-radius:8px;padding:5px 0;text-align:center}
+  .nb-row.hot .dday{color:#ffb454;border-color:rgba(255,180,84,.42);background:rgba(255,180,84,.1)}
+  .nb-row.over{opacity:.42}
+  .nb-row.over .dday{color:#8a94a8;border-color:rgba(150,160,180,.28);background:rgba(150,160,180,.07)}
+  .nb-row .tt{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .nb-row .nm{color:#dde5f2;font-size:14.5px;font-weight:600;letter-spacing:-.01em;line-height:1.45}
+  .nb-row .mt{font-size:11.5px;color:#8794ab;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+  .nb-row .mt em{font-style:normal;color:#7ff0dc;opacity:.9}
+  .nb-row .amt{font-size:12.5px;color:#c8d2e4;text-align:right;white-space:nowrap}
+  .nb-row .due{font-size:11px;color:#9fb0c9;text-align:right;white-space:nowrap}
+  .nb-empty{padding:26px 18px;font-size:13px;color:#8794ab;text-align:center}
+  .nb-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+    padding:12px 18px;border-top:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.02);
+    font-size:11.5px;color:#8794ab}
+  .nb-foot a{color:#7ff0dc;text-decoration:none;font-weight:600}
+  .nb-foot a:hover{text-decoration:underline}
+  .nb-foot .src{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.03em;color:#6f7c93}
+  @media (max-width:700px){
+    .nb-row{grid-template-columns:52px 1fr;gap:8px 12px;padding:14px 14px}
+    .nb-row .amt,.nb-row .due{grid-column:2;text-align:left}
+    .nb-row .amt{font-size:12px}
+    .nb-row .due{font-size:11px;color:#8794ab}
+    .nb-row .nm{font-size:14px}
+    .nb-bar{padding:11px 14px}
+    .nb-foot{padding:11px 14px}
+  }
+
   /* ================= OPERATOR (실무자) ================= */
   .who{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;margin-top:44px;align-items:stretch}
   .who-card{position:relative;border:1px solid rgba(150,190,255,.16);border-radius:20px;padding:30px 28px 28px;
@@ -628,7 +682,7 @@
       </a>
       <div class="brand-side">
         <span class="live"><i></i>입찰 대행 접수 중</span>
-        <span>건설 · 폐기물 · 입찰</span>
+        <a class="side-link" href="waste.html">폐기물 입찰 →</a>
       </div>
     </div>
   </div>
@@ -652,6 +706,7 @@
       <a class="btn solid" href="#contact">상담 신청</a>
       <a class="btn line" href="#how">진행 방식 보기</a>
     </div>
+    <a class="hero-link" href="waste.html">폐기물 입찰 전용 페이지 — 6분류·필요 허가·열린 공고 →</a>
   </div>
 
 </header>
@@ -675,24 +730,33 @@
         <span class="term-live"><i></i>LIVE</span>
       </div>
       <div class="term-body mono">
-        <p><span class="dim">$</span> scan --today --field "건설폐기물"</p>
-        <p><span class="ok">✓</span> 신규 용역 공고 128건 확인</p>
-        <p><span class="dim">$</span> filter --license waste --region all</p>
-        <p><span class="ok">✓</span> 응찰 가능 9건 <span class="dim">(마감 임박 2건)</span></p>
-        <p><span class="dim">$</span> dock --list <span class="dim">(대기 중인 공고)</span></p>
-        <p><span class="ok">✓</span> 3건 도킹 완료 · 서류 작성 대기</p>
+        <p><span class="dim">$</span> scan --region 전북 --field "폐기물,건설폐기물"</p>
+        <p><span class="ok">✓</span> 마감 전 전북 용역 공고 <b data-live="scan-total">319</b>건 확인 <span class="dim">(확인 시점 <span data-live="stamp">–</span>)</span></p>
+        <p><span class="dim">$</span> filter --field waste --region jeonbuk</p>
+        <p><span class="ok">✓</span> 폐기물·건설폐기물 <b data-live="waste-count">–</b>건 추림</p>
+        <p><span class="dim">$</span> dock --list <span class="dim">(마감 전)</span></p>
+        <p><span class="ok">✓</span> 지금 열린 공고 <b data-live="open-count">–</b>건 표시</p>
         <p><span class="dim">$</span> ready<span class="caret"></span></p>
       </div>
       <div class="term-hud">
-        <span>Link <b>Stable</b></span><span>Scan <b>06:00</b></span>
-        <span>Queue <b>3</b></span><span>Status <b>Nominal</b></span>
+        <span>Link <b>Stable</b></span><span>Scan <b data-live="stamp">–</b></span>
+        <span>Queue <b data-live="open-count">–</b></span><span>Status <b>Nominal</b></span>
       </div>
     </div>
 
-    <div class="dock">
-      <div class="dock-row"><span class="code">D-01</span><span class="nm">군산시 건설폐기물 처리 용역</span><span class="st">서류 작성</span></div>
-      <div class="dock-row"><span class="code">D-02</span><span class="nm">전북개발공사 해체공사 감리 용역</span><span class="st">자격 검토</span></div>
-      <div class="dock-row warn"><span class="code">D-03</span><span class="nm">익산시 불법투기 수거 용역</span><span class="st">마감 임박</span></div>
+    <div class="nb" id="notice-board">
+      <div class="nb-bar">
+        <span class="dots"><i></i><i></i><i></i></span>
+        <span class="ttl">지금 열려 있는 공고 — 전북 · 폐기물·건설폐기물</span>
+        <span class="stamp">확인 <span data-live="stamp">–</span></span>
+      </div>
+      <div class="nb-rows" id="nb-rows">
+        <div class="nb-empty">공고 목록을 불러오는 중입니다…</div>
+      </div>
+      <div class="nb-foot">
+        <a href="waste.html">폐기물 입찰 전용 페이지에서 전체 공고 보기 →</a>
+        <span class="src">출처 나라장터 공개 공고 · 공고문에서 자격·마감 재확인</span>
+      </div>
     </div>
   </div>
 </section>
@@ -700,10 +764,10 @@
 <div class="strip">
   <div class="in mono">
     <span class="st"><i class="led"></i><b>터미널 가동 중</b></span>
-    <span>공고 스캔 <b>매일 06:00</b></span>
-    <span>응찰 가능 <b>9건</b></span>
-    <span>오늘 마감 <b>2건</b></span>
-    <span>평균 응답 <b>3분</b></span>
+    <span>공고 확인 <b data-live="stamp">–</b></span>
+    <span>열린 공고 <b data-live="open-count">–</b>건</span>
+    <span>가장 급한 마감 <b data-live="next-dday">–</b></span>
+    <span>폐기물·건설폐기물 <b data-live="waste-count">–</b>건</span>
   </div>
 </div>
 
@@ -791,10 +855,10 @@
     <h2>남들이 보는 공고가 아니라<br>우리가 이길 수 있는 공고</h2>
     <p>조건을 걸어두면, 화면은 늘 우리 편에 맞춰져 있습니다.</p>
     <div class="band-hud mono">
-      <div class="hud"><b>Dock</b><span>9 공고</span></div>
-      <div class="hud"><b>License</b><span>OK</span></div>
-      <div class="hud"><b>Deadline</b><span>D-2</span></div>
-      <div class="hud"><b>Status</b><span>READY</span></div>
+      <div class="hud"><b>Open</b><span><span data-live="open-count">–</span> 공고</span></div>
+      <div class="hud"><b>Field</b><span>폐기물</span></div>
+      <div class="hud"><b>Next</b><span data-live="next-dday">–</span></div>
+      <div class="hud"><b>Status</b><span>LIVE</span></div>
     </div>
   </div>
 </div>
@@ -1123,6 +1187,83 @@
   window.addEventListener('scroll', function(){ if(!raf) raf = requestAnimationFrame(upd); }, {passive:true});
   window.addEventListener('resize', upd);
   upd();
+})();
+</script>
+
+<script>
+(function(){
+  var board = document.getElementById('nb-rows');
+  if(!board) return;
+  var KST = 9*3600*1000;
+  function parts(ms){ var t = new Date(ms + KST); return {y:t.getUTCFullYear(),m:t.getUTCMonth()+1,d:t.getUTCDate(),h:t.getUTCHours(),mi:t.getUTCMinutes()}; }
+  function dayDiff(a,b){ return Math.round((Date.UTC(b.y,b.m-1,b.d) - Date.UTC(a.y,a.m-1,a.d))/86400000); }
+  function p2(n){ return n<10 ? '0'+n : ''+n; }
+  function comma(n){ return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function money(n){
+    if(!n) return '–';
+    if(n >= 100000000) return parseFloat((n/100000000).toFixed(n>=1000000000?1:2)) + '억';
+    if(n >= 10000000) return comma(Math.round(n/10000)) + '만';
+    return comma(n) + '원';
+  }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function setLive(key, val){
+    var els = document.querySelectorAll('[data-live="'+key+'"]');
+    for(var i=0;i<els.length;i++) els[i].textContent = val;
+  }
+  function fail(msg){
+    board.innerHTML = '<div class="nb-empty">' + esc(msg) + '</div>';
+  }
+
+  fetch('assets/notices.json', {cache:'no-cache'}).then(function(r){
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return r.json();
+  }).then(function(data){
+    var meta = data.meta || {};
+    var items = data.hero || [];
+    var now = parts(Date.now());
+    var stamp = meta.collected_at ? (function(){
+      var t = parts(new Date(meta.collected_at).getTime());
+      return p2(t.m)+'.'+p2(t.d)+' '+p2(t.h)+':'+p2(t.mi);
+    })() : '–';
+
+    setLive('stamp', stamp);
+    if(meta.scan_total) setLive('scan-total', meta.scan_total);
+    setLive('waste-count', (data.waste_open||[]).length || '–');
+
+    var open = 0, next = null, frag = document.createDocumentFragment();
+    items.forEach(function(it){
+      var ms = new Date(it.deadline).getTime();
+      var dl = parts(ms);
+      var over = ms < Date.now();
+      var diff = dayDiff(now, dl);
+      if(!over){
+        open++;
+        if(next === null || diff < next) next = diff;
+      }
+      var a = document.createElement('a');
+      a.className = 'nb-row' + (over ? ' over' : '') + (!over && diff <= 1 ? ' hot' : '');
+      a.href = it.url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      var dd = over ? '마감' : (diff > 0 ? 'D-'+diff : 'D-DAY');
+      var tags = (it.tags || []).join(' · ');
+      var region = it.region ? ' · 지역 ' + esc(it.region) : '';
+      a.innerHTML =
+        '<span class="dday">' + esc(dd) + '</span>' +
+        '<span class="tt"><span class="nm">' + esc(it.title) + '</span>' +
+          '<span class="mt">' + esc(it.org) + (tags ? ' <em>' + esc(tags) + '</em>' : '') + ' · ' + esc(it.point) + region + '</span></span>' +
+        '<span class="amt">' + esc(money(it.price)) + '</span>' +
+        '<span class="due">' + p2(dl.m) + '.' + p2(dl.d) + ' ' + p2(dl.h) + ':' + p2(dl.mi) + ' 마감</span>';
+      frag.appendChild(a);
+    });
+
+    board.innerHTML = '';
+    if(items.length){ board.appendChild(frag); } else { fail('확인된 공고가 없습니다.'); }
+    setLive('open-count', open);
+    setLive('next-dday', next === null ? '마감' : (next === 0 ? 'D-DAY' : 'D-'+next));
+  }).catch(function(){
+    fail('공고 목록을 불러오지 못했습니다. 새로고침해 주세요.');
+  });
 })();
 </script>
 
