@@ -352,7 +352,7 @@
     .log{padding:2px 14px 12px}
     .log li{flex-direction:column;gap:9px;padding:18px 0}
     .log .t{flex:none;padding-top:0;font-size:11px}
-    .log .t b{display:inline;margin-left:8px}
+    .log .t b{display:inline;margin:0 8px 0 0}
     .log h3{font-size:16px}
     .log p{font-size:14px}
     .log-end{padding-left:0;font-size:11px}
@@ -614,6 +614,7 @@
   .veil-go{display:inline-block;padding:11px 20px;border-radius:999px;text-decoration:none;font-size:13px;font-weight:700;
     color:#04060c;background:linear-gradient(96deg,#7ff0dc,#69a8ff);letter-spacing:-.01em}
 
+  #how, #sim, #faq{scroll-margin-top:120px}
   /* ================= SCROLL GAUGE ================= */
   .gauge{position:fixed;top:0;left:0;right:0;height:2px;z-index:70;pointer-events:none;background:rgba(255,255,255,.05)}
   .gauge i{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:0 50%;
@@ -623,6 +624,10 @@
     font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.12em;color:#7ff0dc;
     background:rgba(4,8,16,.72);border:1px solid rgba(60,224,200,.28);border-radius:999px;padding:3px 9px}
   .gauge-tag.on{opacity:1}
+  @media (max-width:560px) and (prefers-reduced-motion:no-preference){
+    .scanline, .twinkle i, h1 .grad, .pulse{animation:none !important}
+    .scanline{opacity:0}
+  }
   @media (max-width:560px){ .gauge-tag{bottom:12px;right:10px;font-size:9px} }
 </style>
 </head>
