@@ -536,6 +536,59 @@
     section{padding:72px 0}
     .band{padding:92px 0}
   }
+
+  /* ================= INTERACTIVE: 투찰가 시뮬레이터 ================= */
+  .sim{margin-top:40px;border:1px solid rgba(96,190,255,.2);border-radius:18px;overflow:hidden;
+    background:linear-gradient(180deg,rgba(9,15,28,.94),rgba(5,8,16,.97));
+    box-shadow:0 34px 90px -50px rgba(169,139,255,.42)}
+  .sim-head{display:flex;align-items:center;gap:10px;padding:13px 18px;border-bottom:1px solid rgba(96,190,255,.14);
+    background:rgba(255,255,255,.03);flex-wrap:wrap}
+  .sim-head .dots{display:flex;gap:6px;flex:0 0 auto}
+  .sim-head .dots i{width:8px;height:8px;border-radius:50%;background:#2b3a52;display:block}
+  .sim-head .dots i:first-child{background:rgba(255,120,120,.65)}
+  .sim-head .dots i:nth-child(2){background:rgba(255,206,140,.65)}
+  .sim-head .dots i:nth-child(3){background:rgba(60,224,200,.65)}
+  #sim .lead2{color:#a9b2c6;margin-top:16px;font-size:15.5px;max-width:52ch}
+  .sim-head .ttl{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#8ea3c0;letter-spacing:.03em}
+  .sim-head .clock{margin-left:auto;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7ff0dc;letter-spacing:.06em;white-space:nowrap}
+  .sim-head .clock b{color:#5f7490;font-weight:500;margin-right:7px;letter-spacing:.1em}
+  .sim-body{padding:26px 22px 22px;display:grid;grid-template-columns:1fr 1fr;gap:26px}
+  .sim-field label{display:block;font-size:11px;color:#8ea3c0;letter-spacing:.1em;font-family:ui-monospace,Menlo,monospace;margin-bottom:9px}
+  .sim-field input[type=text]{width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(150,190,255,.22);
+    border-radius:10px;padding:13px 14px;color:#eaf3ff;font-size:17px;font-weight:700;font-family:ui-monospace,Menlo,monospace;
+    letter-spacing:.01em;outline:none;transition:border-color .2s ease,background .2s ease}
+  .sim-field input[type=text]:focus{border-color:rgba(60,224,200,.6);background:rgba(60,224,200,.06)}
+  .sim-field .unit{float:right;color:#5f7490;font-size:12px;font-weight:500;margin-top:4px}
+  .sim-rate{margin-top:20px}
+  .sim-rate .val{font-family:ui-monospace,Menlo,monospace;font-size:15px;color:#c9b8ff;font-weight:700}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:99px;margin-top:14px;
+    background:linear-gradient(90deg,rgba(60,224,200,.7),rgba(169,139,255,.7));outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;
+    background:#eaf3ff;border:2px solid #3ce0c8;box-shadow:0 0 12px rgba(60,224,200,.7);cursor:pointer}
+  input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#eaf3ff;border:2px solid #3ce0c8;cursor:pointer}
+  .sim-out{display:flex;flex-direction:column;justify-content:center;gap:16px}
+  .sim-line{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;
+    padding-bottom:13px;border-bottom:1px dashed rgba(150,190,255,.16)}
+  .sim-line:last-child{border-bottom:0;padding-bottom:0}
+  .sim-line .k{font-size:12px;color:#8ea3c0;letter-spacing:.02em}
+  .sim-line .v{font-family:ui-monospace,Menlo,monospace;font-size:19px;font-weight:700;color:#7ff0dc;white-space:nowrap}
+  .sim-line.safe .v{color:#c9b8ff}
+  .sim-line .v small{font-size:11.5px;color:#5f7490;font-weight:500;margin-left:5px}
+  .sim-bar-wrap{padding:0 22px 8px}
+  .sim-bar{position:relative;height:10px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+  .sim-bar .zone{position:absolute;top:0;bottom:0;border-radius:99px;
+    background:linear-gradient(90deg,rgba(60,224,200,.85),rgba(169,139,255,.85));transition:left .18s ease,width .18s ease}
+  .sim-bar .lowmark{position:absolute;top:-3px;bottom:-3px;width:2px;background:#ffb454;opacity:.9}
+  .sim-legend{display:flex;justify-content:space-between;margin-top:9px;font-family:ui-monospace,Menlo,monospace;
+    font-size:10px;color:#5f7490;letter-spacing:.04em}
+  .sim-note{padding:16px 22px 22px;font-size:12px;color:#6f7d95;line-height:1.7}
+  @media (max-width:640px){
+    .sim-body{grid-template-columns:1fr;gap:22px;padding:22px 16px 18px}
+    .sim-bar-wrap{padding:0 16px 6px}
+    .sim-note{padding:14px 16px 18px;font-size:11.5px}
+    .sim-line .v{font-size:17px}
+    .sim-head .clock{font-size:10px}
+  }
 </style>
 </head>
 <body>
@@ -818,6 +871,44 @@
 </section>
 
 
+
+<section id="sim">
+  <div class="wrap">
+    <div class="eyebrow">Simulator</div>
+    <h2 class="sec">투찰가, 얼마가 안전할까</h2>
+    <p class="lead2">예정가격과 낙찰하한율만 넣으면 들어갈 수 있는 구간을 바로 계산합니다.</p>
+    <div class="sim">
+      <div class="sim-head">
+        <span class="dots"><i></i><i></i><i></i></span>
+        <span class="ttl">투찰가 계산기</span>
+        <span class="clock"><b>KST</b><span id="sim-clock">--:--:--</span></span>
+      </div>
+      <div class="sim-body">
+        <div>
+          <div class="sim-field">
+            <label>예정가격 <span class="unit">원</span></label>
+            <input id="sim-price" type="text" inputmode="numeric" value="320,000,000" aria-label="예정가격">
+          </div>
+          <div class="sim-field sim-rate">
+            <label>낙찰하한율 <span class="val" id="sim-rate-val">87.745%</span></label>
+            <input id="sim-rate" type="range" min="80" max="95" step="0.001" value="87.745" aria-label="낙찰하한율">
+          </div>
+        </div>
+        <div class="sim-out">
+          <div class="sim-line"><span class="k">하한가</span><span class="v" id="sim-low">-</span></div>
+          <div class="sim-line safe"><span class="k">권장 투찰 구간</span><span class="v" id="sim-zone">-</span></div>
+          <div class="sim-line"><span class="k">예정가격 대비</span><span class="v" id="sim-gap">-</span></div>
+        </div>
+      </div>
+      <div class="sim-bar-wrap">
+        <div class="sim-bar"><div class="zone" id="sim-band"></div><div class="lowmark" id="sim-mark"></div></div>
+        <div class="sim-legend"><span>80%</span><span>90%</span><span>100% 예정가격</span></div>
+      </div>
+      <div class="sim-note">실제 낙찰가는 사정률과 경쟁사 투찰가에 따라 달라집니다. 이 계산은 판단의 출발점으로만 쓰고, 투찰 전 저희가 해당 공고의 투찰가 분포를 함께 올립니다.</div>
+    </div>
+  </div>
+</section>
+
 <section id="faq">
   <div class="wrap">
     <div class="eyebrow">FAQ</div>
@@ -883,6 +974,70 @@
   </div>
 </footer>
 
+
+
+<script>
+(function(){
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* 1) 관제 로그 순차 표시 */
+  var log = document.querySelector('.log');
+  if(log && !reduce && 'IntersectionObserver' in window){
+    var items = [].slice.call(log.querySelectorAll('li'));
+    items.forEach(function(li){ li.style.opacity='0'; li.style.transform='translateY(10px)'; li.style.transition='opacity .45s ease,transform .45s ease'; });
+    var reveal = function(){ items.forEach(function(li,i){ setTimeout(function(){ li.style.opacity='1'; li.style.transform='none'; }, i*150); }); };
+    var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ reveal(); io.disconnect(); } }); },{threshold:.15});
+    io.observe(log);
+    setTimeout(reveal, 4000);
+  }
+
+  /* 2) KST 관제 시계 */
+  var clk = document.getElementById('sim-clock');
+  function pad(n){ return n<10 ? '0'+n : ''+n; }
+  function tick(){
+    var d = new Date();
+    var kst = new Date(d.getTime() + (d.getTimezoneOffset()*60000) + 9*3600000);
+    if(clk) clk.textContent = pad(kst.getHours())+':'+pad(kst.getMinutes())+':'+pad(kst.getSeconds());
+  }
+  tick(); setInterval(tick, 1000);
+
+  /* 3) 투찰가 계산 */
+  var priceEl=document.getElementById('sim-price'), rateEl=document.getElementById('sim-rate');
+  var rateVal=document.getElementById('sim-rate-val'), lowEl=document.getElementById('sim-low'),
+      zoneEl=document.getElementById('sim-zone'), gapEl=document.getElementById('sim-gap'),
+      band=document.getElementById('sim-band'), mark=document.getElementById('sim-mark');
+  function comma(n){ return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function eok(n){
+    if(n >= 100000000){ var eo = Math.floor(n/100000000), man = Math.round((n%100000000)/10000);
+      return eo+'억'+(man? ' '+(man>=10000? comma(man) : man)+'만':'')+'원'; }
+    if(n >= 10000) return (Math.round(n/10000)+'만원');
+    return comma(n)+'원';
+  }
+  function calc(){
+    var p = parseFloat((priceEl.value||'').replace(/[^0-9.]/g,'')) || 0;
+    var r = parseFloat(rateEl.value) || 0;
+    rateVal.textContent = r.toFixed(3)+'%';
+    var low = p * r / 100;
+    var high = low + p * 0.015;
+    lowEl.innerHTML = comma(low)+' <small>원</small>';
+    zoneEl.innerHTML = eok(low)+' ~ '+eok(high);
+    gapEl.innerHTML = '<small style="margin:0 4px 0 0">예정가 대비</small>'+r.toFixed(3)+'% ~ '+(r+1.5).toFixed(3)+'%';
+    var left = (r-80)/20*100, w = Math.max(1.2, 1.5/20*100);
+    if(left<0) left=0; if(left+w>100) w=100-left;
+    band.style.left = left+'%'; band.style.width = w+'%';
+    mark.style.left = left+'%';
+  }
+  if(priceEl && rateEl){
+    priceEl.addEventListener('input', function(){
+      var raw = this.value.replace(/[^0-9]/g,'');
+      this.value = raw ? comma(raw) : '';
+      calc();
+    });
+    rateEl.addEventListener('input', calc);
+    calc();
+  }
+})();
+</script>
 
 </body>
 </html>
