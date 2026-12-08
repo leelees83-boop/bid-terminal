@@ -44,13 +44,15 @@
   .brand-text{display:flex;flex-direction:column;line-height:1}
   .brand-ko{
     font-family:"Gasoek One","Pretendard Variable",sans-serif;
-    font-size:clamp(30px,5.6vw,52px);letter-spacing:.16em;word-spacing:.2em;line-height:1.1;
+    font-size:clamp(30px,5.6vw,52px);letter-spacing:0;line-height:1.1;display:inline-flex;align-items:baseline;
     background:linear-gradient(96deg,#ffffff 6%,#c9e6ff 34%,#a98bff 66%,#7ff0dc 96%);
     -webkit-background-clip:text;background-clip:text;
     -webkit-text-fill-color:transparent;color:#eaf3ff;
     filter:drop-shadow(0 0 16px rgba(120,175,255,.42)) drop-shadow(0 2px 0 rgba(0,0,0,.45));
     margin-bottom:7px;
   }
+  .brand-ko .ch{margin-right:.17em}
+  .brand-ko .ch:last-child{margin-right:0}
   .brand-en{
     font-family:"Orbitron",ui-monospace,Menlo,monospace;font-weight:700;
     font-size:clamp(11px,1.5vw,13px);letter-spacing:.52em;color:#9dc0e6;text-transform:uppercase;
@@ -517,7 +519,7 @@
           </radialGradient></defs>
         </svg>
         <span class="brand-text">
-          <span class="brand-ko">입찰 터미널</span>
+          <span class="brand-ko" aria-label="입찰 터미널"><span class="ch">입</span><span class="ch">찰</span><span class="ch">터</span><span class="ch">미</span><span class="ch">널</span></span>
           <span class="brand-en">Bid Terminal</span>
         </span>
       </a>
