@@ -589,6 +589,30 @@
     .sim-line .v{font-size:17px}
     .sim-head .clock{font-size:10px}
   }
+
+  /* ================= CONNECT OVERLAY ================= */
+  .veil{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:24px;
+    background:rgba(2,4,9,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  .veil.on{display:flex}
+  .veil-card{width:min(430px,100%);border:1px solid rgba(96,190,255,.28);border-radius:16px;overflow:hidden;
+    background:linear-gradient(180deg,rgba(10,16,30,.98),rgba(4,7,14,.99));
+    box-shadow:0 40px 120px -40px rgba(60,224,200,.5)}
+  .veil-bar{display:flex;align-items:center;gap:9px;padding:12px 16px;border-bottom:1px solid rgba(96,190,255,.16);
+    background:rgba(255,255,255,.03)}
+  .veil-bar .dots{display:flex;gap:6px}
+  .veil-bar .dots i{width:8px;height:8px;border-radius:50%;background:#2b3a52;display:block}
+  .veil-bar .dots i:first-child{background:rgba(255,120,120,.65)}
+  .veil-bar .dots i:nth-child(2){background:rgba(255,206,140,.65)}
+  .veil-bar .dots i:nth-child(3){background:rgba(60,224,200,.65)}
+  .veil-bar .ttl{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#8ea3c0;letter-spacing:.03em}
+  .veil-body{padding:18px 18px 6px;min-height:132px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;line-height:2}
+  .veil-body p{color:#7ff0dc;opacity:0;transition:opacity .2s ease}
+  .veil-body p.on{opacity:1}
+  .veil-body p i{font-style:normal;color:#4b5a75;margin-right:7px}
+  .veil-body p span{color:#9dabc4;display:block;padding-left:16px}
+  .veil-foot{padding:10px 18px 18px;text-align:center}
+  .veil-go{display:inline-block;padding:11px 20px;border-radius:999px;text-decoration:none;font-size:13px;font-weight:700;
+    color:#04060c;background:linear-gradient(96deg,#7ff0dc,#69a8ff);letter-spacing:-.01em}
 </style>
 </head>
 <body>
@@ -953,6 +977,18 @@
 
 
 
+
+<div class="veil" id="veil" role="dialog" aria-modal="true" aria-label="문자 상담 연결">
+  <div class="veil-card">
+    <div class="veil-bar">
+      <span class="dots"><i></i><i></i><i></i></span>
+      <span class="ttl">입찰 터미널 — 상담 연결</span>
+    </div>
+    <div class="veil-body" id="veil-log"></div>
+    <div class="veil-foot"><a class="veil-go" id="veil-go" href="#">문자 앱 열기</a></div>
+  </div>
+</div>
+
 <footer>
   <div class="wrap">
     <div class="biz">
@@ -1036,6 +1072,49 @@
     rateEl.addEventListener('input', calc);
     calc();
   }
+})();
+</script>
+
+
+<script>
+(function(){
+  var veil = document.getElementById('veil'), logEl = document.getElementById('veil-log'), goEl = document.getElementById('veil-go');
+  if(!veil || !logEl || !goEl) return;
+  var lines = [
+    ['>', 'connect --consultant', '상담 창구를 엽니다'],
+    ['>', 'draft --sms', '회사명·면허·관심 공고 양식 준비 완료'],
+    ['>', 'open --messages', '문자 앱으로 넘깁니다']
+  ];
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function play(href){
+    logEl.innerHTML = '';
+    goEl.setAttribute('href', href);
+    veil.classList.add('on');
+    var made = lines.map(function(l){
+      var p = document.createElement('p');
+      p.innerHTML = '<i>'+l[0]+'</i>'+l[1]+'<span>'+l[2]+'</span>';
+      logEl.appendChild(p);
+      return p;
+    });
+    var wait = reduce ? 0 : 260;
+    made.forEach(function(p, i){
+      setTimeout(function(){ p.classList.add('on'); }, i*wait + (reduce?0:60));
+    });
+    setTimeout(function(){ try{ window.location.href = href; }catch(e){} }, made.length*wait + 420);
+  }
+
+  var smsLinks = document.querySelectorAll('a[href^="sms:"]');
+  [].forEach.call(smsLinks, function(a){
+    a.addEventListener('click', function(e){
+      if(!reduce){ e.preventDefault(); play(a.getAttribute('href')); }
+    });
+  });
+
+  veil.addEventListener('click', function(e){
+    if(e.target === veil) veil.classList.remove('on');
+  });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') veil.classList.remove('on'); });
 })();
 </script>
 
