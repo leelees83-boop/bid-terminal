@@ -145,7 +145,30 @@
   }
   @media (prefers-reduced-motion:reduce){.flight{animation:none;transform:translate3d(40vw,0,0)}}
   .moon.ice{--c1:rgba(150,200,255,.45);--c2:rgba(210,232,255,.95);--c3:rgba(60,96,160,.95);--s:min(4.4vw,24px)}
+  /* 궤도를 도는 위성 2기: 큰 것 앞, 작은 것 뒤 + 발광 */
+  .orbiters{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+  .orb{position:absolute;left:50%;top:47%;width:var(--s);height:var(--s);border-radius:50%;
+    animation:orbitPath var(--t) linear infinite;animation-delay:var(--d);will-change:transform}
+  .orb .core{position:absolute;inset:0;border-radius:50%;
+    background:radial-gradient(circle at 32% 28%,#fff 0%,rgba(255,255,255,.9) 16%,var(--c2) 48%,var(--c3) 100%);
+    animation:orbGlow 5s ease-in-out infinite}
+  .orb .core::before{content:"";position:absolute;inset:-160%;border-radius:50%;
+    background:radial-gradient(circle,var(--c1) 0%,transparent 62%);filter:blur(14px)}
+  .orb.front{--s:min(12vw,74px);--c1:rgba(96,214,255,.42);--c2:rgba(196,242,255,.96);--c3:rgba(34,92,164,.96);z-index:6}
+  .orb.back{--s:min(6.4vw,38px);--c1:rgba(178,148,255,.30);--c2:rgba(206,188,255,.92);--c3:rgba(66,42,128,.95);z-index:1;opacity:.6;filter:blur(.7px)}
+  @keyframes orbitPath{
+    0%  {transform:translate(calc(-50% + var(--r)),-50%) scale(1)}
+    25% {transform:translate(-50%,calc(-50% + var(--r) * .38)) scale(.86)}
+    50% {transform:translate(calc(-50% - var(--r)),-50%) scale(.74)}
+    75% {transform:translate(-50%,calc(-50% - var(--r) * .38)) scale(.86)}
+    100%{transform:translate(calc(-50% + var(--r)),-50%) scale(1)}
+  }
+  @keyframes orbGlow{
+    0%,100%{box-shadow:0 0 30px 7px var(--c1),0 0 74px 20px var(--c1),inset -4px -4px 12px rgba(0,0,0,.34)}
+    50%    {box-shadow:0 0 54px 16px var(--c1),0 0 132px 46px var(--c1),inset -4px -4px 12px rgba(0,0,0,.34)}
+  }
   @media (prefers-reduced-motion:reduce){.orbit{animation:none}}
+  @media (prefers-reduced-motion:reduce){.orb{animation:none}.orb .core{animation:none}}
 
   /* ================= TRAFFIC ================= */
   .traffic{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
@@ -482,6 +505,10 @@
     <div class="flight" style="--x1:24vw;--y1:12vh;--x2:68vw;--y2:-4vh;--t:19s;--d:-7s"><div class="moon mint"></div></div>
     <div class="flight" style="--x1:17vw;--y1:0vh;--x2:62vw;--y2:16vh;--t:23s;--d:-13s"><div class="moon gold"></div></div>
     <div class="flight" style="--x1:26vw;--y1:-6vh;--x2:50vw;--y2:-12vh;--t:17s;--d:-4s"><div class="moon ice"></div></div>
+  </div>
+  <div class="orbiters">
+    <div class="orb back"  style="--r:26vw;--t:38s;--d:-22s"><i class="core"></i></div>
+    <div class="orb front" style="--r:32vw;--t:26s;--d:-5s"><i class="core"></i></div>
   </div>
   <div class="scanline"></div>
 
