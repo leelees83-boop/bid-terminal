@@ -25,9 +25,11 @@
   .mono{font-family:ui-monospace,SFMono-Regular,Menlo,"D2Coding",monospace}
 
   /* ================= TOP BRAND BAR ================= */
-  .topbar{position:absolute;top:0;left:0;right:0;z-index:6;padding:24px 0 20px;
-    border-bottom:1px solid rgba(150,190,255,.12);
-    background:linear-gradient(to bottom,rgba(4,6,12,.72),rgba(4,6,12,0))}
+  .topbar{position:fixed;top:0;left:0;right:0;z-index:60;padding:14px 0 12px;
+    border-bottom:1px solid rgba(150,190,255,.14);
+    background:linear-gradient(to bottom,rgba(4,6,12,.86),rgba(4,6,12,.62));
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    box-shadow:0 10px 40px rgba(0,0,0,.35)}
   .topbar-inner{max-width:1000px;margin:0 auto;padding:0 24px;
     display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
   .brand{display:flex;align-items:center;gap:13px;text-decoration:none;color:inherit}
