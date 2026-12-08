@@ -613,9 +613,24 @@
   .veil-foot{padding:10px 18px 18px;text-align:center}
   .veil-go{display:inline-block;padding:11px 20px;border-radius:999px;text-decoration:none;font-size:13px;font-weight:700;
     color:#04060c;background:linear-gradient(96deg,#7ff0dc,#69a8ff);letter-spacing:-.01em}
+
+  /* ================= SCROLL GAUGE ================= */
+  .gauge{position:fixed;top:0;left:0;right:0;height:2px;z-index:70;pointer-events:none;background:rgba(255,255,255,.05)}
+  .gauge i{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:0 50%;
+    background:linear-gradient(90deg,#3ce0c8,#69a8ff 55%,#a98bff);
+    box-shadow:0 0 12px rgba(60,224,200,.75)}
+  .gauge-tag{position:fixed;bottom:16px;right:14px;z-index:70;pointer-events:none;opacity:0;transition:opacity .3s ease;
+    font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.12em;color:#7ff0dc;
+    background:rgba(4,8,16,.72);border:1px solid rgba(60,224,200,.28);border-radius:999px;padding:3px 9px}
+  .gauge-tag.on{opacity:1}
+  @media (max-width:560px){ .gauge-tag{bottom:12px;right:10px;font-size:9px} }
 </style>
 </head>
 <body>
+
+<div class="gauge" aria-hidden="true"><i id="gauge-fill"></i></div>
+<div class="gauge-tag" id="gauge-tag">관제 0%</div>
+
 
 <header>
   <div class="topbar">
@@ -1115,6 +1130,28 @@
     if(e.target === veil) veil.classList.remove('on');
   });
   document.addEventListener('keydown', function(e){ if(e.key === 'Escape') veil.classList.remove('on'); });
+})();
+</script>
+
+
+<script>
+(function(){
+  var fill = document.getElementById('gauge-fill'), tag = document.getElementById('gauge-tag');
+  if(!fill) return;
+  var raf = 0;
+  function upd(){
+    raf = 0;
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    var p = h > 0 ? Math.min(1, Math.max(0, window.scrollY / h)) : 0;
+    fill.style.transform = 'scaleX('+p+')';
+    if(tag){
+      tag.textContent = '관제 '+Math.round(p*100)+'%';
+      tag.classList.toggle('on', window.scrollY > 320);
+    }
+  }
+  window.addEventListener('scroll', function(){ if(!raf) raf = requestAnimationFrame(upd); }, {passive:true});
+  window.addEventListener('resize', upd);
+  upd();
 })();
 </script>
 
