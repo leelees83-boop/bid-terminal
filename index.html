@@ -127,58 +127,6 @@
   @keyframes tw{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:1;transform:scale(1.3)}}
 
 
-  /* ================= MOONS (3D shuttle between Earth and terminal) ================= */
-  .space3d{position:absolute;inset:0;z-index:2;pointer-events:none;
-    perspective:1000px;perspective-origin:52% 46%;overflow:hidden}
-  .flight{
-    position:absolute;left:0;top:50%;
-    width:var(--s);height:var(--s);margin-left:calc(var(--s)/-2);margin-top:calc(var(--s)/-2);
-    border-radius:50%;transform-style:preserve-3d;
-    animation:travel var(--t) ease-in-out infinite;
-    animation-delay:var(--d);
-  }
-  .moon{position:absolute;inset:0;border-radius:50%}
-  .moon::before{content:"";position:absolute;inset:-150%;border-radius:50%;
-    background:radial-gradient(circle,var(--c1) 0%,transparent 62%);filter:blur(12px);opacity:.9}
-  .moon::after{content:"";position:absolute;inset:0;border-radius:50%;
-    background:radial-gradient(circle at 32% 28%,#fff 0%,rgba(255,255,255,.72) 20%,var(--c2) 54%,var(--c3) 100%);
-    box-shadow:0 0 34px 9px var(--c1),inset -5px -5px 14px rgba(0,0,0,.32)}
-  .moon.violet{--c1:rgba(169,139,255,.55);--c2:rgba(186,160,255,.95);--c3:rgba(84,54,160,.95);--s:min(10vw,62px)}
-  .moon.mint{--c1:rgba(60,224,200,.5);--c2:rgba(128,244,226,.95);--c3:rgba(22,118,113,.95);--s:min(8.4vw,50px)}
-  .moon.gold{--c1:rgba(255,206,140,.45);--c2:rgba(255,228,190,.95);--c3:rgba(160,110,40,.95);--s:min(7.2vw,42px)}
-  .moon.ice{--c1:rgba(150,200,255,.45);--c2:rgba(212,234,255,.95);--c3:rgba(60,96,160,.95);--s:min(6.2vw,36px)}
-  @keyframes travel{
-    0%{transform:translate3d(var(--x1),var(--y1),-820px) scale(.5);opacity:.22}
-    45%{transform:translate3d(var(--x2),var(--y2),180px) scale(1.12);opacity:1}
-    55%{transform:translate3d(var(--x2),var(--y2),180px) scale(1.12);opacity:1}
-    100%{transform:translate3d(var(--x1),var(--y1),-820px) scale(.5);opacity:.22}
-  }
-  @media (prefers-reduced-motion:reduce){.flight{animation:none;transform:translate3d(40vw,0,0)}}
-  .moon.ice{--c1:rgba(150,200,255,.45);--c2:rgba(210,232,255,.95);--c3:rgba(60,96,160,.95);--s:min(4.4vw,24px)}
-  /* 궤도를 도는 위성 2기: 큰 것 앞, 작은 것 뒤 + 발광 */
-  .orbiters{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
-  .orb{position:absolute;left:50%;top:47%;width:var(--s);height:var(--s);border-radius:50%;
-    animation:orbitPath var(--t) linear infinite;animation-delay:var(--d);will-change:transform}
-  .orb .core{position:absolute;inset:0;border-radius:50%;
-    background:radial-gradient(circle at 32% 28%,#fff 0%,rgba(255,255,255,.9) 16%,var(--c2) 48%,var(--c3) 100%);
-    animation:orbGlow 5s ease-in-out infinite}
-  .orb .core::before{content:"";position:absolute;inset:-160%;border-radius:50%;
-    background:radial-gradient(circle,var(--c1) 0%,transparent 62%);filter:blur(14px)}
-  .orb.front{--s:min(12vw,74px);--c1:rgba(96,214,255,.42);--c2:rgba(196,242,255,.96);--c3:rgba(34,92,164,.96);z-index:6}
-  .orb.back{--s:min(6.4vw,38px);--c1:rgba(178,148,255,.30);--c2:rgba(206,188,255,.92);--c3:rgba(66,42,128,.95);z-index:1;opacity:.6;filter:blur(.7px)}
-  @keyframes orbitPath{
-    0%  {transform:translate(calc(-50% + var(--r)),-50%) scale(1)}
-    25% {transform:translate(-50%,calc(-50% + var(--r) * .38)) scale(.86)}
-    50% {transform:translate(calc(-50% - var(--r)),-50%) scale(.74)}
-    75% {transform:translate(-50%,calc(-50% - var(--r) * .38)) scale(.86)}
-    100%{transform:translate(calc(-50% + var(--r)),-50%) scale(1)}
-  }
-  @keyframes orbGlow{
-    0%,100%{box-shadow:0 0 30px 7px var(--c1),0 0 74px 20px var(--c1),inset -4px -4px 12px rgba(0,0,0,.34)}
-    50%    {box-shadow:0 0 54px 16px var(--c1),0 0 132px 46px var(--c1),inset -4px -4px 12px rgba(0,0,0,.34)}
-  }
-  @media (prefers-reduced-motion:reduce){.orbit{animation:none}}
-  @media (prefers-reduced-motion:reduce){.orb{animation:none}.orb .core{animation:none}}
 
   /* ================= TRAFFIC ================= */
   .traffic{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
@@ -615,6 +563,19 @@
     color:#04060c;background:linear-gradient(96deg,#7ff0dc,#69a8ff);letter-spacing:-.01em}
 
   #how, #sim, #faq{scroll-margin-top:120px}
+
+  /* ================= SAMSUNG INTERNET: 뭉개짐(블러 합성) 회피 ================= */
+  html.sb *{backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
+  html.sb .topbar{background:rgba(4,6,12,.97)}
+  html.sb .tag{background:rgba(10,26,30,.92)}
+  html.sb .btn.line{background:rgba(255,255,255,.12)}
+  html.sb .ticker{background:rgba(8,12,20,.95)}
+  html.sb .svc{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02))}
+  html.sb .strip{background:rgba(6,10,20,.95)}
+  html.sb .hud{background:rgba(6,12,22,.95)}
+  html.sb .veil{background:rgba(2,4,9,.94)}
+  html.sb h1 .grad,html.sb .brand-ko{animation:none}
+  html.sb .brand-glyph,html.sb .brand-ko{filter:none}
   /* ================= SCROLL GAUGE ================= */
   .gauge{position:fixed;top:0;left:0;right:0;height:2px;z-index:70;pointer-events:none;background:rgba(255,255,255,.05)}
   .gauge i{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:0 50%;
@@ -630,6 +591,7 @@
   }
   @media (max-width:560px){ .gauge-tag{bottom:12px;right:10px;font-size:9px} }
 </style>
+<script>if(/SamsungBrowser/i.test(navigator.userAgent)){document.documentElement.className+=" sb";}</script>
 </head>
 <body>
 
@@ -671,12 +633,6 @@
     <i style="top:58%;left:12%;animation-delay:.4s"></i><i style="top:70%;left:48%;animation-delay:1.1s"></i>
     <i style="top:48%;left:74%;animation-delay:1.8s"></i><i style="top:82%;left:28%;animation-delay:2.5s"></i>
     <i style="top:64%;left:88%;animation-delay:.9s"></i><i style="top:30%;left:6%;animation-delay:1.6s"></i>
-  </div>
-  <div class="space3d">
-    <div class="flight" style="--x1:20vw;--y1:-14vh;--x2:56vw;--y2:6vh;--t:15s;--d:-1s"><div class="moon violet"></div></div>
-    <div class="flight" style="--x1:24vw;--y1:12vh;--x2:68vw;--y2:-4vh;--t:19s;--d:-7s"><div class="moon mint"></div></div>
-    <div class="flight" style="--x1:17vw;--y1:0vh;--x2:62vw;--y2:16vh;--t:23s;--d:-13s"><div class="moon gold"></div></div>
-    <div class="flight" style="--x1:26vw;--y1:-6vh;--x2:50vw;--y2:-12vh;--t:17s;--d:-4s"><div class="moon ice"></div></div>
   </div>
   <div class="scanline"></div>
 
