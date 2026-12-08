@@ -226,10 +226,39 @@
   h2.sec{font-size:clamp(27px,4.1vw,38px);letter-spacing:-.025em;font-weight:800;line-height:1.35}
   .sub{color:var(--muted);font-size:15.5px;margin-top:14px;max-width:52ch}
 
-  .term{border:1px solid var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden;
-    background:linear-gradient(180deg,rgba(12,18,32,.94),rgba(7,10,18,.96));
-    box-shadow:0 30px 90px rgba(0,0,0,.6);backdrop-filter:blur(10px)}
-  .term-bar{display:flex;align-items:center;gap:7px;padding:13px 16px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.03)}
+  .term{position:relative;border:1px solid rgba(60,224,200,.26);border-radius:14px;overflow:hidden;
+    background:
+      radial-gradient(140% 120% at 0% 0%,rgba(22,48,72,.95),rgba(6,10,18,.98) 62%),
+      linear-gradient(180deg,rgba(10,16,28,.96),rgba(5,8,14,.98));
+    box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 0 1px rgba(60,224,200,.08) inset,0 0 70px rgba(60,224,200,.07)}
+  .term::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+    background:repeating-linear-gradient(to bottom,rgba(130,220,255,.055) 0 1px,transparent 1px 3px);
+    opacity:.6;mix-blend-mode:screen}
+  .term::after{content:"";position:absolute;inset:9px;z-index:2;pointer-events:none;border-radius:8px;
+    background:
+      linear-gradient(var(--cyan),var(--cyan)) left top/14px 1px no-repeat,
+      linear-gradient(var(--cyan),var(--cyan)) left top/1px 14px no-repeat,
+      linear-gradient(var(--cyan),var(--cyan)) right top/14px 1px no-repeat,
+      linear-gradient(var(--cyan),var(--cyan)) right top/1px 14px no-repeat,
+      linear-gradient(var(--cyan),var(--cyan)) left bottom/14px 1px no-repeat,
+      linear-gradient(var(--cyan),var(--cyan)) left bottom/1px 14px no-repeat,
+      linear-gradient(var(--cyan),var(--cyan)) right bottom/14px 1px no-repeat,
+      linear-gradient(var(--cyan),var(--cyan)) right bottom/1px 14px no-repeat;
+    opacity:.5}
+  .term-bar{display:flex;align-items:center;gap:8px;padding:12px 16px;
+    border-bottom:1px solid rgba(60,224,200,.18);
+    background:linear-gradient(90deg,rgba(60,224,200,.12),rgba(79,124,255,.07) 55%,transparent)}
+  .term-mission{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.22em;color:#7ff3e2;
+    text-transform:uppercase;font-weight:700}
+  .term-live{margin-left:auto;display:inline-flex;align-items:center;gap:6px;
+    font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.18em;color:#8ef0d8;
+    border:1px solid rgba(60,224,200,.34);border-radius:999px;padding:3px 9px;background:rgba(60,224,200,.08)}
+  .term-live i{width:5px;height:5px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan);
+    animation:pulse 1.8s ease-in-out infinite}
+  .term-hud{display:flex;flex-wrap:wrap;gap:6px 22px;padding:11px 20px 14px;position:relative;z-index:3;
+    border-top:1px dashed rgba(60,224,200,.16);font-family:ui-monospace,Menlo,monospace;
+    font-size:10.5px;letter-spacing:.14em;color:#69788f;text-transform:uppercase}
+  .term-hud b{color:#8ef0d8;font-weight:700;letter-spacing:.08em}
   .dot{width:10px;height:10px;border-radius:50%;background:#2a3348}
   .dot.r{background:#ff5f57}.dot.y{background:#febc2e}.dot.g{background:#28c840}
   .term-title{margin-left:10px;font-size:12px;color:var(--muted);letter-spacing:.08em}
@@ -539,6 +568,8 @@
       <div class="term-bar">
         <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
         <span class="term-title mono">bid-terminal — session</span>
+        <span class="term-mission">Mission Control</span>
+        <span class="term-live"><i></i>LIVE</span>
       </div>
       <div class="term-body mono">
         <p><span class="dim">$</span> scan --today --field "건설폐기물"</p>
@@ -548,6 +579,10 @@
         <p><span class="dim">$</span> dock --list <span class="dim">(대기 중인 공고)</span></p>
         <p><span class="ok">✓</span> 3건 도킹 완료 · 서류 작성 대기</p>
         <p><span class="dim">$</span> ready<span class="caret"></span></p>
+      </div>
+      <div class="term-hud">
+        <span>Link <b>Stable</b></span><span>Scan <b>06:00</b></span>
+        <span>Queue <b>3</b></span><span>Status <b>Nominal</b></span>
       </div>
     </div>
 
