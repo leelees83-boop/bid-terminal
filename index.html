@@ -31,9 +31,8 @@
   /* ================= TOP BRAND BAR ================= */
   .topbar{position:fixed;top:0;left:0;right:0;z-index:60;padding:14px 0 12px;
     border-bottom:1px solid rgba(150,190,255,.14);
-    background:linear-gradient(to bottom,rgba(4,6,12,.86),rgba(4,6,12,.62));
-    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-    box-shadow:0 10px 40px rgba(0,0,0,.35)}
+    background:#080c16;
+    box-shadow:0 10px 34px rgba(0,0,0,.45)}
   .topbar-inner{max-width:1120px;margin:0 auto;padding:0 24px;
     display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
   .brand{display:flex;align-items:center;gap:clamp(12px,1.8vw,18px);text-decoration:none;color:inherit}
@@ -609,6 +608,8 @@
   .sim-note{padding:16px 22px 22px;font-size:12px;color:#929db2;line-height:1.7}
   @media (max-width:640px){
     .sim-body{grid-template-columns:1fr;gap:22px;padding:22px 16px 18px}
+    .lt .sim-line{flex-direction:column;align-items:flex-start;gap:3px}
+    .lt .sim-line .v{font-size:19px;white-space:normal}
     .sim-bar-wrap{padding:0 16px 6px}
     .sim-note{padding:14px 16px 18px;font-size:11.5px}
     .sim-line .v{font-size:17px}
@@ -686,7 +687,7 @@
 
   /* ================= HERO 2단: 오빗 레이더 + 라이브 카운터 ================= */
   .hero-inner{padding:138px 0 58px}
-  .hero2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,408px);gap:clamp(22px,4vw,52px);align-items:center}
+  .hero2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,384px);gap:clamp(22px,4vw,52px);align-items:center}
   .hero-copy{min-width:0}
   .hero2 h1{font-size:clamp(31px,4.6vw,58px);margin-top:22px;line-height:1.16}
   .hero2 .lead{font-size:16.5px;margin-top:18px;max-width:44ch;line-height:1.78}
@@ -802,7 +803,7 @@
   .rd-leg .i-off{background:#78849a}
   .rd-leg .sp{flex:1 1 auto}
 
-  .rd-detail{padding:11px 14px 12px;border-top:1px solid rgba(255,255,255,.08);
+  .rd-detail{padding:10px 13px 11px;border-top:1px solid rgba(255,255,255,.08);
     background:linear-gradient(180deg,rgba(12,22,36,.75),rgba(7,11,20,.9));min-height:150px}
   .rd-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:7px}
   .rd-dday{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;font-weight:700;letter-spacing:.06em;
@@ -812,7 +813,7 @@
   .rd-kind{font-size:10px;color:#9db0c8;border:1px solid rgba(255,255,255,.14);border-radius:6px;padding:3px 7px;white-space:nowrap}
   .rd-id{font-family:ui-monospace,Menlo,monospace;font-size:9.5px;color:#5f6f88;letter-spacing:.04em;margin-left:auto;white-space:nowrap}
   .rd-title{font-size:13.5px;font-weight:700;line-height:1.45;color:#f1f6ff;letter-spacing:-.01em;word-break:keep-all}
-  .rd-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;margin-top:9px}
+  .rd-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;margin-top:8px}
   .rd-meta div{font-size:10.5px;color:#93a3ba;line-height:1.4;min-width:0}
   .rd-meta b{display:block;font-size:8.5px;letter-spacing:.12em;color:#5f7089;font-family:ui-monospace,Menlo,monospace;margin-bottom:1px;font-weight:600}
   .rd-meta span{color:#d5e2f2;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
@@ -828,6 +829,8 @@
     padding:7px 11px;font-weight:700;font-size:11px;box-shadow:0 8px 22px -8px rgba(60,224,200,.7)}
   .rd-cardfoot{padding:8px 15px 10px;border-top:1px solid rgba(255,255,255,.06);font-size:9.5px;line-height:1.6;
     color:#6c7a91;font-family:ui-monospace,Menlo,monospace}
+  .radar-note{margin-top:10px;padding:0 4px;font-size:13px;line-height:1.65;color:#9aa8bd}
+  .radar-note b{color:#c3cddd;font-weight:600}
   .rd-cardfoot b{color:#8fa2bb;font-weight:600}
 
   /* ================= 터미널 명령 입력 ================= */
@@ -941,11 +944,264 @@
     .rd-leg{padding:8px 12px;gap:10px;font-size:9px}
     .rd-cardfoot{padding:7px 12px 9px;font-size:8.8px}
   }
+  /* ============================================================
+     2026-12-09 추가 — 50代 이상 가독성·명도 조정
+     · 상단 우주·관제 느김 줄임(움직임 정지, 별·링·빛 번짐 감소)
+     · 아래로 갈수록 밝아지고, 마지막 구간은 종이색 바탕에 검은 글자
+     · 본문 17px 이상 · 보조 14px 이상 · 줄간 1.7 · 버튼 48px 이상
+     ============================================================ */
+  body{font-size:17px;line-height:1.7;background:#05070e}
+
+  /* ---------- 1) 상단 우주 느김 줄이기 ---------- */
+  .starfield{opacity:.14}
+  .starfield span.b{display:none}
+  .twinkle{display:none}
+  .orbit-arc{display:none}
+  .scanline{display:none}
+  .hero-media img{animation:none;opacity:.5;filter:brightness(.82) saturate(.8)}
+  .hero-media::after{
+    background:
+      linear-gradient(100deg,rgba(5,7,14,.94) 0%,rgba(5,7,14,.86) 38%,rgba(5,7,14,.62) 68%,rgba(5,7,14,.9) 100%),
+      linear-gradient(to bottom,rgba(5,7,14,.55),rgba(5,7,14,.25) 30%,rgba(5,7,14,.95))}
+  .brand-glyph{animation:none;filter:none}
+  .brand-ko{filter:none;background:none;-webkit-text-fill-color:#f4f8ff;color:#f4f8ff}
+  h1 .grad{animation:none;background:none;-webkit-text-fill-color:#eef4ff;color:#eef4ff}
+  .sweep{display:none}
+  .core .halo{animation:none;opacity:.22}
+  .rdot .ping,.rdot.hot .ring{animation:none}
+  .rdot .ping{display:none}
+  .rdot.hot .ring{opacity:.55}
+  .rd-stage .grid{opacity:.12}
+  .ticker .track{animation:none;width:100%;justify-content:center;flex-wrap:wrap;gap:10px 26px;padding:14px 24px}
+  .ticker .track span:nth-child(n+7){display:none}
+  .radar{box-shadow:0 24px 60px -40px rgba(0,0,0,.8)}
+  .core .pt{box-shadow:0 0 10px rgba(127,240,220,.55)}
+  .term{box-shadow:0 24px 60px rgba(0,0,0,.5)}
+
+  /* ---------- 2) 명도 단계: 위는 어둡게, 아래로 갈수록 밝게 ---------- */
+  .ticker{background:#070b14}
+  .sec-live{background:#070b14}
+  .strip{background:#0a1220}
+  #operator{background:#0b1424}
+  #cases{background:#0e1729}
+  .svc-wrap{background:#111b2e}
+  .svc-bg{opacity:.1}
+  .svc-wrap::after{background:linear-gradient(180deg,rgba(17,27,46,.97),rgba(17,27,46,.9) 45%,rgba(17,27,46,.99))}
+  .band-mid{background:#141f34}
+  .band-mid .band-media{opacity:.2}
+  .band-mid::after{background:radial-gradient(85% 100% at 50% 50%,rgba(20,31,52,.5),rgba(20,31,52,.94))}
+  #how{background:#1a2740}
+
+  /* ---------- 3) 글자 크기·줄간 (본문 17px 이상) ---------- */
+  .lead{font-size:18px;line-height:1.75;color:#ccd6e4}
+  .hero2 .lead{font-size:18px;line-height:1.75}
+  .sub{font-size:17px;line-height:1.78;color:#bcc6d4}
+  .eyebrow{font-size:13px;letter-spacing:.17em;color:#9dabbd}
+  h2.sec{font-size:clamp(29px,4.2vw,40px)}
+  .band h2{font-size:clamp(29px,4.6vw,42px)}
+  .band p{font-size:17px;line-height:1.75}
+  .card h3,.svc h3,.planet .cap h3,.why-item h3{font-size:19px}
+  .card p,.svc p,.why-item p{font-size:16.5px;line-height:1.75}
+  .faq summary{font-size:18px;padding:24px 38px 24px 0}
+  .faq p{font-size:17px;line-height:1.8}
+  .who-line{font-size:16.5px;line-height:1.8}
+  .fact p{font-size:16px;line-height:1.75}
+  .who-tags span{font-size:14px;padding:8px 13px}
+  .fact-note{font-size:13px}
+  .why-item .no{font-size:13px}
+  .log .t{font-size:12.5px}
+  .log .cmd{font-size:13.5px}
+  .log h3{font-size:18px}
+  .log p{font-size:16.5px;line-height:1.8}
+  .log .st{font-size:11.5px;padding:4px 9px}
+  .console-bar .ttl{font-size:13px}
+  .term-body,.term-body p{font-size:16px;line-height:1.85}
+  .term-title{font-size:13.5px}
+  .term-mission{font-size:12px;letter-spacing:.16em}
+  .term-hud{font-size:13px;letter-spacing:.06em;color:#95a4ba}
+  .term-live{font-size:11.5px}
+  .cmd-log .echo,.cmd-log .res,.cmd-log .bad{font-size:16px}
+  .nb-bar .ttl{font-size:14.5px}
+  .nb-bar .stamp{font-size:12px;padding:5px 10px}
+  .nb-row .nm{font-size:17px;line-height:1.5}
+  .nb-row .mt{font-size:14px;line-height:1.55;color:#a5b1c4}
+  .nb-row .amt{font-size:15px}
+  .nb-row .due{font-size:14px;color:#a5b1c4}
+  .nb-row .dday{font-size:13px;padding:6px 0}
+  .nb-foot{font-size:14px}
+  .nb-foot .src{font-size:13px}
+  .nb-hint,.nb-bar .nb-hint{font-size:12px;padding:5px 10px}
+  .case h3{font-size:19px}
+  .case p{font-size:16.5px;line-height:1.78}
+  .case-src{font-size:13.5px;color:#9caabb}
+  .stat .n{font-size:34px}
+  .stat .t{font-size:15px;color:#b3bdcc}
+  .strip .in{font-size:14px;color:#a3b0c4}
+  .hudbar-inner{font-size:13.5px;letter-spacing:.03em;color:#aebbcd}
+  .hudbar b{font-size:12.5px}
+  .brand-side{font-size:13px}
+  .brand-en{font-size:12px}
+  .side-link{font-size:13px}
+  .hero-link{font-size:14px}
+  .gauge-tag{font-size:12px}
+  .cta.row3 .btn{font-size:23px;padding:24px 8px;min-height:72px}
+  .contact p{font-size:17px}
+  .footer,.copy{font-size:13.5px}
+  .biz{font-size:14px}
+  .copy{font-size:13px}
+
+  /* 발주처·레이더 상세 */
+  .rd-head{font-size:12px}
+  .rd-title{font-size:16.5px;line-height:1.5}
+  .rd-meta{grid-template-columns:1fr 1fr;gap:8px 12px}
+  .rd-meta div{font-size:14px}
+  .rd-meta b{font-size:12px;letter-spacing:.06em}
+  .rd-dday,.rd-kind{font-size:12.5px;padding:4px 8px}
+  .rd-id{font-size:11.5px}
+  .rd-leg{font-size:12.5px;gap:12px}
+  .rd-cardfoot{font-size:13px;line-height:1.7;color:#9aa8bd}
+  .rd-left{font-size:12.5px}
+  .rd-left b{font-size:16px}
+  .rd-act a{font-size:13.5px}
+  .rd-act a.pri{font-size:13.5px;padding:9px 13px;min-height:40px;display:inline-flex;align-items:center}
+
+  /* 카운터 숫자 키우기 */
+  .c-main .n{font-size:46px}
+  .c-main .l b{font-size:14.5px}
+  .c-main .l span{font-size:13px}
+  .c-cell .n{font-size:22px}
+  .c-cell .l{font-size:13px;line-height:1.5}
+  .c-cell .l span{font-size:12.5px}
+  .c-cell .l em{font-size:13.5px}
+  .counter-note{font-size:13.5px;color:#a3b1c4}
+  .counter-note .stamp{font-size:12.5px;color:#b6c2d2}
+
+  /* 버튼·입력: 손가락으로 누를 수 있는 크기 */
+  .btn{min-height:52px;padding:15px 26px;font-size:16.5px}
+  .cmd-row{gap:10px}
+  .cmd-in{font-size:17px;padding:14px 15px;min-height:52px}
+  .cmd-go{font-size:16px;padding:0 20px;min-height:52px}
+  .cmd-log{max-height:min(46vh,340px)}
+  .cmd-log p{font-size:16px;line-height:1.7;margin-bottom:9px}
+
+  /* ---------- 4) 밝은 구간(.lt): 종이색 바탕 + 검은 글자 ---------- */
+  .lt{position:relative;background:#f7f8f7;color:#131519}
+  .lt::before{content:"";display:block;height:120px;
+    background:linear-gradient(180deg,#1a2740,#41506b 38%,#c9d2cc 76%,#f7f8f7 100%)}
+  .lt h2,.lt h2.sec,.lt .band h2{color:#131519}
+  .lt .eyebrow{color:#4c5560}
+  .lt .sub,.lt .band p,.lt .lead2{color:#333b46}
+  .lt p{color:#2b333d}
+  .lt .band{background:transparent;text-align:center}
+  .lt .band .band-media,.lt .contact-band .band-media{display:none}
+  .lt .band::after{display:none}
+  .lt .band{padding:110px 0 40px}
+
+  /* 통계 */
+  .lt .stats{border-color:rgba(17,17,17,.14);background:rgba(17,17,17,.14)}
+  .lt .stat{background:#fff}
+  .lt .stat .n{color:#131519}
+  .lt .stat .n em{color:#0a7365}
+  .lt .stat .t{color:#404a56}
+
+  /* 투찰가 계산기 */
+  .lt .sim{background:#fff;border-color:rgba(17,17,17,.14);box-shadow:0 22px 60px -40px rgba(17,17,17,.35)}
+  .lt .sim-head{background:#f1f4f2;border-color:rgba(17,17,17,.1)}
+  .lt .sim-head .ttl,.lt .sim-head .clock{color:#3c4650}
+  .lt .sim-head .clock b{color:#5a6570}
+  .lt .sim-field label{font-size:14px;color:#3c4650;letter-spacing:.04em}
+  .lt .sim-field input[type=text]{background:#fff;border-color:#b9c4c0;color:#131519;font-size:20px}
+  .lt .sim-field input[type=text]:focus{border-color:#0a7365;background:#f4faf8}
+  .lt .sim-field .unit{color:#4c5560;font-size:14px}
+  .lt .sim-rate .val{color:#4b3fb0;font-size:17px}
+  .lt .sim-line{border-color:rgba(17,17,17,.14)}
+  .lt .sim-line .k{font-size:14px;color:#3c4650}
+  .lt .sim-line .v{font-size:22px;color:#0a7365}
+  .lt .sim-line.safe .v{color:#4b3fb0}
+  .lt .sim-line .v small{color:#4c5560;font-size:13px}
+  .lt .sim-bar{background:rgba(17,17,17,.1)}
+  .lt .sim-legend{font-size:12.5px;color:#4c5560}
+  .lt .sim-note{font-size:14px;color:#3c4650;line-height:1.75}
+
+  /* FAQ */
+  .lt .faq{border-color:rgba(17,17,17,.14)}
+  .lt .faq details{border-color:rgba(17,17,17,.14)}
+  .lt .faq summary{color:#131519}
+  .lt .faq summary::after{color:#0a7365}
+  .lt .faq p{color:#333b46}
+
+  /* 상담 */
+  .lt .contact-band{background:#eef3f0;padding:110px 0}
+  .lt .contact-band h2{color:#131519}
+  .lt .contact-band .lead2{color:#333b46}
+  .lt .access{background:#fff;border-color:#d5cfec}
+  .lt .access::before{background:radial-gradient(closest-side,rgba(120,96,220,.16),transparent 70%)}
+  .lt .access-k{color:#5b4bc4}
+  .lt .access-p{color:#2b333d}
+  .lt .access-code{background:#f2effc;border-color:#c9bfec;color:#3a2f8f}
+  .lt .access-btn{background:#5b4bc4;border-color:#5b4bc4;color:#fff;min-height:50px;font-size:15px;padding:0 18px}
+  .lt .access-btn:hover{background:#4a3cb0;border-color:#4a3cb0}
+  .lt .access-note{font-size:13.5px;color:#4c5560}
+  .lt .access-note b{color:#3a2f8f}
+
+  /* 푸터 */
+  .lt footer{background:#e9eeeb;color:#3c4650;border-color:rgba(17,17,17,.14)}
+  .lt .biz-row b{color:#131519}
+  .lt .biz-row a{color:#1b5b8a;border-color:rgba(27,91,138,.45)}
+  .lt .copy{color:#4c5560}
+
+  /* 밝은 구간에서 원래 규칙(id·클래스 우선순위)에 밀리지 않게 */
+  .lt #sim .lead2{color:#333b46;font-size:17px}
+  .lt #sim .sub{color:#333b46}
+  .hud b{font-size:12px}
+  .hud span{font-size:17px}
+  .lt .copy{font-size:14px}
+  .copy{font-size:14px}
+
+  /* 밝은 구간 버튼 대비 */
+  .lt .btn.line{background:#fff;border-color:rgba(17,17,17,.22);color:#131519}
+
+  @media (max-width:1080px){
+    .lt::before{height:90px}
+  }
+  @media (max-width:560px){
+    .hudbar-inner{flex-wrap:wrap;overflow:visible;white-space:normal;row-gap:3px;font-size:12.5px;letter-spacing:0}
+    .hudbar .hb-stamp{display:none}
+    .topbar{padding:12px 0 10px}
+    .lead,.hero2 .lead{font-size:16.5px}
+    .sub{font-size:16px}
+    .counter{grid-template-columns:1fr 1fr}
+    .counter .c-main{grid-column:1 / -1;border-left:0;border-bottom:1px solid rgba(255,255,255,.08)}
+    .c-main .n{font-size:38px}
+    .c-main .l b{font-size:14px}
+    .c-main .l span{font-size:12.5px}
+    .c-cell{padding:12px 12px}
+    .c-cell .n{font-size:20px}
+    .c-cell .l{font-size:12.5px}
+    .c-cell .l span{display:block;font-size:12px}
+    .c-cell .l em{font-size:13px}
+    .counter-note{font-size:12px}
+    .nb-row .nm{font-size:16px}
+    .nb-row .mt{font-size:13.5px}
+    .nb-row .amt,.nb-row .due{font-size:13.5px}
+    .cta.row3 .btn{font-size:20px;min-height:64px}
+    .btn{font-size:16px;min-height:52px}
+    .lt::before{height:70px}
+  }
+  @media (max-width:700px){
+    .nb-row{grid-template-columns:56px 1fr;gap:6px 12px;align-items:start}
+    .nb-row .dday{grid-column:1;grid-row:1 / span 2;align-self:center;margin-top:0}
+    .nb-row .tt{grid-column:2;grid-row:1}
+    .nb-row .amt{grid-column:2;grid-row:2;justify-self:start;text-align:left;padding-top:4px}
+    .nb-row .due{grid-column:2;grid-row:2;justify-self:end;text-align:right;padding-top:4px}
+    .nb-row .pt{display:none}
+  }
   @media (max-width:360px){
-    .hero-inner{padding:134px 13px 48px}
-    .c-main .n{font-size:24px}
-    .c-cell .n{font-size:14px}
-    .rd-head .ttl{font-size:9px}
+    .hero-inner{padding:132px 13px 44px}
+    .c-main .n{font-size:34px}
+    .c-cell .n{font-size:19px}
+    .btn{padding:14px 18px;font-size:15.5px}
+    .rd-head .ttl{font-size:11px}
   }
 </style>
 <script>if(/SamsungBrowser/i.test(navigator.userAgent)){document.documentElement.className+=" sb";}</script>
@@ -983,7 +1239,7 @@
     <div class="hudbar">
       <div class="hudbar-inner">
         <span class="hb-live"><i></i>터미널 가동 중</span>
-        <span>공고 확인 <b data-hud="stamp">–</b></span>
+        <span class="hb-stamp">공고 확인 <b data-hud="stamp">–</b></span>
         <span>열린 공고 <b data-hud="open">–</b>건</span>
         <span>가장 급한 마감 <b data-hud="next">–</b></span>
         <span class="hb-tail">감시 반경 <b>군산 90km</b> · 전북 폐기물·건설폐기물</span>
@@ -1046,44 +1302,28 @@
         <div class="rd-stage" id="rd-stage">
           <div class="grid"></div>
           <svg class="rings" viewBox="0 0 400 400" aria-hidden="true">
-            <defs>
-              <radialGradient id="coreG" cx="50%" cy="50%" r="50%">
-                <stop offset="0" stop-color="#3ce0c8" stop-opacity=".22"/>
-                <stop offset="1" stop-color="#3ce0c8" stop-opacity="0"/>
-              </radialGradient>
-            </defs>
-            <circle cx="200" cy="200" r="175" fill="url(#coreG)"/>
             <g fill="none" stroke="rgba(120,200,230,.20)" stroke-width="1">
-              <circle cx="200" cy="200" r="79"/><circle cx="200" cy="200" r="111"/>
-              <circle cx="200" cy="200" r="138"/><circle cx="200" cy="200" r="163"/>
-              <circle cx="200" cy="200" r="175" stroke="rgba(60,224,200,.20)" stroke-dasharray="2 6"/>
+              <circle cx="200" cy="200" r="111"/>
+              <circle cx="200" cy="200" r="163"/>
+              <circle cx="200" cy="200" r="175" stroke="rgba(60,224,200,.22)" stroke-dasharray="2 6"/>
             </g>
-            <g fill="none" stroke="rgba(169,139,255,.12)" stroke-width="1">
-              <circle cx="200" cy="200" r="95" stroke-dasharray="1 9"/>
-              <circle cx="200" cy="200" r="150" stroke-dasharray="1 12"/>
-            </g>
-            <g stroke="rgba(120,200,230,.14)" stroke-width="1">
+            <g stroke="rgba(120,200,230,.13)" stroke-width="1">
               <line x1="200" y1="25" x2="200" y2="375"/><line x1="25" y1="200" x2="375" y2="200"/>
-              <line x1="76" y1="76" x2="324" y2="324" stroke="rgba(120,200,230,.07)"/>
-              <line x1="324" y1="76" x2="76" y2="324" stroke="rgba(120,200,230,.07)"/>
             </g>
-            <g font-family="ui-monospace,Menlo,monospace" font-size="7.5" fill="rgba(150,190,215,.45)" letter-spacing=".5">
+            <g font-family="ui-monospace,Menlo,monospace" font-size="8" fill="rgba(160,195,215,.5)" letter-spacing=".5">
               <text x="200" y="19" text-anchor="middle">N</text>
               <text x="390" y="203" text-anchor="middle">E</text>
               <text x="200" y="393" text-anchor="middle">S</text>
               <text x="10" y="203" text-anchor="middle">W</text>
             </g>
-            <g font-family="ui-monospace,Menlo,monospace" font-size="6.6" fill="rgba(120,200,190,.42)" letter-spacing=".3">
-              <text x="200" y="118" text-anchor="middle">20km</text>
+            <g font-family="ui-monospace,Menlo,monospace" font-size="7.2" fill="rgba(140,200,190,.5)" letter-spacing=".3">
               <text x="200" y="86" text-anchor="middle">40km</text>
-              <text x="200" y="59" text-anchor="middle">60km</text>
               <text x="200" y="34" text-anchor="middle">80km</text>
             </g>
-            <g font-family="ui-monospace,Menlo,monospace" font-size="6.6" fill="rgba(120,190,180,.40)" letter-spacing=".6">
-              <text x="22" y="332">WATCH R 90km</text>
-              <text x="22" y="343">SCAN ARC 360</text>
-              <text x="330" y="80" fill="rgba(120,200,190,.30)">90km</text>
-              <text x="62" y="252" fill="rgba(120,160,190,.28)" font-size="6.2">서해</text>
+            <g font-family="ui-monospace,Menlo,monospace" font-size="7.2" fill="rgba(140,200,180,.48)" letter-spacing=".6">
+              <text x="22" y="332">감시 90km</text>
+              <text x="22" y="343">군산 중심</text>
+              <text x="330" y="80" fill="rgba(140,200,180,.34)">90km</text>
             </g>
           </svg>
           <div class="sweep"></div>
@@ -1129,10 +1369,9 @@
           </div>
         </div>
 
-        <div class="rd-cardfoot">
-          <b>출처</b> 나라장터 공개 공고(공공일감·나라장터입찰 교차 확인) · 수집 <span data-hud="stamp">–</span> KST<br>
-          위치는 발주처·현장 소재지 기준 <b>근사값</b>(군산시청 0km). 금액·마감은 공고 원문 값이며 자격·배점은 공고문을 봐야 확정됩니다.
-        </div>
+      </div>
+      <div class="radar-note">
+        <b>출처</b> 나라장터 공개 공고 · 수집 <span data-hud="stamp">–</span> KST · 점 위치는 발주처·현장 소재지 기준 <b>근사값</b>(군산시청 0km) · 금액·마감은 공고 원문 값
       </div>
     </div>
   </div>
@@ -1148,7 +1387,7 @@
     </div>
   </div>
 
-<section style="padding-top:88px">
+<section class="sec-live" style="padding-top:88px">
   <div class="wrap">
     <div class="term">
       <div class="term-bar">
@@ -1306,7 +1545,7 @@
 
 
 
-<div class="band">
+<div class="band band-mid">
   <div class="band-media"><img loading="lazy" decoding="async" src="assets/service.jpg" alt=""></div>
   <div class="wrap">
     <h2>남들이 보는 공고가 아니라<br>우리가 이길 수 있는 공고</h2>
@@ -1378,7 +1617,10 @@
   </div>
 </section>
 
-<section style="padding:0">
+<!-- ===== 밝은 구간 시작: 아래로 갈수록 밝고 검은 글자 ===== -->
+<div class="lt">
+
+<section style="padding:0" class="lt-start">
   <div class="band" style="padding:120px 0">
     <div class="band-media"><img loading="lazy" decoding="async" src="assets/band.jpg" alt=""></div>
     <div class="wrap" style="text-align:center">
@@ -1388,7 +1630,7 @@
   </div>
 </section>
 
-<section style="padding-top:0">
+<section style="padding-top:0" class="lt-stats">
   <div class="wrap">
     <div class="stats">
       <div class="stat"><div class="n">매일</div><div class="t">공고 확인</div></div>
@@ -1529,6 +1771,8 @@
     <div class="copy">© 입찰 터미널 · 건설 · 폐기물 · 입찰 대행</div>
   </div>
 </footer>
+</div>
+<!-- ===== 밝은 구간 끝 ===== -->
 
 
 
@@ -1577,7 +1821,7 @@
     var high = low + p * 0.015;
     lowEl.innerHTML = comma(low)+' <small>원</small>';
     zoneEl.innerHTML = eok(low)+' ~ '+eok(high);
-    gapEl.innerHTML = '<small style="margin:0 4px 0 0">예정가 대비</small>'+r.toFixed(3)+'% ~ '+(r+1.5).toFixed(3)+'%';
+    gapEl.innerHTML = r.toFixed(3)+'% ~ '+(r+1.5).toFixed(3)+'%';
     var left = (r-80)/20*100, w = Math.max(1.2, 1.5/20*100);
     if(left<0) left=0; if(left+w>100) w=100-left;
     band.style.left = left+'%'; band.style.width = w+'%';
@@ -1785,7 +2029,7 @@
       a.innerHTML =
         '<span class="dday">' + esc(dd) + '</span>' +
         '<span class="tt"><span class="nm">' + esc(it.title) + '</span>' +
-          '<span class="mt">' + esc(it.org) + (tags ? ' <em>' + esc(tags) + '</em>' : '') + ' · ' + esc(it.point) + region + '</span></span>' +
+          '<span class="mt">' + esc(it.org) + (tags ? ' <em>' + esc(tags) + '</em>' : '') + '<span class="pt"> · ' + esc(it.point) + '</span>' + region + '</span></span>' +
         '<span class="amt">' + esc(money(it.price)) + '</span>' +
         '<span class="due">' + p2(dl.m) + '.' + p2(dl.d) + ' ' + p2(dl.h) + ':' + p2(dl.mi) + ' 마감</span>';
       frag.appendChild(a);
