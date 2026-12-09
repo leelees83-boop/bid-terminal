@@ -1699,11 +1699,15 @@
   function fitRows(){
     var rows = board.querySelectorAll('.nb-row');
     if(!rows.length) return;
-    var total = 0, h5 = 0;
-    for(var i = 0; i < rows.length; i++) total += rows[i].offsetHeight;
-    for(var k = 0; k < Math.min(LIMIT, rows.length); k++) h5 += rows[k].offsetHeight;
+    var total = 0, h5 = 0, hs = [];
+    for(var i = 0; i < rows.length; i++){
+      var h = rows[i].getBoundingClientRect().height;
+      hs.push(h); total += h;
+      if(i < LIMIT) h5 += h;
+    }
     var cap = Math.round(window.innerHeight * 0.9);
-    var maxH = Math.min(h5, cap);
+    /* offsetHeight는 정수로 반올림돼 5건이 1~3px 모자라게 잘린다. 실측값으로 +1px 여유 */
+    var maxH = Math.min(Math.ceil(h5) + 1, cap);
     if(total <= maxH + 1 && rows.length <= LIMIT){
       extraCount = 0;
       if(hint) hint.hidden = true;
@@ -1713,7 +1717,7 @@
     board.style.maxHeight = maxH + 'px';
     var vis = 0, acc = 0;
     for(var j = 0; j < rows.length; j++){
-      if(acc + rows[j].offsetHeight <= maxH + 1){ acc += rows[j].offsetHeight; vis++; } else break;
+      if(acc + hs[j] <= maxH + 0.5){ acc += hs[j]; vis++; } else break;
     }
     extraCount = rows.length - vis;
     if(hintN) hintN.textContent = extraCount;
