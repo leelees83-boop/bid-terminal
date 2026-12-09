@@ -11,7 +11,8 @@
     "scan_total": 319,
     "scan_total_note": "수집 시점에 마감 전으로 집계된 전북 용역 공고 수(마감 임박 순 목록). 이 중 폐기물·건설폐기물 8건을 추렸습니다.",
     "note": "공고번호·발주처·추정가격·마감·지역제한·낙찰하한율은 공개된 공고 원문에서 확인한 값입니다. 자격·배점·물량은 공고문과 첨부를 봐야 확정됩니다.",
-    "hero_note": "홈 상단은 마감이 급한 순으로 열린 공고 7건을 표시합니다. 마감이 지난 공고(연포지구, 12/09 10:00)는 빼 두었습니다."
+    "hero_note": "홈 상단은 마감이 급한 순으로 열린 공고 7건을 표시합니다. 마감이 지난 공고(연포지구, 12/09 10:00)는 빼 두었습니다.",
+    "radar_note": "레이더 좌표(방위·거리)는 발주처·현장 소재지 기준 근사값입니다(군산시청 0km). 공고번호·발주처·추정가격·마감·지역제한·낙찰하한율은 공고 원문에서 확인한 값입니다."
   },
   "hero": [
     {
@@ -161,7 +162,14 @@
       "deadline": "2026-12-15T10:00:00+09:00",
       "region": "익산시청 30km 내",
       "floor_rate": 87.745,
-      "url": "https://work.00data.kr/projects/R26BK01884404"
+      "url": "https://work.00data.kr/projects/R26BK01884404",
+      "place": "익산",
+      "bearing": 96.1,
+      "dist_km": 20,
+      "dot_nudge": [
+        -16,
+        -13
+      ]
     },
     {
       "id": "R26BK01874993-000",
@@ -173,7 +181,14 @@
       "deadline": "2026-12-10T12:00:00+09:00",
       "region": "전북",
       "floor_rate": 87.745,
-      "url": "https://work.00data.kr/projects/R26BK01874993"
+      "url": "https://work.00data.kr/projects/R26BK01874993",
+      "place": "남원",
+      "bearing": 135.9,
+      "dist_km": 85,
+      "dot_nudge": [
+        -12,
+        -7
+      ]
     },
     {
       "id": "R26BK01861539-000",
@@ -185,7 +200,10 @@
       "deadline": "2026-12-10T10:00:00+09:00",
       "region": "전북",
       "floor_rate": 87.745,
-      "url": "https://work.00data.kr/projects/R26BK01861539"
+      "url": "https://work.00data.kr/projects/R26BK01861539",
+      "place": "임실",
+      "bearing": 127.8,
+      "dist_km": 63
     },
     {
       "id": "R26BK01880992-001",
@@ -197,7 +215,10 @@
       "deadline": "2026-12-11T10:00:00+09:00",
       "region": "전북",
       "floor_rate": 87.745,
-      "url": "https://work.00data.kr/projects/R26BK01880992"
+      "url": "https://work.00data.kr/projects/R26BK01880992",
+      "place": "완주",
+      "bearing": 100.2,
+      "dist_km": 39
     },
     {
       "id": "R26BK01886063-000",
@@ -209,7 +230,14 @@
       "deadline": "2026-12-11T12:00:00+09:00",
       "region": "남원시만",
       "floor_rate": null,
-      "url": "https://work.00data.kr/projects/R26BK01886063"
+      "url": "https://work.00data.kr/projects/R26BK01886063",
+      "place": "남원",
+      "bearing": 135.9,
+      "dist_km": 85,
+      "dot_nudge": [
+        11,
+        9
+      ]
     },
     {
       "id": "R26BK01865190-000",
@@ -221,7 +249,10 @@
       "deadline": "2026-12-09T10:00:00+09:00",
       "region": "전북",
       "floor_rate": 86.745,
-      "url": "https://work.00data.kr/projects/R26BK01865190"
+      "url": "https://work.00data.kr/projects/R26BK01865190",
+      "place": "김제",
+      "bearing": 183.6,
+      "dist_km": 24
     },
     {
       "id": "R26BK01874340-000",
@@ -233,7 +264,14 @@
       "deadline": "2026-12-09T12:00:00+09:00",
       "region": "전북",
       "floor_rate": 90,
-      "url": "https://work.00data.kr/projects/R26BK01874340"
+      "url": "https://work.00data.kr/projects/R26BK01874340",
+      "place": "익산",
+      "bearing": 96.1,
+      "dist_km": 20,
+      "dot_nudge": [
+        14,
+        -6
+      ]
     },
     {
       "id": "R26BK01875886-000",
@@ -245,7 +283,14 @@
       "deadline": "2026-12-09T12:00:00+09:00",
       "region": "익산시만",
       "floor_rate": 88,
-      "url": "https://work.00data.kr/projects/R26BK01875886"
+      "url": "https://work.00data.kr/projects/R26BK01875886",
+      "place": "익산",
+      "bearing": 96.1,
+      "dist_km": 20,
+      "dot_nudge": [
+        3,
+        13
+      ]
     }
   ],
   "awards": [
