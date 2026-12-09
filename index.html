@@ -1248,7 +1248,6 @@
   function fitRows(){
     var rows = board.querySelectorAll('.nb-row');
     if(!rows.length) return;
-    board.style.maxHeight = '';
     var total = 0, h5 = 0;
     for(var i = 0; i < rows.length; i++) total += rows[i].offsetHeight;
     for(var k = 0; k < Math.min(LIMIT, rows.length); k++) h5 += rows[k].offsetHeight;
@@ -1269,10 +1268,24 @@
     if(hintN) hintN.textContent = extraCount;
     updFade();
   }
+  var fitTimer = null;
   function refitSoon(){
     fitRows();
     setTimeout(fitRows, 300);
     setTimeout(fitRows, 1200);
+    setTimeout(fitRows, 2600);
+  }
+  function scheduleFit(){
+    if(fitTimer) return;
+    fitTimer = setTimeout(function(){ fitTimer = null; fitRows(); }, 150);
+  }
+  /* 폰트·줄바꿈으로 행 높이가 바뀌면 다시 맞춘다 */
+  var ro = window.ResizeObserver ? new ResizeObserver(scheduleFit) : null;
+  function observeRows(){
+    if(!ro) return;
+    ro.disconnect();
+    var rs = board.querySelectorAll('.nb-row');
+    for(var i = 0; i < rs.length; i++) ro.observe(rs[i]);
   }
   board.addEventListener('scroll', updFade, {passive:true});
   window.addEventListener('resize', fitRows);
@@ -1327,6 +1340,7 @@
     if(items.length){ board.appendChild(frag); } else { fail('확인된 공고가 없습니다.'); }
     setLive('open-count', open);
     setLive('next-dday', next === null ? '마감' : (next === 0 ? 'D-DAY' : 'D-'+next));
+    observeRows();
     refitSoon();
   }).catch(function(){
     fail('공고 목록을 불러오지 못했습니다. 새로고침해 주세요.');
