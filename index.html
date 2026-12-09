@@ -772,8 +772,9 @@
 
   /* ---------- 4) 밝은 구간(.lt): 종이색 바탕 + 검은 글자 ---------- */
   .lt{position:relative;background:#f7f8f7;color:#131519}
-  .lt::before{content:"";display:block;height:160px;
-    background:linear-gradient(180deg,#111b2e 0%,#1b2639 10%,#2c3852 22%,#46516a 34%,#697187 46%,#9098a2 58%,#b8bcbe 70%,#d9dcda 82%,#eff0ee 92%,#f7f8f7 100%)}
+  /* 관제 띠(#0a1220) → 종이색: 중간 회색 띠 없이 150px 동안 완만하게 */
+  .lt::before{content:"";display:block;height:150px;
+    background:linear-gradient(180deg,#0a1220 0%,#121a26 8%,#1e262e 18%,#2d3438 28%,#3f4547 38%,#565b5b 48%,#6f7370 58%,#8a8e89 68%,#a8aba5 78%,#c8cbc4 87%,#e3e5df 94%,#f7f8f7 100%)}
   .lt h2,.lt h2.sec,.lt .band h2{color:#131519}
   .lt .eyebrow{color:#4c5560}
   .lt .sub,.lt .band p,.lt .lead2{color:#333b46}
@@ -878,9 +879,40 @@
   .lt .log-end{color:#0a7365;opacity:1}
   .lt .caret{background:#0a7365}
 
+  /* ---------- 6) 밝은 구간을 실무자(#operator)·서비스(svc-wrap)까지 올림 ---------- */
+  .lt #operator{background:transparent;padding:42px 0 96px}
+  .lt .who-card{border-color:rgba(17,17,17,.13);background:#fff;
+    box-shadow:0 24px 60px -48px rgba(17,17,17,.45)}
+  .lt .who-card::before{background:radial-gradient(72% 62% at 10% 0%,rgba(10,115,101,.07),transparent 62%)}
+  .lt .who-name{color:#131519}
+  .lt .who-name span{color:#5a6570}
+  .lt .who-line{color:#333b46;font-size:17px;line-height:1.8}
+  .lt .who-line strong{color:#0a7365;font-weight:700}
+  .lt .who-tags span{border-color:rgba(17,17,17,.14);background:#f1f5f2;color:#2b333d}
+  .lt .fact{border-color:rgba(17,17,17,.13);background:#fff;box-shadow:0 20px 50px -46px rgba(17,17,17,.5)}
+  .lt .fact b{color:#131519}
+  .lt .fact b em{color:#0a7365}
+  .lt .fact p{color:#333b46;font-size:17px}
+  .lt .fact p strong{color:#131519}
+  .lt .fact-note{color:#5a6570}
+
+  /* 서비스 카드: 종이 바탕 + 흰 카드 */
+  .lt .svc-wrap{background:#f7f8f7}
+  /* 종이 바탕에서는 은하 사진이 얼룩처럼 보여서 걷어냄 */
+  .lt .svc-bg{display:none}
+  .lt .svc-wrap::after{display:none}
+  .lt .svc{border-color:rgba(17,17,17,.13);background:#fff;backdrop-filter:none;
+    box-shadow:0 22px 54px -46px rgba(17,17,17,.45)}
+  .lt .svc:hover{transform:translateY(-4px);border-color:rgba(10,115,101,.42)}
+  .lt .svc svg{color:#0a7365}
+  .lt .svc h3{color:#131519}
+  .lt .svc p{color:#333b46;font-size:17px;line-height:1.75}
+  .lt .svc-wrap .eyebrow{color:#4c5560}
+
   /* 삼성 인터넷(블러 대체 배경)에서도 밝은 구간은 밝게 */
   html.sb .lt .strip{background:#eef1ee}
   html.sb .lt .hud{background:#fff}
+  html.sb .lt .svc,html.sb .lt .who-card,html.sb .lt .fact{background:#fff}
 
   @media (max-width:1080px){
     .lt::before{height:130px}
@@ -894,7 +926,8 @@
     .nb-row .amt,.nb-row .due{font-size:13.5px}
     .cta.row3 .btn{font-size:20px;min-height:64px}
     .btn{font-size:16px;min-height:52px}
-    .lt::before{height:110px}
+    .lt::before{height:120px}
+    .lt #operator{padding-top:32px}
   }
   @media (max-width:700px){
     .nb-row{grid-template-columns:56px 1fr;gap:6px 12px;align-items:start}
@@ -1042,7 +1075,10 @@
   </div>
 </div>
 
-<section id="operator" style="padding:104px 0 96px">
+<!-- ===== 밝은 구간 시작: 관제 띠 아래 '맡는 사람이 곧 실무자입니다' 섹션부터 종이색 ===== -->
+<div class="lt">
+
+<section id="operator">
   <div class="wrap">
     <div class="eyebrow">Operator</div>
     <h2 class="sec">맡는 사람이 곧 실무자입니다</h2>
@@ -1116,9 +1152,6 @@
     </div>
   </div>
 </section>
-
-<!-- ===== 밝은 구간 시작: 소개·서비스 카드 아래에서 바로 종이색으로 ===== -->
-<div class="lt">
 
 <div class="band band-mid">
   <div class="band-media"><img loading="lazy" decoding="async" src="assets/service.jpg" alt=""></div>
