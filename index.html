@@ -1228,7 +1228,8 @@
 
     setLive('stamp', stamp);
     if(meta.scan_total) setLive('scan-total', meta.scan_total);
-    setLive('waste-count', (data.waste_open||[]).length || '–');
+    var wasteOpenCount = (data.waste_open||[]).filter(function(x){ return new Date(x.deadline).getTime() >= Date.now(); }).length;
+    setLive('waste-count', wasteOpenCount || '–');
 
     var open = 0, next = null, frag = document.createDocumentFragment();
     items.forEach(function(it){
