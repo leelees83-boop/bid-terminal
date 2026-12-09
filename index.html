@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gasoek+One&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <style>
   :root{
     --bg:#04060c;
@@ -36,9 +37,8 @@
   .topbar-inner{max-width:1120px;margin:0 auto;padding:0 24px;
     display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
   .brand{display:flex;align-items:center;gap:clamp(12px,1.8vw,18px);text-decoration:none;color:inherit}
-  .brand-glyph{width:clamp(44px,7vw,62px);height:clamp(44px,7vw,62px);flex:0 0 auto;
-    animation:glyphspin 26s linear infinite;
-    filter:drop-shadow(0 0 14px rgba(127,240,220,.35))}
+  .brand-glyph{height:clamp(36px,3.2vw,44px);width:auto;aspect-ratio:564/416;flex:0 0 auto;
+    filter:drop-shadow(0 0 12px rgba(46,230,197,.22))}
   @keyframes glyphspin{to{transform:rotate(360deg)}}
   .brand-text{display:flex;flex-direction:column;line-height:1}
   .brand-ko{
@@ -68,7 +68,7 @@
   @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
   @media (max-width:560px){
     .topbar{padding:16px 0 14px}
-    .brand-glyph{width:30px;height:30px}
+    .brand-glyph{height:32px;width:auto}
     .brand-en{letter-spacing:.3em;font-size:9px}
     .brand-side{display:none}
     .hero-inner{padding-top:118px}
@@ -401,7 +401,13 @@
   .svc-wrap::after{content:"";position:absolute;inset:0;z-index:1;
     background:linear-gradient(180deg,rgba(4,6,12,.94),rgba(4,6,12,.72) 45%,rgba(4,6,12,.96))}
   .svc-wrap > .wrap{position:relative;z-index:3}
-  .svc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:44px}
+  .svc-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:44px}
+  @media (min-width:620px){.svc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (min-width:900px){
+    .svc-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+    .svc{grid-column:span 2}
+    .svc:nth-child(4){grid-column:2 / span 2}
+  }
   .svc{border:1px solid rgba(255,255,255,.11);border-radius:18px;padding:26px 24px;
     background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.012));
     backdrop-filter:blur(4px);transition:transform .25s ease,border-color .25s ease}
@@ -911,6 +917,9 @@
     .hero2 .radar-col{max-width:560px;width:100%;justify-self:center}
     .hero-inner{padding:150px 24px 70px}
     .hero2 h1{font-size:clamp(30px,6vw,46px)}
+    /* 발주처 이름이 잘리지 않게 한 줄을 통째로 쓰고 줄바꿈 허용 */
+    .rd-meta .rd-org{grid-column:1 / -1}
+    .rd-meta .rd-org span{white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;line-height:1.45}
   }
   @media (max-width:560px){
     .hero-inner{padding:138px 16px 56px}
@@ -1086,8 +1095,8 @@
 
   /* ---------- 4) 밝은 구간(.lt): 종이색 바탕 + 검은 글자 ---------- */
   .lt{position:relative;background:#f7f8f7;color:#131519}
-  .lt::before{content:"";display:block;height:120px;
-    background:linear-gradient(180deg,#1a2740,#41506b 38%,#c9d2cc 76%,#f7f8f7 100%)}
+  .lt::before{content:"";display:block;height:170px;
+    background:linear-gradient(180deg,#1a2740 0%,#2d3950 20%,#4d586b 40%,#828a94 60%,#bcc0c2 78%,#e5e6e5 91%,#f7f8f7 100%)}
   .lt h2,.lt h2.sec,.lt .band h2{color:#131519}
   .lt .eyebrow{color:#4c5560}
   .lt .sub,.lt .band p,.lt .lead2{color:#333b46}
@@ -1162,7 +1171,7 @@
   .lt .btn.line{background:#fff;border-color:rgba(17,17,17,.22);color:#131519}
 
   @media (max-width:1080px){
-    .lt::before{height:90px}
+    .lt::before{height:130px}
   }
   @media (max-width:560px){
     .hudbar-inner{flex-wrap:wrap;overflow:visible;white-space:normal;row-gap:3px;font-size:12.5px;letter-spacing:0}
@@ -1186,7 +1195,7 @@
     .nb-row .amt,.nb-row .due{font-size:13.5px}
     .cta.row3 .btn{font-size:20px;min-height:64px}
     .btn{font-size:16px;min-height:52px}
-    .lt::before{height:70px}
+    .lt::before{height:110px}
   }
   @media (max-width:700px){
     .nb-row{grid-template-columns:56px 1fr;gap:6px 12px;align-items:start}
@@ -1216,16 +1225,7 @@
   <div class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="#top">
-        <svg class="brand-glyph" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-          <circle cx="24" cy="24" r="9.5" fill="url(#pg)"/>
-          <ellipse cx="24" cy="24" rx="21" ry="8" stroke="#7ff0dc" stroke-width="1.5" opacity=".85"/>
-          <ellipse cx="24" cy="24" rx="16" ry="21" stroke="#a98bff" stroke-width="1" opacity=".45" transform="rotate(-24 24 24)"/>
-          <circle cx="45" cy="24" r="2.4" fill="#7ff0dc"/>
-          <circle cx="12" cy="38" r="1.8" fill="#a98bff"/>
-          <defs><radialGradient id="pg" cx="34%" cy="30%" r="72%">
-            <stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#7fc4ff"/><stop offset="1" stop-color="#3b4fd0"/>
-          </radialGradient></defs>
-        </svg>
+        <svg class="brand-glyph" viewBox="0 0 564 416" aria-hidden="true" focusable="false"><g fill="none" stroke="#2EE6C5" stroke-linecap="round" stroke-linejoin="round"><rect x="17.5" y="17.5" width="529" height="381" rx="98.5" stroke-width="35"/><path d="M234.5,308.08 A178,38 -4.2 0 1 234.5,235.42 M330.5,228.03 A178,38 -4.2 0 1 330.5,302.01" stroke-width="12.5" stroke-linecap="butt"/><line x1="126.5" y1="100.5" x2="438.5" y2="100.5" stroke-width="34"/><line x1="205" y1="187.5" x2="359" y2="187.5" stroke-width="40"/><line x1="282.5" y1="192" x2="282.5" y2="327" stroke-width="48"/></g><circle cx="401.5" cy="288.5" r="19" fill="#2EE6C5"/></svg>
         <span class="brand-text">
           <span class="brand-ko" aria-label="입찰 터미널"><span class="ch">입</span><span class="ch">찰</span><span class="ch">터</span><span class="ch">미</span><span class="ch">널</span></span>
           <span class="brand-en">Bid Terminal</span>
@@ -1353,7 +1353,7 @@
           </div>
           <div class="rd-title" id="rd-title">공고를 불러오는 중…</div>
           <div class="rd-meta">
-            <div><b>발주처</b><span id="rd-org">–</span></div>
+            <div class="rd-org"><b>발주처</b><span id="rd-org">–</span></div>
             <div><b id="rd-pricelabel">추정가격</b><span id="rd-price">–</span></div>
             <div><b>마감</b><span id="rd-due">–</span></div>
             <div><b>지역제한</b><span id="rd-region">–</span></div>
@@ -2008,16 +2008,16 @@
     var wasteOpenCount = (data.waste_open||[]).filter(function(x){ return new Date(x.deadline).getTime() >= Date.now(); }).length;
     setLive('waste-count', wasteOpenCount || '–');
 
-    var open = 0, next = null, frag = document.createDocumentFragment();
+    var open = 0, next = null, shown = 0, frag = document.createDocumentFragment();
     items.forEach(function(it){
       var ms = new Date(it.deadline).getTime();
       var dl = parts(ms);
       var over = ms < Date.now();
       var diff = dayDiff(now, dl);
-      if(!over){
-        open++;
-        if(next === null || diff < next) next = diff;
-      }
+      if(over) return; /* 마감 지난 건은 목록에서 빼고, 제목·숫자와 일치시킴 */
+      open++;
+      if(next === null || diff < next) next = diff;
+      shown++;
       var a = document.createElement('a');
       a.className = 'nb-row' + (over ? ' over' : '') + (!over && diff <= 1 ? ' hot' : '');
       a.href = it.url;
@@ -2036,7 +2036,7 @@
     });
 
     board.innerHTML = '';
-    if(items.length){ board.appendChild(frag); } else { fail('확인된 공고가 없습니다.'); }
+    if(shown){ board.appendChild(frag); } else { fail('확인된 공고가 없습니다.'); }
     setLive('open-count', open);
     setLive('next-dday', next === null ? '마감' : (next === 0 ? 'D-DAY' : 'D-'+next));
     observeRows();
@@ -2199,7 +2199,7 @@
     var kind = $('#rd-kind'); if(kind) kind.textContent = n.kind || '용역';
     var id = $('#rd-id'); if(id) id.textContent = (n.id||'').replace('-000','');
     var title = $('#rd-title'); if(title) title.textContent = n.title || '–';
-    var org = $('#rd-org'); if(org) org.textContent = n.org || '–';
+    var org = $('#rd-org'); if(org){ org.textContent = n.org || '–'; org.title = n.org || ''; }
     var pl = $('#rd-pricelabel'); if(pl) pl.textContent = n.priceNote || '추정가격';
     var pr = $('#rd-price'); if(pr) pr.textContent = won(n.price) + '원';
     var due = $('#rd-due'); if(due) due.textContent = dueTxt(n.deadline);
