@@ -492,6 +492,21 @@
   .nb-row .amt{font-size:12.5px;color:#c8d2e4;text-align:right;white-space:nowrap}
   .nb-row .due{font-size:11px;color:#9fb0c9;text-align:right;white-space:nowrap}
   .nb-empty{padding:26px 18px;font-size:13px;color:#8794ab;text-align:center}
+  /* 목록은 마감 급한 순으로 5개까지 보이고, 나머지는 이 안에서 스크롤 */
+  .nb-bar .nb-hint{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.04em;color:#7ff0dc;
+    border:1px solid rgba(60,224,200,.28);background:rgba(60,224,200,.07);padding:4px 9px;border-radius:999px;white-space:nowrap}
+  .nb-bar .nb-hint b{color:#eafff9;font-weight:700}
+  .nb-bar .nb-hint[hidden]{display:none}
+  .nb-scroll{position:relative}
+  .nb-rows{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;
+    scrollbar-color:rgba(60,224,200,.45) rgba(255,255,255,.04)}
+  .nb-rows::-webkit-scrollbar{width:9px}
+  .nb-rows::-webkit-scrollbar-track{background:rgba(255,255,255,.03)}
+  .nb-rows::-webkit-scrollbar-thumb{background:rgba(60,224,200,.38);border-radius:9px;border:2px solid rgba(6,9,16,.9)}
+  .nb-rows::-webkit-scrollbar-thumb:hover{background:rgba(60,224,200,.62)}
+  .nb-fade{position:absolute;left:0;right:0;bottom:0;height:30px;pointer-events:none;opacity:0;transition:opacity .2s ease;
+    background:linear-gradient(180deg,rgba(6,9,16,0),rgba(6,9,16,.94))}
+  .nb-scroll.has-more .nb-fade{opacity:1}
   .nb-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
     padding:12px 18px;border-top:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.02);
     font-size:11.5px;color:#8794ab}
@@ -748,10 +763,14 @@
       <div class="nb-bar">
         <span class="dots"><i></i><i></i><i></i></span>
         <span class="ttl">지금 열려 있는 공고 — 전북 · 폐기물·건설폐기물</span>
+        <span class="nb-hint" id="nb-hint" hidden>↓ 스크롤 <b id="nb-hint-n">2</b>건 더</span>
         <span class="stamp">확인 <span data-live="stamp">–</span></span>
       </div>
-      <div class="nb-rows" id="nb-rows">
-        <div class="nb-empty">공고 목록을 불러오는 중입니다…</div>
+      <div class="nb-scroll" id="nb-scroll">
+        <div class="nb-rows" id="nb-rows">
+          <div class="nb-empty">공고 목록을 불러오는 중입니다…</div>
+        </div>
+        <div class="nb-fade" aria-hidden="true"></div>
       </div>
       <div class="nb-foot">
         <a href="waste.html">폐기물 입찰 전용 페이지에서 전체 공고 보기 →</a>
@@ -1214,6 +1233,47 @@
     board.innerHTML = '<div class="nb-empty">' + esc(msg) + '</div>';
   }
 
+  /* 한 화면에 마감 급한 순 5개까지만, 나머지는 목록 안에서 스크롤 */
+  var LIMIT = 5;
+  var scrollBox = document.getElementById('nb-scroll');
+  var hint = document.getElementById('nb-hint');
+  var hintN = document.getElementById('nb-hint-n');
+  var extraCount = 0;
+  function updFade(){
+    if(!scrollBox) return;
+    var more = board.scrollHeight - board.scrollTop - board.clientHeight > 4;
+    scrollBox.classList.toggle('has-more', more);
+    if(hint) hint.hidden = extraCount <= 0 || board.scrollTop > 6;
+  }
+  function fitRows(){
+    var rows = board.querySelectorAll('.nb-row');
+    if(!rows.length) return;
+    board.style.maxHeight = '';
+    var total = 0, h5 = 0;
+    for(var i = 0; i < rows.length; i++) total += rows[i].offsetHeight;
+    for(var k = 0; k < Math.min(LIMIT, rows.length); k++) h5 += rows[k].offsetHeight;
+    var cap = Math.round(window.innerHeight * 0.9);
+    var maxH = Math.min(h5, cap);
+    if(total <= maxH + 1 && rows.length <= LIMIT){
+      extraCount = 0;
+      if(hint) hint.hidden = true;
+      if(scrollBox) scrollBox.classList.remove('has-more');
+      return;
+    }
+    board.style.maxHeight = maxH + 'px';
+    var vis = 0, acc = 0;
+    for(var j = 0; j < rows.length; j++){
+      if(acc + rows[j].offsetHeight <= maxH + 1){ acc += rows[j].offsetHeight; vis++; } else break;
+    }
+    extraCount = rows.length - vis;
+    if(hintN) hintN.textContent = extraCount;
+    updFade();
+  }
+  board.addEventListener('scroll', updFade, {passive:true});
+  window.addEventListener('resize', fitRows);
+  window.addEventListener('load', fitRows);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitRows).catch(function(){});
+
   fetch('assets/notices.json', {cache:'no-cache'}).then(function(r){
     if(!r.ok) throw new Error('HTTP '+r.status);
     return r.json();
@@ -1262,6 +1322,7 @@
     if(items.length){ board.appendChild(frag); } else { fail('확인된 공고가 없습니다.'); }
     setLive('open-count', open);
     setLive('next-dday', next === null ? '마감' : (next === 0 ? 'D-DAY' : 'D-'+next));
+    fitRows();
   }).catch(function(){
     fail('공고 목록을 불러오지 못했습니다. 새로고침해 주세요.');
   });
