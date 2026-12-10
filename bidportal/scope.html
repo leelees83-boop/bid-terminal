@@ -521,15 +521,19 @@ window.addEventListener('resize',function(){
   clearTimeout(rt); rt=setTimeout(function(){ drawMonthly(cur); },120);
 });
 
-/* 시작 */
-$('f-rated').textContent=BIDS.filter(rateOk).length;
-$('meta-n').textContent=BIDS.length+'건';
-$('meta-c').textContent=CO.length+'곳';
-fillMonths($('f-from'),F.from); fillMonths($('f-to'),F.to);
-$('f-from').value=F.from; $('f-to').value=F.to;
-$('theme').textContent=(theme==='dark'?'☀':'☾');
-setWide();
-render();
+/* 시작 — 관리자 인증이 끝난 뒤에만 그린다(아래 모듈 스크립트가 호출) */
+function scopeBoot(){
+  $('f-rated').textContent=BIDS.filter(rateOk).length;
+  $('meta-n').textContent=BIDS.length+'건';
+  $('meta-c').textContent=CO.length+'곳';
+  fillMonths($('f-from'),F.from); fillMonths($('f-to'),F.to);
+  $('f-from').value=F.from; $('f-to').value=F.to;
+  $('theme').textContent=(theme==='dark'?'☀':'☾');
+  setWide();
+  render();
+}
+window.__scopeBoot=scopeBoot;
+if(!document.documentElement.classList.contains('locked')) scopeBoot();
 })();
 </script>
 
@@ -567,6 +571,7 @@ function unlock(user) {
   if (gate) gate.remove();
   const em = document.getElementById("adm-email"); if (em) em.textContent = user.email || "";
   const pill = document.getElementById("adm-pill"); if (pill) pill.hidden = false;
+  try { if (typeof window.__scopeBoot === "function") window.__scopeBoot(); } catch (e) {}
   const back = document.getElementById("adm-back"); if (back) back.hidden = false;
   const out = document.getElementById("adm-logout");
   if (out) {
