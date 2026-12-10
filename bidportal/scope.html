@@ -441,7 +441,7 @@ function render(){
 /* 업체 선택 시트 */
 var q='';
 function coOpts(){
-  return CO.map(function(c,i){ return {v:i,label:c.n,cnt:c.b.length,amt:c.b.reduce(function(s,x){return s+(x.amount||0);},0)}; })
+  return CO.map(function(c,i){ return {v:i,label:c.n,cnt:c.b.length,amt:c.b.reduce(function(s,x){return s+(x[5]||0);},0)}; })
     .sort(function(a,b){ return b.amt-a.amt; })
     .map(function(o,i){ o.rk=i+1; return o; });
 }
