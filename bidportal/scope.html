@@ -441,8 +441,9 @@ function render(){
 /* 업체 선택 시트 */
 var q='';
 function coOpts(){
-  return CO.map(function(c,i){ return {v:i,label:c.n,cnt:c.b.length}; })
-    .sort(function(a,b){ return b.cnt-a.cnt; });
+  return CO.map(function(c,i){ return {v:i,label:c.n,cnt:c.b.length,amt:c.b.reduce(function(s,x){return s+(x.amount||0);},0)}; })
+    .sort(function(a,b){ return b.amt-a.amt; })
+    .map(function(o,i){ o.rk=i+1; return o; });
 }
 function openSheet(){
   q=''; $('sheet-q').value=''; renderSheet();
@@ -458,7 +459,7 @@ function renderSheet(){
     return '<button type="button" class="opt'+(on?' sel':'')+'" data-v="'+o.v+'">'
       +'<span class="box'+(on?' on':'')+'"></span>'
       +'<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0">'+esc(o.label)+'</span>'
-      +'<span class="c">'+o.cnt+'</span></button>';
+      +'<span class="c">'+o.rk+'위 · '+o.cnt+'건</span></button>';
   }).join('')||'<p class="empty">검색 결과가 없습니다.</p>';
 }
 $('sheet-q').addEventListener('input',function(){ q=this.value; renderSheet(); });
