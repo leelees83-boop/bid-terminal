@@ -263,6 +263,15 @@ html.annual .period{opacity:.45}
   font-size:10.5px;font-weight:700;padding:3px 9px;cursor:pointer;margin-left:auto;margin-right:6px}
 .sheet-h .allbtn:active{background:var(--paper-2)}
 
+@media(min-width:760px){
+  .sheet{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);
+    width:440px;max-height:72vh;border:1px solid var(--line);border-radius:16px;
+    box-shadow:0 24px 60px rgba(4,10,14,.45);padding-bottom:0}
+  .sheet-h{padding:14px 16px 4px}
+  .sheet-search{padding:0 16px 10px}
+  .sheet-f{padding:10px 16px 14px}
+}
+
 /* ---------------- 모바일 압축 ---------------- */
 @media(max-width:639px){
   .dock{padding:6px 12px 5px;margin:0 -12px}
@@ -396,7 +405,7 @@ html.locked header.topbar,html.locked main.wrap,html.locked .scrim,html.locked .
 </main>
 
 <div class="scrim" id="scrim"></div>
-<div class="sheet" id="sheet" hidden>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="업체 선택" hidden>
   <div class="sheet-h"><span>업체 선택</span><button id="sheet-x" aria-label="닫기">×</button></div>
   <div class="sheet-search"><input type="search" id="sheet-q" placeholder="업체명 검색" autocomplete="off"></div>
   <div class="sheet-list" id="sheet-list"></div>
@@ -953,6 +962,7 @@ function openSheet(){
 function closeSheet(){
   $('sheet').hidden=true; $('scrim').classList.remove('on');
   $('co-ctl').setAttribute('aria-expanded','false');
+  try{ if(document.activeElement&&$('sheet').contains(document.activeElement)) $('co-ctl').focus({preventScroll:true}); }catch(e){}
   if(sheetOpened&&stateQS()!==sheetURL0){ pushNext=true; render(false); }
   sheetOpened=false;
 }
