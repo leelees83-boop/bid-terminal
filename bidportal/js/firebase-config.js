@@ -22,7 +22,7 @@ export const FIREBASE_CONFIG = {
 /* 관리자 이메일 화이트리스트 (소문자로 비교합니다)
    비어 있으면 아무도 관리자로 인정되지 않습니다 — 안전한 기본값입니다. */
 export const ADMIN_EMAILS = [
-  "leelees8383@gmail.com",
+  "leelees83@naver.com",
 ];
 
 /* 위쪽은 건드리지 말고 아래는 그대로 두세요. */

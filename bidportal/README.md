@@ -16,7 +16,7 @@
 | Auth | Google 로그인 **사용 설정됨**, 승인 도메인에 `leelees83-boop.github.io` 포함 |
 | Firestore | `asia-northeast3`(서울), 프로덕션 모드, `firestore.rules` 게시됨 |
 | 데이터 | Firestore에 업체 52 · 낙찰 638건 적재(`meta/portal`: 2026-01-05 ~ 2026-12-09) |
-| 관리자 이메일 | `leelees8383@gmail.com` — `js/firebase-config.js`의 `ADMIN_EMAILS` + `firestore.rules`의 `isAdmin()` 두 곳 |
+| 관리자 이메일 | `leelees83@naver.com` — `js/firebase-config.js`의 `ADMIN_EMAILS` + `firestore.rules`의 `isAdmin()` 두 곳 |
 | 정적 폴백 | `data/awards.json` 그대로 유지 (Firestore가 비거나 막힐 때 자동 사용) |
 
 > 배포 위치는 `bid-terminal` 저장소 안 `bidportal/` 폴더입니다(GitHub Pages가 `main` 루트를 서빙).
@@ -90,7 +90,7 @@ python3 -m http.server 8080
 와 `ADMIN_EMAILS`. 콘솔에서는 프로젝트 설정 ⚙ → 일반 → 내 앱 → SDK 설정 및 구성에서 다시 볼 수 있습니다.
 
 ### ③ Google 로그인
-Authentication → Sign-in method → Google 사용 설정, 프로젝트 지원 이메일 `leelees8383@gmail.com`.
+Authentication → Sign-in method → Google 사용 설정. (프로젝트 지원 이메일은 Firebase 소유자 계정 주소 그대로 두면 됩니다 — 관리자 화이트리스트와는 별개입니다.)
 
 ### ④ 승인된 도메인
 Authentication → Settings → 승인된 도메인:
@@ -104,7 +104,7 @@ Authentication → Settings → 승인된 도메인:
 Firestore → 규칙 탭에 `firestore.rules` 내용을 붙여넣고 **게시**. 규칙의 핵심:
 
 - `companies`, `meta` — **읽기: 누구나**(`if true`) / **쓰기·삭제: `isAdmin()`**
-- `isAdmin()` = 로그인됨 + `email_verified == true` + 이메일이 `["leelees8383@gmail.com"]` 안에 있음
+- `isAdmin()` = 로그인됨 + `email_verified == true` + 이메일이 `["leelees83@naver.com"]` 안에 있음
 - 그 밖의 경로는 전부 `if false`
 
 관리자 이메일은 **두 곳**이 같아야 합니다: `js/firebase-config.js`의 `ADMIN_EMAILS`(화면 잠금) + `firestore.rules`(실제 차단).

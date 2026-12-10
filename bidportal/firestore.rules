@@ -15,7 +15,7 @@ service cloud.firestore {
       // ★ 아래 목록에 강영 님 구글 계정 이메일을 넣고, 안내용 자리표시자는 지우세요.
       //   목록이 비면 아무도 저장할 수 없습니다(안전한 기본값).
       let emails = [
-        "leelees8383@gmail.com"
+        "leelees83@naver.com"
       ];
       return request.auth != null
         && request.auth.token.email_verified == true
