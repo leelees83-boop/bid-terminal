@@ -164,6 +164,28 @@ select.ctl{appearance:none;-webkit-appearance:none;outline:none}
 .footnote{font-size:10px;color:var(--muted);line-height:1.7;padding:2px 2px calc(28px + env(safe-area-inset-bottom));margin:0}
 .footnote b{color:var(--ink-2)}
 
+/* ---------------- 연도 선택 바 ---------------- */
+.ybar{
+  display:inline-flex;gap:2px;align-items:center;margin:14px 0 -2px;padding:3px;
+  border:1px solid var(--line);border-radius:999px;background:var(--card);
+  box-shadow:0 1px 2px rgba(11,20,32,.04);
+  max-width:100%;overflow-x:auto;scrollbar-width:none;
+}
+.ybar::-webkit-scrollbar{display:none}
+.ybar button{
+  appearance:none;border:0;background:transparent;color:var(--muted);
+  font:inherit;font-size:13px;font-weight:700;letter-spacing:.01em;
+  padding:7px 15px;border-radius:999px;cursor:pointer;white-space:nowrap;
+  transition:background .15s ease,color .15s ease,box-shadow .15s ease;
+}
+.ybar button:hover{color:var(--ink)}
+.ybar button.on{
+  background:linear-gradient(180deg,var(--mint),var(--mint-deep));color:#fff;
+  box-shadow:0 1px 3px rgba(10,107,91,.35);
+}
+.ybar button:focus-visible{outline:2px solid var(--mint-deep);outline-offset:2px}
+[data-theme="dark"] .ybar button.on{color:#08131b}
+
 /* ── 관리자 전용 잠금 ── */
 html.locked header.topbar,html.locked main.wrap,html.locked .scrim,html.locked .sheet{display:none !important}
 .authgate{position:fixed;inset:0;z-index:99;display:grid;place-items:center;padding:24px;background:var(--paper-2);text-align:center}
@@ -506,7 +528,7 @@ function renderAnnual(){
     .filter(function(o){ return o.v!=null&&o.v>0; })
     .sort(function(a,b){ return b.v-a.v; });
   var total=items.reduce(function(a,o){ return a+o.v; },0);
-  var tot26=items.reduce(function(a,o){ var v=annualWon(o.ci,2026); return a+(v||0); },0);
+  var tot26=idx.reduce(function(a,i){ var v=annualWon(i,2026); return a+(v||0); },0);
   var diff=tot26>0?((total/tot26-1)*100):null;
   var lbl=F.co.length?(F.co.length===1?CO[F.co[0]].n:F.co.length+'곳'):'전체 '+CO.length+'곳';
 
@@ -523,7 +545,7 @@ function renderAnnual(){
   renderChips();
   $('t-m').textContent='연도별 매출 비교 (2024~2026)';
   $('m-meta').textContent=lbl;
-  drawYearCompare(items.map(function(o){ return o.ci; }));
+  drawYearCompare(idx);
   $('m-foot').textContent=y+'년 매출 '+fmtEok2(total)+' · 업체 전체 연간 매출 기준';
 
   $('t-c').textContent='업체별 매출 상위 10 ('+y+'년)';
