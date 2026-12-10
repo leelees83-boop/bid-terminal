@@ -116,7 +116,7 @@ function rowHtml(r, i) {
   const rateWarn = r.rate != null && (r.rate < 85 || r.rate > 105) ? " warn" : "";
   return `<tr tabindex="0" data-id="${c.id}" aria-label="${escapeAttr(c.name)} 상세 보기">
     <td class="c"><span class="rank${(c.rank ?? 99) <= 3 ? " top" : ""}" title="원본 현황판 순위 ${c.rank ?? "—"}">${c.rank ?? "—"}</span></td>
-    <td><span class="cname">${escapeHtml(c.name)}</span>
+    <td><span class="cname">${escapeHtml(c.name)}</span><a class="ana" href="scope.html?co=${encodeURIComponent(c.id)}" title="${escapeAttr(c.name)} 분석">분석</a>
       <span class="csub">${escapeHtml(c.ceo || "대표 미상")}</span></td>
     <td class="r hide-md">${fmtEokNum(cheonToEok(c.y2024))}</td>
     <td class="r hide-md">${fmtEokNum(cheonToEok(c.y2025))}</td>
@@ -124,7 +124,6 @@ function rowHtml(r, i) {
     <td class="r">${fmtInt(r.count)}<span class="dim">건</span></td>
     <td class="r money big">${eokHtml(r.amount)}</td>
     <td class="r"><span class="rate${rateWarn}">${fmtRate(r.rate)}</span></td>
-    <td class="ana-cell"><a class="ana" href="scope.html?co=${encodeURIComponent(c.id)}" title="${escapeAttr(c.name)} 분석">분석</a></td>
     <td class="chev" aria-hidden="true">›</td>
   </tr>`;
 }
