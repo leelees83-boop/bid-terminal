@@ -86,6 +86,7 @@
   }
   /* 구름 흐름 — 지구 원판 안에서만 흐르는 얇은 구름 결 4겹(밝은 결 2 + 그림자 결 2, 속도가 달라 시차가 생김) */
   .hero-clouds{
+    display:none; /* 조잡한 안개 제거(2026-12-10 사용자 지적) — 되살리려면 이 줄만 지움 */
     position:absolute;inset:0;z-index:2;pointer-events:none;
     -webkit-mask-image:url("assets/hero-ss1-cloudmask2.webp");mask-image:url("assets/hero-ss1-cloudmask2.webp");
     -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
