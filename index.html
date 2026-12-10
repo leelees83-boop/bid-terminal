@@ -65,12 +65,17 @@
   .brand-side .side-link{color:#c9b8ff;text-decoration:none;border:1px solid rgba(169,139,255,.34);
     background:rgba(169,139,255,.08);padding:5px 11px;border-radius:999px;letter-spacing:.06em}
   .brand-side .side-link:hover{border-color:rgba(169,139,255,.6);color:#e4dcff}
+  .brand-side .side-link.login{color:#8ff5e2;border-color:rgba(46,230,197,.45)}
+  .brand-side .side-link.login:hover{border-color:rgba(46,230,197,.8);color:#c8fff5}
   @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
   @media (max-width:560px){
     .topbar{padding:16px 0 14px}
     .brand-glyph{height:44px;width:auto}
     .brand-en{letter-spacing:.3em;font-size:9px}
-    .brand-side{display:none}
+    .brand-side{display:flex;gap:8px}
+    .brand-side .live{display:none}
+    .brand-side .side-link{padding:6px 10px;font-size:11px}
+    .brand-side .side-link:not(.login){display:none}
     .hero-inner{padding-top:118px}
   }
 
@@ -1051,6 +1056,7 @@
       <div class="brand-side">
         <span class="live"><i></i>입찰 대행 접수 중</span>
         <a class="side-link" href="waste.html">폐기물 입찰 →</a>
+        <a class="side-link login" href="bidportal/admin.html">로그인</a>
       </div>
     </div>
   </div>
