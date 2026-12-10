@@ -11,12 +11,12 @@
    ============================================================ */
 
 export const FIREBASE_CONFIG = {
-  apiKey: "",              // 예: "AIzaSy..."
-  authDomain: "",          // 예: "bid-terminal.firebaseapp.com"
-  projectId: "",           // 예: "bid-terminal"
-  storageBucket: "",       // 예: "bid-terminal.appspot.com"
-  messagingSenderId: "",
-  appId: "",
+  apiKey: "AIzaSyBm4ySoOznCpOWpTifoESy9iJi9AhRTErc",
+  authDomain: "bid-terminal-portal.firebaseapp.com",
+  projectId: "bid-terminal-portal",
+  storageBucket: "bid-terminal-portal.firebasestorage.app",
+  messagingSenderId: "848761418575",
+  appId: "1:848761418575:web:9e09ad9c6073069b910b3a",
 };
 
 /* 관리자 이메일 화이트리스트 (소문자로 비교합니다)
