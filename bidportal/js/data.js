@@ -52,6 +52,19 @@ function withId(doc) {
   };
 }
 
+function assignAmountRanks(companies) {
+  const ranked = [...companies].sort((a, b) => {
+    const sa = (a.bids || []).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+    const sb = (b.bids || []).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+    return sb - sa || (b.bids?.length || 0) - (a.bids?.length || 0) || a.name.localeCompare(b.name, "ko");
+  });
+  ranked.forEach((c, idx) => {
+    if (c.origRank == null) c.origRank = c.rank;
+    c.rank = idx + 1;
+  });
+  return companies;
+}
+
 /** Firestore에서 전체 업체 + 메타 읽기 */
 export async function loadFromFirestore() {
   const { db, F } = await getFirebase();
@@ -59,7 +72,7 @@ export async function loadFromFirestore() {
     F.getDocs(F.collection(db, COLLECTION)),
     F.getDoc(F.doc(db, META_COLLECTION, META_DOC)).catch(() => null),
   ]);
-  const companies = snap.docs.map(withId)
+  const companies = assignAmountRanks(snap.docs.map(withId))
     .sort((a, b) => (a.rank ?? 9e9) - (b.rank ?? 9e9) || a.name.localeCompare(b.name, "ko"));
   const rawMeta = metaSnap && metaSnap.exists() ? (metaSnap.data() || {}) : {};
   const all = companies.flatMap((c) => c.bids || []);
@@ -90,7 +103,7 @@ export async function loadFromStatic() {
   const json = await res.json();
   return {
     mode: "static",
-    companies: (json.companies || []).map((c) => ({ bids: [], ...c })),
+    companies: assignAmountRanks((json.companies || []).map((c) => ({ bids: [], ...c }))),
     meta: json.meta || {},
   };
 }
