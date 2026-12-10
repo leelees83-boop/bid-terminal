@@ -690,7 +690,13 @@
   .twinkle{display:none}
   .orbit-arc{display:none}
   .scanline{display:none}
-  .hero-media img{animation:none;opacity:.95;filter:brightness(1.06) saturate(1.03)}
+  /* 메인 사진 — 아주 천천히 흐르는 카메라 무빙(가독성 유지용 완만 버전) */
+  .hero-media img{animation:orbitcamsoft 110s ease-in-out infinite;opacity:.95;filter:brightness(1.06) saturate(1.03)}
+  @keyframes orbitcamsoft{
+    0%  {transform:scale(1.1) translate3d(-.9%,-1%,0) rotate(-.6deg)}
+    50% {transform:scale(1.12) translate3d(.9%,1%,0) rotate(.6deg)}
+    100%{transform:scale(1.1) translate3d(-.9%,-1%,0) rotate(-.6deg)}
+  }
   .hero-media::after{
     background:
       radial-gradient(88% 92% at 42% 50%,rgba(5,7,14,.64) 0%,rgba(5,7,14,.50) 40%,rgba(5,7,14,.27) 66%,rgba(5,7,14,.07) 86%,rgba(5,7,14,0) 98%),
