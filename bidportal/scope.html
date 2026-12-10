@@ -81,7 +81,7 @@ button{font-family:inherit}
 .fchip{display:inline-flex;align-items:center;gap:3px;border:1px solid #bfe3da;background:var(--mint-soft);color:var(--mint-deep);border-radius:999px;padding:3px 4px 3px 9px;font-size:10px;font-weight:700;max-width:100%}
 [data-theme="dark"] .fchip{border-color:#235b52}
 .fchip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fchip button{border:0;background:none;color:inherit;font-size:13px;line-height:1;padding:0 4px;cursor:pointer;opacity:.65;flex:0 0 auto}
+.fchip button{border:0;background:none;color:inherit;font-size:13px;line-height:1;padding:0 4px;cursor:pointer;opacity:.65;flex:0 0 auto;min-width:22px;min-height:22px;display:inline-flex;align-items:center;justify-content:center}
 .fnocond{font-size:10.5px;color:var(--muted-2);padding:3px 2px}
 .fpanel{border-top:1px solid var(--line-soft);padding:11px 11px 12px}
 .fcount{background:var(--mint);color:#fff;font-size:9px;font-weight:800;border-radius:999px;padding:1px 5px;margin-left:2px}
@@ -206,6 +206,7 @@ html.annual .period{opacity:.45}
 .ctl:disabled{opacity:.55;cursor:not-allowed}
 
 /* ---------------- 연간 표 ---------------- */
+#cardlist{scroll-margin-top:calc(60px + var(--dockH,0px))}
 .thead-wrap{margin-top:2px;position:sticky;top:calc(54px + var(--dockH,0px));z-index:6;background:var(--card);box-shadow:0 6px 10px -10px rgba(11,20,32,.5)}
 .thead{display:grid;align-items:center;gap:6px;padding:7px 0 7px;border-bottom:1px solid var(--line);
   font-size:10px;color:var(--muted);font-weight:700;background:var(--card);
@@ -274,6 +275,8 @@ html.annual .period{opacity:.45}
 
 /* ---------------- 모바일 압축 ---------------- */
 @media(max-width:639px){
+  .fchip{padding:2px 2px 2px 10px;font-size:10.5px}
+  .fchip button{min-width:30px;min-height:30px;font-size:14px;opacity:.75}
   .dock{padding:6px 12px 5px;margin:0 -12px}
   .ybar button{min-height:44px;padding:0 15px;font-size:13.5px}
   .dock .fld>span.lbl{display:none}
@@ -430,7 +433,7 @@ function normQ(s){ return String(s||'').toLowerCase().replace(/[\s()\[\]{}.,·_\
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 function fmtEok(v){ var e=v/1e8; if(e<0.1) return Math.round(v/1e4).toLocaleString('ko-KR')+'만원'; if(e>=10) return e.toFixed(1)+'억'; return e.toFixed(2)+'억'; }
-function fmtEok2(v){ var e=v/1e8; return e>=10?e.toFixed(1)+'억':e.toFixed(2)+'억'; }
+function fmtEok2(v){ var e=v/1e8; if(!e) return '0억'; return e>=10?e.toFixed(1)+'억':e.toFixed(2)+'억'; }
 function fmtCell(v){ if(v==null) return '—'; var e=v/1e8; return e>=10?e.toFixed(1):e.toFixed(2); }
 
 CO.forEach(function(co,ci){
