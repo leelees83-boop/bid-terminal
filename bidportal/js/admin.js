@@ -208,9 +208,14 @@ function showApp() {
   $("#gate").hidden = true;
   $("#admin").hidden = false;
   $("#who").textContent = state.user?.email || "";
+  updateConnBadge();
+}
+function updateConnBadge() {
   const badge = $("#conn");
+  if (!badge) return;
   badge.classList.toggle("static", state.emptyFirestore);
-  badge.querySelector("span").textContent = state.emptyFirestore ? "데이터 없음" : "LIVE · FIRESTORE";
+  const label = badge.querySelector("span");
+  if (label) label.textContent = state.emptyFirestore ? "데이터 없음" : "LIVE · FIRESTORE";
 }
 
 /* ---------------- 데이터 ---------------- */
@@ -239,6 +244,7 @@ async function loadData() {
     state.emptyFirestore = state.companies.length === 0;
     state.loaded = true;
     rebuildBase();
+    updateConnBadge();
     render();
   } catch (e) {
     console.error(e);
