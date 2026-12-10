@@ -367,3 +367,25 @@ td.c,th.c{text-align:center;font-variant-numeric:tabular-nums}
 .ana-cell{width:1%;white-space:nowrap;text-align:right;padding-left:8px}
 .ana-cell .ana{margin-left:0}
 @media (max-width:640px){ .ana-cell{display:none} }
+
+/* ---------------- 연도 선택 바 ---------------- */
+.ybar{
+  display:inline-flex;gap:2px;align-items:center;margin-top:0;margin:14px 0 -2px;padding:3px;
+  border:1px solid var(--line);border-radius:999px;background:var(--card);
+  box-shadow:0 1px 2px rgba(11,20,32,.04);
+  max-width:100%;overflow-x:auto;scrollbar-width:none;
+}
+.ybar::-webkit-scrollbar{display:none}
+.ybar button{
+  appearance:none;border:0;background:transparent;color:var(--muted);
+  font:inherit;font-size:13px;font-weight:700;letter-spacing:.01em;
+  padding:7px 15px;border-radius:999px;cursor:pointer;white-space:nowrap;
+  transition:background .15s ease,color .15s ease,box-shadow .15s ease;
+}
+.ybar button:hover{color:var(--ink)}
+.ybar button.on{
+  background:linear-gradient(180deg,var(--mint),var(--mint-deep));color:#fff;
+  box-shadow:0 1px 3px rgba(10,107,91,.35);
+}
+.ybar button:focus-visible{outline:2px solid var(--mint-deep);outline-offset:2px}
+[data-theme="dark"] .ybar{background:var(--card)}
