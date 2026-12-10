@@ -86,12 +86,12 @@
   /* 지구 구름층 — 원본 사진에서 뽑아낸 구름만 따로 아주 천천히 흐르게 */
   .hero-media img.hero-cloud{
     position:absolute;left:0;top:0;opacity:.58;filter:none;pointer-events:none;
-    animation:cloudflow 112s ease-in-out infinite;
-    will-change:transform;transform:translate3d(-9px,2px,0);
+    animation:cloudflow 80s ease-in-out infinite;
+    will-change:transform;transform:translate3d(-10px,2.5px,0);
   }
   @keyframes cloudflow{
-    0%,100%{transform:translate3d(-9px,2px,0)}
-    50%    {transform:translate3d(9px,-2px,0)}
+    0%,100%{transform:translate3d(-10px,2.5px,0)}
+    50%    {transform:translate3d(10px,-2.5px,0)}
   }
   /* 지구를 한 바퀴 빙 돌며 촬영하는 카메라 무빙 */
   @keyframes orbitcam{
