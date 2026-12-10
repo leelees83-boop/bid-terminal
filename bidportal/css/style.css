@@ -364,3 +364,6 @@ td.c,th.c{text-align:center;font-variant-numeric:tabular-nums}
 .ana.wide{width:100%;justify-content:center;margin:8px 0 0;padding:7px 10px;font-size:12px}
 [data-theme="dark"] .ana{color:#8bffe8;border-color:rgba(46,230,197,.75);background:rgba(46,230,197,.12)}
 @media (max-width:640px){ .ana:not(.wide){display:none} }
+.ana-cell{width:1%;white-space:nowrap;text-align:right;padding-left:8px}
+.ana-cell .ana{margin-left:0}
+@media (max-width:640px){ .ana-cell{display:none} }
