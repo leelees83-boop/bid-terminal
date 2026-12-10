@@ -200,6 +200,8 @@ select.ctl{appearance:none;-webkit-appearance:none;outline:none}
 @media(max-width:639px){.dock .frow:not(.has){display:none}}
 
 html.annual .mlegend{display:none}
+html.annual .periodfld{display:none}
+html.annual .dock .grid{grid-template-columns:1fr}
 html.annual .period{opacity:.45}
 .ctl:disabled{opacity:.55;cursor:not-allowed}
 
@@ -354,7 +356,7 @@ html.locked header.topbar,html.locked main.wrap,html.locked .scrim,html.locked .
       <div class="fpanel">
         <div class="grid">
           <div class="fld"><span class="lbl">업체</span><button class="ctl" id="co-ctl" aria-haspopup="dialog" aria-controls="sheet"><b id="l-co">전체 업체</b><i>▾</i></button></div>
-          <div class="fld"><span class="lbl">기간 (월)</span>
+          <div class="fld periodfld"><span class="lbl">기간 (월)</span>
             <div class="period"><select class="ctl" id="f-from" aria-label="시작 월"></select><span>–</span><select class="ctl" id="f-to" aria-label="끝 월"></select></div>
           </div>
         </div>
@@ -945,10 +947,12 @@ function openSheet(){
   renderSheet();
   sheetOpened=true; sheetURL0=stateQS();
   $('sheet').hidden=false; $('scrim').classList.add('on');
+  $('co-ctl').setAttribute('aria-expanded','true');
   setTimeout(function(){ try{ $('sheet-q').focus(); }catch(e){} },100);
 }
 function closeSheet(){
   $('sheet').hidden=true; $('scrim').classList.remove('on');
+  $('co-ctl').setAttribute('aria-expanded','false');
   if(sheetOpened&&stateQS()!==sheetURL0){ pushNext=true; render(false); }
   sheetOpened=false;
 }
