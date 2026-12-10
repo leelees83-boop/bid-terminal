@@ -304,6 +304,14 @@ try{
     if(MONTHS.indexOf(saved.F.to)>=0) F.to=saved.F.to;
   }
 }catch(e){}
+/* 낙찰판에서 '분석' 눌러 들어오면 그 업체로 바로 필터 */
+var coId=null;
+try{ coId=new URLSearchParams(location.search).get('co'); }catch(e){}
+if(coId){
+  for(var ci=0;ci<CO.length;ci++){
+    if(String(CO[ci].i)===String(coId)){ F.co=[ci]; break; }
+  }
+}
 function save(){ try{ sessionStorage.setItem(SS,JSON.stringify({F:F,theme:theme})); }catch(e){} }
 
 /* 집계 */

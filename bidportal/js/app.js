@@ -116,7 +116,7 @@ function rowHtml(r, i) {
   const rateWarn = r.rate != null && (r.rate < 85 || r.rate > 105) ? " warn" : "";
   return `<tr tabindex="0" data-id="${c.id}" aria-label="${escapeAttr(c.name)} 상세 보기">
     <td class="c"><span class="rank${(c.rank ?? 99) <= 3 ? " top" : ""}" title="원본 현황판 순위 ${c.rank ?? "—"}">${c.rank ?? "—"}</span></td>
-    <td><span class="cname">${escapeHtml(c.name)}</span>
+    <td><span class="cname">${escapeHtml(c.name)}</span><a class="ana" href="scope.html?co=${encodeURIComponent(c.id)}" title="${escapeAttr(c.name)} 분석">분석</a>
       <span class="csub">${escapeHtml(c.ceo || "대표 미상")}</span></td>
     <td class="r hide-md">${fmtEokNum(cheonToEok(c.y2024))}</td>
     <td class="r hide-md">${fmtEokNum(cheonToEok(c.y2025))}</td>
@@ -131,7 +131,7 @@ const fmtEokNum = (v) => (v == null ? "—" : (Math.round(v * 10) / 10).toFixed(
 
 function cardHtml(r) {
   const c = r.c;
-  return `<button class="ccard" data-id="${c.id}" aria-label="${escapeAttr(c.name)} 상세 보기">
+  return `<div class="ccard" role="button" tabindex="0" data-id="${c.id}" aria-label="${escapeAttr(c.name)} 상세 보기">
     <div class="ccard-top">
       <span class="rank${(c.rank ?? 99) <= 3 ? " top" : ""}">${c.rank ?? "—"}</span>
       <div style="flex:1 1 auto;min-width:0">
@@ -152,7 +152,8 @@ function cardHtml(r) {
       <span>${state.from || state.to ? `${fmtDate(state.from) || "처음"} ~ ${fmtDate(state.to) || "현재"} 집계` : "전체 기간 집계"}</span>
       <span class="go">상세 ›</span>
     </div>
-  </button>`;
+    <a class="ana wide" href="scope.html?co=${encodeURIComponent(c.id)}">이 업체 분석</a>
+  </div>`;
 }
 
 function renderList() {
@@ -181,7 +182,11 @@ function renderList() {
     tr.onclick = () => openDetail(tr.dataset.id);
     tr.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDetail(tr.dataset.id); } };
   });
-  $$("#cards .ccard").forEach((el) => { el.onclick = () => openDetail(el.dataset.id); });
+  $$("#cards .ccard").forEach((el) => {
+    el.onclick = () => openDetail(el.dataset.id);
+    el.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDetail(el.dataset.id); } };
+  });
+  $$(".ana").forEach((a) => a.onclick = (e) => e.stopPropagation());
 }
 
 /* ---------------- 상세 ---------------- */
