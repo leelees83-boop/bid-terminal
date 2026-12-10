@@ -1,28 +1,41 @@
 # 입찰터미널 · 낙찰 데이터 포털
 
-전북 건설폐기물 처리업체 **52곳 · 낙찰 437건**(2026-01-05 ~ 2026-08-14)을 폰·태블릿·PC 어디서든 열어 보고,
+전북 건설폐기물 처리업체 **52곳 · 낙찰 638건**(2026-01-05 ~ 2026-12-09)을 폰·태블릿·PC 어디서든 열어 보고,
 **관리자 계정으로 로그인했을 때만** 데이터를 직접 고치는 한 곳의 시스템입니다.
 
 - **보는 것**: 공개 (`index.html`) — 로그인 없이 누구나
 - **고치는 것**: 관리자만 (`admin.html`) — Firebase 구글 로그인 + 이메일 화이트리스트
 
-지금은 **Firebase 설정만 비어 있는 상태**입니다. 그래서
-공개 낙찰판은 `data/awards.json` 정적 폴백으로 정상 동작하고,
-관리자 화면은 잠금 상태에서 “설정 필요” 안내만 보여 줍니다.
+## 0. 지금 상태 (2026-12-10 연결 완료)
+
+| 항목 | 실제 값 |
+|---|---|
+| 라이브 주소 | <https://leelees83-boop.github.io/bid-terminal/bidportal/> |
+| 관리자 화면 | <https://leelees83-boop.github.io/bid-terminal/bidportal/admin.html> |
+| Firebase 프로젝트 | `bid-terminal-portal` (Spark 무료, 애널리틱스 없음) |
+| Auth | Google 로그인 **사용 설정됨**, 승인 도메인에 `leelees83-boop.github.io` 포함 |
+| Firestore | `asia-northeast3`(서울), 프로덕션 모드, `firestore.rules` 게시됨 |
+| 데이터 | Firestore에 업체 52 · 낙찰 638건 적재(`meta/portal`: 2026-01-05 ~ 2026-12-09) |
+| 관리자 이메일 | `leelees8383@gmail.com` — `js/firebase-config.js`의 `ADMIN_EMAILS` + `firestore.rules`의 `isAdmin()` 두 곳 |
+| 정적 폴백 | `data/awards.json` 그대로 유지 (Firestore가 비거나 막힐 때 자동 사용) |
+
+> 배포 위치는 `bid-terminal` 저장소 안 `bidportal/` 폴더입니다(GitHub Pages가 `main` 루트를 서빙).
+> GitHub 연결 앱에 저장소 생성 권한이 없어 새 저장소 대신 이 폴더를 썼습니다. 따로 저장소를 만들면
+> `firebase` 승인 도메인은 이미 `leelees83-boop.github.io`로 같아서 그대로 동작합니다.
 
 ---
 
 ## 1. 폴더 구조
 
 ```
-work-bidportal/
+bidportal/
 ├── index.html            공개 낙찰판 (검색·기간 필터·업체 상세)
 ├── admin.html            관리자 편집 화면 (로그인 → 표 편집 → 저장)
 ├── css/
 │   ├── style.css         공통 디자인 토큰 + 공개 화면
 │   └── admin.css         관리자 화면 전용
 ├── js/
-│   ├── firebase-config.js  ★ 여기만 고치면 됩니다 (config + ADMIN_EMAILS)
+│   ├── firebase-config.js  ★ 설정 + ADMIN_EMAILS
 │   ├── data.js             Firestore ↔ 정적 폴백 로더
 │   ├── app.js              공개 낙찰판 로직
 │   └── admin.js            로그인·편집·저장 로직
@@ -31,8 +44,8 @@ work-bidportal/
 │   └── seed.json         Firestore 업로드용 (업체 52 + 메타)
 ├── scripts/
 │   └── build_seed.py     원본 awards_raw.json → 위 두 파일 생성
-├── firestore.rules       보안 규칙 초안 (읽기 공개 / 쓰기 관리자)
-├── firebase.json         Hosting·규칙 배포 설정
+├── firestore.rules       보안 규칙 (읽기 공개 / 쓰기 관리자) — 콘솔에 게시된 내용과 동일
+├── firebase.json         Hosting·규칙 배포 설정(Firebase CLI를 쓸 경우)
 └── assets/brand.svg      파비콘
 ```
 
@@ -47,99 +60,76 @@ work-bidportal/
 
 ---
 
-## 2. 로컬에서 먼저 보기 (지금 바로)
+## 2. 로컬에서 먼저 보기
 
 ```bash
-cd work-bidportal
+cd bidportal
 python3 -m http.server 8080
 ```
 
 - 공개 낙찰판 → <http://localhost:8080/>
-- 관리자 화면 → <http://localhost:8080/admin.html> (지금은 “설정 필요” 잠금 화면)
+- 관리자 화면 → <http://localhost:8080/admin.html> (로그인 필요)
 
 > `index.html`을 파일로 직접 두 번 눌러 열면 브라우저가 `data/awards.json` 읽기를 막습니다. 꼭 위 명령으로 띄우세요.
+> `localhost` 는 기본 승인 도메인이라 로컬에서도 구글 로그인이 됩니다.
 
 검수용 캡쳐 스크립트: `python3 scripts/shots.py` (서버를 먼저 띄운 상태에서 1440/768/390 폭을 캡쳐 → `/workspace/browser/bidportal/`)
 
 ---
 
-## 3. Firebase 설정 (처음 한 번, 15~20분)
+## 3. Firebase 구성 (이미 되어 있음 — 다시 만들 때 참고)
 
-### ① 프로젝트 만들기
-1. <https://console.firebase.google.com> 접속 (강영 님 구글 계정)
-2. **프로젝트 추가** → 이름 예: `bid-terminal` → Google Analytics는 꺼도 됩니다 → 만들기
-3. 요금제는 **Spark(무료)** 그대로 두면 됩니다.
+이미 연결돼 있으니 평소에는 손댈 필요가 없습니다. 다른 프로젝트로 옮기거나 처음부터 다시 만들 때만 아래를 따라 하세요.
 
-### ② 웹앱 등록 → config 복사
-1. 프로젝트 홈 → **앱 추가** → 웹 `</>`
-2. 앱 닉네임 예: `bid-portal` → 등록
-3. 나오는 `firebaseConfig = { apiKey: "...", authDomain: "...", projectId: "..." ... }` 를 복사
-   (닫아 버렸다면: 프로젝트 설정 ⚙ → 일반 → 내 앱 → SDK 설정 및 구성)
+### ① 프로젝트
+- 프로젝트 ID `bid-terminal-portal`, 요금제 **Spark(무료)**. Analytics·Gemini·개발자 프로그램은 껐습니다.
+- 웹 앱 닉네임 `bid-portal`.
 
-### ③ 설정 파일에 붙이기
-`js/firebase-config.js` 를 열어
+### ② 설정값 위치
+`js/firebase-config.js` 의 `FIREBASE_CONFIG` (apiKey·authDomain·projectId·storageBucket·messagingSenderId·appId)
+와 `ADMIN_EMAILS`. 콘솔에서는 프로젝트 설정 ⚙ → 일반 → 내 앱 → SDK 설정 및 구성에서 다시 볼 수 있습니다.
 
-```js
-export const FIREBASE_CONFIG = {
-  apiKey: "AIzaSy...",            // ← 복사한 값
-  authDomain: "bid-terminal.firebaseapp.com",
-  projectId: "bid-terminal",
-  storageBucket: "bid-terminal.appspot.com",
-  messagingSenderId: "1234567890",
-  appId: "1:1234567890:web:abcdef",
-};
+### ③ Google 로그인
+Authentication → Sign-in method → Google 사용 설정, 프로젝트 지원 이메일 `leelees8383@gmail.com`.
 
-export const ADMIN_EMAILS = [
-  "leegangyeong16@gmail.com",     // ← 강영 님 구글 계정
-];
-```
+### ④ 승인된 도메인
+Authentication → Settings → 승인된 도메인:
+`localhost` · `bid-terminal-portal.firebaseapp.com` · `bid-terminal-portal.web.app` · **`leelees83-boop.github.io`**
 
-> `ADMIN_EMAILS` 가 비어 있으면 **아무도** 관리자로 인정되지 않습니다(안전한 기본값).
+### ⑤ Firestore
+데이터베이스 만들기 → Standard → 위치 `asia-northeast3`(서울) → 프로덕션 모드 → 백업 끔(Spark).
+**위치는 나중에 바꿀 수 없습니다.**
 
-### ④ 구글 로그인 켜기
-1. 왼쪽 **빌드 → Authentication → 시작하기**
-2. **Sign-in method** → **Google** → 사용 설정 → 프로젝트 지원 이메일 선택 → 저장
+### ⑥ 보안 규칙 (가장 중요)
+Firestore → 규칙 탭에 `firestore.rules` 내용을 붙여넣고 **게시**. 규칙의 핵심:
 
-### ⑤ Firestore 만들기
-1. **빌드 → Firestore Database → 데이터베이스 만들기**
-2. 위치: `asia-northeast3`(서울) → **프로덕션 모드**로 시작 (규칙은 다음 단계에서 넣습니다)
+- `companies`, `meta` — **읽기: 누구나**(`if true`) / **쓰기·삭제: `isAdmin()`**
+- `isAdmin()` = 로그인됨 + `email_verified == true` + 이메일이 `["leelees8383@gmail.com"]` 안에 있음
+- 그 밖의 경로는 전부 `if false`
 
-### ⑥ 보안 규칙 넣기 (중요)
-1. 이 폴더의 `firestore.rules` 를 엽니다.
-2. `isAdmin()` 안의 목록에서 `"SET-ADMIN-EMAIL-HERE@example.invalid"` 를 **강영 님 이메일로 바꿉니다.**
-   (`js/firebase-config.js` 의 `ADMIN_EMAILS` 와 **같은 이메일**이어야 합니다)
-3. Firestore 콘솔 → **규칙** 탭 → 내용 전체를 지우고 붙여넣기 → **게시**
+관리자 이메일은 **두 곳**이 같아야 합니다: `js/firebase-config.js`의 `ADMIN_EMAILS`(화면 잠금) + `firestore.rules`(실제 차단).
+Firestore는 allow 규칙이 하나라도 참이면 허용하므로, 아래쪽 `match /{document=**} { allow read, write: if false; }` 는
+위에서 허용한 경로를 막지 않습니다(나머지 경로를 닫는 역할).
 
-CLI를 쓸 수 있으면 같은 일을 `npx firebase-tools deploy --only firestore:rules` 로도 할 수 있습니다.
-
-### ⑦ 주소(도메인) 승인
-1. Authentication → **Settings → 승인된 도메인**
-2. `localhost` 는 기본으로 들어 있습니다. 배포 주소(예: `bid-terminal.web.app`, GitHub Pages 주소)를 **도메인 추가**.
-
-### ⑧ 데이터 올리기
-1. `python3 -m http.server 8080` 로 띄운 뒤 <http://localhost:8080/admin.html>
-2. **Google 계정으로 로그인** → 승인되면 편집 화면이 열립니다.
-3. Firestore가 비어 있으면 **“초기 데이터가 아직 없습니다”** 패널이 뜹니다 → **`data/seed.json` 업로드** 클릭
-   (업체 52곳 · 낙찰 437건이 한 번에 들어갑니다. `meta/portal` 도 함께 기록)
-4. 공개 낙찰판을 새로 고치면 상단 배지가 `LIVE · FIRESTORE` 로 바뀝니다.
+### ⑦ 데이터 올리기
+관리자로 로그인 → Firestore가 비어 있으면 **"초기 데이터가 아직 없습니다"** 패널에서
+**`data/seed.json` 업로드** → 업체 52곳 · 낙찰 638건이 120건씩 나눠 들어가고 `meta/portal` 도 함께 기록됩니다.
 
 ---
 
-## 4. 배포하기
+## 4. 배포
 
-### 방법 A — Firebase Hosting (같은 프로젝트, 가장 간단)
+지금은 **GitHub Pages**로 서빙합니다. `bid-terminal` 저장소의 `main` 루트가 공개되므로 이 폴더가 `bidportal/` 아래에 있습니다.
+
 ```bash
-npm i -g firebase-tools        # 한 번만
-firebase login                 # 강영 님 구글 계정
-cd work-bidportal
-firebase use --add             # 3단계에서 만든 프로젝트 선택 (alias: default)
-firebase deploy                # hosting + firestore:rules 함께 배포
+# 이 폴더 내용을 bid-terminal 저장소의 bidportal/ 로 복사한 뒤
+git add bidportal && git commit -m "낙찰 데이터 포털 수정" && git push origin main
 ```
-→ `https://<프로젝트ID>.web.app` 주소가 나옵니다. (승인된 도메인에 자동 추가됨)
 
-### 방법 B — GitHub Pages (이미 쓰고 있는 방식)
-이 폴더를 저장소에 올리고 Pages를 켜면 됩니다. 이때 **그 주소를 Authentication → 승인된 도메인에 꼭 추가**하세요.
-(예: `leelees83-boop.github.io`)
+- 반영까지 1분 안팎 걸립니다. 주소는 `https://leelees83-boop.github.io/bid-terminal/bidportal/`.
+- 새 주소(다른 저장소·도메인)로 옮기면 **Authentication → 승인된 도메인에 그 호스트를 추가**해야 로그인이 됩니다.
+  (`auth/unauthorized-domain` 오류가 나면 이것.)
+- Firebase Hosting을 쓰려면 `firebase deploy`(Hosting + firestore:rules). 다만 `firebase login`은 강영 님 구글 계정으로 한 번 필요합니다.
 
 ---
 
@@ -157,13 +147,14 @@ firebase deploy                # hosting + firestore:rules 함께 배포
 | 되돌리기 | **되돌리기** — 마지막 저장 상태로 다시 읽습니다 |
 | 다른 기기에서 이어서 | 같은 계정으로 로그인하면 항상 Firestore 최신값 |
 
-- 승인되지 않은 계정으로 로그인하면 **잠금 화면**만 보입니다(읽기만 가능, 저장 불가).
+- 승인되지 않은 계정으로 로그인하면 **잠금 화면**만 보입니다(편집 불가). 저장도 규칙이 서버에서 거부합니다.
 - 저장 전에 창을 닫으려 하면 경고가 뜹니다.
 
 ### 로그인 창이 안 뜰 때
 - **`auth/unauthorized-domain`** → Authentication → Settings → 승인된 도메인에 지금 주소 추가
 - **`auth/operation-not-allowed`** → Authentication → Google 사용 설정
 - **저장이 거부됨(permission-denied)** → `firestore.rules` 의 이메일이 `ADMIN_EMAILS` 와 같은지, 규칙을 **게시**했는지 확인
+- 처음 로그인할 때 구글 **2단계 확인**(폰 알림 → 숫자 선택)이 뜰 수 있습니다. 본인 폰에서 승인하면 됩니다.
 - 휴대폰에서는 팝업 대신 **리디렉션 로그인**으로 자동 전환됩니다.
 
 ---
@@ -178,7 +169,7 @@ python3 scripts/build_seed.py
 - 원본: `/workspace/artifacts/waste-jeonbuk/awards_raw.json`
 - 숫자는 원본에서만 가져옵니다. 원본에 없는 값(기초금액 8건, 투찰률 38개 업체)은 비워 두고 화면에서 `—` 로 표시합니다.
 - **관리자 화면에서 고친 내용은 Firestore에만 저장됩니다.** 정적 폴백(`data/awards.json`)은 자동으로 바뀌지 않으니,
-  Firebase를 끄고 파일만으로 열 계획이면 위 스크립트를 다시 돌려 맞춰 주세요.
+  Firebase를 끄고 파일만으로 열 계획이면 위 스크립트를 다시 돌려 맞춰 주세요. 지금은 Firestore가 우선이라 평소엔 필요 없습니다.
 
 ---
 
@@ -186,9 +177,9 @@ python3 scripts/build_seed.py
 
 - **공개 데이터입니다.** Firestore 읽기는 누구나 가능하게 두었습니다(낙찰판이 로그인 없이 열려야 하므로).
   원본이 공개 입찰 정보라 문제는 없지만, **업체 담당자 연락처 같은 비공개 정보는 넣지 마세요.**
+- **관리자 이메일은 공개 파일에 있습니다**(`js/firebase-config.js`의 `ADMIN_EMAILS`). 화면 잠금용 표시일 뿐이고
+  실제 차단은 서버 규칙이 하므로, 주소를 숨기는 것이 목적이면 나중에 화면 잠금을 `로그인 여부`만 보게 바꿔도 됩니다.
 - **무료 한도**: Spark 요금제는 Firestore 읽기 5만 회/일, 쓰기 2만 회/일, 저장 1GiB. 이 데이터(약 140KB)와
   한 사람의 편집 사용에는 충분합니다. 카드를 등록하지 않았으므로 한도를 넘어도 과금되지 않고 당일만 막힙니다.
-- **관리자 이메일은 두 곳**입니다: `js/firebase-config.js` 의 `ADMIN_EMAILS`(화면 잠금) + `firestore.rules`(실제 차단).
-  한쪽만 바꾸면 “로그인은 되는데 저장이 거부”되거나 그 반대가 됩니다.
 - 낙찰률은 **낙찰금액 ÷ 기초금액**으로 화면에서 계산합니다. 단가계약처럼 두 값의 비교가 맞지 않는 건(70% 미만·130% 초과)은
   평균에서 빼고, 상세 표에서 주황색으로 표시합니다. 원본이 제공한 `avgRate`(평균 투찰률)는 업체 상세에 따로 적습니다.
