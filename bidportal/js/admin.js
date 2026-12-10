@@ -307,7 +307,7 @@ function render() {
   $("#arows").innerHTML = rows.map(({ c }) => `
     <tr data-id="${c.id}" class="${state.dirty.has(c.id) ? "is-dirty" : ""}">
       <td class="mono muted">${c.rank ?? "—"}</td>
-      <td><span class="nm">${esc(c.name || "(이름 없음)")}</span>
+      <td><span class="nm">${esc(c.name || "(이름 없음)")}</span><a class="ana" href="scope.html?co=${encodeURIComponent(c.id)}" title="${esc(c.name)} 분석">분석</a>
         <span class="csub">${esc(c.ceo || "대표 미상")}</span></td>
       <td class="r at-hide">${cheonToEok(c.y2026)}</td>
       <td class="r">${(c.bids || []).length}</td>
@@ -327,11 +327,11 @@ function render() {
       ${state.companies.length ? "검색어를 지워 보세요." : "위 <b>+ 업체 추가</b>로 첫 업체를 넣거나 data/seed.json을 업로드하세요."}</div></td></tr>`;
 
   $("#acards").innerHTML = rows.map(({ c }) => `
-    <button class="ccard" data-id="${c.id}">
+    <div class="ccard" role="button" tabindex="0" data-id="${c.id}">
       <div class="ccard-top">
         <span class="rank">${c.rank ?? "—"}</span>
         <div style="flex:1 1 auto;min-width:0">
-          <div class="ccard-name">${esc(c.name || "(이름 없음)")}</div>
+          <div class="ccard-name">${esc(c.name || "(이름 없음)")}<a class="ana" href="scope.html?co=${encodeURIComponent(c.id)}">분석</a></div>
           <div class="ccard-ceo">${esc(c.ceo || "대표 미상")}</div>
         </div>
         <span class="chev">›</span>
@@ -342,7 +342,7 @@ function render() {
         <div><div class="k">2026 매출</div><div class="v">${c.y2026 == null ? "—" : eokCell(c.y2026 / 1e5)}</div></div>
       </div>
       ${state.dirty.has(c.id) ? `<div class="ccard-foot"><span style="color:var(--amber)">저장 안 된 변경</span><span class="go">편집 ›</span></div>` : ""}
-    </button>`).join("");
+    </div>`).join("");
 }
 
 /* ---------------- 편집 드로어 ---------------- */
@@ -487,6 +487,7 @@ function bindEditorInputs() {
 function bindTable() {
   const root = document;
   root.addEventListener("click", (e) => {
+    if (e.target.closest(".ana")) return;
     const ed = e.target.closest("[data-edit]");
     if (ed) { openEditor(ed.dataset.edit); return; }
     const del = e.target.closest("[data-del]");
