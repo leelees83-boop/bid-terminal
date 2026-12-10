@@ -1,0 +1,43 @@
+rules_version = '2';
+
+// ============================================================
+// 입찰터미널 낙찰 데이터 포털 — Firestore 보안 규칙
+// ------------------------------------------------------------
+//  · 읽기: 누구나 (공개 낙찰판)
+//  · 쓰기: 관리자 이메일만
+//  · 관리자 이메일은 js/firebase-config.js 의 ADMIN_EMAILS 와
+//    반드시 같게 유지하세요. (클라이언트는 화면 잠금, 규칙은 실제 차단)
+// ============================================================
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      // ★ 아래 목록에 강영 님 구글 계정 이메일을 넣고, 안내용 자리표시자는 지우세요.
+      //   목록이 비면 아무도 저장할 수 없습니다(안전한 기본값).
+      let emails = [
+        "leelees8383@gmail.com"
+      ];
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in emails;
+    }
+
+    // 업체 1개 = 문서 1개 (bids 배열 포함)
+    match /companies/{companyId} {
+      allow read: if true;
+      allow create, update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // 갱신 시점·건수·기간 같은 운영 정보
+    match /meta/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 그 밖의 경로는 모두 닫습니다.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

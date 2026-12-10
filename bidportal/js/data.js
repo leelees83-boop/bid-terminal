@@ -1,0 +1,116 @@
+/* ============================================================
+   데이터 로더
+   - Firebase 가 설정돼 있으면 Firestore(companies + meta/portal)에서 읽습니다.
+   - 설정이 없거나 읽기에 실패하면 data/awards.json 정적 폴백으로 읽습니다.
+   두 경우 모두 같은 모양으로 돌려줍니다:
+     { mode:'live'|'static', meta:{...}, companies:[...] }
+   ============================================================ */
+import {
+  FIREBASE_SDK_VERSION, COLLECTION, META_COLLECTION, META_DOC,
+  isFirebaseConfigured,
+} from "./firebase-config.js";
+
+const SDK = `https://www.gstatic.com/firebasejs/${FIREBASE_SDK_VERSION}/`;
+let ctxPromise = null;
+
+/** Firebase 앱/인증/Firestore 모듈을 필요할 때 한 번만 불러옵니다. */
+export function getFirebase() {
+  if (!isFirebaseConfigured()) return Promise.reject(new Error("firebase_not_configured"));
+  if (!ctxPromise) {
+    ctxPromise = (async () => {
+      const [appMod, authMod, dbMod] = await Promise.all([
+        import(`${SDK}firebase-app.js`),
+        import(`${SDK}firebase-auth.js`),
+        import(`${SDK}firebase-firestore.js`),
+      ]);
+      const { FIREBASE_CONFIG } = await import("./firebase-config.js");
+      const app = appMod.initializeApp(FIREBASE_CONFIG);
+      const auth = authMod.getAuth(app);
+      const db = dbMod.getFirestore(app);
+      return { app, auth, db, A: authMod, F: dbMod };
+    })().catch((e) => { ctxPromise = null; throw e; });
+  }
+  return ctxPromise;
+}
+
+function withId(doc) {
+  const c = doc.data() || {};
+  return {
+    id: doc.id,
+    rank: c.rank ?? 0,
+    origRank: c.origRank ?? null,
+    name: c.name || "",
+    ceo: c.ceo || "",
+    y2024: c.y2024 ?? null,
+    y2025: c.y2025 ?? null,
+    y2026: c.y2026 ?? null,
+    y2027est: c.y2027est ?? null,
+    bids2026: c.bids2026 ?? (c.bids ? c.bids.length : 0),
+    avgRate: c.avgRate ?? null,
+    avgBidders: c.avgBidders ?? null,
+    bids: Array.isArray(c.bids) ? c.bids : [],
+  };
+}
+
+/** Firestore에서 전체 업체 + 메타 읽기 */
+export async function loadFromFirestore() {
+  const { db, F } = await getFirebase();
+  const [snap, metaSnap] = await Promise.all([
+    F.getDocs(F.collection(db, COLLECTION)),
+    F.getDoc(F.doc(db, META_COLLECTION, META_DOC)).catch(() => null),
+  ]);
+  const companies = snap.docs.map(withId)
+    .sort((a, b) => (a.rank ?? 9e9) - (b.rank ?? 9e9) || a.name.localeCompare(b.name, "ko"));
+  const rawMeta = metaSnap && metaSnap.exists() ? (metaSnap.data() || {}) : {};
+  const all = companies.flatMap((c) => c.bids || []);
+  const dates = all.map((b) => b.date).filter(Boolean).sort();
+  const updatedAt = rawMeta.updatedAt
+    ? (typeof rawMeta.updatedAt.toDate === "function" ? rawMeta.updatedAt.toDate().toISOString() : rawMeta.updatedAt)
+    : null;
+  return {
+    mode: "live",
+    companies,
+    meta: {
+      companyCount: companies.length,
+      bidCount: all.length,
+      periodStart: dates[0] || null,
+      periodEnd: dates[dates.length - 1] || null,
+      source: "Firestore",
+      dataNotes: [],
+      ...rawMeta,
+      updatedAt,
+    },
+  };
+}
+
+/** 정적 폴백 (data/awards.json) */
+export async function loadFromStatic() {
+  const res = await fetch("data/awards.json", { cache: "no-store" });
+  if (!res.ok) throw new Error("static_load_failed_" + res.status);
+  const json = await res.json();
+  return {
+    mode: "static",
+    companies: (json.companies || []).map((c) => ({ bids: [], ...c })),
+    meta: json.meta || {},
+  };
+}
+
+/** 공개 페이지용 진입점 */
+export async function loadPortal() {
+  if (isFirebaseConfigured()) {
+    try {
+      const live = await loadFromFirestore();
+      if (live.companies.length) return live;
+      // Firestore가 비어 있으면 조용히 폴백 (관리자 화면에서 초기 업로드 안내)
+      const st = await loadFromStatic();
+      return { ...st, mode: "static", note: "firestore_empty" };
+    } catch (err) {
+      console.warn("[portal] Firestore 읽기 실패 → 정적 폴백", err);
+      const st = await loadFromStatic();
+      return { ...st, mode: "static", note: String(err && err.message || err) };
+    }
+  }
+  return loadFromStatic();
+}
+
+export { isFirebaseConfigured };

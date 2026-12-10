@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>전북 건설폐기물 낙찰판 · 입찰터미널</title>
+<meta name="description" content="전북 건설폐기물 처리업체 52곳의 2026년 낙찰 내역 437건을 업체별로 보고, 공고·기간으로 검색하는 입찰터미널 낙찰 데이터 포털.">
+<meta name="theme-color" content="#08131b">
+<link rel="icon" type="image/svg+xml" href="assets/brand.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Gasoek+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ───────── 상단 바 ───────── -->
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="./" aria-label="입찰터미널 낙찰 데이터 포털">
+      <svg class="brand-mark" viewBox="0 0 564 416" role="img" aria-hidden="true">
+        <g fill="none" stroke="#2EE6C5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="17.5" y="17.5" width="529" height="381" rx="98.5" stroke-width="35"/>
+          <line x1="205" y1="187.5" x2="359" y2="187.5" stroke-width="40"/>
+          <line x1="282.5" y1="192" x2="282.5" y2="327" stroke-width="48"/>
+        </g>
+      </svg>
+      <span class="brand-txt">
+        <span class="brand-ko">입찰 터미널</span>
+        <span class="brand-sub">Bid Terminal · Award Data</span>
+      </span>
+    </a>
+    <span class="topbar-spacer"></span>
+    <span class="conn" id="conn" title="데이터 연결 상태"><i></i><span>불러오는 중</span></span>
+    <nav class="topnav" aria-label="주요 메뉴">
+      <a href="./" class="on" aria-current="page">낙찰판</a>
+      <a href="admin.html" id="admin-link">관리자</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ───────── 히어로 ───────── -->
+  <section class="hero">
+    <div class="hero-kicker">전북 · 건설폐기물 용역</div>
+    <h1>업체별 낙찰 내역 한눈에</h1>
+    <p>2026년 전북 건설폐기물 처리업체 52곳의 낙찰 기록을 기관·기간·공고명으로 찾아봅니다. 업체를 누르면 연도별 매출과 낙찰 건별 투찰 내역이 열립니다.</p>
+    <div class="hero-meta">
+      <span>집계 기간 <b id="period">—</b></span>
+      <span>업체 <b id="company-count">—</b></span>
+      <span>낙찰 <b id="bid-count">—</b></span>
+      <span id="updated">최근 갱신 <b>—</b></span>
+    </div>
+  </section>
+
+  <!-- ───────── 요약 수치 ───────── -->
+  <section class="stats" aria-label="요약">
+    <div class="stat"><div class="k">표시된 업체</div><div class="v" id="stat-companies">—</div></div>
+    <div class="stat"><div class="k">낙찰 건수</div><div class="v" id="stat-bids">—</div></div>
+    <div class="stat accent"><div class="k">낙찰 금액 합계</div><div class="v" id="stat-amount">—</div></div>
+    <div class="stat"><div class="k">평균 낙찰률</div><div class="v" id="stat-rate">—</div></div>
+  </section>
+
+  <!-- ───────── 필터 ───────── -->
+  <section class="filters" aria-label="검색과 기간 필터">
+    <div class="filters-in">
+      <div class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+        <label class="sr" for="q">업체명·대표자·공고명·수요기관 검색</label>
+        <input id="q" type="search" inputmode="search" placeholder="업체명 · 대표자 · 공고명 · 수요기관" autocomplete="off">
+        <button class="clear" id="qclear" hidden aria-label="검색어 지우기">×</button>
+      </div>
+      <div class="date-range">
+        <label for="from">기간</label>
+        <input id="from" type="date" min="2026-01-01" max="2030-12-31" aria-label="시작일">
+        <span class="dash">–</span>
+        <input id="to" type="date" min="2026-01-01" max="2030-12-31" aria-label="종료일">
+      </div>
+      <label class="sr" for="sort">정렬</label>
+      <select class="sortsel" id="sort">
+        <option value="amount">낙찰 금액순</option>
+        <option value="count">낙찰 건수순</option>
+        <option value="rev">2026 매출순</option>
+        <option value="rank">원본 순위순</option>
+        <option value="name">업체명순</option>
+      </select>
+    </div>
+    <div class="chips" role="group" aria-label="기간 빠른 선택">
+      <button class="chip on" data-range="all">전체 기간</button>
+      <button class="chip" data-range="1">최근 1개월</button>
+      <button class="chip" data-range="3">최근 3개월</button>
+      <button class="chip" data-range="6">최근 6개월</button>
+    </div>
+  </section>
+
+  <!-- ───────── 결과 ───────── -->
+  <div class="resultbar" id="resultbar"><span>불러오는 중…</span></div>
+
+  <div class="tablecard" id="tablecard">
+    <table class="grid">
+      <thead>
+        <tr>
+          <th class="c" style="width:52px">순위</th>
+          <th>업체 · 대표</th>
+          <th class="r hide-md" style="width:78px">2024</th>
+          <th class="r hide-md" style="width:78px">2025</th>
+          <th class="r" style="width:88px">2026</th>
+          <th class="r" style="width:74px">낙찰</th>
+          <th class="r" style="width:110px">낙찰 합계</th>
+          <th class="r" style="width:84px">낙찰률</th>
+          <th style="width:28px"><span class="sr">상세</span></th>
+        </tr>
+      </thead>
+      <tbody id="rows">
+        <tr><td colspan="9" style="padding:18px"><div class="skeleton"></div></td></tr>
+      </tbody>
+    </table>
+    <div style="padding:8px 12px 10px;font-size:11px;color:var(--muted);border-top:1px solid var(--line-soft)">
+      매출 단위 <b>억원</b> · 낙찰 금액은 낙찰금액 합계 · 낙찰률은 낙찰금액÷기초금액(단가계약 등 비교 불가 건 제외)
+    </div>
+  </div>
+
+  <div class="cards" id="cards" aria-live="polite"></div>
+
+  <p class="note" style="margin-top:14px">
+    <b>읽는 법</b> — <b>낙찰 합계</b>는 표에 걸린 기간 안의 낙찰금액을 더한 값입니다. <b>2026 매출</b>은 원본 현황판 값(단위 천원을 억원으로 환산)이라 낙찰 합계와 다를 수 있습니다.
+  </p>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div>
+      <b>입찰 터미널</b> · 건설 · 폐기물 · 입찰 대행<br>
+      <span class="sig">BID TERMINAL · AWARD DATA PORTAL</span>
+    </div>
+    <div>
+      <b>데이터 출처</b>
+      <ul id="notes"><li>—</li></ul>
+    </div>
+    <div style="text-align:right">
+      <a href="admin.html">관리자 편집</a><br>
+      <span class="dim">보는 것은 공개, 고치는 것은 관리자만</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ───────── 상세 드로어 ───────── -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+  <div class="drawer-head">
+    <div class="t">
+      <div class="kick" id="drawer-kick">업체 상세</div>
+      <h2 id="drawer-title">—</h2>
+      <div class="sub" id="drawer-sub">—</div>
+    </div>
+    <button class="drawer-close" aria-label="닫기">×</button>
+  </div>
+  <div class="drawer-body" id="drawer-body"></div>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
