@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html class="locked" lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -564,7 +564,7 @@ function wipe() {
 function deny(html) {
   wipe();
   if (gate) gate.innerHTML = '<div class="authgate-box"><h2>관리자 계정으로 로그인해 주세요</h2><p>' + html + '</p></div>';
-  setTimeout(function () { location.replace(LOGIN_PAGE); }, 1500);
+  setTimeout(function () { location.replace(LOGIN_PAGE); }, 2200);
 }
 function unlock(user) {
   document.documentElement.classList.remove("locked");
