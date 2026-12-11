@@ -135,3 +135,11 @@ export async function loadNational() {
   const json = await res.json();
   return json;
 }
+
+/** 폐기물 처리업 허가 정보 — 별도 경량 파일(scripts/build_permits.py 생성, 약 300KB)
+ *  실패해도 낙찰판은 그대로 뜨고 배지만 비어 있게 한다. */
+export async function loadPermits() {
+  const res = await fetch("data/permits.json");
+  if (!res.ok) throw new Error("permits_load_failed_" + res.status);
+  return res.json();
+}

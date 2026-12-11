@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Gasoek+One&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261211-5">
+<link rel="stylesheet" href="css/style.css?v=20261211-6">
 </head>
 <body>
 
@@ -129,6 +129,12 @@
     </div>
   </section>
 
+  <!-- ───── 폐기물 허가 필터 ───── -->
+  <section class="permitbar" aria-label="허가 필터">
+    <button type="button" class="chip pfilter" id="permit-only" aria-pressed="false">허가업체만</button>
+    <span class="pfilter-note">업체명이 일치하는 <b>폐기물 처리업 허가</b> 기록이 있는 업체만 봅니다(영업 정상 기준 · 지역·유형 필터와 함께 걸립니다)</span>
+  </section>
+
   <!-- ───────── 결과 ───────── -->
   <div class="resultbar" id="resultbar"><span>불러오는 중…</span></div>
 
@@ -156,6 +162,14 @@
 
   <div class="cards" id="cards" aria-live="polite"></div>
   <div class="morewrap"><button class="more" id="more" hidden>더 보기</button></div>
+
+  <p class="note permitnote" style="margin-top:12px">
+    <b>허가 배지</b> — <span class="pbadge ok demo">허가</span>는 전국 폐기물처리업소 표준데이터·건설폐기물 인허가 기록에서 <b>업체명이 일치</b>하고 영업이 정상이며 허가시설이 같은 시·도에 있는 경우,
+    <span class="pbadge near demo">허가·타지역</span>은 영업은 정상이나 허가시설이 낙찰 소재지와 다른 시·도,
+    <span class="pbadge off demo">영업중지</span>는 폐업·휴업 등으로 영업 정상 상태가 아닌 경우입니다.
+    배지에 마우스를 올리거나 눌러 업종·영업상태·허가일·관리기관·전화·허가시설 주소를 볼 수 있습니다.
+    나라장터에는 사업자번호가 있어도 허가 자료에는 없어 <b>업체명으로만</b> 붙였습니다 — 같은 이름의 다른 회사일 수 있습니다.
+  </p>
 
   <p class="note" style="margin-top:14px">
     <b>읽는 법</b> — 목록은 <b>업체</b> 단위이고, 표시된 기간·지역 안의 낙찰만 더합니다.
@@ -197,7 +211,7 @@
 
 <div class="toast" id="toast"></div>
 
-<script type="module" src="js/app.js?v=20261211-3"></script>
+<script type="module" src="js/app.js?v=20261211-4"></script>
 <script type="module" src="js/auth.js?v=20261211-5"></script>
 </body>
 </html>

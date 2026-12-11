@@ -3,7 +3,7 @@
    지역 탭(낙찰업체 소재지 / 수요기관) · 검색 · 기간 · 업체 상세
    데이터: data/national/bids.json (나라장터 오픈API 변환본)
    ============================================================ */
-import { loadNational } from "./data.js?v=20261211-2";
+import { loadNational, loadPermits } from "./data.js?v=20261211-3";
 
 const OUTLIER = { min: 70, max: 130 }; // 평균 낙찰률에서 빼는 이상치
 const PAGE = 60;                        // 한 번에 그리는 업체 수
@@ -25,7 +25,150 @@ const state = {
   sort: "amount",
   openId: null,
   shown: PAGE,
+  permitOnly: false,  // 허가 기록이 있는 업체만
 };
+
+/* ---------------- 폐기물 허가 (data/permits.json) ---------------- */
+let PERMITS = null;      // 정규화 업체명 → [업종, 상태, 허가일, 기관, 전화, 주소, 근거, 시도]
+let PERMIT_META = {};
+
+/* 허가 룩업을 만든 파이썬 norm_name 과 같은 규칙이어야 매칭률이 유지된다 */
+function normPermitName(s) {
+  return String(s || "").replace(/\u3000/g, " ")
+    .replace(/\(주\)|\(유\)|\(합\)|\(사\)|\(자\)|주식회사|유한회사|합자회사|유한책임회사|사단법인|㈜|（주）/g, "")
+    .replace(/[\(\)\[\]\{\}\s.,\-\u00b7·&]/g, "")
+    .toLowerCase();
+}
+function permitRecord(c) {
+  if (!PERMITS || !c) return null;
+  return PERMITS[normPermitName(c.name)] || null;
+}
+/* ok: 영업 정상 + 허가시설이 같은 시·도 / near: 영업 정상이나 시설이 다른 시·도 / off: 폐업·휴업 등 */
+function permitState(c, rec) {
+  if (!rec) return "";
+  const statuses = (rec[1] || "").split("|").filter(Boolean);
+  const active = !statuses.length || statuses.includes("영업/정상");
+  if (!active) return "off";
+  const regs = (rec[7] || "").split("|").filter(Boolean);
+  if (regs.length && !regs.includes(c.region || "")) return "near";
+  return "ok";
+}
+const PERMIT_LABEL = { ok: "허가", near: "허가·타지역", off: "영업중지" };
+function permitBadge(c) {
+  const rec = permitRecord(c);
+  if (!rec) return "";
+  const st = permitState(c, rec);
+  if (!st) return "";
+  return `<button type="button" class="pbadge ${st}" data-pcid="${escapeAttr(c.id)}" aria-haspopup="dialog" aria-label="${escapeAttr(c.name)} 폐기물 허가 정보">${PERMIT_LABEL[st]}</button>`;
+}
+const splitList = (v) => (v || "").split("|").filter(Boolean);
+function fmtTel(t) {
+  t = String(t || "").trim();
+  const d = t.replace(/[^0-9]/g, "");
+  if (t.includes("-")) return t;
+  if (d.length === 8) return d.slice(0, 4) + "-" + d.slice(4);
+  if (d.length === 9 && d.slice(0, 2) === "02") return "02-" + d.slice(2, 5) + "-" + d.slice(5);
+  if (d.length === 10) return d.slice(0, 2) === "02" ? `02-${d.slice(2, 6)}-${d.slice(6)}` : `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`;
+  if (d.length === 11) return `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}`;
+  return t;
+}
+function permitTipHtml(c) {
+  const rec = permitRecord(c);
+  if (!rec) return "";
+  const st = permitState(c, rec);
+  const kinds = splitList(rec[0]);
+  const orgs = splitList(rec[3]);
+  const tels = splitList(rec[4]);
+  const srcs = splitList(rec[6]);
+  const dl = [];
+  if (kinds.length) dl.push(["업종", kinds.slice(0, 3).join(" · ") + (kinds.length > 3 ? ` 외 ${kinds.length - 3}` : "")]);
+  if (rec[1]) dl.push(["영업상태", splitList(rec[1]).join(" · ")]);
+  if (rec[2]) dl.push(["허가일", fmtDate(rec[2])]);
+  if (orgs.length) dl.push(["관리기관", orgs[0] + (orgs.length > 1 ? ` 외 ${orgs.length - 1}` : "")]);
+  if (tels.length) dl.push(["전화", `<a href="tel:${escapeAttr(tels[0].replace(/[^0-9+]/g, ""))}">${escapeHtml(fmtTel(tels[0]))}</a>`]);
+  if (rec[5]) dl.push(["허가시설", escapeHtml(rec[5])]);
+  if (srcs.length) dl.push(["근거", srcs.join(" · ")]);
+  const head = st === "off" ? "영업 중인 허가가 아닙니다" : st === "near" ? "허가시설이 다른 시·도에 있습니다" : "폐기물 처리업 허가";
+  return `<div class="ptip-h"><b>${head}</b><button type="button" class="ptip-x" aria-label="닫기">×</button></div>
+    <div class="ptip-n">${escapeHtml(c.name)}</div>
+    <dl>${dl.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
+    <p class="ptip-f">업체명이 같은 허가 기록을 붙인 것입니다(사업자번호 대조 없음). 같은 이름의 다른 회사일 수 있으니 허가시설 주소를 함께 보세요.</p>`;
+}
+
+function permitBoxHtml(c) {
+  const rec = permitRecord(c);
+  if (!rec) return "";
+  const st = permitState(c, rec);
+  const kinds = splitList(rec[0]);
+  const orgs = splitList(rec[3]);
+  const tels = splitList(rec[4]);
+  const srcs = splitList(rec[6]);
+  const rows = [];
+  if (kinds.length) rows.push(["업종", kinds.slice(0, 3).join(" · ") + (kinds.length > 3 ? ` 외 ${kinds.length - 3}` : "")]);
+  if (rec[1]) rows.push(["영업상태", splitList(rec[1]).join(" · ")]);
+  if (rec[2]) rows.push(["허가일", fmtDate(rec[2])]);
+  if (orgs.length) rows.push(["관리기관", orgs[0] + (orgs.length > 1 ? ` 외 ${orgs.length - 1}` : "")]);
+  if (tels.length) rows.push(["전화", `<a href="tel:${escapeAttr(tels[0].replace(/[^0-9+]/g, ""))}">${escapeHtml(fmtTel(tels[0]))}</a>`]);
+  if (rec[5]) rows.push(["허가시설", escapeHtml(rec[5])]);
+  if (srcs.length) rows.push(["근거", srcs.join(" · ")]);
+  const tail = st === "off" ? "영업 정상 상태가 아닌 허가 기록입니다." : st === "near" ? "영업 중인 허가지만, 허가시설이 이 업체 낙찰 소재지와 다른 시·도에 있습니다." : "업체명이 같은 허가 기록입니다.";
+  return `<div class="permitbox ${st}">
+    <div class="pb-h"><span class="pbadge ${st}">${PERMIT_LABEL[st]}</span><b>폐기물 처리업 허가</b></div>
+    <dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
+    <p class="pb-f">${tail} 사업자번호 대조는 하지 않았습니다.</p>
+  </div>`;
+}
+
+let tipEl = null, tipPin = null, tipAnchor = null, tipHideTimer = null;
+function ensureTip() {
+  if (tipEl) return tipEl;
+  tipEl = document.createElement("div");
+  tipEl.id = "ptip";
+  tipEl.className = "ptip";
+  tipEl.hidden = true;
+  tipEl.setAttribute("role", "dialog");
+  document.body.appendChild(tipEl);
+  tipEl.addEventListener("mouseenter", () => clearTimeout(tipHideTimer));
+  tipEl.addEventListener("mouseleave", () => { if (!tipPin) scheduleTipHide(); });
+  tipEl.addEventListener("click", (e) => {
+    if (e.target.closest(".ptip-x")) hidePermitTip();
+  });
+  return tipEl;
+}
+function placeTip(anchor, el) {
+  if (!anchor || !el) return;
+  if (window.innerWidth <= 560) { el.classList.add("sheet"); el.style.left = ""; el.style.top = ""; return; }
+  el.classList.remove("sheet");
+  const r = anchor.getBoundingClientRect();
+  const w = el.offsetWidth, h = el.offsetHeight;
+  let left = Math.min(Math.max(8, r.left), window.innerWidth - w - 8);
+  let top = r.bottom + 8;
+  if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 8);
+  el.style.left = left + "px";
+  el.style.top = top + "px";
+}
+function showPermitTip(cid, anchor) {
+  const c = state.all.find((x) => x.id === cid);
+  if (!c) return;
+  const el = ensureTip();
+  el.innerHTML = permitTipHtml(c);
+  el.hidden = false;
+  [...document.querySelectorAll(".pbadge.on")].forEach((b) => b.classList.remove("on"));
+  if (anchor) anchor.classList.add("on");
+  el.dataset.pcid = cid;
+  tipAnchor = anchor || null;
+  placeTip(anchor, el);
+}
+function hidePermitTip() {
+  if (!tipEl) return;
+  tipEl.hidden = true;
+  tipPin = null;
+  [...document.querySelectorAll(".pbadge.on")].forEach((b) => b.classList.remove("on"));
+}
+function scheduleTipHide() {
+  clearTimeout(tipHideTimer);
+  tipHideTimer = setTimeout(() => { if (!tipPin) hidePermitTip(); }, 140);
+}
 
 /* ---------------- 숫자·날짜 ---------------- */
 const nf = new Intl.NumberFormat("ko-KR");
@@ -87,10 +230,17 @@ function companyMatches(c, q) {
   return c.hay.includes(q.toLowerCase().replace(/\s+/g, ""));
 }
 
+function hasPermit(c) {
+  const rec = permitRecord(c);
+  if (!rec) return false;
+  return permitState(c, rec) !== "off";
+}
+
 function currentRows() {
   const rows = [];
-  const narrow = state.region !== "all" || state.type !== "all" || state.from || state.to || state.q;
+  const narrow = state.region !== "all" || state.type !== "all" || state.from || state.to || state.q || state.permitOnly;
   for (const c of state.all) {
+    if (state.permitOnly && !hasPermit(c)) continue;
     if (!companyMatches(c, state.q)) continue;
     const bids = c.bids.filter((b) => bidInRegion(b) && bidInType(b) && bidInDate(b));
     if (narrow && !bids.length) continue;
@@ -248,7 +398,7 @@ function rowHtml(r, i) {
   const rateWarn = r.rate != null && (r.rate < OUTLIER.min || r.rate > OUTLIER.max) ? " warn" : "";
   return `<tr tabindex="0" data-id="${c.id}" aria-label="${escapeAttr(c.name)} 상세 보기">
     <td class="c"><span class="rank${i < 3 ? " top" : ""}">${i + 1}</span></td>
-    <td><span class="cname">${escapeHtml(c.name)}</span><a class="ana" href="${scopeHref(c)}" data-ana title="${escapeAttr(c.name)} 전국 분석">분석</a>
+    <td><span class="cname">${escapeHtml(c.name)}</span>${permitBadge(c)}<a class="ana" href="${scopeHref(c)}" data-ana title="${escapeAttr(c.name)} 전국 분석">분석</a>
       <span class="csub">${escapeHtml(c.ceo || "대표 미상")} · ${escapeHtml(c.region || "소재지 미상")}</span></td>
     <td class="r">${fmtInt(r.count)}<span class="dim">건</span></td>
     <td class="r money big">${eokHtml(r.amount)}</td>
@@ -264,7 +414,7 @@ function cardHtml(r, i) {
     <div class="ccard-top">
       <span class="rank${i < 3 ? " top" : ""}">${i + 1}</span>
       <div style="flex:1 1 auto;min-width:0">
-        <div class="ccard-name">${escapeHtml(c.name)}</div>
+        <div class="ccard-name">${escapeHtml(c.name)}${permitBadge(c)}</div>
         <div class="ccard-ceo">${escapeHtml(c.ceo || "대표 미상")} · ${escapeHtml(c.region || "소재지 미상")}</div>
       </div>
       <span class="chev" aria-hidden="true">›</span>
@@ -312,11 +462,13 @@ function renderList() {
   }
 
   const bTotal = rows.reduce((s, r) => s + r.count, 0);
+  const permitN = rows.filter((r) => hasPermit(r.c)).length;
   const regionTxt = state.region === "all" ? "전국" : regionLabel(state.region);
   const basisTxt = state.basis === "org" ? "발주지" : "업체 소재지";
   $("#resultbar").innerHTML = `<span><b>${fmtInt(rows.length)}</b>개 업체 · 낙찰 <b>${fmtInt(bTotal)}</b>건
     · ${escapeHtml(regionTxt)} <span class="dim">(${basisTxt} 기준)</span>
     ${state.type !== "all" ? `· 유형 <b>${escapeHtml(typeLabel(state.type))}</b>` : ""}
+    · 허가(영업중) <b>${fmtInt(permitN)}</b>곳
     ${state.q ? `· <b>“${escapeHtml(state.q)}”</b> 검색` : ""}
     ${state.from || state.to ? `· ${fmtDate(state.from) || "처음"}~${fmtDate(state.to) || "현재"}` : "· 전체 기간"}</span>
     <span class="r">나라장터 API · 2026</span>`;
@@ -407,6 +559,7 @@ function openDetail(id, push = true) {
       <div><span class="k">최근 낙찰</span><b>${latest ? fmtDate(latest) : "—"}</b></div>
       ${typeTop ? `<div><span class="k">주 유형</span><b>${escapeHtml(typeTop[0])} <span class="dim">${fmtInt(typeTop[1])}건</span></b></div>` : ""}
     </div>
+    ${permitBoxHtml(c)}
     <a class="ana wide" href="${scopeHref(c)}">이 업체 전국 분석 →</a>
     <div class="sec">
       <div class="sec-h">
@@ -479,6 +632,7 @@ function syncURL(mode) {
   set("from", state.from);
   set("to", state.to);
   set("sort", state.sort === "amount" ? "" : state.sort);
+  set("permit", state.permitOnly ? "1" : "");
   const next = u.pathname + u.search;
   try { (mode === "push" ? history.pushState : history.replaceState).call(history, null, "", next); } catch (e) {}
 }
@@ -489,6 +643,11 @@ function syncFilterInputs() {
   $("#from").value = state.from;
   $("#to").value = state.to;
   $("#sort").value = state.sort;
+  const pf = $("#permit-only");
+  if (pf) {
+    pf.classList.toggle("on", state.permitOnly);
+    pf.setAttribute("aria-pressed", state.permitOnly ? "true" : "false");
+  }
   $$(".chip[data-range]").forEach((ch) => {
     const r = ch.dataset.range;
     ch.classList.toggle("on", (r === "all" && !state.from && !state.to));
@@ -504,6 +663,7 @@ function applyRange(months) {
 function resetFilters() {
   state.q = ""; state.from = ""; state.to = ""; state.sort = "amount";
   state.region = "all"; state.basis = "bidder"; state.type = "all"; state.typeOpen = false; state.shown = PAGE;
+  state.permitOnly = false;
   $$(".rb-basis button").forEach((el) => {
     const on = el.dataset.basis === "bidder";
     el.classList.toggle("on", on);
@@ -539,6 +699,56 @@ function wire() {
   });
   const more = $("#more");
   if (more) more.onclick = () => { state.shown += PAGE; renderList(); };
+  const pf = $("#permit-only");
+  if (pf) pf.onclick = () => {
+    state.permitOnly = !state.permitOnly;
+    state.shown = PAGE;
+    syncFilterInputs(); syncURL("push"); renderList();
+    if (state.permitOnly && state.openId) closeDetail();
+  };
+  /* 허가 배지 → 정보 카드(호버·포커스·클릭) */
+  const openBadge = (btn, pin) => {
+    if (!btn) return;
+    showPermitTip(btn.dataset.pcid, btn);
+    tipPin = pin ? btn.dataset.pcid : null;
+  };
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest(".pbadge");
+    if (b) {
+      e.preventDefault();
+      e.stopPropagation();
+      const pinned = tipPin === b.dataset.pcid && tipEl && !tipEl.hidden;
+      if (pinned) hidePermitTip();
+      else openBadge(b, true);
+      return;
+    }
+    if (tipEl && !tipEl.hidden && !e.target.closest(".ptip")) hidePermitTip();
+  }, true);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && tipEl && !tipEl.hidden) { hidePermitTip(); }
+  });
+  document.addEventListener("mouseover", (e) => {
+    const b = e.target.closest && e.target.closest(".pbadge");
+    if (!b) return;
+    clearTimeout(tipHideTimer);
+    if (!tipEl || tipEl.hidden || tipEl.dataset.pcid !== b.dataset.pcid) showPermitTip(b.dataset.pcid, b);
+  });
+  document.addEventListener("mouseout", (e) => {
+    const b = e.target.closest && e.target.closest(".pbadge");
+    if (b && !tipPin) scheduleTipHide();
+  });
+  document.addEventListener("focusin", (e) => {
+    const b = e.target.closest && e.target.closest(".pbadge");
+    if (b) showPermitTip(b.dataset.pcid, b);
+  });
+  window.addEventListener("scroll", () => {
+    if (!tipEl || tipEl.hidden) return;
+    if (!tipAnchor || !tipAnchor.isConnected) { hidePermitTip(); return; }
+    const r = tipAnchor.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > window.innerHeight) { hidePermitTip(); return; }
+    placeTip(tipAnchor, tipEl);
+  }, { passive: true, capture: true });
+  window.addEventListener("resize", () => { if (tipEl && !tipEl.hidden) hidePermitTip(); });
   $("#rtabs").addEventListener("click", (e) => {
     const b = e.target.closest(".rtab");
     if (b) setRegion(b.dataset.region);
@@ -600,6 +810,7 @@ function readURL() {
   state.type = typeTabs().some((t) => t.k === typ) ? typ : "all";
   const sort = p.get("sort");
   state.sort = ["amount", "count", "rate", "name"].includes(sort) ? sort : "amount";
+  state.permitOnly = p.get("permit") === "1";
   $$(".rb-basis button").forEach((el) => {
     const on = el.dataset.basis === state.basis;
     el.classList.toggle("on", on);
@@ -620,6 +831,10 @@ const escapeAttr = escapeHtml;
 async function boot() {
   wire();
   let data;
+  /* 허가 정보는 별도 경량 파일 — 실패해도 배지만 빈 채록 목록은 그대로 연다 */
+  const permitsPromise = loadPermits().then((d) => {
+    if (d && d.p) { PERMITS = d.p; PERMIT_META = d.meta || {}; }
+  }).catch((e) => { console.warn("[permits] 허가 자료를 불러오지 못했습니다 — 배지 없이 진행", e && e.message); });
   try {
     data = await loadNational();
   } catch (e) {
@@ -629,6 +844,7 @@ async function boot() {
     $("#tablecard").style.display = "";
     return;
   }
+  await permitsPromise;
   state.meta = data.meta || {};
   state.meta.regionKeys = (data.regions || []).map((r) => r.k);
   state.meta.typeStats = data.typeStats || [];

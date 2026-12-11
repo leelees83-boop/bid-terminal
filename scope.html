@@ -22,7 +22,8 @@ try{var s=JSON.parse(sessionStorage.getItem('scope.v1')||'{}');var t=s.theme||((
   --paper:#f4f6f4; --paper-2:#ecefec; --card:#fff; --ink:#0b1420; --ink-2:#16232f;
   --muted:#65727c; --muted-2:#8b969f; --line:#dde4e1; --line-soft:#eaefec;
   --mint:#0e8c78; --mint-deep:#0a6b5b; --mint-bright:#2ee6c5; --mint-soft:#e4f4f0;
-  --violet:#6f5fd0; --violet-soft:#eeebfa; --hot:#b8442a;
+  --violet:#6f5fd0; --violet-soft:#eeebfa; --hot:#b8442a; --hot-soft:#fbece8;
+  --amber:#8a6207; --amber-soft:#fdf4dd;
   --bar:#08131b; --bar-ink:#eaf3f1; --bar-muted:#8aa3a0;
   --r:14px;
   --shadow-sm:0 1px 2px rgba(11,20,32,.05),0 6px 16px rgba(11,20,32,.05);
@@ -33,7 +34,8 @@ try{var s=JSON.parse(sessionStorage.getItem('scope.v1')||'{}');var t=s.theme||((
   --paper:#0c1318; --paper-2:#070d11; --card:#121c22; --ink:#e9f3f0; --ink-2:#d3e4de;
   --muted:#93a5a1; --muted-2:#6f827f; --line:#243430; --line-soft:#1b272c;
   --mint:#1fbfa4; --mint-deep:#3ee3c4; --mint-bright:#2ee6c5; --mint-soft:#0f2e2a;
-  --violet:#a294f2; --violet-soft:#1d1a33; --hot:#ff8a6b;
+  --violet:#a294f2; --violet-soft:#1d1a33; --hot:#ff8a6b; --hot-soft:#33201b;
+  --amber:#e2b64a; --amber-soft:#2c2413;
   --bar:#0a141a; --bar-ink:#eaf3f1; --bar-muted:#8aa3a0;
   --shadow-sm:0 1px 2px rgba(0,0,0,.3),0 6px 16px rgba(0,0,0,.25);
   color-scheme:dark;
@@ -82,6 +84,23 @@ button{font-family:inherit}
   font-size:11.5px;color:var(--muted);line-height:1.65;box-shadow:var(--shadow-sm)}
 .selinfo b{color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums}
 .selinfo .dot{font-style:normal;color:var(--muted-2);margin:0 6px}
+/* 폐기물 처리업 허가 줄 (data/permits.json) */
+.selinfo.permitline{margin-top:-6px;font-size:11.5px;line-height:1.75;color:var(--muted)}
+.selinfo.permitline .pl1,.selinfo.permitline .pl2{display:block}
+.selinfo.permitline .pl1{margin-bottom:1px}
+.selinfo.permitline .pl2{font-size:11px;color:var(--muted)}
+.selinfo.permitline .pbadge{margin-right:5px}
+.selinfo.permitline b{color:var(--ink-2)}
+.selinfo.permitline .dot{margin:0 5px}
+.selinfo.permitline a{color:var(--mint-deep);font-weight:700;text-decoration:none}
+.pbadge{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:1px 7px 1px 6px;
+  border-radius:999px;font-size:10.5px;font-weight:800;line-height:1.65;white-space:nowrap;
+  vertical-align:1px;border:1px solid transparent;font-family:inherit}
+.pbadge::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;flex:0 0 auto}
+.pbadge.ok{background:var(--mint-soft);color:var(--mint-deep);border-color:var(--mint)}
+.pbadge.near{background:var(--amber-soft);color:var(--amber);border-color:var(--amber)}
+.pbadge.off{background:var(--hot-soft);color:var(--hot);border-color:var(--hot)}
+.pbadge.static{cursor:default;margin-left:0;margin-right:2px;vertical-align:0}
 .ubadge{display:inline-block;font-size:9px;font-weight:800;color:#8a6207;border:1px solid #e5d7a8;
   background:#fbf3d9;border-radius:999px;padding:0 5px;margin-right:4px;vertical-align:1px}
 [data-theme="dark"] .ubadge{color:#e2b64a;border-color:#4a3d1c;background:#2c2413}
@@ -392,6 +411,7 @@ html[data-public] #srcbar button[data-src="legacy"]{display:none !important}
   </div>
 
   <p class="selinfo" id="selinfo" hidden></p>
+  <p class="selinfo permitline" id="permitline" hidden></p>
 
   <div class="docksent" id="docksent" aria-hidden="true"></div>
   <div class="dock" id="dock">
@@ -594,6 +614,70 @@ function loadNational(){
     });
   }
   return NATPROMISE;
+}
+
+/* ───────────── 폐기물 처리업 허가 (data/permits.json, 약 300KB) ─────────────
+   낙찰판(app.js)과 같은 규칙: 업체명 정규화 일치, 영업상태·허가시설 시도로 배지 상태를 나눤다.
+   파일을 못 불러오면 이 줄만 빈 채록 화면은 그대로 뜨다. */
+var PERMITS=null, PERMITSP=null;
+function loadPermits(){
+  if(!PERMITSP){
+    PERMITSP=fetch('data/permits.json').then(function(r){
+      if(!r.ok) throw new Error('permits_load_failed_'+r.status);
+      return r.json();
+    }).then(function(d){ PERMITS=(d&&d.p)||null; return PERMITS; })
+    .catch(function(){ PERMITS=null; return null; });
+  }
+  return PERMITSP;
+}
+function normPermitName(s){
+  return String(s||'').replace(/\u3000/g,' ')
+    .replace(/\(주\)|\(유\)|\(합\)|\(사\)|\(자\)|주식회사|유한회사|합자회사|유한책임회사|사단법인|㈜|（주）/g,'')
+    .replace(/[()\[\]{}\s.,\-·&]/g,'')
+    .toLowerCase();
+}
+function permitStateOf(c,rec){
+  var statuses=(rec[1]||'').split('|').filter(Boolean);
+  var active=!statuses.length||statuses.indexOf('영업/정상')>=0;
+  if(!active) return 'off';
+  var regs=(rec[7]||'').split('|').filter(Boolean);
+  if(regs.length&&regs.indexOf((c&&c.region)||'')<0) return 'near';
+  return 'ok';
+}
+var PLABEL={ok:'허가',near:'허가·타지역',off:'영업중지'};
+function fmtTel(t){
+  t=String(t||'').trim();
+  var d=t.replace(/[^0-9]/g,'');
+  if(t.indexOf('-')>=0) return t;
+  if(d.length===8) return d.slice(0,4)+'-'+d.slice(4);
+  if(d.length===9&&d.slice(0,2)==='02') return '02-'+d.slice(2,5)+'-'+d.slice(5);
+  if(d.length===10) return d.slice(0,2)==='02'?('02-'+d.slice(2,6)+'-'+d.slice(6)):(d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6));
+  if(d.length===11) return d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7);
+  return t;
+}
+function permitLine(c){
+  var el=$('permitline');
+  if(!el) return;
+  var rec=(PERMITS&&c)?PERMITS[normPermitName(c.n)]:null;
+  if(!rec){ el.hidden=true; el.innerHTML=''; return; }
+  var st=permitStateOf(c,rec);
+  var kinds=(rec[0]||'').split('|').filter(Boolean);
+  var orgs=(rec[3]||'').split('|').filter(Boolean);
+  var tels=(rec[4]||'').split('|').filter(Boolean);
+  var l1='<span class="pbadge static '+st+'">'+PLABEL[st]+'</span><b>폐기물 처리업 허가</b>';
+  if(kinds.length) l1+='<i class="dot">·</i>'+esc(kinds.slice(0,2).join(' · '))+(kinds.length>2?' 외 '+(kinds.length-2):'');
+  if(rec[1]){
+    var sts=(rec[1]||'').split('|').filter(Boolean);
+    l1+='<i class="dot">·</i>'+(sts.indexOf('영업/정상')>=0?('영업/정상'+(sts.length>1?' <span style="color:var(--muted-2)">외 '+(sts.length-1)+'개 상태</span>':'')):esc(sts.join(' · ')));
+  }
+  if(rec[2]) l1+='<i class="dot">·</i>허가일 <b>'+esc(rec[2])+'</b>';
+  var l2=[];
+  if(orgs.length) l2.push(esc(orgs[0])+(orgs.length>1?' 외 '+(orgs.length-1):''));
+  if(tels.length) l2.push('<a href="tel:'+esc(tels[0].replace(/[^0-9+]/g,''))+'">'+esc(fmtTel(tels[0]))+'</a>');
+  if(rec[5]) l2.push('시설 '+esc(rec[5]));
+  l2.push('<span style="color:var(--muted-2)">업체명 대조(사업자번호 대조 없음)</span>');
+  el.innerHTML='<span class="pl1">'+l1+'</span><span class="pl2">'+l2.join('<i class="dot">·</i>')+'</span>';
+  el.hidden=false;
 }
 
 /* ───────────── 상태 ───────────── */
@@ -1024,14 +1108,17 @@ function natExtras(list,s){
       +'<i class="dot">·</i>전국 '+NCO.toLocaleString('ko-KR')+'곳 중 <b>'+rank.toLocaleString('ko-KR')+'위</b> (상위 '+(rank/NCO*100).toFixed(1)+'%)'
       +'<i class="dot">·</i>낙찰 <b>'+total+'건</b>'+(units?' (단가계약 '+units+'건 포함)':'');
     $('s-r').innerHTML=s.avg==null?'—':s.avg.toFixed(1)+'<small>%</small>';
+    permitLine(c);
   }else{
     $('selinfo').hidden=true;
+    $('permitline').hidden=true;
   }
   $('foot-note').innerHTML='데이터 읽는 법 — 전국 자료는 나라장터 낙찰정보 2026-01-01 ~ '+esc((NATMETA&&NATMETA.end)||'2026-12-10')
     +' 등록분입니다. <b>단가계약</b>은 낙찰금액 자리에 단가가 들어 있어 금액 합계·평균·순위에서 빼고 건수에만 넣었습니다(단가계약 '+(NATMETA?NATMETA.unitPrice:'—')+'건). 낙찰률은 나라장터 값(없으면 낙찰금액÷기초금액)이고, 평균은 <b>70~130%</b>만 냈습니다. <b>연도별 매출</b>은 이 자료에 없어 표시하지 않습니다.';
 }
 function legacyExtras(){
   $('card-type').hidden=true; $('card-reg').hidden=true; $('selinfo').hidden=true;
+  $('permitline').hidden=true;
   $('foot-note').innerHTML='데이터 읽는 법 — 낙찰률은 기초금액이 있는 <b id="f-rated">'+BIDS.filter(function(b){return b.ok;}).length+'</b>건 중 150% 초과 3건(단가계약 등 기초금액 오류)을 빼고 계산합니다. 기초금액이 없는 209건은 낙찰률에서 빠지고 건수·낙찰액에는 들어갑니다. 낙찰액은 낙찰금액(원) 기준입니다.';
 }
 function sortBarB(){
@@ -1361,7 +1448,9 @@ function setSource(src){
   /* 공개 화면(로그인 없이 여는 전국 분석)에서는 전북 52곳 자료로 넘어가지 않는다 */
   if(src==='legacy'&&document.documentElement.getAttribute('data-public')==='nat') return;
   if(src==='national'){
-    loadNational().then(function(ND){ useNational(ND); afterSource(); },
+    loadNational().then(function(ND){ useNational(ND); afterSource();
+      loadPermits().then(function(){ if(F.co.length===1) permitLine(CO[F.co[0]]); });
+    },
       function(){ $('srcnote').textContent='전국 자료를 불러오지 못했습니다 (data/national/bids.json)'; });
   } else { useLegacy(); afterSource(); }
 }
@@ -1444,6 +1533,9 @@ function scopeStart(){
   syncYearBar();
   lastW=chartW($('m-chart'));
   render(true);
+  loadPermits().then(function(){
+    if(SRC==='national'&&F.co.length===1) permitLine(CO[F.co[0]]);
+  });
 }
 function scopeBoot(){
   var p=null;

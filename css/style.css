@@ -462,3 +462,59 @@ td.c,th.c{text-align:center;font-variant-numeric:tabular-nums}
 .ana-cell .ana{margin-left:0}
 @media (max-width:640px){ .ana-cell{display:none} }
 
+
+/* ---------------- 폐기물 처리업 허가 배지 / 정보 ---------------- */
+.permitbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 12px}
+.permitbar .pfilter{font-weight:700}
+.permitbar .pfilter.on{background:var(--mint);border-color:var(--mint);color:#fff}
+.pfilter-note{font-size:11px;color:var(--muted-2);line-height:1.45}
+.pfilter-note b{color:var(--muted);font-weight:700}
+
+.pbadge{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:1px 7px 1px 6px;
+  border-radius:999px;font-size:10.5px;font-weight:800;line-height:1.65;letter-spacing:.01em;
+  white-space:nowrap;vertical-align:1px;border:1px solid transparent;cursor:pointer;
+  font-family:inherit;background:var(--paper-2);color:var(--muted);text-decoration:none}
+.pbadge::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;flex:0 0 auto}
+.pbadge.ok{background:var(--mint-soft);color:var(--mint-deep);border-color:color-mix(in srgb,var(--mint) 26%,transparent)}
+.pbadge.near{background:var(--amber-soft);color:var(--amber);border-color:color-mix(in srgb,var(--amber) 30%,transparent)}
+.pbadge.off{background:var(--hot-soft);color:var(--hot);border-color:color-mix(in srgb,var(--hot) 26%,transparent)}
+.pbadge:hover,.pbadge.on{filter:brightness(.97);box-shadow:0 0 0 2px color-mix(in srgb,currentColor 18%,transparent)}
+.pbadge:focus-visible{outline:2px solid var(--mint);outline-offset:1px}
+.pbadge.demo{cursor:default;margin:0 2px;vertical-align:0}
+.pbadge.demo:hover{filter:none;box-shadow:none}
+
+.ptip{position:fixed;z-index:90;width:min(330px,calc(100vw - 24px));background:var(--card);
+  border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-md);padding:12px 14px;
+  font-size:12px;color:var(--ink-2);line-height:1.55}
+.ptip[hidden]{display:none}
+.ptip-h{display:flex;align-items:center;gap:6px;justify-content:space-between}
+.ptip-h b{font-size:12.5px;font-weight:800;letter-spacing:-.01em;color:var(--ink)}
+.ptip-x{margin-left:auto;border:0;background:none;color:var(--muted);font-size:16px;line-height:1;
+  padding:2px 4px;cursor:pointer;border-radius:6px}
+.ptip-x:hover{background:var(--paper-2);color:var(--ink)}
+.ptip-n{margin-top:3px;font-weight:700;color:var(--ink)}
+.ptip dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;margin:9px 0 0}
+.ptip dt{color:var(--muted);font-size:11px;white-space:nowrap}
+.ptip dd{margin:0;font-weight:600;word-break:break-all}
+.ptip dd a{color:var(--mint-deep);font-weight:700;text-decoration:none}
+.ptip-f{margin:9px 0 0;padding-top:8px;border-top:1px dashed var(--line);
+  color:var(--muted-2);font-size:10.5px;line-height:1.5}
+@media (max-width:560px){
+  .ptip.sheet{left:8px;right:8px;top:auto;bottom:calc(10px + env(safe-area-inset-bottom));width:auto;
+    max-height:52vh;overflow:auto}
+}
+
+.permitbox{margin:12px 0 2px;padding:11px 13px;border:1px solid var(--line);border-radius:12px;
+  background:var(--paper-2)}
+.permitbox.ok{border-color:color-mix(in srgb,var(--mint) 26%,transparent);background:var(--mint-soft)}
+.permitbox.near{border-color:color-mix(in srgb,var(--amber) 28%,transparent);background:var(--amber-soft)}
+.permitbox.off{border-color:color-mix(in srgb,var(--hot) 24%,transparent);background:var(--hot-soft)}
+.permitbox .pb-h{display:flex;align-items:center;gap:6px}
+.permitbox .pb-h .pbadge{margin-left:0}
+.permitbox .pb-h b{font-size:12.5px;letter-spacing:-.01em}
+.permitbox dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;margin:8px 0 0;font-size:12px}
+.permitbox dt{color:var(--muted);font-size:11px;white-space:nowrap}
+.permitbox dd{margin:0;font-weight:600;color:var(--ink-2);word-break:break-all}
+.permitbox dd a{color:var(--mint-deep);font-weight:700;text-decoration:none}
+.permitbox .pb-f{margin:8px 0 0;font-size:10.5px;color:var(--muted);line-height:1.5}
+@media (max-width:860px){ .permitnote .pbadge.demo{font-size:10px} }
