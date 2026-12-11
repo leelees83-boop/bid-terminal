@@ -651,12 +651,17 @@ function renderChart(A){
   // 이론 확률 곡선 — 복수예비가격 15중 4 추첨. 높이는 확률이라 보조축(최고점=1로 정규화)
   {
     const topY=T+ih*0.06, pk=TH.pk||1;
+    // 밀도가 사실상 0인 꼬리는 그리지 않는다(축 위에 검은 줄이 깔리지 않게)
+    const n=TH.arr.length, cut=pk*5e-5;
+    let i0=0, i1=n-1;
+    while(i0<n && TH.arr[i0]<cut) i0++;
+    while(i1>i0 && TH.arr[i1]<cut) i1--;
     let pe="";
-    TH.arr.forEach((v,i)=>{
-      const d=-VIEW+2*VIEW*i/(TH.arr.length-1);
-      const py=Math.max(topY, T+ih-(v/pk)*ih*0.94);
-      pe+=(i?"L":"M")+x(d).toFixed(1)+","+py.toFixed(1);
-    });
+    for(let i=i0;i<=i1;i++){
+      const d=-VIEW+2*VIEW*i/(n-1);
+      const py=Math.max(topY, T+ih-(TH.arr[i]/pk)*ih*0.94);
+      pe+=(i===i0?"M":"L")+x(d).toFixed(1)+","+py.toFixed(1);
+    }
     s+=`<path d="${pe}" fill="none" stroke="#0b2239" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`;
   }
   // 누적(실제) – 오른쪽 축
