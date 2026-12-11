@@ -3,7 +3,7 @@
    지역 탭(낙찰업체 소재지 / 수요기관) · 검색 · 기간 · 업체 상세
    데이터: data/national/bids.json (나라장터 오픈API 변환본)
    ============================================================ */
-import { loadNational } from "./data.js";
+import { loadNational } from "./data.js?v=20261211-1";
 
 const OUTLIER = { min: 70, max: 130 }; // 평균 낙찰률에서 빼는 이상치
 const PAGE = 60;                        // 한 번에 그리는 업체 수
