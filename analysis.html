@@ -195,7 +195,7 @@ details.notes p{margin:8px 0 0}
       <div class="seg" id="preset">
         <button data-v="1.6" data-p="2">±2<small>화면 1.6</small></button>
         <button data-v="1.8" data-p="2.5">±2.5<small>화면 1.8</small></button>
-        <button data-v="2" data-p="3" aria-pressed="true">±3<small>화면 2.0</small></button>
+        <button data-v="2.5" data-p="3" aria-pressed="true">±3<small>화면 2.5</small></button>
       </div>
       <div class="legend" id="legend"></div>
     </div>
@@ -265,7 +265,7 @@ const RECENTS=[["0","전체"],["5","5"],["10","10"],["20","20"],["30","30"],["50
 
 let DATA=null, BIDS=[], META=null;
 const F={ind:new Set(), reg:new Set(), sgg:new Set(), ag:new Set(), band:new Set(), period:"12", recent:"0"};
-let VIEW=2, AGMORE=false, AGQ="", GAPSEL=null, OUTOPEN=false;
+let VIEW=2.5, AGMORE=false, AGQ="", GAPSEL=null, OUTOPEN=false;
 
 /* ── 데이터 ── */
 async function load(){
@@ -633,8 +633,9 @@ function renderChart(A){
 }
 function outPanel(A){
   const v=A.vals;
-  const buckets=[["−3.0 미만",d=>d<-3],["−3.0~−2.5",d=>d>=-3&&d<-2.5],["−2.5~−2.0",d=>d>=-2.5&&d<-2],
-                 ["+2.0~+2.5",d=>d>=2&&d<2.5],["+2.5~+3.0",d=>d>=2.5&&d<3],["+3.0 이상",d=>d>=3]];
+  const VV=VIEW;
+  const buckets=[["−3.0 미만",d=>d<-3],[`−3.0~−${f1(VV)}`,d=>d>=-3&&d<-VV],
+                 [`+${f1(VV)}~+3.0`,d=>d>=VV&&d<3],["+3.0 이상",d=>d>=3]];
   const rows=buckets.map(([l,f])=>{
     const n=v.filter(t=>f(t-C)).length;
     return `<div class="row"><span>${l}</span><b>${fmt(n)}명</b></div>`;
@@ -728,7 +729,7 @@ function renderNotes(){
   <p><b>표본</b> — 나라장터 개찰결과 상세 공개분 ${fmt(META.bids)}건(개찰일 ${META.dateFrom}~${META.dateTo}), 참여 기록 ${fmt(META.persons)}건.
   상세 투찰내역이 공개된 ${fmt(META.bidsWithP)}건만 참여업체가 들어 있습니다. 수집을 멈춘 시점의 표본이라 새 개찰은 반영되지 않습니다.</p>
   <p><b>가로축</b> — 업체 투찰률에서 88을 뺀 편차입니다. 나라장터 투찰률은 <b>예정가격 대비</b>(투찰금액÷예정가격×100)라서, 가운데 0은 투찰률 88%입니다.
-  보이는 폭은 프리셋 ±2 → 화면 ±1.6, ±2.5 → ±1.8, ±3 → ±2.0으로 자릅니다(사용자 지정). 그 밖은 <b>범위 밖 N명</b>으로만 셉니다.</p>
+  보이는 폭은 프리셋 ±2 → 화면 ±1.6, ±2.5 → ±1.8, ±3 → ±2.5로 자릅니다(사용자 지정). 그 밖은 <b>범위 밖 N명</b>으로만 셉니다.</p>
   <p><b>표준 평균 곡선</b> — 각 칸의 참여 인원을 앞뒤 ±0.32%p(±4칸) 평균으로 두 번 평활한 값입니다. 이 데이터는 복수예비가격 후보에 참여가 몰려 정규분포를 따르지 않아, 정규곡선 대신 <b>주변 평균</b>을 기준선으로 씁니다.</p>
   <p><b>참여 공백 구간</b> — 주변 평균의 62% 이하로 떨어지는 칸을 이어 붙인 구간입니다. 기준선이 표본의 0.4%보다 작은 칸(사람이 거의 없는 바깥쪽)은 공백으로 세지 않습니다.</p>
   <p><b>업종</b> — 공고명 키워드로 폐기물 유형을 나눕니다(건설폐기물 → 지정 → 임목 → 생활 → 음식물 → 하수·오니 → 의료 → 재활용·선별 → 폐기물 일반 순으로 먼저 맞는 것).
