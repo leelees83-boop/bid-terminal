@@ -91,10 +91,7 @@ button.b.all[aria-pressed="true"]{background:var(--mint-d);border-color:var(--mi
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--ink2);margin-left:auto}
 .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .legend .ln{width:16px;height:0;border-top:3px solid;border-radius:2px;margin-right:5px;vertical-align:3px}
-svg.chart{display:block;width:100%;height:auto;touch-action:auto}
-/* 그림은 장식일 뿐, 누르기는 구간 판(.gapband·.binband)이 받는다 */
-svg.chart path,svg.chart line,svg.chart text{pointer-events:none}
-svg.chart rect:not(.gapband):not(.binband){pointer-events:none}
+svg.chart{display:block;width:100%;height:auto;touch-action:pan-y}
 .axisnote{font-size:11.5px;color:var(--muted);text-align:center;padding:2px 12px 10px}
 .axisnote b{color:var(--ink);font-weight:800}
 .outbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;
@@ -198,7 +195,7 @@ details.notes p{margin:8px 0 0}
       <div class="seg" id="preset">
         <button data-v="1.6" data-p="2">±2<small>화면 1.6</small></button>
         <button data-v="1.8" data-p="2.5">±2.5<small>화면 1.8</small></button>
-        <button data-v="2.5" data-p="3" aria-pressed="true">±3<small>화면 2.5</small></button>
+        <button data-v="2" data-p="3" aria-pressed="true">±3<small>화면 2.0</small></button>
       </div>
       <div class="legend" id="legend"></div>
     </div>
@@ -208,9 +205,16 @@ details.notes p{margin:8px 0 0}
     <div id="outpanel"></div>
   </div>
 
-  <!-- 구간 업체 -->
+  <!-- 공백 구간 -->
+  <div class="sec card">
+    <h2>참여가 빈 구간 <span id="gapCount">0곳</span></h2>
+    <p class="hint" id="gapHint">주변보다 참여가 뚝 끊기는 구간입니다. 누르면 그래프에 표시하고, 그 구간에 쓴 공고를 아래에 폅니다.</p>
+    <div class="gaps" id="gaps"></div>
+  </div>
+
+  <!-- 구간 공고 -->
   <div class="sec card" id="segCard" hidden>
-    <h2 id="segTitle">구간 업체</h2>
+    <h2 id="segTitle">구간 공고</h2>
     <p class="hint" id="segHint"></p>
     <div class="blist" id="blist"></div>
   </div>
@@ -261,7 +265,7 @@ const RECENTS=[["0","전체"],["5","5"],["10","10"],["20","20"],["30","30"],["50
 
 let DATA=null, BIDS=[], META=null;
 const F={ind:new Set(), reg:new Set(), sgg:new Set(), ag:new Set(), band:new Set(), period:"12", recent:"0"};
-let VIEW=2.5, AGMORE=false, AGQ="", GAPSEL=null, OUTOPEN=false, GAPDATA=null, GAPLOADING=false;
+let VIEW=2, AGMORE=false, AGQ="", GAPSEL=null, OUTOPEN=false;
 
 /* ── 데이터 ── */
 async function load(){
@@ -448,13 +452,11 @@ $("#filters").addEventListener("click", e=>{
 });
 
 /* ── 분석: 밀도·누적·공백 ── */
-/* 칸 수는 표본 크기에 맞춘다 — 표본이 적으면 칸을 줄여 막대가 보이게(최소 12칸) */
-const binCount = n => n>=2500?40 : n>=1200?32 : n>=500?24 : n>=150?18 : 12;
+const NB=40;
 function analyze(){
   const bids=current();
   const vals=[];
   bids.forEach(b=>b.p.forEach(p=>{ const t=p[2]; if(t!=null) vals.push(t); }));
-  const NB=binCount(vals.length);
   const BW=2*VIEW/NB;
   const bins=new Array(NB).fill(0);
   let lo=0, hi=0;
@@ -494,7 +496,7 @@ function analyze(){
   const real=segs
     .filter(s=> s.w<=6 && s.e>=Math.max(6, inN*0.006) && (s.n>=2 || s.e>=15))
     .sort((a,b)=>(b.e-b.n)-(a.e-a.n));
-  return {bids, vals, bins, exp, BW, NB, inN, lo, hi, segs:real, total:vals.length};
+  return {bids, vals, bins, exp, BW, inN, lo, hi, segs:real, total:vals.length};
 }
 function cum(arr){ let s=0; return arr.map(v=>s+=v); }
 
@@ -517,36 +519,11 @@ function renderChart(A){
   const cw=svg.clientWidth||900;
   const W=1000, H = cw<520 ? 660 : (cw<820 ? 500 : 420);
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const L=cw<520?44:54, Rm=cw<520?44:58, T=cw<520?40:34, Bm=cw<520?66:54;
+  const iw=W-L-Rm, ih=H-T-Bm;
   const FS = cw<520 ? 27 : (cw<820 ? 17 : 12);
   const TICK = cw<520 ? 1 : 0.5;
-  const Bm = cw<520 ? 66 : 54;
-  const L = cw<520 ? 40 : 52;
-  // 오른쪽 누적 눈금: 긴 숫자는 '1.3천'으로 줄이고, 그 글자 폭만큼 여백을 확보해 잘리지 않게
-  const axN = v => { const n=Math.round(v); return n>=1000 ? (n/1000).toFixed(1).replace(/\.0$/,"")+"천" : fmt(n); };
-  const rlab = axN(A.inN), rlab2 = axN(A.inN/2);
-  const Rm = Math.max(cw<520?44:58, Math.max(rlab.length,rlab2.length)*(FS*0.62)+16);
-  const iw = W-L-Rm;
-  const T0 = cw<520 ? 40 : 34;
   const x = d => L + (d+VIEW)/(2*VIEW)*iw;
-
-  // 공백 라벨 — 서로 겹치면 위아래 줄로 나누고, 공백이 3곳을 넘으면 큰 2곳만 라벨한다(나머지는 띠로만)
-  const labelFS = cw<520 ? FS*0.8 : FS*0.92;
-  const chipH = labelFS*1.55, rowGap = 6, rowH = chipH+rowGap;
-  const marked = A.segs.length>3 ? A.segs.slice(0,2) : A.segs.slice(0,3);
-  const chips=[];
-  marked.forEach(g=>{
-    const mid=x((g.d0+g.d1)/2);
-    const label=`${g.n}명뿐`, wpx=label.length*(labelFS*0.62)+16;
-    const cx=clamp(mid, L+wpx/2, W-Rm-wpx/2);
-    let row=0;
-    while(row<2 && chips.some(c=>c.row===row && Math.abs(c.cx-cx)<(c.w+wpx)/2+6)) row++;
-    if(row>=2) return;
-    chips.push({g,label,wpx,cx,row,mid});
-  });
-  const rows = chips.length ? Math.max(...chips.map(c=>c.row))+1 : 0;
-  const T = T0 + rows*rowH;          // 칩 줄만큼 그림 위 여백을 비워 둔다(칩이 축·막대를 덮지 않게)
-  const ih = H-T-Bm;
-
   const maxBar = Math.max(1, ...A.bins, ...A.exp)*1.14;
   const yL = v => T+ih - (v/maxBar)*ih;
   const yR = v => T+ih - (A.inN? v/A.inN : 0)*ih;
@@ -555,24 +532,12 @@ function renderChart(A){
   const cumE = cum(A.exp).map(v=> v/expTot*A.inN);
 
   let s="";
-  // 공백 세로 띠 — 이웃한 구간은 하나로 합치고, 막대 뒤에 옅게 깐다(누르기는 칸 판이 받는다)
-  const bands=[];
-  A.segs.forEach(g=>{
-    const last=bands[bands.length-1];
-    if(last && g.d0-last.d1 <= A.BW*2+1e-9){ last.d1=g.d1; last.segs.push(g); }
-    else bands.push({d0:g.d0, d1:g.d1, segs:[g]});
-  });
-  bands.forEach(bd=>{
-    const x0=x(bd.d0), x1=x(bd.d1), w0=Math.max(2,x1-x0);
-    const sel = GAPSEL && bd.segs.some(g=>Math.abs(GAPSEL.d0-g.d0)<1e-6);
-    s+=`<rect x="${x0.toFixed(1)}" y="${T}" width="${w0.toFixed(1)}" height="${ih}" fill="${sel?"#fbe0bd":"#fdf3e6"}" fill-opacity="${sel?0.95:0.8}"${sel?` stroke="#e08a1e" stroke-width="2"`:``}/>`;
-    s+=`<rect x="${x0.toFixed(1)}" y="${T}" width="${w0.toFixed(1)}" height="2" fill="#e08a1e" opacity=".55"/>`;
-  });
-  // 구간별 누르기 판 (칸 판이 위에 깔려 칸이 우선)
+  // 공백 음영
   A.segs.forEach(g=>{
     const x0=x(g.d0), x1=x(g.d1);
-    const hitw=Math.max(16, x1-x0);
-    s+=`<rect class="gapband hit" data-g="${g.d0}" x="${((x0+x1)/2-hitw/2).toFixed(1)}" y="${T}" width="${hitw.toFixed(1)}" height="${ih}" fill="transparent" style="cursor:pointer"><title>${f2(C+g.d0)}~${f2(C+g.d1)}% 구간 · 눌러서 이 구간을 많이 쓴 업체 보기</title></rect>`;
+    const sel = GAPSEL && Math.abs(GAPSEL.d0-g.d0)<1e-6;
+    s+=`<rect x="${x0.toFixed(1)}" y="${T}" width="${Math.max(2,(x1-x0)).toFixed(1)}" height="${ih}" fill="${sel?"#fbe0bd":"#fdf3e6"}"${sel?` stroke="#e08a1e" stroke-width="2"`:``}/>`;
+    s+=`<rect x="${x0.toFixed(1)}" y="${T}" width="${Math.max(2,(x1-x0)).toFixed(1)}" height="3" fill="#e08a1e"/>`;
   });
   // 그리드 + x축
   const step=TICK;
@@ -591,29 +556,18 @@ function renderChart(A){
   });
   // y 오른쪽(누적)
   [.5,1].forEach(p=>{
-    s+=`<text x="${W-Rm+8}" y="${(yR(A.inN*p)+FS*.35).toFixed(1)}" font-size="${FS*.9}" fill="#a8b6c6">${axN(A.inN*p)}</text>`;
+    s+=`<text x="${W-Rm+8}" y="${(yR(A.inN*p)+FS*.35).toFixed(1)}" font-size="${FS*.9}" fill="#a8b6c6">${fmt(Math.round(A.inN*p))}</text>`;
   });
   // 막대
   A.bins.forEach((v,i)=>{
     if(!v) return;
-    const d0=-VIEW+i*A.BW, bwPx=(iw/(2*VIEW))*A.BW, x0=x(d0)+Math.min(1.2,bwPx*0.12), w=Math.max(2.5, bwPx-2);
+    const d0=-VIEW+i*A.BW, x0=x(d0)+1.2, w=Math.max(1.6, (iw/(2*VIEW))*A.BW-2);
     const isGap=v<=A.exp[i]*0.62;
     const col=isGap?"#e08a1e":"#2f6df6";
     const op=isGap?0.95:(v>=A.exp[i]?0.85:0.55);
     s+=`<rect x="${x0.toFixed(1)}" y="${yL(v).toFixed(1)}" width="${w.toFixed(1)}" height="${(T+ih-yL(v)).toFixed(1)}"
         fill="${col}" opacity="${op}" rx="1.6"/>`;
   });
-  // 칸마다 투명 클릭 영역 — 누르면 그 칸을 많이 쓴 업체
-  A.bins.forEach((v,i)=>{
-    const d0=-VIEW+i*A.BW;
-    const x0=x(d0), w=Math.max(3, x(d0+A.BW)-x(d0));
-    s+=`<rect class="binband hit" data-d="${d0}" x="${x0.toFixed(1)}" y="${T}" width="${w.toFixed(1)}" height="${ih}" fill="transparent" style="cursor:pointer"><title>${f2(C+d0)}~${f2(C+d0+A.BW)}% · ${v}명 · 눌러서 이 칸을 많이 쓴 업체 보기</title></rect>`;
-  });
-  // 선택 구간 테두리
-  if(GAPSEL){
-    const sx0=x(GAPSEL.d0), sx1=x(GAPSEL.d1);
-    s+=`<rect x="${sx0.toFixed(1)}" y="${T}" width="${Math.max(2,(sx1-sx0)).toFixed(1)}" height="${ih}" fill="none" stroke="#e08a1e" stroke-width="2.5" rx="4"/>`;
-  }
   // 표준 평균 곡선
   let pe="";
   A.exp.forEach((v,i)=>{
@@ -638,26 +592,26 @@ function renderChart(A){
   });
   s+=`<path d="${pg}" fill="none" stroke="#7d8fa3" stroke-width="1.6" stroke-dasharray="2 5" opacity=".85"/>`;
   s+=`<path d="${pa}" fill="none" stroke="#0a8f79" stroke-width="3" stroke-linejoin="round"/>`;
-  // 공백 라벨 (줄을 나눠 겹치지 않게, 칩 아래끝은 그림 위에 붙인다)
-  chips.forEach(c=>{
-    const bot = T-6-(rows-1-c.row)*rowH, ty = bot-chipH;
-    s+=`<rect x="${(c.cx-c.wpx/2).toFixed(1)}" y="${ty.toFixed(1)}" width="${c.wpx.toFixed(1)}" height="${chipH.toFixed(1)}" rx="6" fill="#e08a1e"/>`;
-    s+=`<text x="${c.cx.toFixed(1)}" y="${(ty+labelFS*1.12).toFixed(1)}" text-anchor="middle" font-size="${labelFS.toFixed(1)}" font-weight="800" fill="#fff">${c.label}</text>`;
-    s+=`<line x1="${c.cx.toFixed(1)}" y1="${bot.toFixed(1)}" x2="${c.mid.toFixed(1)}" y2="${T}" stroke="#e08a1e" stroke-width="1.2" opacity=".8"/>`;
+  // 공백 라벨
+  A.segs.slice(0,3).forEach((g,i)=>{
+    const mid=x((g.d0+g.d1)/2);
+    const label=`${g.n}명뿐`;
+    const wpx=label.length*(FS*0.62)+16;
+    const cxmid=clamp(mid, L+wpx/2, W-Rm-wpx/2);
+    const ty=T-26;
+    s+=`<rect x="${(cxmid-wpx/2).toFixed(1)}" y="${ty}" width="${wpx.toFixed(1)}" height="${(FS*1.55).toFixed(1)}" rx="6" fill="#e08a1e"/>`;
+    s+=`<text x="${cxmid.toFixed(1)}" y="${(ty+FS*1.12).toFixed(1)}" text-anchor="middle" font-size="${FS*0.92}" font-weight="800" fill="#fff">${label}</text>`;
+    s+=`<line x1="${cxmid.toFixed(1)}" y1="${ty+FS*1.55}" x2="${mid.toFixed(1)}" y2="${T}" stroke="#e08a1e" stroke-width="1.2" opacity=".8"/>`;
   });
-  // 0선 표시 (가운데) — 눈금 '0'이 이미 중심을 가리키므로 따로 숫자를 겹쳐 그리지 않는다
+  // 0선 표시 (투찰률 88%)
   s+=`<line x1="${x(0).toFixed(1)}" y1="${T}" x2="${x(0).toFixed(1)}" y2="${T+ih}" stroke="#0b2239" stroke-width="1.2" stroke-dasharray="4 4" opacity=".45"/>`;
-  // 축 이름 — 눈금 숫자와 겹치지 않게 그림 안쪽 모서리로, 눈금과는 살짝 띄운다
-  s+=`<text x="${(L+14).toFixed(1)}" y="${(T+FS*0.95).toFixed(1)}" font-size="${(FS*0.8).toFixed(1)}" fill="#a8b6c6">구간 인원</text>`;
-  s+=`<text x="${(W-Rm-14).toFixed(1)}" y="${(T+FS*0.95).toFixed(1)}" text-anchor="end" font-size="${(FS*0.8).toFixed(1)}" fill="#a8b6c6">누적</text>`;
+  if(cw>=520){
+    s+=`<text x="${x(0).toFixed(1)}" y="${T+ih+18}" text-anchor="middle" font-size="${FS}" font-weight="800" fill="#0b2239">88.0%</text>`;
+  }
+  // 축 이름
+  s+=`<text x="${L}" y="${T-12}" font-size="${FS*0.9}" fill="#a8b6c6">구간 인원</text>`;
+  s+=`<text x="${W-Rm}" y="${T-12}" text-anchor="end" font-size="${FS*0.9}" fill="#a8b6c6">누적</text>`;
   svg.innerHTML=s;
-  svg.querySelectorAll(".gapband").forEach(r=>{
-    r.style.cursor="pointer";
-    r.addEventListener("click", ()=>pickGap(parseFloat(r.dataset.g)));
-  });
-  svg.querySelectorAll(".binband").forEach(r=>{
-    r.addEventListener("click", ()=>pickBin(parseFloat(r.dataset.d)));
-  });
 
   if(!A.inN){
     svg.innerHTML=`<text x="500" y="210" text-anchor="middle" fill="#7d8fa3" font-size="17">조건에 맞는 참여 기록이 없습니다</text>`;
@@ -679,9 +633,8 @@ function renderChart(A){
 }
 function outPanel(A){
   const v=A.vals;
-  const VV=VIEW;
-  const buckets=[["−3.0 미만",d=>d<-3],[`−3.0~−${f1(VV)}`,d=>d>=-3&&d<-VV],
-                 [`+${f1(VV)}~+3.0`,d=>d>=VV&&d<3],["+3.0 이상",d=>d>=3]];
+  const buckets=[["−3.0 미만",d=>d<-3],["−3.0~−2.5",d=>d>=-3&&d<-2.5],["−2.5~−2.0",d=>d>=-2.5&&d<-2],
+                 ["+2.0~+2.5",d=>d>=2&&d<2.5],["+2.5~+3.0",d=>d>=2.5&&d<3],["+3.0 이상",d=>d>=3]];
   const rows=buckets.map(([l,f])=>{
     const n=v.filter(t=>f(t-C)).length;
     return `<div class="row"><span>${l}</span><b>${fmt(n)}명</b></div>`;
@@ -692,81 +645,65 @@ function outPanel(A){
 }
 
 /* ── 공백 목록 ── */
-/* ── 구간 선택 → 그 구간을 많이 쓴 업체 ── */
-function pickGap(d0){
-  const A=window.__A; if(!A) return;
-  const g=A.segs.find(x=>Math.abs(x.d0-d0)<1e-6); if(!g) return;
-  pick(g);
+function renderGaps(A){
+  $("#gapCount").textContent=`${A.segs.length}곳`;
+  const weak = A.inN>0 && A.inN<300;
+  $("#gapHint").innerHTML = weak
+    ? `표본이 <b>${fmt(A.inN)}명</b>뿐이라 공백 판정은 참고용입니다. 지역·업종을 넓히거나 최근 건수를 ‘전체’로 두면 단단해집니다. 누르면 그 구간에 쓴 공고를 아래에 폅니다.`
+    : `주변보다 참여가 뚝 끊기는 구간입니다. 누르면 그래프에 표시하고, 그 구간에 쓴 공고를 아래에 폅니다.`;
+  const el=$("#gaps");
+  if(!A.inN){ el.innerHTML=`<p class="empty">조건에 맞는 참여 기록이 없습니다. 필터를 넓혀 주세요.</p>`; return; }
+  if(!A.segs.length){
+    el.innerHTML=`<p class="empty">이 조건에서는 주변보다 뚝 끊기는 구간이 잡히지 않았습니다.<br>
+      표본이 적을수록 공백은 잘 안 잡힙니다 — 지역·업종을 넓히거나 최근 건수를 ‘전체’로 두고 보세요.</p>`;
+    return;
+  }
+  const top=A.segs.slice(0,6);
+  el.innerHTML=top.map((g,i)=>{
+    const rate0=C+g.d0, rate1=C+g.d1;
+    const ratio=Math.round(g.n/Math.max(1,g.e)*100);
+    const w=clamp(100-ratio,4,100);
+    const sel=GAPSEL && Math.abs(GAPSEL.d0-g.d0)<1e-6;
+    return `<div class="gap" data-i="${i}" aria-pressed="${!!sel}">
+      <div class="rng">${f1(rate0)}~${f1(rate1)}%<small>편차 ${g.d0>=0?"+":""}${f1(g.d0)} ~ ${g.d1>=0?"+":""}${f1(g.d1)}</small></div>
+      <div class="mid">주변 평균 <b>${Math.round(g.e)}명</b>인데 <b>${g.n}명</b>뿐 · 기대의 ${ratio}%
+        <div class="bar"><i style="width:${w}%"></i></div></div>
+      <div class="n"><b>${g.n}</b><span>명</span></div>
+    </div>`;
+  }).join("");
+  el.querySelectorAll(".gap").forEach(d=>{
+    d.onclick=()=>{ const g=top[+d.dataset.i];
+      GAPSEL = (GAPSEL && Math.abs(GAPSEL.d0-g.d0)<1e-6) ? null : g;
+      renderGaps(A); renderChart(A); renderSegList(); };
+  });
 }
-function pickBin(d0){
-  const A=window.__A; if(!A) return;
-  const i=Math.round((d0+VIEW)/A.BW);
-  if(i<0||i>=A.bins.length) return;
-  pick({d0:+(-VIEW+i*A.BW).toFixed(3), d1:+(-VIEW+(i+1)*A.BW).toFixed(3), n:A.bins[i], w:1, bin:true});
-}
-function pick(g){
-  const A=window.__A; if(!A) return;
-  GAPSEL = (GAPSEL && Math.abs(GAPSEL.d0-g.d0)<1e-6) ? null : g;
-  renderChart(A);
-  if(GAPSEL){ loadGap(); renderSegList(); } else { $("#segCard").hidden=true; }
-}
-function loadGap(){
-  if(GAPDATA || GAPLOADING) return;
-  GAPLOADING=true;
-  fetch("data/gap-companies.json?v=" + Date.now(), {cache:"no-store"})
-    .then(r=>r.json())
-    .then(j=>{ GAPDATA=j; GAPLOADING=false; $("#segHint").innerHTML+=""; renderSegList(); })
-    .catch(()=>{ GAPLOADING=false; $("#blist").innerHTML=`<p class="empty">업체 자료를 못 불러왔습니다.</p>`; });
-}
-function f2s(v){ return (v<0?"−":"")+Math.abs(v).toFixed(2); }
+/* ── 선택 구간의 공고 ── */
 function renderSegList(){
   const card=$("#segCard");
   if(!GAPSEL){ card.hidden=true; return; }
   const g=GAPSEL, a=g.d0, b=g.d1;
   const bids=current();
-  card.hidden=false;
-  $("#segTitle").innerHTML=`투찰률 ${f2s(C+a)}~${f2s(C+b)}% 구간 업체 <span>${g.n}명</span>`;
-  if(!GAPDATA){
-    $("#segHint").innerHTML=`이 구간에 투찰한 업체를 세는 중입니다.`;
-    $("#blist").innerHTML=`<p class="empty">불러오는 중…</p>`;
-    loadGap(); return;
-  }
-  const per=new Map();
-  let tot=0;
-  current().forEach(x=>{
-    const i=BIDS.indexOf(x);
-    const row=GAPDATA.bids[i]; if(!row) return;
-    for(let k=0;k<row.length;k+=2){
-      const ci=row[k], t=row[k+1]/100, d=t-C;
-      if(d<a||d>=b) continue;
-      tot++;
-      let rec=per.get(ci);
-      if(!rec){ rec={ci, n:0, t:{}}; per.set(ci, rec); }
-      rec.n++;
-      const key=row[k+1];
-      rec.t[key]=(rec.t[key]||0)+1;
-    }
+  const rows=[];
+  bids.forEach(x=>{
+    const hits=x.p.filter(p=>{ const d=p[2]-C; return d>=a && d<b; });
+    if(hits.length) rows.push({x, k:hits.length, rates:hits.map(h=>h[2])});
   });
-  const list=[...per.values()].map(r=>{
-    let bt=null, bc=-1, sum=0;
-    for(const [k,v] of Object.entries(r.t)){ sum+=k*v; if(v>bc){ bc=v; bt=+k; } }
-    return {...r, fav:bt/100, favN:bc, avg:sum/r.n/100};
-  }).sort((p,q)=> q.n-p.n || q.favN-p.favN);
-  $("#segHint").innerHTML = list.length
-    ? `이 구간에 <b>${fmt(tot)}명</b>이 <b>${list.length}곳</b> 업체로 나뉘었습니다. <b>많이 쓴 순</b>이고, 오른쪽은 그 업체가 <b>가장 즐겨 쓴 투찰률</b>(소수점 두 자리)과 그 비중입니다.`
-    : `이 구간에 투찰한 업체 기록이 없습니다.`;
+  rows.sort((p,q)=>q.k-p.k || (q.x.openg||"").localeCompare(p.x.openg||""));
+  card.hidden=false;
   const CAP=15;
-  const shown=list.slice(0,CAP);
-  $("#blist").innerHTML = shown.map((r,i)=>{
-    const c=GAPDATA.companies[r.ci]||["(이름 없음)",""];
-    const share=Math.round(r.favN/r.n*100);
-    return `<div class="brow">
-      <div><div class="t">${i+1}. ${c[0]||"(이름 없음)"}</div>
-        <div class="s">이 구간 ${r.n}명 · 평균 ${f2s(r.avg)}%</div></div>
-      <div class="v"><b>${f2s(r.fav)}%</b><nobr>${share}%</nobr></div>
-    </div>`;
-  }).join("") + (list.length>CAP?`<p class="fhint">외 ${fmt(list.length-CAP)}곳 더 있습니다.</p>`:"")
-    || `<p class="empty">이 구간에 투찰한 업체 기록이 없습니다.</p>`;
+  const shown=rows.slice(0,CAP);
+  const rest=rows.length-shown.length;
+  const sumK=rows.reduce((s,r)=>s+r.k,0);
+  $("#segTitle").innerHTML=`투찰률 ${f1(C+a)}~${f1(C+b)}% 구간 공고 <span>${rows.length}건</span>`;
+  $("#segHint").innerHTML=`이 구간에 업체가 얼마나 썼는지 공고별로 봅니다. 이 구간 전체 <b>${g.n}명</b>이 ${rows.length}건에 나뉘었습니다 — 위에 큰 숫자가 많은 공고일수록 일부러 이 구간을 겨냥해 쓴 곳입니다.`;
+  $("#blist").innerHTML = shown.map(({x,k})=>`
+    <div class="brow">
+      <div><div class="t">${x.nm}</div>
+        <div class="s">${x.org} · ${x.openg} · ${x.ind} · ${x.band}</div></div>
+      <div class="v"><b>${k}명</b><nobr>참여 ${x.cnt}명 중</nobr></div>
+    </div>`).join("")
+    + (rest>0?`<p class="fhint">외 ${fmt(rest)}건 더 있습니다 (이 구간 합계 ${fmt(g.n)}명 / 공고별 합 ${fmt(sumK)}명)</p>`:"")
+    || `<p class="empty">이 구간에 쓴 공고가 없습니다.</p>`;
 }
 
 /* ── 렌더 묶음 ── */
@@ -774,7 +711,7 @@ function renderAll(){
   rebuildRows();
   const A=analyze();
   if(GAPSEL && !A.segs.some(g=>Math.abs(g.d0-GAPSEL.d0)<1e-6)) GAPSEL=null;
-  renderKPI(A); renderChart(A); renderSegList();
+  renderKPI(A); renderChart(A); renderGaps(A); renderSegList();
   window.__A=A;
 }
 $("#preset").addEventListener("click", e=>{
@@ -791,7 +728,7 @@ function renderNotes(){
   <p><b>표본</b> — 나라장터 개찰결과 상세 공개분 ${fmt(META.bids)}건(개찰일 ${META.dateFrom}~${META.dateTo}), 참여 기록 ${fmt(META.persons)}건.
   상세 투찰내역이 공개된 ${fmt(META.bidsWithP)}건만 참여업체가 들어 있습니다. 수집을 멈춘 시점의 표본이라 새 개찰은 반영되지 않습니다.</p>
   <p><b>가로축</b> — 업체 투찰률에서 88을 뺀 편차입니다. 나라장터 투찰률은 <b>예정가격 대비</b>(투찰금액÷예정가격×100)라서, 가운데 0은 투찰률 88%입니다.
-  보이는 폭은 프리셋 ±2 → 화면 ±1.6, ±2.5 → ±1.8, ±3 → ±2.5로 자릅니다(사용자 지정). 그 밖은 <b>범위 밖 N명</b>으로만 셉니다.</p>
+  보이는 폭은 프리셋 ±2 → 화면 ±1.6, ±2.5 → ±1.8, ±3 → ±2.0으로 자릅니다(사용자 지정). 그 밖은 <b>범위 밖 N명</b>으로만 셉니다.</p>
   <p><b>표준 평균 곡선</b> — 각 칸의 참여 인원을 앞뒤 ±0.32%p(±4칸) 평균으로 두 번 평활한 값입니다. 이 데이터는 복수예비가격 후보에 참여가 몰려 정규분포를 따르지 않아, 정규곡선 대신 <b>주변 평균</b>을 기준선으로 씁니다.</p>
   <p><b>참여 공백 구간</b> — 주변 평균의 62% 이하로 떨어지는 칸을 이어 붙인 구간입니다. 기준선이 표본의 0.4%보다 작은 칸(사람이 거의 없는 바깥쪽)은 공백으로 세지 않습니다.</p>
   <p><b>업종</b> — 공고명 키워드로 폐기물 유형을 나눕니다(건설폐기물 → 지정 → 임목 → 생활 → 음식물 → 하수·오니 → 의료 → 재활용·선별 → 폐기물 일반 순으로 먼저 맞는 것).
