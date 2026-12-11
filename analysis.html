@@ -259,7 +259,7 @@ async function load(){
 function scopeText(){
   const m=DATA.meta, s=DATA.scope;
   const dt = BIDS.length ? BIDS[BIDS.length-1].openg + " ~ " + BIDS[0].openg : "-";
-  return `개찰결과 공개분 기준 · 상세 투찰내역 <b>${fmt(m.bids)}건</b> (${dt}) · 전국 참여업체수 집계 <b>${fmt(m.listRows)}건</b> (${s.dateFrom} ~ ${s.dateTo}, 용역) · ${m.builtAt.slice(0,16).replace("T"," ")} 갱신`;
+  return `개찰결과 공개분 기준 · 상세 투찰내역 <b>${fmt(m.bids)}건</b> (개찰일 ${dt}) · 전국 참여업체수 집계 <b>${fmt(m.listRows)}건</b> (2026년 등록분·용역, 수집 중) · ${m.builtAt.slice(0,16).replace("T"," ")} 갱신`;
 }
 function uniq(arr){ return [...new Set(arr.filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ko")); }
 function buildFilters(){
@@ -321,14 +321,15 @@ function renderKPI(){
     <div class="kpi card hi"><b>${f2(hi)}${unit}</b><span>최고 ${MODE==="sim"?"사정률":"투찰률"}</span></div>
     <div class="kpi card sd"><b>${f3(s)}</b><span>표준편차 σ</span></div>`;
   const q1=pct(series,.25), q3=pct(series,.75), md=pct(series,.5);
-  const dev = m==null?null:(MODE==="sim"? m-100 : null);
+  const CEN = MODE==="sim" ? 100 : 88;
+  const dv = v => v==null ? null : v-CEN;
   $("#muLine").innerHTML = `
     <span class="tag ${est?"est":""}">${est?"추정":"실측"}</span>
     <span>${lab}</span>
-    <span>분포 중심(μ) <b>${f3(m)}${unit}</b></span>
+    <span>축 기준 <b>0 = ${MODE==="sim"?"사정률 100%":"투찰률 88%"}</b></span>
+    <span>분포 중심(μ) <b>${f3(m)}${unit}</b> <span class="muted">(${dv(m)>=0?"+":""}${f3(dv(m))})</span></span>
     <span>표준편차(σ) <b>${f3(s)}</b></span>
-    <span>사분위 <b>${f2(q1)}</b> ~ <b>${f2(q3)}</b> (중앙 ${f2(md)})</span>
-    ${dev!=null?`<span>100% 대비 <b>${dev>=0?"+":""}${f3(dev)}%p</b> ${dev<0?"(아래쪽 쏠림)":"(위쪽 쏠림)"}</span>`:""}
+    <span>사분위 <b>${f3(dv(q1))}</b> ~ <b>${f3(dv(q3))}</b> (중앙 ${f3(dv(md))})</span>
     <span class="muted">공고 ${fmt(bids.length)}건 기준</span>`;
 }
 
@@ -340,20 +341,18 @@ function renderChart(){
   const NTICK = cw < 520 ? 4 : 7;
   const iw=W-L-Rm, ih=H-T-B;
   const isSim = MODE==="sim";
+  const CENTER = isSim ? 100 : 88;          // 축의 0이 뜻하는 실제 값
   let primary, second=null, xlab, lo, hi;
   if(isSim){
     primary = simSamples(bids,R);
     second = OVL ? realSd(bids) : null;
-    xlab = `사정률(%) — 예정가격 ÷ 기초금액, ${R}% 창`;
-    lo = 100-R-0.4; hi = 100+R+0.4;
+    xlab = `0 = 사정률 100% (기초금액 기준) · ±${R}%p`;
+    lo = CENTER-R; hi = CENTER+R;
   }else{
-    primary = bidRates(bids);
-    second = OVL ? winRates(bids) : null;
-    xlab = "투찰률(%) — 투찰금액 ÷ 예정가격";
-    const lw = bids.map(b=>b.lwr).filter(v=>v);
-    const base = primary.length?Math.min(...primary):80;
-    lo = Math.min(base, lw.length?Math.min(...lw):base) - 0.6;
-    hi = (primary.length?Math.max(...primary):100) + 0.3;
+    primary = bidRates(bids).filter(v=>Math.abs(v-CENTER)<=R+0.6);
+    second = OVL ? winRates(bids).filter(v=>Math.abs(v-CENTER)<=R+0.6) : null;
+    xlab = `0 = 투찰률 88% (예정가격 기준) · ±${R}%p`;
+    lo = CENTER-R; hi = CENTER+R;
   }
   if(!primary.length){ svg.innerHTML = `<text x="500" y="190" text-anchor="middle" fill="#7d8fa3" font-size="15">조건에 맞는 개찰 결과가 없습니다</text>`; $("#legend").innerHTML=""; return; }
   const m=mean(primary), s=sd(primary)||0.0001;
@@ -397,8 +396,10 @@ function renderChart(){
   const ticks=NTICK; let axis="", grid="";
   for(let i=0;i<=ticks;i++){
     const v=lo+(hi-lo)*i/ticks, x=X(v);
-    axis += `<text x="${x.toFixed(1)}" y="${H-14}" text-anchor="middle" fill="#7d8fa3" font-size="${FS}">${v.toFixed(2)}</text>`;
-    grid += `<line x1="${x.toFixed(1)}" y1="${T}" x2="${x.toFixed(1)}" y2="${T+ih}" stroke="#eef3f9"/>`;
+    const dv = v-CENTER;
+    const lab = (Math.abs(dv) < 0.005 ? "0" : (dv>0?"+":"") + dv.toFixed(2));
+    axis += `<text x="${x.toFixed(1)}" y="${H-14}" text-anchor="middle" fill="${Math.abs(dv)<0.005?"#0b2239":"#7d8fa3"}" font-size="${FS}" font-weight="${Math.abs(dv)<0.005?"800":"400"}">${lab}</text>`;
+    grid += `<line x1="${x.toFixed(1)}" y1="${T}" x2="${x.toFixed(1)}" y2="${T+ih}" stroke="${Math.abs(v-CENTER)<0.005?"#c9d6e4":"#eef3f9"}" stroke-width="${Math.abs(v-CENTER)<0.005?1.6:1}"/>`;
   }
   let yaxis=`<text x="${L}" y="${T-6}" fill="#a8b6c6" font-size="${FS*0.9}">빈도</text>`;
   [0,.5,1].forEach(p=>{ const c=Math.round(maxY*p), y=Y(c);
@@ -409,12 +410,12 @@ function renderChart(){
   const lowLine = (!isSim && bids.length) ? (()=>{ const lw=bids.map(b=>b.lwr).filter(v=>v);
     if(!lw.length) return ""; const l=pct(lw,.5); if(l<lo||l>hi) return "";
     return `<line x1="${X(l)}" y1="${T}" x2="${X(l)}" y2="${T+ih}" stroke="#d64545" stroke-dasharray="3 4"/>
-      <text x="${(X(l)+4)}" y="${T+FS}" fill="#d64545" font-size="${FS}" font-weight="700">하한 ${f2(l)}%</text>`; })() : "";
+      <text x="${(X(l)+4)}" y="${T+FS}" fill="#d64545" font-size="${FS}" font-weight="700">하한 ${(l-CENTER>=0?"+":"")+(l-CENTER).toFixed(2)} (${f2(l)}%)</text>`; })() : "";
   svg.innerHTML = `
     ${grid}${yaxis}${bars2}${bars}
     <path d="${path}" fill="none" stroke="#d64545" stroke-width="2.4" stroke-linejoin="round"/>
     <line x1="${muX.toFixed(1)}" y1="${T}" x2="${muX.toFixed(1)}" y2="${T+ih}" stroke="#d64545" stroke-dasharray="2 4" opacity=".8"/>
-    <text x="${(muX+5).toFixed(1)}" y="${T+FS}" fill="#d64545" font-size="${FS}" font-weight="700">μ ${f2(m)}</text>
+    <text x="${(muX+5).toFixed(1)}" y="${T+FS}" fill="#d64545" font-size="${FS}" font-weight="700">μ ${(m-CENTER>=0?"+":"")+(m-CENTER).toFixed(2)} (${f2(m)}%)</text>
     ${lowLine}${axis}
     <text x="${L+iw/2}" y="${H-1}" text-anchor="middle" fill="#0b2239" font-size="${FS}" font-weight="600">${xlab}</text>`;
   const lg=[["#0b2239","기대보다 많음"],["#5b8def","평균 근처"],["#b9c7d6","기대보다 적음"],["#d64545","정규분포 곡선"]];
@@ -484,7 +485,8 @@ function renderDetail(){
   const box=$("#bidBody");
   if(!SEL){ box.innerHTML='<p class="muted">선택된 공고가 없습니다.</p>'; return; }
   const b=SEL, s=sdOf(b);
-  const peers = BIDS.filter(x=>x.biz===b.biz && x.ind===b.ind && x.no!==b.no);
+  let peers = BIDS.filter(x=>x.biz===b.biz && x.ind===b.ind && x.no!==b.no);
+  if(peers.length<3) peers = BIDS.filter(x=>x.biz===b.biz && x.no!==b.no);
   const med = pct(peers.map(x=>x.cnt),.5);
   const ratio = med? (b.cnt/med) : null;
   const wins = b.p.filter(x=>x[0]===1);
@@ -596,7 +598,10 @@ function renderNotes(){
   실제 예비가격 표는 공고별로만 공개되며, 이 화면은 분포 형태를 보기 위한 것입니다.</p>
   <p><b>5) 칩 ±2·±2.5·±3%</b> — 예비가격 작성범위(예가 산정 폭)입니다. 계약법·기관 기준에 따라 ±2%(국가계약 일반), ±2.5%, ±3%(지방계약 등)가 쓰입니다.
   칩을 바꾸면 (a) 예가 발생 모드의 시뮬레이션 폭과 (b) 그 폭 안에서 산정된 공고만 남기는 필터가 함께 바뀝니다. x축은 사정률 절대값(%)입니다.</p>
-  <p><b>6) 표본 한계</b> — 상세 투찰내역은 ${fmt(DATA.meta.bids)}건(2026년 개찰분 중 수집 완료분)이고,
+  <p><b>6) 차트 가로축</b> — 가운데 <b>0</b>이 기준점입니다. 업체 참여 모드에서는 <b>0 = 투찰률 88%</b>(예정가격 대비)이고,
+  예가 발생 모드에서는 <b>0 = 사정률 100%</b>(기초금액과 같음)입니다. 눈금은 그 기준에서의 편차(%p)로 표시하고,
+  중심선·표준평균선(μ)·낙찰하한선도 같은 좌표로 그립니다. ±2/±2.5/±3 칩은 이 0에서의 좌우 폭입니다.</p>
+  <p><b>7) 표본 한계</b> — 상세 투찰내역은 ${fmt(DATA.meta.bids)}건(2026년 개찰분 중 수집 완료분)이고,
   전국 참여업체수 집계는 ${fmt(DATA.meta.listRows)}건(용역, ${DATA.scope.dateFrom}~${DATA.scope.dateTo})입니다.
   개찰결과 공개분 기준이라 진행 중·비공개(협상계약 등) 건은 투찰률이 비어 있습니다. 수집이 늘면 같은 화면에서 자동 반영됩니다.
   업종 필터는 키워드 묶음(설정: ${Object.keys(DATA.meta.keywords).join(" · ")})으로 만들며, 데이터에 새 업종이 들어오면 코드 수정 없이 필터에 나타납니다.</p>`;
