@@ -205,16 +205,9 @@ details.notes p{margin:8px 0 0}
     <div id="outpanel"></div>
   </div>
 
-  <!-- 공백 구간 -->
-  <div class="sec card">
-    <h2>참여가 빈 구간 <span id="gapCount">0곳</span></h2>
-    <p class="hint" id="gapHint">주변보다 참여가 뚝 끊기는 구간입니다. 누르면 그래프에 표시하고, 그 구간에 쓴 공고를 아래에 폅니다.</p>
-    <div class="gaps" id="gaps"></div>
-  </div>
-
-  <!-- 구간 공고 -->
+  <!-- 구간 업체 -->
   <div class="sec card" id="segCard" hidden>
-    <h2 id="segTitle">구간 공고</h2>
+    <h2 id="segTitle">구간 업체</h2>
     <p class="hint" id="segHint"></p>
     <div class="blist" id="blist"></div>
   </div>
@@ -265,7 +258,7 @@ const RECENTS=[["0","전체"],["5","5"],["10","10"],["20","20"],["30","30"],["50
 
 let DATA=null, BIDS=[], META=null;
 const F={ind:new Set(), reg:new Set(), sgg:new Set(), ag:new Set(), band:new Set(), period:"12", recent:"0"};
-let VIEW=2.5, AGMORE=false, AGQ="", GAPSEL=null, OUTOPEN=false;
+let VIEW=2.5, AGMORE=false, AGQ="", GAPSEL=null, OUTOPEN=false, GAPDATA=null, GAPLOADING=false;
 
 /* ── 데이터 ── */
 async function load(){
@@ -536,8 +529,10 @@ function renderChart(A){
   A.segs.forEach(g=>{
     const x0=x(g.d0), x1=x(g.d1);
     const sel = GAPSEL && Math.abs(GAPSEL.d0-g.d0)<1e-6;
-    s+=`<rect x="${x0.toFixed(1)}" y="${T}" width="${Math.max(2,(x1-x0)).toFixed(1)}" height="${ih}" fill="${sel?"#fbe0bd":"#fdf3e6"}"${sel?` stroke="#e08a1e" stroke-width="2"`:``}/>`;
+    s+=`<rect class="gapband" data-g="${g.d0}" x="${x0.toFixed(1)}" y="${T}" width="${Math.max(2,(x1-x0)).toFixed(1)}" height="${ih}" fill="${sel?"#fbe0bd":"#fdf3e6"}"${sel?` stroke="#e08a1e" stroke-width="2"`:``}/>`;
     s+=`<rect x="${x0.toFixed(1)}" y="${T}" width="${Math.max(2,(x1-x0)).toFixed(1)}" height="3" fill="#e08a1e"/>`;
+    const hitw=Math.max(16, x1-x0);
+    s+=`<rect class="gapband hit" data-g="${g.d0}" x="${((x0+x1)/2-hitw/2).toFixed(1)}" y="${T}" width="${hitw.toFixed?hitw.toFixed(1):hitw}" height="${ih}" fill="transparent" style="cursor:pointer"><title>${f2(C+g.d0)}~${f2(C+g.d1)}% 구간 · 눌러서 이 구간을 많이 쓴 업체 보기</title></rect>`;
   });
   // 그리드 + x축
   const step=TICK;
@@ -568,6 +563,17 @@ function renderChart(A){
     s+=`<rect x="${x0.toFixed(1)}" y="${yL(v).toFixed(1)}" width="${w.toFixed(1)}" height="${(T+ih-yL(v)).toFixed(1)}"
         fill="${col}" opacity="${op}" rx="1.6"/>`;
   });
+  // 칸마다 투명 클릭 영역 — 누르면 그 칸을 많이 쓴 업체
+  A.bins.forEach((v,i)=>{
+    const d0=-VIEW+i*A.BW;
+    const x0=x(d0), w=Math.max(3, x(d0+A.BW)-x(d0));
+    s+=`<rect class="binband hit" data-d="${d0}" x="${x0.toFixed(1)}" y="${T}" width="${w.toFixed(1)}" height="${ih}" fill="transparent" style="cursor:pointer"><title>${f2(C+d0)}~${f2(C+d0+A.BW)}% · ${v}명 · 눌러서 이 칸을 많이 쓴 업체 보기</title></rect>`;
+  });
+  // 선택 구간 테두리
+  if(GAPSEL){
+    const sx0=x(GAPSEL.d0), sx1=x(GAPSEL.d1);
+    s+=`<rect x="${sx0.toFixed(1)}" y="${T}" width="${Math.max(2,(sx1-sx0)).toFixed(1)}" height="${ih}" fill="none" stroke="#e08a1e" stroke-width="2.5" rx="4"/>`;
+  }
   // 표준 평균 곡선
   let pe="";
   A.exp.forEach((v,i)=>{
@@ -612,6 +618,13 @@ function renderChart(A){
   s+=`<text x="${L}" y="${T-12}" font-size="${FS*0.9}" fill="#a8b6c6">구간 인원</text>`;
   s+=`<text x="${W-Rm}" y="${T-12}" text-anchor="end" font-size="${FS*0.9}" fill="#a8b6c6">누적</text>`;
   svg.innerHTML=s;
+  svg.querySelectorAll(".gapband").forEach(r=>{
+    r.style.cursor="pointer";
+    r.addEventListener("click", ()=>pickGap(parseFloat(r.dataset.g)));
+  });
+  svg.querySelectorAll(".binband").forEach(r=>{
+    r.addEventListener("click", ()=>pickBin(parseFloat(r.dataset.d)));
+  });
 
   if(!A.inN){
     svg.innerHTML=`<text x="500" y="210" text-anchor="middle" fill="#7d8fa3" font-size="17">조건에 맞는 참여 기록이 없습니다</text>`;
@@ -646,65 +659,81 @@ function outPanel(A){
 }
 
 /* ── 공백 목록 ── */
-function renderGaps(A){
-  $("#gapCount").textContent=`${A.segs.length}곳`;
-  const weak = A.inN>0 && A.inN<300;
-  $("#gapHint").innerHTML = weak
-    ? `표본이 <b>${fmt(A.inN)}명</b>뿐이라 공백 판정은 참고용입니다. 지역·업종을 넓히거나 최근 건수를 ‘전체’로 두면 단단해집니다. 누르면 그 구간에 쓴 공고를 아래에 폅니다.`
-    : `주변보다 참여가 뚝 끊기는 구간입니다. 누르면 그래프에 표시하고, 그 구간에 쓴 공고를 아래에 폅니다.`;
-  const el=$("#gaps");
-  if(!A.inN){ el.innerHTML=`<p class="empty">조건에 맞는 참여 기록이 없습니다. 필터를 넓혀 주세요.</p>`; return; }
-  if(!A.segs.length){
-    el.innerHTML=`<p class="empty">이 조건에서는 주변보다 뚝 끊기는 구간이 잡히지 않았습니다.<br>
-      표본이 적을수록 공백은 잘 안 잡힙니다 — 지역·업종을 넓히거나 최근 건수를 ‘전체’로 두고 보세요.</p>`;
-    return;
-  }
-  const top=A.segs.slice(0,6);
-  el.innerHTML=top.map((g,i)=>{
-    const rate0=C+g.d0, rate1=C+g.d1;
-    const ratio=Math.round(g.n/Math.max(1,g.e)*100);
-    const w=clamp(100-ratio,4,100);
-    const sel=GAPSEL && Math.abs(GAPSEL.d0-g.d0)<1e-6;
-    return `<div class="gap" data-i="${i}" aria-pressed="${!!sel}">
-      <div class="rng">${f1(rate0)}~${f1(rate1)}%<small>편차 ${g.d0>=0?"+":""}${f1(g.d0)} ~ ${g.d1>=0?"+":""}${f1(g.d1)}</small></div>
-      <div class="mid">주변 평균 <b>${Math.round(g.e)}명</b>인데 <b>${g.n}명</b>뿐 · 기대의 ${ratio}%
-        <div class="bar"><i style="width:${w}%"></i></div></div>
-      <div class="n"><b>${g.n}</b><span>명</span></div>
-    </div>`;
-  }).join("");
-  el.querySelectorAll(".gap").forEach(d=>{
-    d.onclick=()=>{ const g=top[+d.dataset.i];
-      GAPSEL = (GAPSEL && Math.abs(GAPSEL.d0-g.d0)<1e-6) ? null : g;
-      renderGaps(A); renderChart(A); renderSegList(); };
-  });
+/* ── 구간 선택 → 그 구간을 많이 쓴 업체 ── */
+function pickGap(d0){
+  const A=window.__A; if(!A) return;
+  const g=A.segs.find(x=>Math.abs(x.d0-d0)<1e-6); if(!g) return;
+  pick(g);
 }
-/* ── 선택 구간의 공고 ── */
+function pickBin(d0){
+  const A=window.__A; if(!A) return;
+  const i=Math.round((d0+VIEW)/A.BW);
+  if(i<0||i>=A.bins.length) return;
+  pick({d0:+(-VIEW+i*A.BW).toFixed(3), d1:+(-VIEW+(i+1)*A.BW).toFixed(3), n:A.bins[i], w:1, bin:true});
+}
+function pick(g){
+  const A=window.__A; if(!A) return;
+  GAPSEL = (GAPSEL && Math.abs(GAPSEL.d0-g.d0)<1e-6) ? null : g;
+  renderChart(A);
+  if(GAPSEL){ loadGap(); renderSegList(); } else { $("#segCard").hidden=true; }
+}
+function loadGap(){
+  if(GAPDATA || GAPLOADING) return;
+  GAPLOADING=true;
+  fetch("data/gap-companies.json?v=" + Date.now(), {cache:"no-store"})
+    .then(r=>r.json())
+    .then(j=>{ GAPDATA=j; GAPLOADING=false; $("#segHint").innerHTML+=""; renderSegList(); })
+    .catch(()=>{ GAPLOADING=false; $("#blist").innerHTML=`<p class="empty">업체 자료를 못 불러왔습니다.</p>`; });
+}
+function f2(v){ return (v<0?"−":"")+Math.abs(v).toFixed(2); }
 function renderSegList(){
   const card=$("#segCard");
   if(!GAPSEL){ card.hidden=true; return; }
   const g=GAPSEL, a=g.d0, b=g.d1;
   const bids=current();
-  const rows=[];
-  bids.forEach(x=>{
-    const hits=x.p.filter(p=>{ const d=p[2]-C; return d>=a && d<b; });
-    if(hits.length) rows.push({x, k:hits.length, rates:hits.map(h=>h[2])});
-  });
-  rows.sort((p,q)=>q.k-p.k || (q.x.openg||"").localeCompare(p.x.openg||""));
   card.hidden=false;
+  $("#segTitle").innerHTML=`투찰률 ${f2(C+a)}~${f2(C+b)}% 구간 업체 <span>${g.n}명</span>`;
+  if(!GAPDATA){
+    $("#segHint").innerHTML=`이 구간에 투찰한 업체를 세는 중입니다.`;
+    $("#blist").innerHTML=`<p class="empty">불러오는 중…</p>`;
+    loadGap(); return;
+  }
+  const per=new Map();
+  let tot=0;
+  current().forEach(x=>{
+    const i=BIDS.indexOf(x);
+    const row=GAPDATA.bids[i]; if(!row) return;
+    for(let k=0;k<row.length;k+=2){
+      const ci=row[k], t=row[k+1]/100, d=t-C;
+      if(d<a||d>=b) continue;
+      tot++;
+      let rec=per.get(ci);
+      if(!rec){ rec={ci, n:0, t:{}}; per.set(ci, rec); }
+      rec.n++;
+      const key=row[k+1];
+      rec.t[key]=(rec.t[key]||0)+1;
+    }
+  });
+  const list=[...per.values()].map(r=>{
+    let bt=null, bc=-1, sum=0;
+    for(const [k,v] of Object.entries(r.t)){ sum+=k*v; if(v>bc){ bc=v; bt=+k; } }
+    return {...r, fav:bt/100, favN:bc, avg:sum/r.n/100};
+  }).sort((p,q)=> q.n-p.n || q.favN-p.favN);
+  $("#segHint").innerHTML = list.length
+    ? `이 구간에 <b>${fmt(tot)}명</b>이 <b>${list.length}곳</b> 업체로 나뉘었습니다. <b>많이 쓴 순</b>이고, 오른쪽은 그 업체가 <b>가장 즐겨 쓴 투찰률</b>(소수점 두 자리)과 그 비중입니다.`
+    : `이 구간에 투찰한 업체 기록이 없습니다.`;
   const CAP=15;
-  const shown=rows.slice(0,CAP);
-  const rest=rows.length-shown.length;
-  const sumK=rows.reduce((s,r)=>s+r.k,0);
-  $("#segTitle").innerHTML=`투찰률 ${f1(C+a)}~${f1(C+b)}% 구간 공고 <span>${rows.length}건</span>`;
-  $("#segHint").innerHTML=`이 구간에 업체가 얼마나 썼는지 공고별로 봅니다. 이 구간 전체 <b>${g.n}명</b>이 ${rows.length}건에 나뉘었습니다 — 위에 큰 숫자가 많은 공고일수록 일부러 이 구간을 겨냥해 쓴 곳입니다.`;
-  $("#blist").innerHTML = shown.map(({x,k})=>`
-    <div class="brow">
-      <div><div class="t">${x.nm}</div>
-        <div class="s">${x.org} · ${x.openg} · ${x.ind} · ${x.band}</div></div>
-      <div class="v"><b>${k}명</b><nobr>참여 ${x.cnt}명 중</nobr></div>
-    </div>`).join("")
-    + (rest>0?`<p class="fhint">외 ${fmt(rest)}건 더 있습니다 (이 구간 합계 ${fmt(g.n)}명 / 공고별 합 ${fmt(sumK)}명)</p>`:"")
-    || `<p class="empty">이 구간에 쓴 공고가 없습니다.</p>`;
+  const shown=list.slice(0,CAP);
+  $("#blist").innerHTML = shown.map((r,i)=>{
+    const c=GAPDATA.companies[r.ci]||["(이름 없음)",""];
+    const share=Math.round(r.favN/r.n*100);
+    return `<div class="brow">
+      <div><div class="t">${i+1}. ${c[0]||"(이름 없음)"}</div>
+        <div class="s">이 구간 ${r.n}명 · 평균 ${f2(r.avg)}%</div></div>
+      <div class="v"><b>${f2(r.fav)}%</b><nobr>${share}%</nobr></div>
+    </div>`;
+  }).join("") + (list.length>CAP?`<p class="fhint">외 ${fmt(list.length-CAP)}곳 더 있습니다.</p>`:"")
+    || `<p class="empty">이 구간에 투찰한 업체 기록이 없습니다.</p>`;
 }
 
 /* ── 렌더 묶음 ── */
@@ -712,7 +741,7 @@ function renderAll(){
   rebuildRows();
   const A=analyze();
   if(GAPSEL && !A.segs.some(g=>Math.abs(g.d0-GAPSEL.d0)<1e-6)) GAPSEL=null;
-  renderKPI(A); renderChart(A); renderGaps(A); renderSegList();
+  renderKPI(A); renderChart(A); renderSegList();
   window.__A=A;
 }
 $("#preset").addEventListener("click", e=>{
