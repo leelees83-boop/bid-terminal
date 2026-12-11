@@ -937,9 +937,9 @@ function renderChart(A){
     s+=`<rect x="${(meanCx-meanW/2).toFixed(1)}" y="${ty}" width="${meanW.toFixed(1)}" height="${hgt.toFixed(1)}" rx="6" fill="#ffffff" stroke="#a8b6c6" stroke-width="1"/>`;
     s+=`<text x="${meanCx.toFixed(1)}" y="${(ty+FS*1.08).toFixed(1)}" text-anchor="middle" font-size="${(FS*0.84).toFixed(1)}" font-weight="800" fill="#5b6f85">${meanTxt}</text>`;
   }
-  // 축 이름
-  s+=`<text x="${L}" y="${T-12}" font-size="${FS*0.9}" fill="#a8b6c6">구간 인원</text>`;
-  s+=`<text x="${W-Rm}" y="${T-12}" text-anchor="end" font-size="${FS*0.9}" fill="#a8b6c6">누적</text>`;
+  // 축 이름 (위쪽 띠는 라벨 자리라 그림 안쪽 모서리에 둔다)
+  s+=`<text x="${L+5}" y="${(T+FS*1.15).toFixed(1)}" font-size="${FS*0.9}" fill="#8fa1b3">구간 인원</text>`;
+  s+=`<text x="${W-Rm-5}" y="${(T+FS*1.15).toFixed(1)}" text-anchor="end" font-size="${FS*0.9}" fill="#8fa1b3">누적</text>`;
   svg.innerHTML=s;
 
   if(!A.inN){
