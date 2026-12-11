@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>개찰결과 분석 · 입찰터미널</title>
-<meta name="description" content="나라장터 개찰결과로 사정률·투찰률 분포, 참여업체수, 경쟁사 투찰 패턴을 입찰 전에 확인하는 분석 도구.">
+<title>개찰결과 분석 · 참여 공백 찾기 · 입찰터미널</title>
+<meta name="description" content="나라장터 개찰결과 1,041건으로 투찰률(사정률) 구간별 참여업체 밀도와 '참여가 비는 구간'을 찾는 분석 도구.">
 <meta name="theme-color" content="#0b2239">
 <link rel="icon" type="image/svg+xml" href="assets/brand.svg">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{
   --paper:#f4f7fa; --card:#fff; --ink:#0b2239; --ink2:#3d5570; --muted:#7d8fa3;
-  --line:#dfe7ef; --mint:#0fb99b; --mint-soft:#e6f8f3; --navy:#0b2239;
-  --blue:#2f6df6; --orange:#d98423; --grey:#b9c7d6; --red:#d64545;
+  --line:#e2e9f1; --line2:#eef3f9; --mint:#0fb99b; --mint-d:#0a8f79; --mint-soft:#e6f8f3;
+  --navy:#0b2239; --blue:#2f6df6; --orange:#e08a1e; --orange-soft:#fdf3e6; --grey:#b9c7d6; --red:#d64545;
   --r:14px; --sh:0 1px 2px rgba(11,34,57,.06),0 6px 18px rgba(11,34,57,.05);
 }
 *{box-sizing:border-box}
@@ -20,7 +20,7 @@ html,body{margin:0;background:var(--paper);color:var(--ink);
   font-family:Pretendard,-apple-system,BlinkMacSystemFont,system-ui,"Malgun Gothic",sans-serif;
   -webkit-text-size-adjust:100%}
 a{color:inherit}
-.wrap{max-width:1180px;margin:0 auto;padding:0 14px 64px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 14px 72px}
 header.top{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.94);
   border-bottom:1px solid var(--line);backdrop-filter:saturate(1.4) blur(8px)}
 header.top .in{max-width:1180px;margin:0 auto;padding:10px 14px;display:flex;align-items:center;gap:10px}
@@ -31,98 +31,134 @@ header.top .in{max-width:1180px;margin:0 auto;padding:10px 14px;display:flex;ali
 .top .sp{flex:1}
 .top a.back{font-size:12.5px;color:var(--ink2);text-decoration:none;border:1px solid var(--line);
   padding:6px 10px;border-radius:9px;background:#fff}
-h1{font-size:19px;margin:18px 0 4px;letter-spacing:-.02em}
-.sub{color:var(--muted);font-size:12.5px;margin:0 0 14px;line-height:1.5}
+h1{font-size:20px;margin:18px 0 4px;letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--mint-d)}
+.sub{color:var(--muted);font-size:12.5px;margin:0 0 12px;line-height:1.55}
+.sub b{color:var(--ink2)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
-/* 필터 */
-.filters{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:12px}
-.f{display:flex;flex-direction:column;gap:3px;min-width:0}
-.f label{font-size:10.5px;color:var(--muted);font-weight:700;letter-spacing:.02em}
-.f select,.f input{width:100%;padding:8px 8px;border:1px solid var(--line);border-radius:9px;
-  background:#fbfdff;font:inherit;font-size:13px;color:var(--ink);min-width:0}
-.f select:focus,.f input:focus{outline:2px solid var(--mint);outline-offset:-1px}
-/* KPI */
+
+/* ── 필터: 위에서 아래로 쌓인 버튼 줄 ── */
+.filters{padding:4px 0}
+.fr{display:grid;grid-template-columns:88px minmax(0,1fr);gap:10px;align-items:start;
+  padding:9px 12px;border-top:1px solid var(--line2)}
+.fr:first-child{border-top:0}
+.fl{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.02em;padding-top:8px;white-space:nowrap}
+.fl b{display:block;font-size:9.5px;font-weight:700;color:#a6b5c5;letter-spacing:0}
+.fb{display:flex;flex-wrap:wrap;gap:5px;min-width:0}
+.fb.scroll{max-height:92px;overflow-y:auto;scrollbar-width:thin;padding-right:2px}
+.fb::-webkit-scrollbar{width:6px}.fb::-webkit-scrollbar-thumb{background:#d7e2ec;border-radius:6px}
+button.b{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 9px;font:inherit;
+  font-size:12.5px;font-weight:700;color:var(--ink2);cursor:pointer;display:inline-flex;gap:5px;align-items:center;
+  line-height:1.15;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+button.b:hover{border-color:#c9d8e6}
+button.b i{font-style:normal;font-size:10.5px;color:#9db0c3;font-weight:700;font-variant-numeric:tabular-nums}
+button.b[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+button.b[aria-pressed="true"] i{color:#7fd6c3}
+button.b.zero{opacity:.42}
+button.b.all{background:#f5f8fb}
+button.b.all[aria-pressed="true"]{background:var(--mint-d);border-color:var(--mint-d)}
+.fhint{font-size:11.5px;color:var(--muted);padding:5px 2px}
+.fmore{border:1px dashed #cbd8e5;background:#fbfdff;color:var(--ink2)}
+.fsearch{padding:5px 9px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:12px;
+  background:#fbfdff;min-width:0;max-width:300px}
+.fbwrap{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fsum{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);
+  background:#fbfdff;border-radius:0 0 var(--r) var(--r);font-size:12px;color:var(--ink2)}
+.fsum .pick{font-weight:700;color:var(--ink)}
+.fsum .cnt{margin-left:auto;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.fsum button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 9px;font:inherit;
+  font-size:11.5px;font-weight:700;color:var(--ink2);cursor:pointer}
+
+/* ── KPI ── */
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
-.kpi{padding:14px 12px;text-align:center}
-.kpi b{display:block;font-size:clamp(20px,4.4vw,30px);letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
-.kpi span{display:block;font-size:11px;color:var(--muted);margin-top:5px;font-weight:600}
-.kpi.lo b{color:var(--blue)} .kpi.md b{color:var(--mint)} .kpi.hi b{color:var(--blue)} .kpi.sd b{color:var(--orange)}
-/* 토글·칩 */
-.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.kpi{padding:13px 12px;text-align:center}
+.kpi b{display:block;font-size:clamp(21px,3.6vw,32px);letter-spacing:-.035em;line-height:1.05;
+  font-variant-numeric:tabular-nums}
+.kpi span{display:block;font-size:11px;color:var(--muted);margin-top:5px;font-weight:700}
+.kpi small{display:block;font-size:10.5px;color:#9db0c3;margin-top:2px;font-weight:600}
+.kpi.hot b{color:var(--orange)} .kpi.go b{color:var(--mint-d)} .kpi.n b{color:var(--navy)}
+.kpi.w b{color:var(--blue)}
+
+/* ── 차트 ── */
+.chartcard{margin-top:12px;overflow:hidden}
+.charttop{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line2)}
 .seg{display:inline-flex;background:#e9eff6;border-radius:10px;padding:3px}
-.seg button{border:0;background:transparent;font:inherit;font-size:12.5px;font-weight:700;color:var(--ink2);
-  padding:7px 12px;border-radius:8px;cursor:pointer;white-space:nowrap}
-.seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(11,34,57,.14)}
-.chips{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font:inherit;
-  font-size:12.5px;font-weight:700;color:var(--ink2);cursor:pointer;white-space:nowrap}
-.chip[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
-.chk{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2);font-weight:600;
-  background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 11px;cursor:pointer}
-.chk input{accent-color:var(--mint)}
-.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:var(--ink2);margin-left:auto}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-/* 분포 */
-.mu{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;font-size:12.5px;color:var(--ink2);
-  padding:10px 12px;border-bottom:1px solid var(--line);background:#fbfdff;border-radius:var(--r) var(--r) 0 0}
-.mu b{color:var(--ink);font-variant-numeric:tabular-nums}
-.mu .tag{font-size:10.5px;font-weight:800;color:var(--mint);background:var(--mint-soft);
-  border-radius:999px;padding:2px 8px}
-.mu .tag.est{color:var(--orange);background:#fdf1e2}
+.seg button{border:0;background:transparent;font:inherit;font-size:12.5px;font-weight:800;color:var(--ink2);
+  padding:6px 10px;border-radius:8px;cursor:pointer;line-height:1.3}
+.seg button small{display:block;font-size:9.5px;font-weight:700;color:#9db0c3}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(11,34,57,.16)}
+.seg button[aria-pressed="true"] small{color:var(--mint-d)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--ink2);margin-left:auto}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.legend .ln{width:16px;height:0;border-top:3px solid;border-radius:2px;margin-right:5px;vertical-align:3px}
 svg.chart{display:block;width:100%;height:auto;touch-action:pan-y}
-/* 순위 리스트 (기준 ±3, 고정높이 스크롤) */
-.rank{position:relative;margin-top:10px}
-.rank .rl{max-height:322px;overflow-y:auto;scroll-behavior:smooth;padding:4px 0;
-  -webkit-overflow-scrolling:touch}
-.rank .rl::-webkit-scrollbar{width:8px}
-.rank .rl::-webkit-scrollbar-thumb{background:#cfdae6;border-radius:8px}
-.row{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;
-  padding:9px 12px;border-radius:10px;cursor:pointer}
-.row:hover{background:#f6fafd}
-.row.focus{background:var(--navy);color:#fff;box-shadow:inset 3px 0 0 var(--mint)}
-.row .k{font-size:20px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1}
-.row.focus .k{color:var(--mint)}
-.row .t{min-width:0}
-.row .t b{display:block;font-size:12.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row .t span{display:block;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row.focus .t span{color:#a9c0d6}
-.row .v{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;text-align:right}
-.row.focus .v{color:var(--mint)}
-.fade{position:absolute;left:0;right:0;height:26px;pointer-events:none;display:grid;place-items:center;
-  font-size:10.5px;font-weight:700;color:var(--muted);z-index:2}
-.fade.top{top:0;background:linear-gradient(#fff,rgba(255,255,255,0))}
-.fade.bot{bottom:0;background:linear-gradient(rgba(255,255,255,0),#fff)}
-/* 섹션 */
-.sec{margin-top:14px;padding:14px}
-.sec h2{font-size:14px;margin:0 0 3px;letter-spacing:-.01em}
-.sec p.hint{font-size:11.5px;color:var(--muted);margin:0 0 10px;line-height:1.5}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;
-  background:#eef3f9;color:var(--ink2);margin:0 4px 4px 0}
-.pill.hot{background:#fdeceb;color:#b23636}
-.pill.ok{background:var(--mint-soft);color:#0a8f79}
-.big{font-size:26px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.muted{color:var(--muted);font-size:11.5px}
-.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:12px;margin:8px 0 0}
-.kv dt{color:var(--muted)} .kv dd{margin:0;font-weight:650;text-align:right}
-details.notes{margin-top:14px;padding:12px 14px;font-size:11.5px;color:var(--ink2);line-height:1.65}
-details.notes summary{cursor:pointer;font-weight:700;color:var(--ink);font-size:12px}
+.axisnote{font-size:11.5px;color:var(--muted);text-align:center;padding:2px 12px 10px}
+.axisnote b{color:var(--ink);font-weight:800}
+.outbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;
+  padding:0 12px 10px;font-size:12px}
+.outbar button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font:inherit;
+  font-size:11.5px;font-weight:700;color:var(--ink2);cursor:pointer}
+.outpanel{margin:0 12px 12px;padding:10px 12px;background:#fbfdff;border:1px solid var(--line2);border-radius:10px;
+  font-size:12px;color:var(--ink2);line-height:1.7}
+.outpanel .row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line2);padding:3px 0}
+.outpanel .row:last-child{border:0}
+.outpanel b{color:var(--ink);font-variant-numeric:tabular-nums}
+
+/* ── 공백 목록 ── */
+.sec{margin-top:12px;padding:13px 12px}
+.sec h2{font-size:14px;margin:0 0 2px;letter-spacing:-.01em;display:flex;align-items:center;gap:7px}
+.sec h2 span{font-size:10.5px;font-weight:800;color:var(--mint-d);background:var(--mint-soft);border-radius:999px;padding:2px 8px}
+.sec p.hint{font-size:11.5px;color:var(--muted);margin:0 0 10px;line-height:1.55}
+.gaps{display:grid;gap:7px}
+.gap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;
+  padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:#fff;cursor:pointer}
+.gap:hover{border-color:#c9d8e6;background:#fbfdff}
+.gap[aria-pressed="true"]{border-color:var(--orange);background:var(--orange-soft);box-shadow:inset 3px 0 0 var(--orange)}
+.gap .rng{font-size:15.5px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gap .rng small{display:block;font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:0}
+.gap .mid{min-width:0;font-size:11.5px;color:var(--ink2)}
+.gap .mid b{color:var(--ink)}
+.gap .bar{height:7px;border-radius:99px;background:var(--orange-soft);overflow:hidden;margin-top:5px}
+.gap .bar i{display:block;height:100%;background:var(--orange)}
+.gap .n{text-align:right;font-variant-numeric:tabular-nums}
+.gap .n b{display:block;font-size:19px;font-weight:800;letter-spacing:-.03em;line-height:1.1;color:var(--orange)}
+.gap .n span{font-size:10.5px;color:var(--muted);font-weight:700}
+.empty{padding:14px 4px;font-size:12.5px;color:var(--muted);line-height:1.6}
+
+/* ── 구간 공고 ── */
+.blist{margin-top:4px}
+.brow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:9px 10px;border-radius:10px;
+  border:1px solid var(--line2);margin-bottom:6px;background:#fff}
+.brow .t{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brow .s{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brow .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.brow .v b{font-size:15px;font-weight:800;color:var(--orange)}
+.brow .v nobr{display:block;font-size:10.5px;color:var(--muted);font-weight:700}
+
+details.notes{margin-top:14px;padding:12px 14px;font-size:11.5px;color:var(--ink2);line-height:1.7}
+details.notes summary{cursor:pointer;font-weight:800;color:var(--ink);font-size:12px}
 details.notes code{background:#eef3f9;padding:1px 5px;border-radius:5px;font-size:11px}
-.range{align-items:center}
-.range input{padding:7px 6px}
+details.notes p{margin:8px 0 0}
+
 @media(max-width:860px){
-  .filters{grid-template-columns:1fr 1fr}
   .kpis{grid-template-columns:1fr 1fr}
-  .two{grid-template-columns:1fr}
   .legend{margin-left:0}
-  .row{grid-template-columns:52px minmax(0,1fr) auto}
-  .row .k{font-size:18px}
+  .fr{grid-template-columns:1fr;gap:5px}
+  .fl{padding-top:0}
+  .fl b{display:inline;margin-left:5px}
+}
+@media(max-width:520px){
+  .gap{grid-template-columns:minmax(0,1fr) auto;row-gap:7px;align-items:center}
+  .gap .rng{grid-column:1;grid-row:1}
+  .gap .n{grid-column:2;grid-row:1}
+  .gap .mid{grid-column:1 / -1;grid-row:2}
 }
 @media(max-width:420px){
-  .filters{grid-template-columns:1fr 1fr;gap:6px}
-  .kpi b{font-size:21px}
-  h1{font-size:17px}
+  h1{font-size:17.5px}
+  .fsum{font-size:11.5px}
+  .gap .rng{font-size:14px}
+  button.b{font-size:12px;padding:6px 8px}
+  .wrap{padding:0 10px 64px}
 }
 </style>
 </head>
@@ -134,95 +170,57 @@ details.notes code{background:#eef3f9;padding:1px 5px;border-radius:5px;font-siz
 </div></header>
 
 <div class="wrap">
-  <h1>개찰결과 분석</h1>
+  <h1>개찰결과 분석 — <em>참여가 비는 구간</em> 찾기</h1>
   <p class="sub" id="scopeLine">데이터 불러오는 중…</p>
 
-  <!-- 필터 -->
+  <!-- ①~⑦ 필터 -->
   <div class="card filters" id="filters">
-    <div class="f"><label for="fInd">업종</label><select id="fInd"></select></div>
-    <div class="f"><label for="fBiz">업무유형</label><select id="fBiz"></select></div>
-    <div class="f"><label for="fReg">지역</label><select id="fReg"></select></div>
-    <div class="f"><label for="fOrg">발주처</label><select id="fOrg"></select></div>
-    <div class="f"><label for="fFrom">기간</label>
-      <div style="display:flex;gap:4px;align-items:center">
-        <input id="fFrom" type="date"><span class="muted">~</span><input id="fTo" type="date">
-      </div>
-    </div>
-    <div class="f"><label for="fRecent">최근 건수</label><select id="fRecent">
-      <option value="0">전체</option><option value="10">최근 10건</option>
-      <option value="30" selected>최근 30건</option><option value="50">최근 50건</option>
-      <option value="100">최근 100건</option><option value="300">최근 300건</option>
-    </select></div>
+    <div class="fr" data-row="ind"><div class="fl">업종<b>다중</b></div><div class="fb" id="fbInd"></div></div>
+    <div class="fr" data-row="reg"><div class="fl">지역(도)<b>다중</b></div><div class="fb" id="fbReg"></div></div>
+    <div class="fr" data-row="sgg"><div class="fl">시·군·구<b>도 선택 시</b></div><div class="fb" id="fbSgg"></div></div>
+    <div class="fr" data-row="ag"><div class="fl">발주처<b>기관 단위</b></div>
+      <div class="fbwrap"><input class="fsearch" id="agq" placeholder="발주처 검색 (예: 농어촌, LH)" autocomplete="off"><div class="fb" id="fbAg"></div></div></div>
+    <div class="fr" data-row="band"><div class="fl">추정가격<b>다중</b></div><div class="fb" id="fbBand"></div></div>
+    <div class="fr" data-row="period"><div class="fl">기간<b>개찰일</b></div><div class="fb" id="fbPeriod"></div></div>
+    <div class="fr" data-row="recent"><div class="fl">최근 건수<b>공고</b></div><div class="fb" id="fbRecent"></div></div>
+    <div class="fsum" id="fsum"></div>
   </div>
 
   <!-- KPI -->
   <div class="kpis" id="kpis"></div>
 
-  <!-- 토글·칩 -->
-  <div class="bar">
-    <div class="seg" id="modeSeg">
-      <button data-mode="sim" aria-pressed="true">예가 발생</button>
-      <button data-mode="real" aria-pressed="false">업체 참여</button>
+  <!-- 그래프 -->
+  <div class="card chartcard">
+    <div class="charttop">
+      <div class="seg" id="preset">
+        <button data-v="1.6" data-p="2">±2<small>화면 1.6</small></button>
+        <button data-v="1.8" data-p="2.5">±2.5<small>화면 1.8</small></button>
+        <button data-v="2" data-p="3" aria-pressed="true">±3<small>화면 2.0</small></button>
+      </div>
+      <div class="legend" id="legend"></div>
     </div>
-    <div class="chips" id="chips">
-      <button class="chip" data-r="2" aria-pressed="false">±2%</button>
-      <button class="chip" data-r="2.5" aria-pressed="false">±2.5%</button>
-      <button class="chip" data-r="3" aria-pressed="true">±3%</button>
-    </div>
-    <label class="chk"><input type="checkbox" id="ovl">겹쳐 보기</label>
-    <div class="legend" id="legend"></div>
+    <svg class="chart" id="chart" viewBox="0 0 1000 420" role="img" aria-label="투찰률 편차별 참여 인원과 누적"></svg>
+    <div class="axisnote" id="axisnote"></div>
+    <div class="outbar" id="outbar"></div>
+    <div id="outpanel"></div>
   </div>
 
-  <!-- 분포 -->
-  <div class="card" style="margin-top:8px;overflow:hidden">
-    <div class="mu" id="muLine"></div>
-    <svg class="chart" id="chart" viewBox="0 0 1000 380" role="img" aria-label="분포 차트"></svg>
-  </div>
-
-  <!-- 지점 순위 -->
+  <!-- 공백 구간 -->
   <div class="sec card">
-    <h2 id="pointTitle">분포 상위 지점</h2>
-    <p class="hint" id="pointHint"></p>
-    <div class="rank"><div class="fade top" id="fadeTop">▲ 위로 스크롤</div>
-      <div class="rl" id="pointList"></div>
-      <div class="fade bot" id="fadeBot">▼ 아래로 스크롤</div>
-    </div>
+    <h2>참여가 빈 구간 <span id="gapCount">0곳</span></h2>
+    <p class="hint" id="gapHint">주변보다 참여가 뚝 끊기는 구간입니다. 누르면 그래프에 표시하고, 그 구간에 쓴 공고를 아래에 폅니다.</p>
+    <div class="gaps" id="gaps"></div>
   </div>
 
-  <!-- 공고 찾기 + 상세 -->
-  <div class="two" style="margin-top:14px">
-    <div class="sec card" style="margin-top:0">
-      <h2>공고 찾기</h2>
-      <p class="hint">공고명·발주처로 검색. 행을 누르면 오른쪽(모바일은 아래)에 개찰 상세가 열립니다.</p>
-      <input id="q" placeholder="예: 폐기물, 군산시" style="width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px">
-      <div class="rank"><div class="fade top" id="qfadeTop">▲</div>
-        <div class="rl" id="qList" style="max-height:300px"></div>
-        <div class="fade bot" id="qfadeBot">▼</div></div>
-    </div>
-    <div class="sec card" style="margin-top:0" id="bidCard">
-      <h2 id="bidTitle">공고 상세</h2>
-      <p class="hint" id="bidHint">왼쪽 목록에서 공고를 선택하세요.</p>
-      <div id="bidBody"></div>
-    </div>
-  </div>
-
-  <!-- 경쟁사 -->
-  <div class="sec card">
-    <h2>경쟁사 프로파일</h2>
-    <p class="hint">업체명 일부를 넣으면 이 데이터에서 그 업체의 참여 이력·평소 투찰률·낙찰을 봅니다.</p>
-    <input id="cq" placeholder="예: 환경, 산업" style="width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px">
-    <div id="coList" style="margin-top:8px"></div>
-  </div>
-
-  <!-- 탈락 사유 -->
-  <div class="sec card">
-    <h2>탈락 사유 분포</h2>
-    <p class="hint" id="reasonHint">현재 필터 기준 참여업체 전체의 판정 사유입니다.</p>
-    <div id="reasons"></div>
+  <!-- 구간 공고 -->
+  <div class="sec card" id="segCard" hidden>
+    <h2 id="segTitle">구간 공고</h2>
+    <p class="hint" id="segHint"></p>
+    <div class="blist" id="blist"></div>
   </div>
 
   <details class="notes">
-    <summary>계산식 · 출처 · 한계</summary>
+    <summary>계산식 · 표본 · 한계</summary>
     <div id="notesBody"></div>
   </details>
 </div>
@@ -231,385 +229,519 @@ details.notes code{background:#eef3f9;padding:1px 5px;border-radius:5px;font-siz
 "use strict";
 const $ = (s, r=document) => r.querySelector(s);
 const fmt = n => n==null ? "-" : Number(n).toLocaleString("ko-KR");
+const f1 = n => n==null ? "-" : Number(n).toFixed(1);
 const f2 = n => n==null ? "-" : Number(n).toFixed(2);
-const f3 = n => n==null ? "-" : Number(n).toFixed(3);
-const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
-const pct = (arr,p)=>{ if(!arr.length) return null; const v=[...arr].sort((a,b)=>a-b);
-  return v[clamp(Math.round((v.length-1)*p),0,v.length-1)]; };
-const mean = a => a.length ? a.reduce((x,y)=>x+y,0)/a.length : null;
-const sd = a => { if(a.length<2) return null; const m=mean(a);
-  return Math.sqrt(a.reduce((s,x)=>s+(x-m)*(x-m),0)/a.length); };
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const C = 88;                       // 축의 0 = 투찰률 88%
 
-let DATA=null, BIDS=[], F={ind:"",biz:"",reg:"",org:"",from:"",to:"",recent:30};
-let MODE="sim", R=3, OVL=false, SEL=null, FOCUS=null;
+/* 시·군·구 전체 목록 (버튼은 데이터에 없어도 다 보여 준다) */
+const SGG = {
+"서울":["종로구","중구","용산구","성동구","광진구","동대문구","중랑구","성북구","강북구","도봉구","노원구","은평구","서대문구","마포구","양천구","강서구","구로구","금천구","영등포구","동작구","관악구","서초구","강남구","송파구","강동구"],
+"부산":["중구","서구","동구","영도구","부산진구","동래구","남구","북구","해운대구","사하구","금정구","강서구","연제구","수영구","사상구","기장군"],
+"대구":["중구","동구","서구","남구","북구","수성구","달서구","달성군","군위군"],
+"인천":["중구","동구","미추홀구","연수구","남동구","부평구","계양구","서구","강화군","옹진군"],
+"광주":["동구","서구","남구","북구","광산구"],
+"대전":["동구","중구","서구","유성구","대덕구"],
+"울산":["중구","남구","동구","북구","울주군"],
+"세종":["세종시"],
+"경기":["수원시","성남시","의정부시","안양시","부천시","광명시","평택시","동두천시","안산시","고양시","과천시","구리시","남양주시","오산시","시흥시","군포시","의왕시","하남시","용인시","파주시","이천시","안성시","김포시","화성시","광주시","양주시","포천시","여주시","연천군","가평군","양평군"],
+"강원":["춘천시","원주시","강릉시","동해시","태백시","속초시","삼척시","홍천군","횡성군","영월군","평창군","정선군","철원군","화천군","양구군","인제군","고성군","양양군"],
+"충북":["청주시","충주시","제천시","보은군","옥천군","영동군","증평군","진천군","괴산군","음성군","단양군"],
+"충남":["천안시","공주시","보령시","아산시","서산시","논산시","계룡시","당진시","금산군","부여군","서천군","청양군","홍성군","예산군","태안군"],
+"전북":["전주시","군산시","익산시","정읍시","남원시","김제시","완주군","진안군","무주군","장수군","임실군","순창군","고창군","부안군"],
+"전남":["목포시","여수시","순천시","나주시","광양시","담양군","곡성군","구례군","고흥군","보성군","화순군","장흥군","강진군","해남군","영암군","무안군","함평군","영광군","장성군","완도군","진도군","신안군"],
+"경북":["포항시","경주시","김천시","안동시","구미시","영주시","영천시","상주시","문경시","경산시","의성군","청송군","영양군","영덕군","청도군","고령군","성주군","칠곡군","예천군","봉화군","울진군","울릉군"],
+"경남":["창원시","진주시","통영시","사천시","김해시","밀양시","거제시","양산시","의령군","함안군","창녕군","고성군","남해군","하동군","산청군","함양군","거창군","합천군"],
+"제주":["제주시","서귀포시"],
+"전국":[]
+};
+const DO_ORDER=["서울","부산","대구","인천","광주","대전","울산","세종","경기","강원","충북","충남","전북","전남","경북","경남","제주","전국"];
+const DO_FULL={서울:"서울특별시",부산:"부산광역시",대구:"대구광역시",인천:"인천광역시",광주:"광주광역시",대전:"대전광역시",
+  울산:"울산광역시",세종:"세종특별자치시",경기:"경기도",강원:"강원특별자치도",충북:"충청북도",충남:"충청남도",
+  전북:"전북특별자치도",전남:"전라남도",경북:"경상북도",경남:"경상남도",제주:"제주특별자치도",전국:"전국(중앙부처·전국 기관)"};
+const BANDS=["1억 미만","1~2억","2~3억","3~5억","5~10억","10~30억","30억 이상"];
+const PERIODS=[["1","최근 1개월"],["3","3개월"],["6","6개월"],["12","1년"]];
+const RECENTS=[["0","전체"],["5","5"],["10","10"],["20","20"],["30","30"],["50","50"],["100","100"]];
 
-/* ── 시드 난수 (공고번호 기반, 새로고침해도 같은 그림) ── */
-function hash(s){ let h=2166136261; for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);} return h>>>0; }
-function rnd(seed){ let x=seed>>>0; return ()=>{ x^=x<<13; x>>>=0; x^=x>>17; x^=x<<5; x>>>=0; return x/4294967296; }; }
+let DATA=null, BIDS=[], META=null;
+const F={ind:new Set(), reg:new Set(), sgg:new Set(), ag:new Set(), band:new Set(), period:"12", recent:"0"};
+let VIEW=2, AGMORE=false, AGQ="", GAPSEL=null, OUTOPEN=false;
 
 /* ── 데이터 ── */
 async function load(){
   const r = await fetch("data/analysis.json?v=" + Date.now(), {cache:"no-store"});
   DATA = await r.json();
-  BIDS = DATA.bids || [];
-  buildFilters();
-  $("#scopeLine").innerHTML = scopeText();
-  renderAll();
+  BIDS = DATA.bids || []; META = DATA.meta;
+  const p=META.persons;
+  $("#scopeLine").innerHTML =
+    `표본 <b>${fmt(META.bids)}건</b> · 참여 <b>${fmt(p)}명</b> · 개찰일 <b>${META.dateFrom} ~ ${META.dateTo}</b>` +
+    ` · ${META.builtAt.slice(0,16).replace("T"," ")} 갱신`;
+  renderAll(); renderNotes();
 }
-function scopeText(){
-  const m=DATA.meta, s=DATA.scope;
-  const dt = BIDS.length ? BIDS[BIDS.length-1].openg + " ~ " + BIDS[0].openg : "-";
-  return `개찰결과 공개분 기준 · 상세 투찰내역 <b>${fmt(m.bids)}건</b> (개찰일 ${dt}) · 전국 참여업체수 집계 <b>${fmt(m.listRows)}건</b> (2026년 등록분·용역, 수집 중) · ${m.builtAt.slice(0,16).replace("T"," ")} 갱신`;
+function cutoff(){
+  const m=+F.period; if(m>=12) return "";
+  const d=new Date(META.dateTo+"T00:00:00");
+  d.setMonth(d.getMonth()-m);
+  return d.toISOString().slice(0,10);
 }
-function uniq(arr){ return [...new Set(arr.filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ko")); }
-function buildFilters(){
-  const ind = uniq(BIDS.map(b=>b.ind)), biz=uniq(BIDS.map(b=>b.biz)),
-        reg=uniq(BIDS.map(b=>b.reg)), org=uniq(BIDS.map(b=>b.org));
-  const opt=(vals,label)=>"<option value=''>"+label+" 전체</option>"+vals.map(v=>`<option value="${v}">${v}</option>`).join("");
-  $("#fInd").innerHTML=opt(ind,"업종"); $("#fBiz").innerHTML=opt(biz,"업무유형");
-  $("#fReg").innerHTML=opt(reg,"지역"); $("#fOrg").innerHTML=opt(org,"발주처");
-  const dates = BIDS.map(b=>b.openg).filter(Boolean).sort();
-  $("#fFrom").value = dates[0]||""; $("#fTo").value = dates[dates.length-1]||"";
-  F.from = $("#fFrom").value; F.to = $("#fTo").value;
-  $("#fInd").onchange=e=>{F.ind=e.target.value;renderAll()};
-  $("#fBiz").onchange=e=>{F.biz=e.target.value;renderAll()};
-  $("#fReg").onchange=e=>{F.reg=e.target.value;renderAll()};
-  $("#fOrg").onchange=e=>{F.org=e.target.value;renderAll()};
-  $("#fFrom").onchange=e=>{F.from=e.target.value;renderAll()};
-  $("#fTo").onchange=e=>{F.to=e.target.value;renderAll()};
-  $("#fRecent").onchange=e=>{F.recent=+e.target.value;renderAll()};
+function pass(b, skip){
+  if(skip!=="ind" && F.ind.size && !F.ind.has(b.ind)) return false;
+  if(skip!=="reg" && F.reg.size && !F.reg.has(b.reg)) return false;
+  if(skip!=="sgg" && F.sgg.size && !F.sgg.has(b.reg+"|"+b.sgg)) return false;
+  if(skip!=="ag" && F.ag.size && !F.ag.has(b.ag)) return false;
+  if(skip!=="band" && F.band.size && !F.band.has(b.band)) return false;
+  if(skip!=="period"){
+    const c=cutoff(); if(c && (b.openg||"")<c) return false;
+  }
+  return true;
 }
-function filtered(){
-  let a = BIDS.filter(b=>
-    (!F.ind||b.ind===F.ind) && (!F.biz||b.biz===F.biz) && (!F.reg||b.reg===F.reg) &&
-    (!F.org||b.org===F.org) && (!F.from||b.openg>=F.from) && (!F.to||b.openg<=F.to));
-  a.sort((x,y)=> (y.openg||"").localeCompare(x.openg||""));
-  if(F.recent) a = a.slice(0,F.recent);
+function current(){
+  let a=BIDS.filter(b=>pass(b));
+  if(+F.recent) a=a.slice(0,+F.recent);
   return a;
 }
+const nBids = skip => BIDS.filter(b=>pass(b,skip)).length;
 
-/* ── 계산 ── */
-const sdOf = b => (b.pnpr && b.base) ? b.pnpr/b.base*100 : null;   // 사정률(예정가격/기초금액)
-function simSamples(bids, R){                  // 예정가격 후보 사정률 (추정)
-  const out=[];
-  for(const b of bids){
-    const r=rnd(hash(b.no)||1);
-    const cand=[];
-    for(let i=0;i<15;i++) cand.push(100 - R + r()*2*R);
-    const avg = (cand[Math.floor(r()*15)]+cand[Math.floor(r()*15)]+cand[Math.floor(r()*15)]+cand[Math.floor(r()*15)])/4;
-    out.push(avg);
-  }
-  return out;
+/* ── 필터 렌더 ── */
+function btn(k,label,n,{all=false,pressed=false,title=""}={}){
+  return `<button class="b${all?" all":""}${n===0?" zero":""}" data-k="${k}" aria-pressed="${pressed}"${title?` title="${title}"`:""}>${label}<i>${fmt(n)}</i></button>`;
 }
-function realSd(bids){ return bids.map(sdOf).filter(v=>v!=null && v>100-R-3 && v<100+R+3); }
-function bidRates(bids){ return bids.flatMap(b=>b.p.filter(x=>x[4]!=null).map(x=>x[4])); }
-function winRates(bids){ return bids.map(b=>b.p.find(x=>x[0]===1)).filter(Boolean).map(x=>x[4]).filter(v=>v!=null); }
-
-/* ── 렌더 ── */
-function renderAll(){ renderKPI(); renderChart(); renderPoints(); renderFinder(); renderReasons(); renderDetail(); }
-function renderKPI(){
-  const bids=filtered();
-  let series, lab, est;
-  if(MODE==="sim"){ series=simSamples(bids,R); lab="예정가격 후보 사정률(추정)"; est=true; }
-  else { series=bidRates(bids).filter(v=>Math.abs(v-88)<=R+0.6); lab="실제 투찰률(실측)"; est=false; }
-  const m=mean(series), s=sd(series);
-  const lo=series.length?Math.min(...series):null, hi=series.length?Math.max(...series):null;
-  const unit = MODE==="sim" ? "%" : "%";
-  $("#kpis").innerHTML = `
-    <div class="kpi card lo"><b>${f2(lo)}${unit}</b><span>최저 ${MODE==="sim"?"사정률":"투찰률"}</span></div>
-    <div class="kpi card md"><b>${f2(m)}${unit}</b><span>평균 ${MODE==="sim"?"사정률":"투찰률"}</span></div>
-    <div class="kpi card hi"><b>${f2(hi)}${unit}</b><span>최고 ${MODE==="sim"?"사정률":"투찰률"}</span></div>
-    <div class="kpi card sd"><b>${f3(s)}</b><span>표준편차 σ</span></div>`;
-  const q1=pct(series,.25), q3=pct(series,.75), md=pct(series,.5);
-  const CEN = MODE==="sim" ? 100 : 88;
-  const dv = v => v==null ? null : v-CEN;
-  $("#muLine").innerHTML = `
-    <span class="tag ${est?"est":""}">${est?"추정":"실측"}</span>
-    <span>${lab}</span>
-    <span>축 기준 <b>0 = ${MODE==="sim"?"사정률 100%":"투찰률 88%"}</b></span>
-    <span>분포 중심(μ) <b>${f3(m)}${unit}</b> <span class="muted">(${dv(m)>=0?"+":""}${f3(dv(m))})</span></span>
-    <span>표준편차(σ) <b>${f3(s)}</b></span>
-    <span>사분위 <b>${f3(dv(q1))}</b> ~ <b>${f3(dv(q3))}</b> (중앙 ${f3(dv(md))})</span>
-    <span class="muted">공고 ${fmt(bids.length)}건 기준</span>`;
-}
-
-function renderChart(){
-  const bids = filtered();
-  const svg = $("#chart"); const W=1000,H=380, L=52,Rm=16,T=18,B=46;
-  const cw = svg.clientWidth || 900;
-  const FS = cw < 520 ? 22 : (cw < 820 ? 16 : 12);
-  const NTICK = cw < 520 ? 4 : 7;
-  const iw=W-L-Rm, ih=H-T-B;
-  const isSim = MODE==="sim";
-  const CENTER = isSim ? 100 : 88;          // 축의 0이 뜻하는 실제 값
-  let primary, second=null, xlab, lo, hi;
-  if(isSim){
-    primary = simSamples(bids,R);
-    second = OVL ? realSd(bids) : null;
-    xlab = `0 = 사정률 100% (기초금액 기준) · ±${R}%p`;
-    lo = CENTER-R; hi = CENTER+R;
-  }else{
-    primary = bidRates(bids).filter(v=>Math.abs(v-CENTER)<=R+0.6);
-    second = OVL ? winRates(bids).filter(v=>Math.abs(v-CENTER)<=R+0.6) : null;
-    xlab = `0 = 투찰률 88% (예정가격 기준) · ±${R}%p`;
-    lo = CENTER-R; hi = CENTER+R;
+function rebuildRows(){
+  // ① 업종
+  {
+    const els=[]; const tot=nBids("ind");
+    els.push(btn("__all","전체",tot,{all:true,pressed:F.ind.size===0}));
+    DATA.inds.forEach(x=>{
+      const n=BIDS.filter(b=>b.ind===x.k && pass(b,"ind")).length;
+      els.push(btn(x.k,x.k,n,{pressed:F.ind.has(x.k)}));
+    });
+    $("#fbInd").innerHTML=els.join("");
   }
-  if(!primary.length){ svg.innerHTML = `<text x="500" y="190" text-anchor="middle" fill="#7d8fa3" font-size="15">조건에 맞는 개찰 결과가 없습니다</text>`; $("#legend").innerHTML=""; return; }
-  const m=mean(primary), s=sd(primary)||0.0001;
-  const nb=Math.max(12,Math.min(90,Math.round((hi-lo)/ (isSim?0.1:0.1))));
-  const bw=(hi-lo)/nb;
-  const bins=new Array(nb).fill(0), bins2=second?new Array(nb).fill(0):null;
-  primary.forEach(v=>{ const i=clamp(Math.floor((v-lo)/bw),0,nb-1); bins[i]++; });
-  if(bins2) second.forEach(v=>{ const i=clamp(Math.floor((v-lo)/bw),0,nb-1); bins2[i]++; });
-  const maxY=Math.max(...bins, ...(bins2||[0]));
-  const X=v=>L+(v-lo)/(hi-lo)*iw, Y=c=>T+ih-(c/maxY)*ih;
-  // 정규곡선 (primary 기준, 기대빈도)
-  const N=primary.length, expMax = N*bw/(s*Math.sqrt(2*Math.PI));
-  const scale = maxY/Math.max(maxY, expMax);
-  let path="";
-  for(let px=0;px<=120;px++){
-    const v=lo+(hi-lo)*px/120;
-    const d=Math.exp(-0.5*Math.pow((v-m)/s,2));
-    const cy=T+ih-(d*expMax*scale/maxY)*ih*0.92;
-    path += (px?"L":"M")+X(v).toFixed(1)+","+cy.toFixed(1);
+  // ② 지역(도)
+  {
+    const els=[]; const tot=nBids("reg");
+    els.push(btn("__all","전체",tot,{all:true,pressed:F.reg.size===0}));
+    DATA.regions.filter(r=>r.k!=="전국").sort((a,b)=>DO_ORDER.indexOf(a.k)-DO_ORDER.indexOf(b.k))
+      .forEach(r=>{
+        const n=BIDS.filter(b=>b.reg===r.k && pass(b,"reg")).length;
+        els.push(btn(r.k,r.k,n,{pressed:F.reg.has(r.k),title:DO_FULL[r.k]||r.k}));
+      });
+    if(DATA.regions.some(r=>r.k==="전국")){
+      const n=BIDS.filter(b=>b.reg==="전국" && pass(b,"reg")).length;
+      els.push(btn("전국","전국",n,{pressed:F.reg.has("전국"),title:"중앙부처·전국 단위 기관"}));
+    }
+    $("#fbReg").innerHTML=els.join("");
   }
-  // 막대 색: 정규 기대 대비
-  let bars="";
-  for(let i=0;i<nb;i++){
-    const c=bins[i]; if(!c) continue;
-    const vc=lo+bw*(i+0.5);
-    const exp = N*bw/(s*Math.sqrt(2*Math.PI))*Math.exp(-0.5*Math.pow((vc-m)/s,2));
-    const col = c>exp*1.25 ? "#0b2239" : (c<exp*0.75 ? "#b9c7d6" : "#5b8def");
-    const x=X(lo+bw*i)+1, w=Math.max(1.5,X(lo+bw*(i+1))-X(lo+bw*i)-2);
-    bars += `<rect x="${x.toFixed(1)}" y="${Y(c).toFixed(1)}" width="${w.toFixed(1)}" height="${(T+ih-Y(c)).toFixed(1)}" fill="${col}" rx="1.5"/>`;
-  }
-  let bars2="";
-  if(bins2){
-    const m2=maxY;
-    for(let i=0;i<nb;i++){ const c=bins2[i]; if(!c) continue;
-      const x=X(lo+bw*i)+1, w=Math.max(1.5,X(lo+bw*(i+1))-X(lo+bw*i)-2);
-      const h=(c/m2)*ih*0.9;
-      bars2 += `<rect x="${x.toFixed(1)}" y="${(T+ih-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="#0fb99b" opacity=".33" rx="1.5"/>`;
+  // ③ 시·군·구
+  {
+    const box=$("#fbSgg"), dos=[...F.reg].filter(k=>k!=="전국");
+    if(!dos.length){
+      box.className="fb";
+      box.innerHTML=`<span class="fhint">${F.reg.has("전국")?"전국(중앙부처·전국 기관)은 시·군·구가 따로 없습니다.":"지역(도)을 고르면 그 도의 시·군·구가 여기 버튼으로 펼쳐집니다."}</span>`;
+    }else{
+      const cnt={};
+      BIDS.forEach(b=>{ if(b.sgg && dos.includes(b.reg) && pass(b,"sgg")) cnt[b.reg+"|"+b.sgg]=(cnt[b.reg+"|"+b.sgg]||0)+1; });
+      const els=[];
+      if(F.sgg.size) els.push(`<button class="b all" data-k="__clear" aria-pressed="true">선택 해제 <i>${F.sgg.size}</i></button>`);
+      dos.forEach(d=>{
+        const list=(SGG[d]||[]).slice();
+        Object.keys(cnt).forEach(k=>{ const [r,s]=k.split("|"); if(r===d && !list.includes(s)) list.push(s); });
+        if(dos.length>1) els.push(`<span class="fhint" style="padding:7px 2px 0;font-weight:800;color:var(--ink2)">${d}</span>`);
+        list.forEach(s=>{
+          const n=cnt[d+"|"+s]||0;
+          els.push(btn(d+"|"+s,s,n,{pressed:F.sgg.has(d+"|"+s)}));
+        });
+      });
+      box.className="fb scroll";
+      box.innerHTML=els.join("");
     }
   }
-  // 축
-  const ticks=NTICK; let axis="", grid="";
-  for(let i=0;i<=ticks;i++){
-    const v=lo+(hi-lo)*i/ticks, x=X(v);
-    const dv = v-CENTER;
-    const lab = (Math.abs(dv) < 0.005 ? "0" : (dv>0?"+":"") + dv.toFixed(2));
-    axis += `<text x="${x.toFixed(1)}" y="${H-14}" text-anchor="middle" fill="${Math.abs(dv)<0.005?"#0b2239":"#7d8fa3"}" font-size="${FS}" font-weight="${Math.abs(dv)<0.005?"800":"400"}">${lab}</text>`;
-    grid += `<line x1="${x.toFixed(1)}" y1="${T}" x2="${x.toFixed(1)}" y2="${T+ih}" stroke="${Math.abs(v-CENTER)<0.005?"#c9d6e4":"#eef3f9"}" stroke-width="${Math.abs(v-CENTER)<0.005?1.6:1}"/>`;
+  // ④ 발주처 (기관 단위)
+  {
+    const box=$("#fbAg");
+    if($("#agq").value!==AGQ) $("#agq").value=AGQ;
+    let list=DATA.agencies.map(a=>({...a, n:BIDS.filter(b=>b.ag===a.k && pass(b,"ag")).length}));
+    list=list.filter(a=>a.n>0);
+    if(AGQ) list=list.filter(a=>(a.k+" "+a.l).toLowerCase().includes(AGQ.toLowerCase()));
+    list.sort((a,b)=>b.n-a.n);
+    const cap = AGMORE ? 200 : 16;
+    const els=[];
+    if(F.ag.size) els.push(`<button class="b all" data-k="__clear" aria-pressed="true">선택 해제 <i>${F.ag.size}</i></button>`);
+    list.slice(0,cap).forEach(a=>{
+      els.push(`<button class="b${a.n===0?" zero":""}" data-k="${a.k}" aria-pressed="${F.ag.has(a.k)}" title="${a.k}">${a.l}<i>${fmt(a.n)}</i></button>`);
+    });
+    if(!AGQ && list.length>16 && !AGMORE)
+      els.push(`<button class="b fmore" data-k="__more">+${list.length-16}개 더 보기</button>`);
+    box.className = AGMORE ? "fb scroll" : "fb";
+    box.innerHTML=els.join("");
   }
-  let yaxis=`<text x="${L}" y="${T-6}" fill="#a8b6c6" font-size="${FS*0.9}">빈도</text>`;
-  [0,.5,1].forEach(p=>{ const c=Math.round(maxY*p), y=Y(c);
-    yaxis += `<text x="${L-8}" y="${(y+FS*0.35).toFixed(1)}" text-anchor="end" fill="#a8b6c6" font-size="${FS*0.9}">${c}</text>`;
-    yaxis += `<line x1="${L}" y1="${y.toFixed(1)}" x2="${W-Rm}" y2="${y.toFixed(1)}" stroke="#f1f5f9"/>`;
-  });
-  const muX=X(m);
-  const lowLine = (!isSim && bids.length) ? (()=>{ const lw=bids.map(b=>b.lwr).filter(v=>v);
-    if(!lw.length) return ""; const l=pct(lw,.5); if(l<lo||l>hi) return "";
-    return `<line x1="${X(l)}" y1="${T}" x2="${X(l)}" y2="${T+ih}" stroke="#d64545" stroke-dasharray="3 4"/>
-      <text x="${(X(l)+4)}" y="${T+FS}" fill="#d64545" font-size="${FS}" font-weight="700">하한 ${(l-CENTER>=0?"+":"")+(l-CENTER).toFixed(2)} (${f2(l)}%)</text>`; })() : "";
-  svg.innerHTML = `
-    ${grid}${yaxis}${bars2}${bars}
-    <path d="${path}" fill="none" stroke="#d64545" stroke-width="2.4" stroke-linejoin="round"/>
-    <line x1="${muX.toFixed(1)}" y1="${T}" x2="${muX.toFixed(1)}" y2="${T+ih}" stroke="#d64545" stroke-dasharray="2 4" opacity=".8"/>
-    <text x="${(muX+5).toFixed(1)}" y="${T+FS}" fill="#d64545" font-size="${FS}" font-weight="700">μ ${(m-CENTER>=0?"+":"")+(m-CENTER).toFixed(2)} (${f2(m)}%)</text>
-    ${lowLine}${axis}
-    <text x="${L+iw/2}" y="${H-1}" text-anchor="middle" fill="#0b2239" font-size="${FS}" font-weight="600">${xlab}</text>`;
-  const lg=[["#0b2239","기대보다 많음"],["#5b8def","평균 근처"],["#b9c7d6","기대보다 적음"],["#d64545","정규분포 곡선"]];
-  if(second) lg.push(["#0fb99b", isSim?"실측 개찰 사정률":"1위 업체만"]);
-  $("#legend").innerHTML = lg.map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join("");
+  // ⑤ 추정가격
+  {
+    const els=[]; const tot=nBids("band");
+    els.push(btn("__all","전체",tot,{all:true,pressed:F.band.size===0}));
+    BANDS.forEach(k=>{
+      const n=BIDS.filter(b=>b.band===k && pass(b,"band")).length;
+      els.push(btn(k,k,n,{pressed:F.band.has(k),title:"추정가격(기초금액÷1.1) "+k}));
+    });
+    $("#fbBand").innerHTML=els.join("");
+  }
+  // ⑥ 기간
+  {
+    const els=PERIODS.map(([m,l])=>{
+      const keep=F.period; F.period=m;
+      const n=BIDS.filter(b=>pass(b)).length;
+      F.period=keep;
+      return btn(m,l,n,{pressed:F.period===m});
+    });
+    $("#fbPeriod").innerHTML=els.join("");
+  }
+  // ⑦ 최근 건수
+  {
+    const els=RECENTS.map(([k,l])=>{
+      const n = k==="0" ? BIDS.filter(b=>pass(b)).length : Math.min(+k, BIDS.filter(b=>pass(b)).length);
+      return btn(k,l,n,{pressed:F.recent===k});
+    });
+    $("#fbRecent").innerHTML=els.join("");
+  }
+  renderSum();
+}
+function renderSum(){
+  const cur=current();
+  const persons=cur.reduce((s,b)=>s+b.p.length,0);
+  const picks=[];
+  const j=a=>a.join("·");
+  picks.push("업종 "+(F.ind.size?j([...F.ind]):"전체"));
+  picks.push("지역 "+(F.reg.size?j([...F.reg].map(k=>k)):"전체"));
+  if(F.sgg.size) picks.push("시·군·구 "+j([...F.sgg].map(k=>k.split("|")[1])));
+  if(F.ag.size) picks.push("발주처 "+j([...F.ag]));
+  picks.push("가격 "+(F.band.size?j([...F.band]):"전체"));
+  picks.push("기간 "+PERIODS.find(p=>p[0]===F.period)[1]);
+  picks.push("최근 "+(F.recent==="0"?"전체":F.recent+"건"));
+  $("#fsum").innerHTML=`<span class="pick">${picks.join(" · ")}</span>
+    <button id="reset">초기화</button>
+    <span class="cnt">${fmt(cur.length)}건 · ${fmt(persons)}명</span>`;
+  $("#reset").onclick=()=>{ F.ind.clear();F.reg.clear();F.sgg.clear();F.ag.clear();F.band.clear();
+    F.period="12"; F.recent="0"; AGMORE=false; AGQ=""; GAPSEL=null; OUTOPEN=false; renderAll(); };
 }
 
-/* ── 순위 리스트 (기준 ±3, 고정높이 스크롤) ── */
-function rankWindow(el, items, focusIdx, fadeTop, fadeBot){
-  const N=items.length; focusIdx=clamp(focusIdx,0,Math.max(0,N-1));
-  const from=Math.max(0,focusIdx-3), to=Math.min(N,focusIdx+4);
-  el.innerHTML = items.slice(from,to).map((it,i)=>{
-    const idx=from+i;
-    return `<div class="row ${idx===focusIdx?"focus":""}" data-i="${idx}">
-      <div class="k">${it.k}</div>
-      <div class="t"><b>${it.t||""}</b><span>${it.s||""}</span></div>
-      <div class="v">${it.v||""}</div></div>`;
+/* ── 필터 클릭 ── */
+$("#filters").addEventListener("click", e=>{
+  const b=e.target.closest("button.b"); if(!b) return;
+  const row=e.target.closest(".fr").dataset.row;
+  const k=b.dataset.k;
+  if(k==="__more"){ AGMORE=true; rebuildRows(); return; }
+  if(k==="__clear"){
+    if(row==="sgg") F.sgg.clear();
+    if(row==="ag") F.ag.clear();
+    GAPSEL=null; renderAll(); return;
+  }
+  if(row==="period"){ F.period=k; renderAll(); return; }
+  if(row==="recent"){ F.recent=k; renderAll(); return; }
+  if(row==="sgg"){
+    k==="__all" ? F.sgg.clear() : (F.sgg.has(k)?F.sgg.delete(k):F.sgg.add(k));
+    GAPSEL=null; renderAll(); return;
+  }
+  const set=F[row];
+  if(k==="__all") set.clear();
+  else set.has(k) ? set.delete(k) : set.add(k);
+  // 도를 끄면 그 도의 시·군·구 선택도 같이 해제
+  if(row==="reg"){
+    [...F.sgg].forEach(s=>{ if(!F.reg.has(s.split("|")[0])) F.sgg.delete(s); });
+  }
+  GAPSEL=null; renderAll();
+});
+
+/* ── 분석: 밀도·누적·공백 ── */
+const NB=40;
+function analyze(){
+  const bids=current();
+  const vals=[];
+  bids.forEach(b=>b.p.forEach(p=>{ const t=p[2]; if(t!=null) vals.push(t); }));
+  const BW=2*VIEW/NB;
+  const bins=new Array(NB).fill(0);
+  let lo=0, hi=0;
+  vals.forEach(t=>{
+    const d=t-C;
+    if(d<-VIEW){ lo++; return; }
+    if(d>=VIEW){ hi++; return; }
+    bins[Math.min(NB-1,Math.floor((d+VIEW)/BW))]++;
+  });
+  const inN=bins.reduce((a,b)=>a+b,0);
+  // 표준 평균 곡선 = 주변(±4칸) 평균 밀도. 계단을 없애기 위해 한 번 더 평활.
+  const raw=bins.map((v,i)=>{
+    let s=0,c=0;
+    for(let j=Math.max(0,i-4);j<=Math.min(NB-1,i+4);j++){ if(j===i) continue; s+=bins[j]; c++; }
+    return c? s/c : 0;
+  });
+  const exp=raw.map((v,i)=>{
+    let s=0,c=0;
+    for(let j=Math.max(0,i-2);j<=Math.min(NB-1,i+2);j++){ s+=raw[j]; c++; }
+    return s/c;
+  });
+  const minE=Math.max(1.6, inN*0.004);
+  const gap=bins.map((v,i)=> exp[i]>=minE && v<=exp[i]*0.72);
+  const segs=[];
+  for(let i=0;i<NB;i++){
+    if(!gap[i]) continue;
+    if(segs.length && i===segs[segs.length-1].b+1) segs[segs.length-1].b=i;
+    else segs.push({a:i,b:i});
+  }
+  segs.forEach(s=>{
+    s.d0=+(-VIEW+s.a*BW).toFixed(3);
+    s.d1=+(-VIEW+(s.b+1)*BW).toFixed(3);
+    s.n=bins.slice(s.a,s.b+1).reduce((x,y)=>x+y,0);
+    s.e=exp.slice(s.a,s.b+1).reduce((x,y)=>x+y,0);
+    s.w=s.b-s.a+1;
+  });
+  const real=segs
+    .filter(s=> s.w<=6 && s.e>=Math.max(6, inN*0.006) && (s.n>=2 || s.e>=15))
+    .sort((a,b)=>(b.e-b.n)-(a.e-a.n));
+  return {bids, vals, bins, exp, BW, inN, lo, hi, segs:real, total:vals.length};
+}
+function cum(arr){ let s=0; return arr.map(v=>s+=v); }
+
+/* ── KPI ── */
+function renderKPI(A){
+  const top=A.segs[0];
+  const gapsN=A.segs.reduce((s,x)=>s+x.n,0);
+  const rng = top ? `${top.d0>=0?"+":""}${f1(top.d0)}~${top.d1>=0?"+":""}${f1(top.d1)}` : "-";
+  const rate = top ? `${f1(C+top.d0)}~${f1(C+top.d1)}%` : "";
+  $("#kpis").innerHTML=`
+    <div class="kpi card n"><b>${fmt(A.bids.length)}</b><span>공고</span><small>필터 통과</small></div>
+    <div class="kpi card go"><b>${fmt(A.inN)}</b><span>범위 안 참여</span><small>화면 ±${f1(VIEW)} · 전체 ${fmt(A.total)}명</small></div>
+    <div class="kpi card hot"><b>${A.segs.length}곳</b><span>참여 공백 구간</span><small>합 ${fmt(gapsN)}명</small></div>
+    <div class="kpi card w"><b>${rate||"-"}</b><span>가장 빈 투찰률</span><small>${top?`${rng} · ${top.n}명뿐`:"공백 없음"}</small></div>`;
+}
+
+/* ── 차트 ── */
+function renderChart(A){
+  const svg=$("#chart");
+  const cw=svg.clientWidth||900;
+  const W=1000, H = cw<520 ? 660 : (cw<820 ? 500 : 420);
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const L=cw<520?44:54, Rm=cw<520?44:58, T=cw<520?40:34, Bm=cw<520?66:54;
+  const iw=W-L-Rm, ih=H-T-Bm;
+  const FS = cw<520 ? 27 : (cw<820 ? 17 : 12);
+  const TICK = cw<520 ? 1 : 0.5;
+  const x = d => L + (d+VIEW)/(2*VIEW)*iw;
+  const maxBar = Math.max(1, ...A.bins, ...A.exp)*1.14;
+  const yL = v => T+ih - (v/maxBar)*ih;
+  const yR = v => T+ih - (A.inN? v/A.inN : 0)*ih;
+  const cumA = cum(A.bins);
+  const expTot = A.exp.reduce((a,b)=>a+b,0)||1;
+  const cumE = cum(A.exp).map(v=> v/expTot*A.inN);
+
+  let s="";
+  // 공백 음영
+  A.segs.forEach(g=>{
+    const x0=x(g.d0), x1=x(g.d1);
+    const sel = GAPSEL && Math.abs(GAPSEL.d0-g.d0)<1e-6;
+    s+=`<rect x="${x0.toFixed(1)}" y="${T}" width="${Math.max(2,(x1-x0)).toFixed(1)}" height="${ih}" fill="${sel?"#fbe0bd":"#fdf3e6"}"${sel?` stroke="#e08a1e" stroke-width="2"`:``}/>`;
+    s+=`<rect x="${x0.toFixed(1)}" y="${T}" width="${Math.max(2,(x1-x0)).toFixed(1)}" height="3" fill="#e08a1e"/>`;
+  });
+  // 그리드 + x축
+  const step=TICK;
+  for(let d=Math.ceil(-VIEW/step)*step; d<=VIEW+1e-9; d+=step){
+    const cx=x(d), zero=Math.abs(d)<1e-9;
+    s+=`<line x1="${cx.toFixed(1)}" y1="${T}" x2="${cx.toFixed(1)}" y2="${T+ih}" stroke="${zero?"#b9c7d6":"#eef3f9"}" stroke-width="${zero?1.4:1}"/>`;
+    const lab = zero?"0":(d>0?"+":"−")+Math.abs(d).toFixed(1).replace(/\.0$/,"");
+    s+=`<text x="${cx.toFixed(1)}" y="${H-32}" text-anchor="middle" font-size="${FS}" font-weight="${zero?800:500}"
+        fill="${zero?"#0b2239":"#7d8fa3"}">${lab}</text>`;
+  }
+  // y 왼쪽(칸당 인원)
+  [0,.5,1].forEach(p=>{
+    const y=yL(maxBar*p);
+    s+=`<line x1="${L}" y1="${y.toFixed(1)}" x2="${W-Rm}" y2="${y.toFixed(1)}" stroke="#f1f5f9"/>`;
+    s+=`<text x="${L-8}" y="${(y+FS*.35).toFixed(1)}" text-anchor="end" font-size="${FS*.9}" fill="#a8b6c6">${Math.round(maxBar*p)}</text>`;
+  });
+  // y 오른쪽(누적)
+  [.5,1].forEach(p=>{
+    s+=`<text x="${W-Rm+8}" y="${(yR(A.inN*p)+FS*.35).toFixed(1)}" font-size="${FS*.9}" fill="#a8b6c6">${fmt(Math.round(A.inN*p))}</text>`;
+  });
+  // 막대
+  A.bins.forEach((v,i)=>{
+    if(!v) return;
+    const d0=-VIEW+i*A.BW, x0=x(d0)+1.2, w=Math.max(1.6, (iw/(2*VIEW))*A.BW-2);
+    const isGap=v<=A.exp[i]*0.62;
+    const col=isGap?"#e08a1e":"#2f6df6";
+    const op=isGap?0.95:(v>=A.exp[i]?0.85:0.55);
+    s+=`<rect x="${x0.toFixed(1)}" y="${yL(v).toFixed(1)}" width="${w.toFixed(1)}" height="${(T+ih-yL(v)).toFixed(1)}"
+        fill="${col}" opacity="${op}" rx="1.6"/>`;
+  });
+  // 표준 평균 곡선
+  let pe="";
+  A.exp.forEach((v,i)=>{
+    const d0=-VIEW+(i+.5)*A.BW, px=x(d0), py=yL(v);
+    pe+= (i?"L":"M")+px.toFixed(1)+","+py.toFixed(1);
+  });
+  s+=`<path d="${pe}" fill="none" stroke="#0b2239" stroke-width="2" stroke-dasharray="5 4" opacity=".55"/>`;
+  // 누적(실제) – 오른쪽 축
+  let pa="", area="";
+  A.bins.forEach((v,i)=>{
+    const d0=-VIEW+(i+1)*A.BW, px=x(d0), py=yR(cumA[i]);
+    pa += (i?"L":"M")+px.toFixed(1)+","+py.toFixed(1);
+    area += (i?"L":"M")+px.toFixed(1)+","+py.toFixed(1);
+  });
+  area = `M${x(-VIEW).toFixed(1)},${(T+ih).toFixed(1)}` + area.slice(1) + `L${x(VIEW).toFixed(1)},${(T+ih).toFixed(1)}Z`;
+  s+=`<path d="${area}" fill="#0fb99b" opacity=".10"/>`;
+  // 누적 기대
+  let pg="";
+  A.exp.forEach((v,i)=>{
+    const d0=-VIEW+(i+1)*A.BW, px=x(d0), py=yR(cumE[i]);
+    pg += (i?"L":"M")+px.toFixed(1)+","+py.toFixed(1);
+  });
+  s+=`<path d="${pg}" fill="none" stroke="#7d8fa3" stroke-width="1.6" stroke-dasharray="2 5" opacity=".85"/>`;
+  s+=`<path d="${pa}" fill="none" stroke="#0a8f79" stroke-width="3" stroke-linejoin="round"/>`;
+  // 공백 라벨
+  A.segs.slice(0,3).forEach((g,i)=>{
+    const mid=x((g.d0+g.d1)/2);
+    const label=`${g.n}명뿐`;
+    const wpx=label.length*(FS*0.62)+16;
+    const cxmid=clamp(mid, L+wpx/2, W-Rm-wpx/2);
+    const ty=T-26;
+    s+=`<rect x="${(cxmid-wpx/2).toFixed(1)}" y="${ty}" width="${wpx.toFixed(1)}" height="${(FS*1.55).toFixed(1)}" rx="6" fill="#e08a1e"/>`;
+    s+=`<text x="${cxmid.toFixed(1)}" y="${(ty+FS*1.12).toFixed(1)}" text-anchor="middle" font-size="${FS*0.92}" font-weight="800" fill="#fff">${label}</text>`;
+    s+=`<line x1="${cxmid.toFixed(1)}" y1="${ty+FS*1.55}" x2="${mid.toFixed(1)}" y2="${T}" stroke="#e08a1e" stroke-width="1.2" opacity=".8"/>`;
+  });
+  // 0선 표시 (투찰률 88%)
+  s+=`<line x1="${x(0).toFixed(1)}" y1="${T}" x2="${x(0).toFixed(1)}" y2="${T+ih}" stroke="#0b2239" stroke-width="1.2" stroke-dasharray="4 4" opacity=".45"/>`;
+  if(cw>=520){
+    s+=`<text x="${x(0).toFixed(1)}" y="${T+ih+18}" text-anchor="middle" font-size="${FS}" font-weight="800" fill="#0b2239">88.0%</text>`;
+  }
+  // 축 이름
+  s+=`<text x="${L}" y="${T-12}" font-size="${FS*0.9}" fill="#a8b6c6">구간 인원</text>`;
+  s+=`<text x="${W-Rm}" y="${T-12}" text-anchor="end" font-size="${FS*0.9}" fill="#a8b6c6">누적</text>`;
+  svg.innerHTML=s;
+
+  if(!A.inN){
+    svg.innerHTML=`<text x="500" y="210" text-anchor="middle" fill="#7d8fa3" font-size="17">조건에 맞는 참여 기록이 없습니다</text>`;
+  }
+  $("#axisnote").innerHTML =
+    `가운데 <b>0 = 투찰률 88%</b> · 화면 <b>±${f1(VIEW)}</b> (투찰률 ${f1(C-VIEW)}~${f1(C+VIEW)}%) · ` +
+    `막대는 <b>${f1(A.BW)}%p</b> 칸의 참여 인원, 점선은 주변 평균(표준 평균 곡선), 민트 선은 참여 누적입니다.`;
+  $("#legend").innerHTML=`
+    <span><i class="ln" style="border-color:#0a8f79"></i>참여 누적</span>
+    <span><i class="ln" style="border-color:#7d8fa3;border-top-style:dashed"></i>표준 평균 곡선</span>
+    <span><i style="background:#2f6df6"></i>참여 인원</span>
+    <span><i style="background:#e08a1e"></i>참여 공백</span>`;
+  // 범위 밖
+  $("#outbar").innerHTML = (A.lo+A.hi)
+    ? `<button id="outbtn">범위 밖 ${fmt(A.lo+A.hi)}명 ${OUTOPEN?"접기":"펼치기"}</button>`
+    : `<span class="fhint">범위를 벗어난 참여 없음 (전부 ±${f1(VIEW)} 안)</span>`;
+  const ob=$("#outbtn"); if(ob) ob.onclick=()=>{ OUTOPEN=!OUTOPEN; renderChart(A); };
+  $("#outpanel").innerHTML = OUTOPEN ? outPanel(A) : "";
+}
+function outPanel(A){
+  const v=A.vals;
+  const buckets=[["−3.0 미만",d=>d<-3],["−3.0~−2.5",d=>d>=-3&&d<-2.5],["−2.5~−2.0",d=>d>=-2.5&&d<-2],
+                 ["+2.0~+2.5",d=>d>=2&&d<2.5],["+2.5~+3.0",d=>d>=2.5&&d<3],["+3.0 이상",d=>d>=3]];
+  const rows=buckets.map(([l,f])=>{
+    const n=v.filter(t=>f(t-C)).length;
+    return `<div class="row"><span>${l}</span><b>${fmt(n)}명</b></div>`;
   }).join("");
-  requestAnimationFrame(()=>{
-    const f=el.querySelector(".row.focus");
-    if(f) el.scrollTop = f.offsetTop - el.clientHeight/2 + f.offsetHeight/2;
-  });
-  if(fadeTop) fadeTop.style.display = from>0?"grid":"none";
-  if(fadeBot) fadeBot.style.display = to<N?"grid":"none";
-  el.onclick = e=>{ const r=e.target.closest(".row"); if(r && el._onPick) el._onPick(+r.dataset.i); };
+  return `<div class="outpanel">${rows}
+    <div class="row" style="margin-top:6px;border-top:1px solid var(--line);padding-top:6px">
+      <span>그래프 밖은 그리지 않습니다. 프리셋을 <b>±3</b>으로 넓히면 ±2.0까지 보입니다.</span></div></div>`;
 }
-function renderPoints(){
-  const bids=filtered();
-  let items, title, hint;
-  if(MODE==="sim"){
-    const R_=R, step=0.1, cnt=new Map();
-    simSamples(bids,R_).forEach(v=>{ const k=Math.round(v/step)*step; cnt.set(+k.toFixed(2),(cnt.get(+k.toFixed(2))||0)+1); });
-    const arr=[...cnt.entries()].sort((a,b)=>b[1]-a[1]).slice(0,40);
-    const tot=arr.reduce((s,[,c])=>s+c,0)||1;
-    items = arr.map(([v,c],i)=>({k:i+1, v:f3(v)+"%", t:`사정률 ${f3(v)}% (100% 대비 ${(v-100>=0?"+":"")+(v-100).toFixed(3)}%p)`,
-      s:`기대빈도 ${c}건 · 비중 ${(c/tot*100).toFixed(1)}%`}));
-    title="사정률 상위 지점 (추정)"; hint=`예가 작성범위 ±${R}% 시뮬레이션 결과, 빈도 상위 지점. 1번이 가장 자주 나오는 예정가격 후보입니다.`;
-  }else{
-    const rates=bidRates(bids), step=0.1, cnt=new Map();
-    rates.forEach(v=>{ const k=Math.round(v/step)*step; cnt.set(+k.toFixed(2),(cnt.get(+k.toFixed(2))||0)+1); });
-    const arr=[...cnt.entries()].sort((a,b)=>b[1]-a[1]).slice(0,40);
-    const tot=arr.reduce((s,[,c])=>s+c,0)||1;
-    items = arr.map(([v,c],i)=>({k:i+1, v:f2(v)+"%", t:`투찰률 ${f2(v)}%`, s:`${c}건 · 비중 ${(c/tot*100).toFixed(1)}%`}));
-    title="투찰률 상위 지점 (실측)"; hint="현재 필터의 실제 참여업체 투찰률을 0.1%p 칸으로 묶어 빈도 상위 지점만 보여 줍니다.";
+
+/* ── 공백 목록 ── */
+function renderGaps(A){
+  $("#gapCount").textContent=`${A.segs.length}곳`;
+  const weak = A.inN>0 && A.inN<300;
+  $("#gapHint").innerHTML = weak
+    ? `표본이 <b>${fmt(A.inN)}명</b>뿐이라 공백 판정은 참고용입니다. 지역·업종을 넓히거나 최근 건수를 ‘전체’로 두면 단단해집니다. 누르면 그 구간에 쓴 공고를 아래에 폅니다.`
+    : `주변보다 참여가 뚝 끊기는 구간입니다. 누르면 그래프에 표시하고, 그 구간에 쓴 공고를 아래에 폅니다.`;
+  const el=$("#gaps");
+  if(!A.inN){ el.innerHTML=`<p class="empty">조건에 맞는 참여 기록이 없습니다. 필터를 넓혀 주세요.</p>`; return; }
+  if(!A.segs.length){
+    el.innerHTML=`<p class="empty">이 조건에서는 주변보다 뚝 끊기는 구간이 잡히지 않았습니다.<br>
+      표본이 적을수록 공백은 잘 안 잡힙니다 — 지역·업종을 넓히거나 최근 건수를 ‘전체’로 두고 보세요.</p>`;
+    return;
   }
-  $("#pointTitle").textContent=title; $("#pointHint").textContent=hint;
-  const el=$("#pointList");
-  if(!items.length){ el.innerHTML='<p class="hint" style="padding:12px">데이터 없음</p>'; return; }
-  rankWindow(el, items, FOCUS!=null?Math.min(FOCUS,items.length-1):0, $("#fadeTop"), $("#fadeBot"));
-  el._onPick = i => { FOCUS=i; rankWindow(el, items, i, $("#fadeTop"), $("#fadeBot")); };
-}
-
-function renderFinder(){
-  const q=($("#q").value||"").trim();
-  let list = filtered();
-  if(q) list = BIDS.filter(b=>(b.nm+" "+b.org).includes(q)).slice(0,200);
-  const el=$("#qList");
-  if(!list.length){ el.innerHTML='<p class="hint" style="padding:12px">검색 결과 없음</p>'; return; }
-  const idx = SEL ? Math.max(0, list.findIndex(b=>b.no===SEL.no)) : 0;
-  const items = list.map(b=>({k:b.cnt, v:f2(b.pnpr?b.pnpr/b.base*100:null)+"%",
-    t:b.nm, s:`${b.openg} · ${b.org} · 참여 ${b.cnt}곳`}));
-  rankWindow(el, items, idx, $("#qfadeTop"), $("#qfadeBot"));
-  el._onPick = i => { SEL=list[i]; renderFinder(); renderDetail(); };
-}
-
-function renderDetail(){
-  const box=$("#bidBody");
-  if(!SEL){ box.innerHTML='<p class="muted">선택된 공고가 없습니다.</p>'; return; }
-  const b=SEL, s=sdOf(b);
-  let peers = BIDS.filter(x=>x.biz===b.biz && x.ind===b.ind && x.no!==b.no);
-  if(peers.length<3) peers = BIDS.filter(x=>x.biz===b.biz && x.no!==b.no);
-  const med = pct(peers.map(x=>x.cnt),.5);
-  const ratio = med? (b.cnt/med) : null;
-  const wins = b.p.filter(x=>x[0]===1);
-  const w = wins[0];
-  const lwr = b.lwr;
-  const judge = ratio==null?"-":(ratio>=1.5?`평소의 ${ratio.toFixed(1)}배 — 붐빌 공고`:
-    ratio<=0.7?`평소의 ${ratio.toFixed(1)}배 — 한산한 공고`:`평소 수준(${ratio.toFixed(1)}배)`);
-  const rateMed = pct(peers.map(x=>{const t=x.p.find(y=>y[0]===1);return t&&t[4]!=null?t[4]:null}).filter(v=>v!=null),.5);
-  $("#bidTitle").textContent = b.nm.length>34? b.nm.slice(0,34)+"…" : b.nm;
-  $("#bidHint").textContent = `${b.openg} · ${b.org} · ${b.biz} · ${b.ind}`;
-  $("#bidBody").innerHTML = `
-    <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end;margin:6px 0 8px">
-      <div><div class="big">${fmt(b.cnt)}곳</div><div class="muted">참여업체</div></div>
-      <div><div class="big">${s?f3(s):"-"}%</div><div class="muted">사정률(예정가격/기초금액)</div></div>
-      <div><div class="big">${w&&w[4]!=null?f3(w[4]):"-"}%</div><div class="muted">1위 투찰률</div></div>
-    </div>
-    <div><span class="pill ${ratio>=1.5?"hot":"ok"}">경쟁강도 ${judge}</span>
-      <span class="pill">동종 중앙 ${med==null?"-":med}곳</span>
-      <span class="pill">낙찰하한율 ${lwr!=null?f2(lwr)+"%":"-"}</span></div>
-    <dl class="kv">
-      <dt>기초금액</dt><dd>${fmt(b.base)}원</dd>
-      <dt>예정가격</dt><dd>${fmt(b.pnpr)}원</dd>
-      <dt>1위 업체</dt><dd>${w?w[1]:"-"}</dd>
-      <dt>1위 투찰금액</dt><dd>${w?fmt(w[3])+"원":"-"}</dd>
-      <dt>동종 1위 투찰률 중앙</dt><dd>${rateMed!=null?f3(rateMed)+"%":"-"}</dd>
-    </dl>
-    <h3 style="font-size:12.5px;margin:14px 0 4px">참여업체 순위 <span class="muted">(1위 기준 ±3 · 스크롤)</span></h3>
-    <div class="rank"><div class="fade top" id="dfadeTop">▲</div>
-      <div class="rl" id="dList" style="max-height:300px"></div>
-      <div class="fade bot" id="dfadeBot">▼</div></div>`;
-  const items=b.p.map(x=>({k:x[0], v:x[3]!=null?fmt(x[3])+"원":"-",
-     t:x[1], s:`${x[4]!=null?f3(x[4])+"%":"투찰률 비공개"}${x[5]?" · "+x[5]:""}`}));
-  const el=$("#dList");
-  if(items.length){
-    rankWindow(el, items, 0, $("#dfadeTop"), $("#dfadeBot"));
-    el._onPick = i => rankWindow(el, items, i, $("#dfadeTop"), $("#dfadeBot"));
-  } else el.innerHTML='<p class="muted">참여업체 정보 없음</p>';
-}
-
-function renderReasons(){
-  const bids=filtered();
-  const all=bids.flatMap(b=>b.p);
-  const c=new Map();
-  all.forEach(x=>{ const k=x[5]||"정상"; c.set(k,(c.get(k)||0)+1); });
-  const tot=all.length||1;
-  const arr=[...c.entries()].sort((a,b)=>b[1]-a[1]);
-  $("#reasons").innerHTML = arr.map(([k,v])=>{
-    const p=v/tot*100, col = k==="정상"?"#0fb99b":(k.includes("하한")?"#d64545":(k.includes("예가")?"#d98423":"#5b8def"));
-    return `<div style="margin:7px 0">
-      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px">
-        <b>${k}</b><span class="muted">${fmt(v)}건 · ${p.toFixed(1)}%</span></div>
-      <div style="height:8px;background:#eef3f9;border-radius:99px;overflow:hidden">
-        <div style="width:${p.toFixed(1)}%;height:100%;background:${col}"></div></div></div>`;
-  }).join("") + `<p class="muted" style="margin-top:8px">참여 ${fmt(all.length)}건 기준 · 하한선 미달은 "너무 낮게 써서 죽은 비율"입니다.</p>`;
-}
-
-function renderCompany(){
-  const q=($("#cq").value||"").trim();
-  if(!q){ $("#coList").innerHTML='<p class="muted">업체명을 입력하세요.</p>'; return; }
-  const rows=[];
-  for(const b of BIDS){ for(const x of b.p){ if(x[1].includes(q)) rows.push({b,x}); } }
-  if(!rows.length){ $("#coList").innerHTML='<p class="muted">이 데이터에서 찾지 못했습니다.</p>'; return; }
-  const byCo=new Map();
-  rows.forEach(({b,x})=>{ const k=x[1]; if(!byCo.has(k)) byCo.set(k,{n:0,rates:[],wins:[],bizno:x[2]});
-    const o=byCo.get(k); o.n++; if(x[4]!=null) o.rates.push(x[4]); if(x[0]===1) o.wins.push(b); });
-  const list=[...byCo.entries()].sort((a,b)=>b[1].n-a[1].n).slice(0,8);
-  $("#coList").innerHTML = list.map(([name,o])=>{
-    const mr=mean(o.rates), wr=o.wins.length? mean(o.wins.map(b=>{const t=b.p.find(y=>y[0]===1);return t?t[4]:null}).filter(v=>v!=null)) : null;
-    const recent=o.wins.sort((a,b)=>(b.openg||"").localeCompare(a.openg||""))[0];
-    return `<div class="card" style="padding:10px 12px;margin-bottom:8px">
-      <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline">
-        <b style="font-size:13px">${name}</b><span class="muted">${o.bizno||""}</span></div>
-      <div style="margin-top:4px;font-size:12px">참여 <b>${o.n}</b>건 · 평균 투찰률 <b>${mr!=null?f3(mr)+"%":"-"}</b> · 1위 <b>${o.wins.length}</b>건</div>
-      ${recent?`<div class="muted" style="margin-top:2px">최근 1위: ${recent.openg} ${recent.nm.slice(0,40)}</div>`:""}
+  const top=A.segs.slice(0,6);
+  el.innerHTML=top.map((g,i)=>{
+    const rate0=C+g.d0, rate1=C+g.d1;
+    const ratio=Math.round(g.n/Math.max(1,g.e)*100);
+    const w=clamp(100-ratio,4,100);
+    const sel=GAPSEL && Math.abs(GAPSEL.d0-g.d0)<1e-6;
+    return `<div class="gap" data-i="${i}" aria-pressed="${!!sel}">
+      <div class="rng">${f1(rate0)}~${f1(rate1)}%<small>편차 ${g.d0>=0?"+":""}${f1(g.d0)} ~ ${g.d1>=0?"+":""}${f1(g.d1)}</small></div>
+      <div class="mid">주변 평균 <b>${Math.round(g.e)}명</b>인데 <b>${g.n}명</b>뿐 · 기대의 ${ratio}%
+        <div class="bar"><i style="width:${w}%"></i></div></div>
+      <div class="n"><b>${g.n}</b><span>명</span></div>
     </div>`;
   }).join("");
+  el.querySelectorAll(".gap").forEach(d=>{
+    d.onclick=()=>{ const g=top[+d.dataset.i];
+      GAPSEL = (GAPSEL && Math.abs(GAPSEL.d0-g.d0)<1e-6) ? null : g;
+      renderGaps(A); renderChart(A); renderSegList(); };
+  });
 }
-$("#cq").addEventListener("input", renderCompany);
+/* ── 선택 구간의 공고 ── */
+function renderSegList(){
+  const card=$("#segCard");
+  if(!GAPSEL){ card.hidden=true; return; }
+  const g=GAPSEL, a=g.d0, b=g.d1;
+  const bids=current();
+  const rows=[];
+  bids.forEach(x=>{
+    const hits=x.p.filter(p=>{ const d=p[2]-C; return d>=a && d<b; });
+    if(hits.length) rows.push({x, k:hits.length, rates:hits.map(h=>h[2])});
+  });
+  rows.sort((p,q)=>q.k-p.k || (q.x.openg||"").localeCompare(p.x.openg||""));
+  card.hidden=false;
+  const CAP=15;
+  const shown=rows.slice(0,CAP);
+  const rest=rows.length-shown.length;
+  const sumK=rows.reduce((s,r)=>s+r.k,0);
+  $("#segTitle").innerHTML=`투찰률 ${f1(C+a)}~${f1(C+b)}% 구간 공고 <span>${rows.length}건</span>`;
+  $("#segHint").innerHTML=`이 구간에 업체가 얼마나 썼는지 공고별로 봅니다. 이 구간 전체 <b>${g.n}명</b>이 ${rows.length}건에 나뉘었습니다 — 위에 큰 숫자가 많은 공고일수록 일부러 이 구간을 겨냥해 쓴 곳입니다.`;
+  $("#blist").innerHTML = shown.map(({x,k})=>`
+    <div class="brow">
+      <div><div class="t">${x.nm}</div>
+        <div class="s">${x.org} · ${x.openg} · ${x.ind} · ${x.band}</div></div>
+      <div class="v"><b>${k}명</b><nobr>참여 ${x.cnt}명 중</nobr></div>
+    </div>`).join("")
+    + (rest>0?`<p class="fhint">외 ${fmt(rest)}건 더 있습니다 (이 구간 합계 ${fmt(g.n)}명 / 공고별 합 ${fmt(sumK)}명)</p>`:"")
+    || `<p class="empty">이 구간에 쓴 공고가 없습니다.</p>`;
+}
 
-/* ── 이벤트 ── */
-$("#chips").addEventListener("click", e=>{
-  const b=e.target.closest(".chip"); if(!b) return;
-  R=parseFloat(b.dataset.r);
-  [...$("#chips").children].forEach(c=>c.setAttribute("aria-pressed", c===b));
-  renderAll();
-});
-$("#modeSeg").addEventListener("click", e=>{
+/* ── 렌더 묶음 ── */
+function renderAll(){
+  rebuildRows();
+  const A=analyze();
+  if(GAPSEL && !A.segs.some(g=>Math.abs(g.d0-GAPSEL.d0)<1e-6)) GAPSEL=null;
+  renderKPI(A); renderChart(A); renderGaps(A); renderSegList();
+  window.__A=A;
+}
+$("#preset").addEventListener("click", e=>{
   const b=e.target.closest("button"); if(!b) return;
-  MODE=b.dataset.mode;
-  [...$("#modeSeg").children].forEach(c=>c.setAttribute("aria-pressed", c===b));
+  VIEW=parseFloat(b.dataset.v);
+  [...$("#preset").children].forEach(c=>c.setAttribute("aria-pressed", c===b));
   renderAll();
 });
-$("#ovl").addEventListener("change", e=>{ OVL=e.target.checked; renderChart(); });
-let rz; window.addEventListener("resize", ()=>{ clearTimeout(rz); rz=setTimeout(()=>{ if(DATA) renderChart(); }, 200); });
-$("#q").addEventListener("input", ()=>{ SEL=null; renderFinder(); renderDetail(); });
+$("#agq").addEventListener("input", e=>{ AGQ=e.target.value.trim(); rebuildRows(); renderSum(); });
+let rz; window.addEventListener("resize", ()=>{ clearTimeout(rz); rz=setTimeout(()=>{ if(DATA) renderAll(); }, 200); });
 
-/* ── 하단 근거 ── */
 function renderNotes(){
-  $("#notesBody").innerHTML = `
-  <p><b>1) 투찰률의 분모</b> — 나라장터 개찰결과의 투찰률은 <b>예정가격 대비</b>(투찰금액÷예정가격×100)입니다.
-  공고 R25BK01214233(기초금액 700,000,000원, 추정가격 636,363,636원)에서 1위 599,243,000원의 투찰률이 85.506%로 표시됐고,
-  599,243,000÷0.85506=<b>700,819,826원</b>(예정가격)로 역산되어 기초금액과 0.1% 안에서 맞습니다. 참여업체 투찰률을 역산한 예정가격의 중앙값을 그 공고의 예정가격으로 씁니다.</p>
-  <p><b>2) 사정률</b> — 사정률 = 예정가격 ÷ 기초금액 × 100. 기초금액은 입찰공고정보서비스의 <code>asignBdgtAmt</code>(배정예산=기초금액),
-  추정가격(<code>presmptPrce</code>)은 부가세 제외 금액(기초금액÷1.1)이라 사정률 계산에 쓰지 않았습니다.</p>
-  <p><b>3) 낙찰하한율</b> — 공고별 공식값(입찰공고 API <code>sucsfbidLwltRate</code>)을 그대로 표시합니다. 하한선 금액 = 예정가격 × 낙찰하한율.
-  업체 투찰률 분포에서 "하한선 미달"로 판정된 건은 개찰결과의 비고(<code>bidUfnsRsn</code>)를 그대로 집계했습니다. (근거: 국가계약법 시행령·적격심사 세부기준에 따른 공고별 낙찰하한율)</p>
-  <p><b>4) 예가 발생(추정)</b> — 복수예비가격 15개를 기초금액 ±${R}% 범위에 균등분포로 두고, 그중 4개를 뽑아 평균한 값을 예정가격으로 보는 나라장터 산식(15개 추첨·4개 평균)을 몬테카를로로 재현했습니다.
-  공고번호를 시드로 써서 새로고침해도 같은 그림이 나옵니다. 이 모드는 <b>추정</b>이며 실제 예비가격 값이 아닙니다.
-  실제 예비가격 표는 공고별로만 공개되며, 이 화면은 분포 형태를 보기 위한 것입니다.</p>
-  <p><b>5) 칩 ±2·±2.5·±3%</b> — 예비가격 작성범위(예가 산정 폭)입니다. 계약법·기관 기준에 따라 ±2%(국가계약 일반), ±2.5%, ±3%(지방계약 등)가 쓰입니다.
-  칩을 바꾸면 (a) 예가 발생 모드의 시뮬레이션 폭과 (b) 그 폭 안에서 산정된 공고만 남기는 필터가 함께 바뀝니다. x축은 사정률 절대값(%)입니다.</p>
-  <p><b>6) 차트 가로축</b> — 가운데 <b>0</b>이 기준점입니다. 업체 참여 모드에서는 <b>0 = 투찰률 88%</b>(예정가격 대비)이고,
-  예가 발생 모드에서는 <b>0 = 사정률 100%</b>(기초금액과 같음)입니다. 눈금은 그 기준에서의 편차(%p)로 표시하고,
-  중심선·표준평균선(μ)·낙찰하한선도 같은 좌표로 그립니다. ±2/±2.5/±3 칩은 이 0에서의 좌우 폭입니다.</p>
-  <p><b>7) 표본 한계</b> — 상세 투찰내역은 ${fmt(DATA.meta.bids)}건(2026년 개찰분 중 수집 완료분)이고,
-  전국 참여업체수 집계는 ${fmt(DATA.meta.listRows)}건(용역, ${DATA.scope.dateFrom}~${DATA.scope.dateTo})입니다.
-  개찰결과 공개분 기준이라 진행 중·비공개(협상계약 등) 건은 투찰률이 비어 있습니다. 수집이 늘면 같은 화면에서 자동 반영됩니다.
-  업종 필터는 키워드 묶음(설정: ${Object.keys(DATA.meta.keywords).join(" · ")})으로 만들며, 데이터에 새 업종이 들어오면 코드 수정 없이 필터에 나타납니다.</p>`;
+  $("#notesBody").innerHTML=`
+  <p><b>표본</b> — 나라장터 개찰결과 상세 공개분 ${fmt(META.bids)}건(개찰일 ${META.dateFrom}~${META.dateTo}), 참여 기록 ${fmt(META.persons)}건.
+  상세 투찰내역이 공개된 ${fmt(META.bidsWithP)}건만 참여업체가 들어 있습니다. 수집을 멈춘 시점의 표본이라 새 개찰은 반영되지 않습니다.</p>
+  <p><b>가로축</b> — 업체 투찰률에서 88을 뺀 편차입니다. 나라장터 투찰률은 <b>예정가격 대비</b>(투찰금액÷예정가격×100)라서, 가운데 0은 투찰률 88%입니다.
+  보이는 폭은 프리셋 ±2 → 화면 ±1.6, ±2.5 → ±1.8, ±3 → ±2.0으로 자릅니다(사용자 지정). 그 밖은 <b>범위 밖 N명</b>으로만 셉니다.</p>
+  <p><b>표준 평균 곡선</b> — 각 칸의 참여 인원을 앞뒤 ±0.32%p(±4칸) 평균으로 두 번 평활한 값입니다. 이 데이터는 복수예비가격 후보에 참여가 몰려 정규분포를 따르지 않아, 정규곡선 대신 <b>주변 평균</b>을 기준선으로 씁니다.</p>
+  <p><b>참여 공백 구간</b> — 주변 평균의 62% 이하로 떨어지는 칸을 이어 붙인 구간입니다. 기준선이 표본의 0.4%보다 작은 칸(사람이 거의 없는 바깥쪽)은 공백으로 세지 않습니다.</p>
+  <p><b>업종</b> — 공고명 키워드로 폐기물 유형을 나눕니다(건설폐기물 → 지정 → 임목 → 생활 → 음식물 → 하수·오니 → 의료 → 재활용·선별 → 폐기물 일반 순으로 먼저 맞는 것).
+  모든 공고가 ‘폐기물처리용역’이라 업무유형(공사/용역/물품) 필터는 두지 않았습니다.</p>
+  <p><b>지역</b> — 발주기관명에서 시·도를 찾고, 그 안의 시·군·구를 붙입니다. 2026년 기준 <code>전남광주통합특별시</code>는 시·군이면 전남, 구(동구·서구·남구·북구·광산구)면 광주로 나눕니다.
+  발주처가 중앙부처·전국 기관이면 <code>전국</code>으로 둡니다(전체 ${fmt((DATA.regions.find(r=>r.k==='전국')||{n:0}).n)}건).</p>
+  <p><b>발주처</b> — 기관 단위로 묶었습니다. <code>한국농어촌공사 충북지역본부 진천지사</code> → <code>농어촌공사</code>, <code>경기도 파주시</code> → <code>경기</code>처럼 지사·본부·시·군은 지역 줄로 넘겼습니다.
+  버튼 이름이 짧은 것은 자리 때문이고, 마우스를 올리면 전체 기관명이, 휴대폰에서는 고른 뒤 위 요약줄에 전체 이름이 나옵니다. 나머지는 검색칸으로 찾습니다.</p>
+  <p><b>추정가격</b> — 기초금액÷1.1로 계산해 적격심사 구간으로 나눴습니다(1억 미만 / 1~2억 / 2~3억 / 3~5억 / 5~10억 / 10~30억 / 30억 이상).</p>
+  <p><b>최근 건수</b> — 다른 필터를 통과한 공고를 개찰일 최신순으로 잘라 씁니다. 표본이 줄면 공백 판정이 흔들리므로 ‘전체’로 보는 것을 권합니다.</p>`;
 }
 
-load().catch(e=>{ $("#scopeLine").textContent = "데이터를 불러오지 못했습니다: " + e.message; });
-$("#cq").value="";
-renderNotes();
+load().catch(e=>{ $("#scopeLine").textContent="데이터를 불러오지 못했습니다: "+e.message; });
 </script>
 </body>
 </html>
