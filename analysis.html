@@ -311,7 +311,7 @@ function renderKPI(){
   const bids=filtered();
   let series, lab, est;
   if(MODE==="sim"){ series=simSamples(bids,R); lab="예정가격 후보 사정률(추정)"; est=true; }
-  else { series=bidRates(bids); lab="실제 투찰률(실측)"; est=false; }
+  else { series=bidRates(bids).filter(v=>Math.abs(v-88)<=R+0.6); lab="실제 투찰률(실측)"; est=false; }
   const m=mean(series), s=sd(series);
   const lo=series.length?Math.min(...series):null, hi=series.length?Math.max(...series):null;
   const unit = MODE==="sim" ? "%" : "%";
