@@ -88,6 +88,11 @@ button.b.all[aria-pressed="true"]{background:var(--mint-d);border-color:var(--mi
 .seg button small{display:block;font-size:9.5px;font-weight:700;color:#9db0c3}
 .seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(11,34,57,.16)}
 .seg button[aria-pressed="true"] small{color:var(--mint-d)}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font:inherit;
+  font-size:11.5px;font-weight:800;color:var(--ink2);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+.tagf{display:inline-block;font-size:10px;font-weight:800;color:#b23636;background:#fdeceb;border-radius:999px;
+  padding:1px 7px;margin-left:4px;vertical-align:1px}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--ink2);margin-left:auto}
 .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .legend .ln{width:16px;height:0;border-top:3px solid;border-radius:2px;margin-right:5px;vertical-align:3px}
@@ -197,6 +202,7 @@ details.notes p{margin:8px 0 0}
         <button data-v="1.8" data-p="2.5">±2.5<small>화면 1.8</small></button>
         <button data-v="2" data-p="3" aria-pressed="true">±3<small>화면 2.0</small></button>
       </div>
+      <button class="chip" id="exclBtn" aria-pressed="false">하한 미달 빼기</button>
       <div class="legend" id="legend"></div>
     </div>
     <svg class="chart" id="chart" viewBox="0 0 1000 420" role="img" aria-label="투찰률 편차별 참여 인원과 누적"></svg>
@@ -265,7 +271,7 @@ const RECENTS=[["0","전체"],["5","5"],["10","10"],["20","20"],["30","30"],["50
 
 let DATA=null, BIDS=[], META=null;
 const F={ind:new Set(), reg:new Set(), sgg:new Set(), ag:new Set(), band:new Set(), period:"12", recent:"0"};
-let VIEW=2, AGMORE=false, AGQ="", GAPSEL=null, OUTOPEN=false;
+let VIEW=2, AGMORE=false, AGQ="", GAPSEL=null, OUTOPEN=false, EXCL=false;
 
 /* ── 데이터 ── */
 async function load(){
@@ -421,7 +427,8 @@ function renderSum(){
     <button id="reset">초기화</button>
     <span class="cnt">${fmt(cur.length)}건 · ${fmt(persons)}명</span>`;
   $("#reset").onclick=()=>{ F.ind.clear();F.reg.clear();F.sgg.clear();F.ag.clear();F.band.clear();
-    F.period="12"; F.recent="0"; AGMORE=false; AGQ=""; GAPSEL=null; OUTOPEN=false; renderAll(); };
+    F.period="12"; F.recent="0"; AGMORE=false; AGQ=""; GAPSEL=null; OUTOPEN=false;
+    EXCL=false; $("#exclBtn").setAttribute("aria-pressed","false"); renderAll(); };
 }
 
 /* ── 필터 클릭 ── */
@@ -455,18 +462,25 @@ $("#filters").addEventListener("click", e=>{
 const NB=40;
 function analyze(){
   const bids=current();
-  const vals=[];
-  bids.forEach(b=>b.p.forEach(p=>{ const t=p[2]; if(t!=null) vals.push(t); }));
+  const vals=[], failVals=[];
+  let excl=0;
+  bids.forEach(b=>b.p.forEach(p=>{ const t=p[2]; if(t==null) return;
+    if(EXCL && p[3]===1){ excl++; return; }
+    vals.push(t); if(p[3]===1) failVals.push(t); }));
   const BW=2*VIEW/NB;
-  const bins=new Array(NB).fill(0);
+  const bins=new Array(NB).fill(0), failBins=new Array(NB).fill(0);
   let lo=0, hi=0;
-  vals.forEach(t=>{
-    const d=t-C;
-    if(d<-VIEW){ lo++; return; }
-    if(d>=VIEW){ hi++; return; }
-    bins[Math.min(NB-1,Math.floor((d+VIEW)/BW))]++;
-  });
+  const put=(t,arr)=>{ const d=t-C;
+    if(d<-VIEW){ if(arr===bins) lo++; return; }
+    if(d>=VIEW){ if(arr===bins) hi++; return; }
+    arr[Math.min(NB-1,Math.floor((d+VIEW)/BW))]++;
+  };
+  vals.forEach(t=>put(t,bins));
+  failVals.forEach(t=>put(t,failBins));
   const inN=bins.reduce((a,b)=>a+b,0);
+  // 낙찰하한율 중앙(현재 표본)
+  const lw=bids.map(b=>b.lwr).filter(v=>v!=null).sort((a,b)=>a-b);
+  const lwrMed = lw.length ? lw[Math.floor((lw.length-1)/2)] : null;
   // 표준 평균 곡선 = 주변(±4칸) 평균 밀도. 계단을 없애기 위해 한 번 더 평활.
   const raw=bins.map((v,i)=>{
     let s=0,c=0;
@@ -491,12 +505,13 @@ function analyze(){
     s.d1=+(-VIEW+(s.b+1)*BW).toFixed(3);
     s.n=bins.slice(s.a,s.b+1).reduce((x,y)=>x+y,0);
     s.e=exp.slice(s.a,s.b+1).reduce((x,y)=>x+y,0);
+    s.fail=failBins.slice(s.a,s.b+1).reduce((x,y)=>x+y,0);
     s.w=s.b-s.a+1;
   });
   const real=segs
     .filter(s=> s.w<=6 && s.e>=Math.max(6, inN*0.006) && (s.n>=2 || s.e>=15))
     .sort((a,b)=>(b.e-b.n)-(a.e-a.n));
-  return {bids, vals, bins, exp, BW, inN, lo, hi, segs:real, total:vals.length};
+  return {bids, vals, bins, exp, failBins, BW, inN, lo, hi, segs:real, total:vals.length, excl, lwrMed};
 }
 function cum(arr){ let s=0; return arr.map(v=>s+=v); }
 
@@ -510,7 +525,7 @@ function renderKPI(A){
     <div class="kpi card n"><b>${fmt(A.bids.length)}</b><span>공고</span><small>필터 통과</small></div>
     <div class="kpi card go"><b>${fmt(A.inN)}</b><span>범위 안 참여</span><small>화면 ±${f1(VIEW)} · 전체 ${fmt(A.total)}명</small></div>
     <div class="kpi card hot"><b>${A.segs.length}곳</b><span>참여 공백 구간</span><small>합 ${fmt(gapsN)}명</small></div>
-    <div class="kpi card w"><b>${rate||"-"}</b><span>가장 빈 투찰률</span><small>${top?`${rng} · ${top.n}명뿐`:"공백 없음"}</small></div>`;
+    <div class="kpi card w"><b>${rate||"-"}</b><span>가장 빈 투찰률</span><small>${top?`${rng} · ${top.n}명뿐${(top.n&&top.fail/top.n>=0.4)?` · 하한미달 ${Math.round(top.fail/top.n*100)}%`:""}`:"공백 없음"}</small></div>`;
 }
 
 /* ── 차트 ── */
@@ -606,7 +621,13 @@ function renderChart(A){
   // 0선 표시 (투찰률 88%)
   s+=`<line x1="${x(0).toFixed(1)}" y1="${T}" x2="${x(0).toFixed(1)}" y2="${T+ih}" stroke="#0b2239" stroke-width="1.2" stroke-dasharray="4 4" opacity=".45"/>`;
   if(cw>=520){
-    s+=`<text x="${x(0).toFixed(1)}" y="${T+ih+18}" text-anchor="middle" font-size="${FS}" font-weight="800" fill="#0b2239">88.0%</text>`;
+    s+=`<text x="${x(0).toFixed(1)}" y="${T+FS*1.2}" text-anchor="middle" font-size="${FS*0.9}" font-weight="800" fill="#0b2239" opacity=".75">88.0%</text>`;
+  }
+  // 낙찰하한율 중앙선
+  if(A.lwrMed!=null && Math.abs(A.lwrMed-C)>=0.15 && Math.abs(A.lwrMed-C)<=VIEW){
+    const lx=x(A.lwrMed-C).toFixed(1);
+    s+=`<line x1="${lx}" y1="${T}" x2="${lx}" y2="${T+ih}" stroke="#d64545" stroke-width="1.6" stroke-dasharray="2 4"/>`;
+    s+=`<text x="${lx}" y="${T+FS*1.2}" text-anchor="middle" font-size="${FS*0.9}" font-weight="800" fill="#d64545">하한 ${f1(A.lwrMed)}%</text>`;
   }
   // 축 이름
   s+=`<text x="${L}" y="${T-12}" font-size="${FS*0.9}" fill="#a8b6c6">구간 인원</text>`;
@@ -616,9 +637,13 @@ function renderChart(A){
   if(!A.inN){
     svg.innerHTML=`<text x="500" y="210" text-anchor="middle" fill="#7d8fa3" font-size="17">조건에 맞는 참여 기록이 없습니다</text>`;
   }
+  const lwrNote = A.lwrMed==null ? "" : (Math.abs(A.lwrMed-C)<0.15
+      ? ` · 낙찰하한율 중앙 <b>${f1(A.lwrMed)}%</b> → <b>0선 왼쪽은 대부분 하한 미달</b>`
+      : ` · 낙찰하한율 중앙 <b>${f1(A.lwrMed)}%</b>(빨간 점선)`);
   $("#axisnote").innerHTML =
     `가운데 <b>0 = 투찰률 88%</b> · 화면 <b>±${f1(VIEW)}</b> (투찰률 ${f1(C-VIEW)}~${f1(C+VIEW)}%) · ` +
-    `막대는 <b>${f1(A.BW)}%p</b> 칸의 참여 인원, 점선은 주변 평균(표준 평균 곡선), 민트 선은 참여 누적입니다.`;
+    `막대는 <b>${f1(A.BW)}%p</b> 칸의 참여 인원, 점선은 주변 평균(표준 평균 곡선), 민트 선은 참여 누적입니다.` +
+    lwrNote + (EXCL?` · <b>하한 미달 ${fmt(A.excl)}명 뺐습니다</b> — 88% 아래가 크게 비는 것은 하한에 걸려 죽은 자리입니다`:"");
   $("#legend").innerHTML=`
     <span><i class="ln" style="border-color:#0a8f79"></i>참여 누적</span>
     <span><i class="ln" style="border-color:#7d8fa3;border-top-style:dashed"></i>표준 평균 곡선</span>
@@ -667,6 +692,7 @@ function renderGaps(A){
     return `<div class="gap" data-i="${i}" aria-pressed="${!!sel}">
       <div class="rng">${f1(rate0)}~${f1(rate1)}%<small>편차 ${g.d0>=0?"+":""}${f1(g.d0)} ~ ${g.d1>=0?"+":""}${f1(g.d1)}</small></div>
       <div class="mid">주변 평균 <b>${Math.round(g.e)}명</b>인데 <b>${g.n}명</b>뿐 · 기대의 ${ratio}%
+        ${(g.n?g.fail/g.n:0)>=0.4?`<span class="tagf">하한미달 ${Math.round(g.fail/g.n*100)}%</span>`:""}
         <div class="bar"><i style="width:${w}%"></i></div></div>
       <div class="n"><b>${g.n}</b><span>명</span></div>
     </div>`;
@@ -721,10 +747,17 @@ $("#preset").addEventListener("click", e=>{
   renderAll();
 });
 $("#agq").addEventListener("input", e=>{ AGQ=e.target.value.trim(); rebuildRows(); renderSum(); });
+$("#exclBtn").addEventListener("click", ()=>{
+  EXCL=!EXCL; GAPSEL=null;
+  $("#exclBtn").setAttribute("aria-pressed", EXCL?"true":"false");
+  renderAll();
+});
 let rz; window.addEventListener("resize", ()=>{ clearTimeout(rz); rz=setTimeout(()=>{ if(DATA) renderAll(); }, 200); });
 
 function renderNotes(){
   $("#notesBody").innerHTML=`
+  <p><b>낙찰하한율</b> — 공고마다 공식 낙찰하한율(예정가격 대비)이 있고, 표본 954건의 중앙값은 <b>88.0%</b>입니다. 투찰률이 그 아래면 하한선 미달로 낙찰될 수 없어, <b>0보다 왼쪽은 대부분 이미 죽은 참여</b>입니다.
+  그래서 공백 구간에 <span class="tagf">하한미달 N%</span> 표시를 달고, 차트 위 <b>하한 미달 빼기</b>를 누르면 살아남는 참여만으로 다시 그립니다. 표본 전체 참여의 약 30%가 하한 미달입니다.</p>
   <p><b>표본</b> — 나라장터 개찰결과 상세 공개분 ${fmt(META.bids)}건(개찰일 ${META.dateFrom}~${META.dateTo}), 참여 기록 ${fmt(META.persons)}건.
   상세 투찰내역이 공개된 ${fmt(META.bidsWithP)}건만 참여업체가 들어 있습니다. 수집을 멈춘 시점의 표본이라 새 개찰은 반영되지 않습니다.</p>
   <p><b>가로축</b> — 업체 투찰률에서 88을 뺀 편차입니다. 나라장터 투찰률은 <b>예정가격 대비</b>(투찰금액÷예정가격×100)라서, 가운데 0은 투찰률 88%입니다.
