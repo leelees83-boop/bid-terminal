@@ -12,7 +12,7 @@
 - **데이터**: `data/national/bids.json` 하나(1.9MB, gzip 전송 시 약 0.6MB). 회사·기관·유형을 사전으로 빼고 낙찰을 배열로 압축했습니다.
 - **갱신**: `python3 scripts/build_country_data.py --csv <낙찰 CSV> --out data/national/bids.json`
   (원본 스크립트는 워크스페이스 `artifacts/bid-api/build_portal_data.py`, 사본이 `scripts/`에 있습니다.)
-  CSS·JS를 고치면 `index.html`의 `?v=20261211-1`을 올려 캐시(10분)를 피하세요. 데이터 JSON만 바뀌면 그대로 둬도 됩니다.
+  CSS·JS를 고치면 `index.html`의 `?v=...` 값을 올려 캐시(10분)를 피하세요. 데이터 JSON만 바뀌면 그대로 둬도 됩니다.
 - 공개 낙찰판은 **Firestore를 읽지 않습니다**. 아래 관리자 화면(`admin.html`)의 52개 업체 편집은 이제 낙찰판에 반영되지 않고,
   전북 52개 업체 분석은 `scope.html`에 그대로 남아 있습니다.
 
