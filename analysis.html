@@ -481,36 +481,19 @@ function analyze(){
   // 낙찰하한율 중앙(현재 표본)
   const lw=bids.map(b=>b.lwr).filter(v=>v!=null).sort((a,b)=>a-b);
   const lwrMed = lw.length ? lw[Math.floor((lw.length-1)/2)] : null;
-  // 공백 판정용 이웃 기준선 = 앞뒤 ±4칸 평균 밀도. 계단을 없애기 위해 한 번 더 평활.
-  // (점선으로 그리는 선과는 다른 값입니다 — 공백 판정은 이웃 칸 기준 그대로 둡니다.)
+  // 표준 평균 곡선 = 주변(±4칸) 평균 밀도. 계단을 없애기 위해 한 번 더 평활.
   const raw=bins.map((v,i)=>{
     let s=0,c=0;
     for(let j=Math.max(0,i-4);j<=Math.min(NB-1,i+4);j++){ if(j===i) continue; s+=bins[j]; c++; }
     return c? s/c : 0;
   });
-  const base=raw.map((v,i)=>{
+  const exp=raw.map((v,i)=>{
     let s=0,c=0;
     for(let j=Math.max(0,i-2);j<=Math.min(NB-1,i+2);j++){ s+=raw[j]; c++; }
     return s/c;
   });
   const minE=Math.max(1.6, inN*0.004);
-  const gap=bins.map((v,i)=> base[i]>=minE && v<=base[i]*0.72);
-
-  // ── 정규분포 기대 곡선 ──
-  // 지금 필터를 통과한(‘하한 미달 빼기’까지 반영한) 바로 그 표본의 투찰률 평균 μ·표준편차 σ.
-  // 각 칸 기대 인원 = N_화면 × exp(-(x-μ)²/2σ²) 정규화 → 곡선 아래(화면 안) 면적 = 막대 합계.
-  let mu=null, sd=null, k=0, pdf=null;
-  if(vals.length>=30){
-    mu = vals.reduce((a,b)=>a+b,0)/vals.length;
-    const vr = vals.reduce((a,b)=>a+(b-mu)*(b-mu),0)/vals.length;
-    sd = Math.sqrt(vr);
-    if(sd>0.01 && inN>0){
-      const mud = mu-C;   // 편차 축에서의 평균
-      const phi = bins.map((_,i)=>{ const z=((-VIEW+(i+.5)*BW)-mud)/sd; return Math.exp(-z*z/2); });
-      const sp = phi.reduce((a,b)=>a+b,0);
-      if(sp>0){ k = inN/sp; pdf = phi.map(v=>v*k); }
-    }
-  }
+  const gap=bins.map((v,i)=> exp[i]>=minE && v<=exp[i]*0.72);
   const segs=[];
   for(let i=0;i<NB;i++){
     if(!gap[i]) continue;
@@ -521,16 +504,14 @@ function analyze(){
     s.d0=+(-VIEW+s.a*BW).toFixed(3);
     s.d1=+(-VIEW+(s.b+1)*BW).toFixed(3);
     s.n=bins.slice(s.a,s.b+1).reduce((x,y)=>x+y,0);
-    s.e=base.slice(s.a,s.b+1).reduce((x,y)=>x+y,0);
+    s.e=exp.slice(s.a,s.b+1).reduce((x,y)=>x+y,0);
     s.fail=failBins.slice(s.a,s.b+1).reduce((x,y)=>x+y,0);
     s.w=s.b-s.a+1;
   });
   const real=segs
     .filter(s=> s.w<=6 && s.e>=Math.max(6, inN*0.006) && (s.n>=2 || s.e>=15))
     .sort((a,b)=>(b.e-b.n)-(a.e-a.n));
-  const pt={bids, vals, bins, base, failBins, BW, inN, lo, hi, segs:real, total:vals.length, excl, lwrMed,
-    mu, sd, k, pdf, curve: pdf ? {mu, sd, k} : null};
-  return pt;
+  return {bids, vals, bins, exp, failBins, BW, inN, lo, hi, segs:real, total:vals.length, excl, lwrMed};
 }
 function cum(arr){ let s=0; return arr.map(v=>s+=v); }
 
@@ -558,12 +539,12 @@ function renderChart(A){
   const FS = cw<520 ? 27 : (cw<820 ? 17 : 12);
   const TICK = cw<520 ? 1 : 0.5;
   const x = d => L + (d+VIEW)/(2*VIEW)*iw;
-  const peak = A.pdf ? Math.max(...A.pdf) : 0;
-  const maxBar = Math.max(1, ...A.bins, ...A.base, peak)*1.14;
+  const maxBar = Math.max(1, ...A.bins, ...A.exp)*1.14;
   const yL = v => T+ih - (v/maxBar)*ih;
   const yR = v => T+ih - (A.inN? v/A.inN : 0)*ih;
   const cumA = cum(A.bins);
-  const cumE = A.pdf ? cum(A.pdf) : null;
+  const expTot = A.exp.reduce((a,b)=>a+b,0)||1;
+  const cumE = cum(A.exp).map(v=> v/expTot*A.inN);
 
   let s="";
   // 공백 음영
@@ -596,23 +577,19 @@ function renderChart(A){
   A.bins.forEach((v,i)=>{
     if(!v) return;
     const d0=-VIEW+i*A.BW, x0=x(d0)+1.2, w=Math.max(1.6, (iw/(2*VIEW))*A.BW-2);
-    const isGap=v<=A.base[i]*0.62;
+    const isGap=v<=A.exp[i]*0.62;
     const col=isGap?"#e08a1e":"#2f6df6";
-    const op=isGap?0.95:(v>=A.base[i]?0.85:0.55);
+    const op=isGap?0.95:(v>=A.exp[i]?0.85:0.55);
     s+=`<rect x="${x0.toFixed(1)}" y="${yL(v).toFixed(1)}" width="${w.toFixed(1)}" height="${(T+ih-yL(v)).toFixed(1)}"
         fill="${col}" opacity="${op}" rx="1.6"/>`;
   });
-  // 정규분포 기대 곡선 (μ·σ는 현재 표본에서 방금 계산)
-  if(A.curve){
-    let pe="", N=120;
-    for(let i=0;i<=N;i++){
-      const d=-VIEW+2*VIEW*i/N;
-      const z=(d-(A.curve.mu-C))/A.curve.sd;
-      const v=A.curve.k*Math.exp(-z*z/2);
-      pe += (i?"L":"M")+x(d).toFixed(1)+","+yL(v).toFixed(1);
-    }
-    s+=`<path d="${pe}" fill="none" stroke="#0b2239" stroke-width="2" stroke-dasharray="5 4" opacity=".55"/>`;
-  }
+  // 표준 평균 곡선
+  let pe="";
+  A.exp.forEach((v,i)=>{
+    const d0=-VIEW+(i+.5)*A.BW, px=x(d0), py=yL(v);
+    pe+= (i?"L":"M")+px.toFixed(1)+","+py.toFixed(1);
+  });
+  s+=`<path d="${pe}" fill="none" stroke="#0b2239" stroke-width="2" stroke-dasharray="5 4" opacity=".55"/>`;
   // 누적(실제) – 오른쪽 축
   let pa="", area="";
   A.bins.forEach((v,i)=>{
@@ -623,14 +600,12 @@ function renderChart(A){
   area = `M${x(-VIEW).toFixed(1)},${(T+ih).toFixed(1)}` + area.slice(1) + `L${x(VIEW).toFixed(1)},${(T+ih).toFixed(1)}Z`;
   s+=`<path d="${area}" fill="#0fb99b" opacity=".10"/>`;
   // 누적 기대
-  if(cumE){
-    let pg="";
-    cumE.forEach((v,i)=>{
-      const d0=-VIEW+(i+1)*A.BW, px=x(d0), py=yR(v);
-      pg += (i?"L":"M")+px.toFixed(1)+","+py.toFixed(1);
-    });
-    s+=`<path d="${pg}" fill="none" stroke="#7d8fa3" stroke-width="1.6" stroke-dasharray="2 5" opacity=".85"/>`;
-  }
+  let pg="";
+  A.exp.forEach((v,i)=>{
+    const d0=-VIEW+(i+1)*A.BW, px=x(d0), py=yR(cumE[i]);
+    pg += (i?"L":"M")+px.toFixed(1)+","+py.toFixed(1);
+  });
+  s+=`<path d="${pg}" fill="none" stroke="#7d8fa3" stroke-width="1.6" stroke-dasharray="2 5" opacity=".85"/>`;
   s+=`<path d="${pa}" fill="none" stroke="#0a8f79" stroke-width="3" stroke-linejoin="round"/>`;
   // 공백 라벨
   A.segs.slice(0,3).forEach((g,i)=>{
@@ -661,24 +636,17 @@ function renderChart(A){
 
   if(!A.inN){
     svg.innerHTML=`<text x="500" y="210" text-anchor="middle" fill="#7d8fa3" font-size="17">조건에 맞는 참여 기록이 없습니다</text>`;
-  }else if(!A.curve){
-    svg.innerHTML += `<text x="${L+6}" y="${T+FS*1.2}" font-size="${FS*0.9}" fill="#a8b6c6">정규분포 기대 곡선은 표본 30명부터 그립니다</text>`;
   }
   const lwrNote = A.lwrMed==null ? "" : (Math.abs(A.lwrMed-C)<0.15
       ? ` · 낙찰하한율 중앙 <b>${f1(A.lwrMed)}%</b> → <b>0선 왼쪽은 대부분 하한 미달</b>`
       : ` · 낙찰하한율 중앙 <b>${f1(A.lwrMed)}%</b>(빨간 점선)`);
-  const muNote = A.curve
-    ? `점선은 <b>정규분포 기대</b> — 이 표본의 μ = <b>${f1(A.curve.mu)}%</b> · σ = <b>${f2(A.curve.sd)}</b>인 정규곡선이고, 곡선 아래 면적은 화면 안 참여 <b>${fmt(A.inN)}명</b>에 맞췄습니다.`
-    : `표본이 <b>${fmt(A.total)}명</b>뿐이라 정규분포 기대 곡선(점선)은 그리지 않습니다(30명부터).`;
   $("#axisnote").innerHTML =
     `가운데 <b>0 = 투찰률 88%</b> · 화면 <b>±${f1(VIEW)}</b> (투찰률 ${f1(C-VIEW)}~${f1(C+VIEW)}%) · ` +
-    `막대는 <b>${f1(A.BW)}%p</b> 칸의 참여 인원, 민트 선은 참여 누적입니다. ` +
-    muNote + lwrNote + (EXCL?` · <b>하한 미달 ${fmt(A.excl)}명 뺐습니다</b> — 88% 아래가 크게 비는 것은 하한에 걸려 죽은 자리입니다`:"");
+    `막대는 <b>${f1(A.BW)}%p</b> 칸의 참여 인원, 점선은 주변 평균(표준 평균 곡선), 민트 선은 참여 누적입니다.` +
+    lwrNote + (EXCL?` · <b>하한 미달 ${fmt(A.excl)}명 뺐습니다</b> — 88% 아래가 크게 비는 것은 하한에 걸려 죽은 자리입니다`:"");
   $("#legend").innerHTML=`
     <span><i class="ln" style="border-color:#0a8f79"></i>참여 누적</span>
-    <span title="현재 표본의 평균·표준편차로 계산한 정규분포 기대"><i class="ln" style="border-color:#0b2239;border-top-style:dashed"></i>정규분포 기대${
-      A.curve?` <small style="color:#7d8fa3;font-weight:800;font-variant-numeric:tabular-nums">μ = ${f1(A.curve.mu)}% · σ = ${f2(A.curve.sd)}</small>`
-             :` <small style="color:#b23636;font-weight:800">표본 부족</small>`}</span>
+    <span><i class="ln" style="border-color:#7d8fa3;border-top-style:dashed"></i>표준 평균 곡선</span>
     <span><i style="background:#2f6df6"></i>참여 인원</span>
     <span><i style="background:#e08a1e"></i>참여 공백</span>`;
   // 범위 밖
@@ -723,7 +691,7 @@ function renderGaps(A){
     const sel=GAPSEL && Math.abs(GAPSEL.d0-g.d0)<1e-6;
     return `<div class="gap" data-i="${i}" aria-pressed="${!!sel}">
       <div class="rng">${f1(rate0)}~${f1(rate1)}%<small>편차 ${g.d0>=0?"+":""}${f1(g.d0)} ~ ${g.d1>=0?"+":""}${f1(g.d1)}</small></div>
-      <div class="mid">이웃 칸 평균 <b>${Math.round(g.e)}명</b>인데 <b>${g.n}명</b>뿐 · 기대의 ${ratio}%
+      <div class="mid">주변 평균 <b>${Math.round(g.e)}명</b>인데 <b>${g.n}명</b>뿐 · 기대의 ${ratio}%
         ${(g.n?g.fail/g.n:0)>=0.4?`<span class="tagf">하한미달 ${Math.round(g.fail/g.n*100)}%</span>`:""}
         <div class="bar"><i style="width:${w}%"></i></div></div>
       <div class="n"><b>${g.n}</b><span>명</span></div>
@@ -794,9 +762,8 @@ function renderNotes(){
   상세 투찰내역이 공개된 ${fmt(META.bidsWithP)}건만 참여업체가 들어 있습니다. 수집을 멈춘 시점의 표본이라 새 개찰은 반영되지 않습니다.</p>
   <p><b>가로축</b> — 업체 투찰률에서 88을 뺀 편차입니다. 나라장터 투찰률은 <b>예정가격 대비</b>(투찰금액÷예정가격×100)라서, 가운데 0은 투찰률 88%입니다.
   보이는 폭은 프리셋 ±2 → 화면 ±1.6, ±2.5 → ±1.8, ±3 → ±2.0으로 자릅니다(사용자 지정). 그 밖은 <b>범위 밖 N명</b>으로만 셉니다.</p>
-  <p><b>정규분포 기대 곡선(점선)</b> — 지금 필터를 통과한 바로 그 표본('하한 미달 빼기'를 켜면 하한 위 참여만)의 투찰률 <b>평균 μ</b>와 <b>표준편차 σ</b>를 브라우저에서 매번 다시 계산해, 각 x 위치의 기대 밀도 <code>exp(-(x-μ)²/2σ²)</code>를 막대로 그린 칸 폭에 맞춰 그립니다. 그래서 필터·프리셋·토글을 바꿀 때마다 μ·σ와 곡선이 같이 바뀝니다.</p>
-  <p>스케일은 <b>곡선 아래(화면 안) 면적 = 화면 안 참여 인원</b>이 되게 맞췄습니다 — 막대 높이와 바로 비교하기 위해서입니다. 표본이 30명 미만이거나 σ가 0이면 곡선을 그리지 않고 안내만 합니다. 실제 분포는 복수예비가격 후보에 참여가 몰려 봉우리가 여러 개로 갈라지기도 합니다. 점선은 어디까지나 '정규라면 이랬어야' 하는 기준선입니다.</p>
-  <p><b>참여 공백 구간</b> — 각 칸을 앞뒤 ±4칸 평균(이웃 칸 기준선, 점선과는 별개)과 비교해, 그 62% 이하로 떨어지는 칸을 이어 붙인 구간입니다. 기준선이 표본의 0.4%보다 작은 칸(사람이 거의 없는 바깥쪽)은 공백으로 세지 않습니다.</p>
+  <p><b>표준 평균 곡선</b> — 각 칸의 참여 인원을 앞뒤 ±0.32%p(±4칸) 평균으로 두 번 평활한 값입니다. 이 데이터는 복수예비가격 후보에 참여가 몰려 정규분포를 따르지 않아, 정규곡선 대신 <b>주변 평균</b>을 기준선으로 씁니다.</p>
+  <p><b>참여 공백 구간</b> — 주변 평균의 62% 이하로 떨어지는 칸을 이어 붙인 구간입니다. 기준선이 표본의 0.4%보다 작은 칸(사람이 거의 없는 바깥쪽)은 공백으로 세지 않습니다.</p>
   <p><b>업종</b> — 공고명 키워드로 폐기물 유형을 나눕니다(건설폐기물 → 지정 → 임목 → 생활 → 음식물 → 하수·오니 → 의료 → 재활용·선별 → 폐기물 일반 순으로 먼저 맞는 것).
   모든 공고가 ‘폐기물처리용역’이라 업무유형(공사/용역/물품) 필터는 두지 않았습니다.</p>
   <p><b>지역</b> — 발주기관명에서 시·도를 찾고, 그 안의 시·군·구를 붙입니다. 2026년 기준 <code>전남광주통합특별시</code>는 시·군이면 전남, 구(동구·서구·남구·북구·광산구)면 광주로 나눕니다.
