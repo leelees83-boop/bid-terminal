@@ -11,9 +11,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Gasoek+One&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261211-9">
+<link rel="stylesheet" href="css/style.css?v=20261211-10">
 </head>
-<body>
+<body class="home-bay">
 
 <!-- ───────── 상단 바 ───────── -->
 <header class="topbar">
@@ -46,9 +46,15 @@
   </div>
 </header>
 
-<main class="wrap">
+<main>
+ <div class="bay-band">
+  <div class="wrap bay-deck">
   <!-- ───────── 히어로 ───────── -->
-  <section class="hero">
+  <section class="hero bay-panel bay-hero">
+    <div class="bay-strip" aria-hidden="true">
+      <span class="bs-txt">DECK 01 // AWARD TERMINAL</span>
+      <span class="bs-sys"><i></i>SYS · PWR</span>
+    </div>
     <div class="hero-kicker">전국 · 폐기물 용역 · 2026</div>
     <h1>전국 · 도 · 시·군, 어디까지 열린 입찰인지</h1>
     <p>2026년 나라장터에 낙찰결과가 등록된 전국 폐기물 용역을 <b>입찰 범위</b>(전국 / 도·광역 / 시·군·구)·폐기물 유형·지역·업체·기관·기간으로 찾아봅니다. 업체를 누르면 낙찰 건별 금액과 낙찰률이 열리고, <b>분석</b>을 누르면 그 업체의 전국 낙찰 기록을 그래프로 볼 수 있습니다.</p>
@@ -58,10 +64,11 @@
       <span>낙찰 <b id="bid-count">—</b></span>
       <span id="updated">최근 갱신 <b>—</b></span>
     </div>
+    <div class="bay-scale" aria-hidden="true"></div>
   </section>
 
   <!-- ───────── 입찰 범위 ───────── -->
-  <section class="regionbar scopebar" aria-label="입찰 범위 선택">
+  <section class="regionbar scopebar bay-panel" aria-label="입찰 범위 선택">
     <div class="rb-top">
       <span class="rb-k">입찰 범위</span>
       <span class="tb-est" title="나라장터 용역 공고 API에는 지역제한 지역명 필드가 없습니다. 공고의 지역제한 유무 신호와 발주기관 급으로 나눈 추정값입니다.">공고 지역제한 기준 · 추정 분류</span>
@@ -76,7 +83,7 @@
   </section>
 
   <!-- ───────── 폐기물 유형 ───────── -->
-  <section class="typebar" aria-label="폐기물 유형 선택">
+  <section class="typebar bay-panel" aria-label="폐기물 유형 선택">
     <div class="rb-top">
       <span class="rb-k">폐기물 유형</span>
       <span class="tb-est" title="나라장터 낙찰정보에는 업종·면허 코드가 없습니다. 공고명 글자로 나눈 추정값입니다.">공고명 기준 추정 분류</span>
@@ -91,7 +98,7 @@
   </section>
 
   <!-- ───────── 지역 탭 ───────── -->
-  <section class="regionbar" aria-label="지역 선택">
+  <section class="regionbar bay-panel" aria-label="지역 선택">
     <div class="rb-top">
       <span class="rb-k">지역</span>
       <div class="rb-basis" role="group" aria-label="지역 기준">
@@ -107,12 +114,15 @@
 
   <!-- ───────── 요약 수치 ───────── -->
   <section class="stats" aria-label="요약">
-    <div class="stat"><div class="k">표시된 업체</div><div class="v" id="stat-companies">—</div></div>
-    <div class="stat"><div class="k">낙찰 건수</div><div class="v" id="stat-bids">—</div></div>
-    <div class="stat accent"><div class="k">낙찰 금액 합계</div><div class="v" id="stat-amount">—</div><div class="d" id="stat-amount-note"></div></div>
-    <div class="stat"><div class="k">평균 낙찰률</div><div class="v" id="stat-rate">—</div></div>
+    <div class="stat bay-panel"><i class="sx" aria-hidden="true">01</i><div class="k">표시된 업체</div><div class="v" id="stat-companies">—</div></div>
+    <div class="stat bay-panel"><i class="sx" aria-hidden="true">02</i><div class="k">낙찰 건수</div><div class="v" id="stat-bids">—</div></div>
+    <div class="stat accent bay-panel"><i class="sx" aria-hidden="true">03</i><div class="k">낙찰 금액 합계</div><div class="v" id="stat-amount">—</div><div class="d" id="stat-amount-note"></div></div>
+    <div class="stat bay-panel"><i class="sx" aria-hidden="true">04</i><div class="k">평균 낙찰률</div><div class="v" id="stat-rate">—</div></div>
   </section>
+  </div><!-- /bay-deck -->
+ </div><!-- /bay-band -->
 
+ <div class="wrap">
   <!-- ───────── 필터 ───────── -->
   <section class="filters" aria-label="검색과 기간 필터">
     <div class="filters-in">
@@ -198,6 +208,7 @@
     지역 기준을 <b>수요기관(발주지)</b>로 바꾸면 “우리 지역 업체가 다른 지역 공고를 딴 건”과 “다른 지역 업체가 우리 지역 공고를 딴 건”을 나눠 볼 수 있습니다.
     업체 이름이 같아도 사업자번호가 다르면 다른 업체로 셉니다.
   </p>
+ </div><!-- /wrap -->
 </main>
 
 <footer class="foot">
