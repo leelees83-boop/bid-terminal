@@ -61,14 +61,6 @@ button.b.all[aria-pressed="true"]{background:var(--mint-d);border-color:var(--mi
 .fmore{border:1px dashed #cbd8e5;background:#fbfdff;color:var(--ink2)}
 .fsearch{padding:5px 9px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:12px;
   background:#fbfdff;min-width:0;max-width:300px}
-.fbdiv{width:1px;min-height:22px;align-self:stretch;background:var(--line);margin:2px 4px}
-.prange{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:7px 9px;border:1px dashed #cbd8e5;
-  background:#fbfdff;border-radius:10px;font-size:12px;color:var(--ink2)}
-.prange[hidden]{display:none}
-.prange b{font-weight:800;color:var(--ink);font-size:11.5px;white-space:nowrap}
-.prange select{font:inherit;font-size:12px;font-weight:700;padding:5px 7px;border:1px solid var(--line);
-  border-radius:8px;background:#fff;color:var(--ink);min-width:0;max-width:168px}
-.prange .fhint{padding:0}
 .fbwrap{display:flex;flex-direction:column;gap:6px;min-width:0}
 .fsum{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);
   background:#fbfdff;border-radius:0 0 var(--r) var(--r);font-size:12px;color:var(--ink2)}
@@ -96,15 +88,9 @@ button.b.all[aria-pressed="true"]{background:var(--mint-d);border-color:var(--mi
 .seg button small{display:block;font-size:9.5px;font-weight:700;color:#9db0c3}
 .seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(11,34,57,.16)}
 .seg button[aria-pressed="true"] small{color:var(--mint-d)}
-.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font:inherit;
-  font-size:11.5px;font-weight:800;color:var(--ink2);cursor:pointer}
-.chip[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
-.tagf{display:inline-block;font-size:10px;font-weight:800;color:#b23636;background:#fdeceb;border-radius:999px;
-  padding:1px 7px;margin-left:4px;vertical-align:1px}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--ink2);margin-left:auto}
 .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .legend .ln{width:16px;height:0;border-top:3px solid;border-radius:2px;margin-right:5px;vertical-align:3px}
-.legend .lgsub{display:inline-block;font-weight:800;font-size:10px;color:var(--ink);background:#eef3f9;border-radius:999px;padding:1px 7px;margin-left:3px}
 svg.chart{display:block;width:100%;height:auto;touch-action:pan-y}
 .axisnote{font-size:11.5px;color:var(--muted);text-align:center;padding:2px 12px 10px}
 .axisnote b{color:var(--ink);font-weight:800}
@@ -154,33 +140,6 @@ details.notes summary{cursor:pointer;font-weight:800;color:var(--ink);font-size:
 details.notes code{background:#eef3f9;padding:1px 5px;border-radius:5px;font-size:11px}
 details.notes p{margin:8px 0 0}
 
-/* ── 막대 구간 상세 바텀시트 ── */
-.sheet{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
-.sheet[hidden]{display:none}
-.sheetBg{position:absolute;inset:0;background:rgba(11,34,57,.42)}
-.sheetIn{position:relative;width:min(720px,100%);max-height:78vh;overflow:auto;background:#fff;
-  border:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -8px 30px rgba(11,34,57,.18);
-  padding:12px 14px 20px}
-@media(min-width:620px){ .sheet{align-items:center} .sheetIn{border-radius:16px;max-height:80vh} }
-.sheetHead{display:flex;align-items:flex-start;gap:10px;border-bottom:1px solid var(--line2);padding-bottom:9px;margin-bottom:10px}
-.sheetHead b{font-size:16px;letter-spacing:-.02em}
-.sheetHead span{display:block;font-size:11.5px;color:var(--muted);font-weight:700;margin-top:3px}
-.sheetHead .chip{margin-left:auto;flex:none}
-.sheetBody{font-size:12.5px;color:var(--ink2)}
-.bsSum{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--ink2);margin-bottom:4px}
-.bsSum b{color:var(--ink);font-variant-numeric:tabular-nums}
-.bsTitle2{font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:.02em;margin:13px 0 6px}
-.co{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 10px;align-items:center;
-  padding:7px 9px;border:1px solid var(--line2);border-radius:9px;margin-bottom:5px;background:#fff}
-.co .nm{font-weight:700;font-size:12.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.co .c1{font-variant-numeric:tabular-nums;font-weight:800;color:var(--blue);white-space:nowrap}
-.co .c2{font-variant-numeric:tabular-nums;font-size:11.5px;color:var(--ink2);white-space:nowrap}
-.bsNote{font-size:11.5px;color:var(--muted);margin:8px 0 0;line-height:1.6}
-.zoomgrp{display:inline-flex;gap:5px;align-items:center}
-.chip.zbtn{padding:5px 10px;font-size:14px;font-weight:900;line-height:1}
-svg.chart{cursor:grab}
-svg.chart:active{cursor:grabbing}
-
 @media(max-width:860px){
   .kpis{grid-template-columns:1fr 1fr}
   .legend{margin-left:0}
@@ -222,18 +181,7 @@ svg.chart:active{cursor:grabbing}
     <div class="fr" data-row="ag"><div class="fl">발주처<b>기관 단위</b></div>
       <div class="fbwrap"><input class="fsearch" id="agq" placeholder="발주처 검색 (예: 농어촌, LH)" autocomplete="off"><div class="fb" id="fbAg"></div></div></div>
     <div class="fr" data-row="band"><div class="fl">추정가격<b>다중</b></div><div class="fb" id="fbBand"></div></div>
-    <div class="fr" data-row="period"><div class="fl">기간<b>개찰일</b></div>
-      <div class="fbwrap">
-        <div class="fb" id="fbPeriod"></div>
-        <div class="prange" id="pRange" hidden>
-          <b>기간 선택</b>
-          <select id="pFrom" aria-label="시작 월" title="시작 월"></select>
-          <span>~</span>
-          <select id="pTo" aria-label="끝 월" title="끝 월"></select>
-          <button class="b" id="pClear" type="button">비우기</button>
-          <span class="fhint" id="pNote">월을 고르면 바로 적용됩니다.</span>
-        </div>
-      </div></div>
+    <div class="fr" data-row="period"><div class="fl">기간<b>개찰일</b></div><div class="fb" id="fbPeriod"></div></div>
     <div class="fr" data-row="recent"><div class="fl">최근 건수<b>공고</b></div><div class="fb" id="fbRecent"></div></div>
     <div class="fsum" id="fsum"></div>
   </div>
@@ -249,12 +197,6 @@ svg.chart:active{cursor:grabbing}
         <button data-v="1.8" data-p="2.5">±2.5<small>화면 1.8</small></button>
         <button data-v="2" data-p="3" aria-pressed="true">±3<small>화면 2.0</small></button>
       </div>
-      <button class="chip" id="exclBtn" aria-pressed="false">하한 미달 빼기</button>
-      <span class="zoomgrp">
-        <button class="chip zbtn" id="zoomOut" type="button" title="축소" aria-label="축소">−</button>
-        <button class="chip zbtn" id="zoomIn" type="button" title="확대" aria-label="확대">+</button>
-        <button class="chip" id="zoomReset" type="button" hidden>원래대로</button>
-      </span>
       <div class="legend" id="legend"></div>
     </div>
     <svg class="chart" id="chart" viewBox="0 0 1000 420" role="img" aria-label="투찰률 편차별 참여 인원과 누적"></svg>
@@ -263,22 +205,10 @@ svg.chart:active{cursor:grabbing}
     <div id="outpanel"></div>
   </div>
 
-  <!-- 막대 구간 상세 (바텀시트) -->
-  <div class="sheet" id="barSheet" hidden>
-    <div class="sheetBg" id="bsBg"></div>
-    <div class="sheetIn" role="dialog" aria-modal="true" aria-labelledby="bsTitle">
-      <div class="sheetHead">
-        <div><b id="bsTitle">구간</b><span id="bsSub"></span></div>
-        <button class="chip" id="bsClose" type="button">닫기</button>
-      </div>
-      <div class="sheetBody" id="bsBody"></div>
-    </div>
-  </div>
-
   <!-- 공백 구간 -->
   <div class="sec card">
     <h2>참여가 빈 구간 <span id="gapCount">0곳</span></h2>
-    <p class="hint" id="gapHint">주변보다 참여가 뚝 끊기는 구간입니다(0 미만 하한 미달 구간은 제외). 누르면 그래프에 표시하고, 그 구간에 쓴 공고를 아래에 폅니다.</p>
+    <p class="hint" id="gapHint">주변보다 참여가 뚝 끊기는 구간입니다. 누르면 그래프에 표시하고, 그 구간에 쓴 공고를 아래에 폅니다.</p>
     <div class="gaps" id="gaps"></div>
   </div>
 
@@ -302,53 +232,7 @@ const fmt = n => n==null ? "-" : Number(n).toLocaleString("ko-KR");
 const f1 = n => n==null ? "-" : Number(n).toFixed(1);
 const f2 = n => n==null ? "-" : Number(n).toFixed(2);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-/* 0 기준 편차 표기: 화면에는 투찰률 원값 대신 이 형식만 쓴다 (0 → "0", +0.42 → "+0.4") */
-const sgnv = (v,d=1)=>{ if(v==null||!isFinite(v)) return "-";
-  if(Math.abs(v)<Math.pow(10,-d)/2) return "0";
-  return (v>0?"+":"−")+Math.abs(v).toFixed(d); };
-
-/* ── 이론 확률: 복수예비가격 후보 15개 중 4개 비복원 추첨 (C(15,4)=1,365 조합 전수) ──
-   예비가격 후보 = 기초금액 98~102% 를 15등분(간격 0.285714%).
-   조합 1,365가지를 모두 열거해 예정가격률(기초금액 대비)의 평균·표준편차를 구한다.
-   참여자는 공고의 낙찰하한율 L을 기준으로 움직이므로 편차 = L x (예정가격률 편차).
-   폭만 L에 비례하고 중심은 언제나 0 — 공고별로 정규화한 같은 분포를 합쳐 한 선으로 그린다. */
-const THEORY = (()=>{
-  const N=15, STEP=0.04/(N-1);
-  const cand=Array.from({length:N},(_,k)=>1+(-0.02+STEP*k));   // 예비가격률 0.98~1.02
-  const rates=[];                                              // 예정가격률 = 4개 평균
-  for(let a=0;a<N;a++)for(let b=a+1;b<N;b++)for(let c=b+1;c<N;c++)for(let d=c+1;d<N;d++)
-    rates.push((cand[a]+cand[b]+cand[c]+cand[d])/4);
-  const n=rates.length;                                        // C(15,4) = 1,365
-  const mean=rates.reduce((s,v)=>s+v,0)/n;
-  const sd=Math.sqrt(rates.reduce((s,v)=>s+(v-mean)*(v-mean),0)/n);   // 예정가격률 σ ≈ 0.005471
-  const u=rates.map(r=>r-mean);                                // 예정가격률 편차
-  const H=0.00057;                                             // 값 간격(0.000629)을 덮는 미세 평활
-  const K=1/(H*Math.sqrt(2*Math.PI))/n;
-  const du=0.00004, lim=4*sd, nT=Math.ceil(2*lim/du)+1, tab=new Float64Array(nT);
-  for(let i=0;i<nT;i++){ const x=-lim+i*du; let s=0;
-    for(let j=0;j<n;j++){ const z=(x-u[j])/H; s+=Math.exp(-.5*z*z); } tab[i]=s*K; }
-  const pu=x=>{ const f=(x+lim)/du; if(f<0||f>nT-1) return 0;
-    const i=Math.floor(f), t=f-i; return tab[i]*(1-t)+tab[Math.min(nT-1,i+1)]*t; };
-  return {n, meanRate:mean, sdRate:sd, pu};
-})();
-/* 하한율 L(% 예정가격 대비) 공고의 이론 확률을 0 기준 밀도로 옮긴 값 */
-const theoryAt = (x,L) => THEORY.pu(x/L)/L;
-/* 전 공고의 하한율 구성을 무게로 쓴 혼합(공고별로 0 중심 정규화한 곡선들의 합).
-   필터와 무관하게 같은 모양을 유지한다. */
-let LWR_MIX = [{v:87.745, w:1}];
-let THEORY_CURVE = {view:0, arr:null, pk:1};
-function theoryCurve(view){
-  if(THEORY_CURVE.view===view && THEORY_CURVE.arr) return THEORY_CURVE;
-  const PXT=200, arr=[];
-  const wsum = LWR_MIX.reduce((s,m)=>s+m.w,0) || 1;
-  for(let i=0;i<=PXT;i++){
-    const x=-view+2*view*i/PXT;
-    let s=0; for(let j=0;j<LWR_MIX.length;j++) s+=LWR_MIX[j].w*theoryAt(x,LWR_MIX[j].v);
-    arr.push(s/wsum);
-  }
-  THEORY_CURVE={view, arr, pk:Math.max(1e-9,...arr)};
-  return THEORY_CURVE;
-}
+const C = 88;                       // 축의 0 = 투찰률 88%
 
 /* 시·군·구 전체 목록 (버튼은 데이터에 없어도 다 보여 준다) */
 const SGG = {
@@ -376,88 +260,29 @@ const DO_FULL={서울:"서울특별시",부산:"부산광역시",대구:"대구�
   울산:"울산광역시",세종:"세종특별자치시",경기:"경기도",강원:"강원특별자치도",충북:"충청북도",충남:"충청남도",
   전북:"전북특별자치도",전남:"전라남도",경북:"경상북도",경남:"경상남도",제주:"제주특별자치도",전국:"전국(중앙부처·전국 기관)"};
 const BANDS=["1억 미만","1~2억","2~3억","3~5억","5~10억","10~30억","30억 이상"];
-const PERIODS=[["all","전체"],["1","1개월"],["3","3개월"],["6","6개월"],["12","1년"]];
-const YEAR_PERIODS=[["y2","2년"],["y3","3년"],["y5","5년"]];
-const PERIOD_LABEL={all:"전체","1":"최근 1개월","3":"3개월","6":"6개월","12":"1년",
-  y2:"최근 2년",y3:"최근 3년",y5:"최근 5년",custom:"기간 선택"};
+const PERIODS=[["1","최근 1개월"],["3","3개월"],["6","6개월"],["12","1년"]];
 const RECENTS=[["0","전체"],["5","5"],["10","10"],["20","20"],["30","30"],["50","50"],["100","100"]];
 
 let DATA=null, BIDS=[], META=null;
-let TRUNC_ALL=0, TRUNC_ROWS=0;   // 참여자 목록이 잘린 공고 수·빠진 참여행
-const F={ind:new Set(), reg:new Set(), sgg:new Set(), ag:new Set(), band:new Set(), period:"all", recent:"0", pFrom:"", pTo:""};
-let VIEW=2, AGMORE=false, AGQ="", GAPSEL=null, OUTOPEN=false, EXCL=false;
+const F={ind:new Set(), reg:new Set(), sgg:new Set(), ag:new Set(), band:new Set(), period:"12", recent:"0"};
+let VIEW=2, AGMORE=false, AGQ="", GAPSEL=null, OUTOPEN=false;
 
 /* ── 데이터 ── */
 async function load(){
-  const [r, cr] = await Promise.all([
-    fetch("data/analysis.json?v=" + Date.now(), {cache:"no-store"}),
-    fetch("data/bar-companies.json?v=" + Date.now(), {cache:"no-store"}).catch(()=>null)
-  ]);
+  const r = await fetch("data/analysis.json?v=" + Date.now(), {cache:"no-store"});
   DATA = await r.json();
   BIDS = DATA.bids || []; META = DATA.meta;
-  if(cr && cr.ok){ try{ COMP = await cr.json(); }catch(_){ COMP=null; } }
-  fillLwr();
-  // 참여자 목록이 잘린 공고(공개 상한 20명) — 업체 집계가 일부 빠진다
-  TRUNC_ALL=0; TRUNC_ROWS=0;
-  BIDS.forEach(b=>{ const c=+b.cnt||0, k=(b.p||[]).length; if(c>k){ TRUNC_ALL++; TRUNC_ROWS+=c-k; } });
   const p=META.persons;
   $("#scopeLine").innerHTML =
     `표본 <b>${fmt(META.bids)}건</b> · 참여 <b>${fmt(p)}명</b> · 개찰일 <b>${META.dateFrom} ~ ${META.dateTo}</b>` +
     ` · ${META.builtAt.slice(0,16).replace("T"," ")} 갱신`;
   renderAll(); renderNotes();
 }
-/* 공고별 낙찰하한율(lwr)을 그대로 쓴다. 비어 있는 공고는 같은 추정가격 구간의 최번값으로 채워 '추정' 표기 */
-const LWR_FALLBACK={"1억 미만":88,"1~2억":87.745,"2~3억":86.745,"3~5억":86.745,"5~10억":85.495,"10~30억":87.745,"30억 이상":87.745};
-let LWR_MODES={}, LWR_EST=0;
-function fillLwr(){
-  LWR_MODES={}; LWR_EST=0;
-  BANDS.forEach(b=>{
-    const c={}; BIDS.forEach(x=>{ if(x.band===b && x.lwr!=null) c[x.lwr]=(c[x.lwr]||0)+1; });
-    const best=Object.keys(c).sort((p,q)=>c[q]-c[p])[0];
-    LWR_MODES[b]= best!=null ? +best : null;
-  });
-  BIDS.forEach(x=>{
-    if(x.lwr!=null){ x.lwrF=x.lwr; x.lwrEst=0; return; }
-    const v = LWR_MODES[x.band]!=null ? LWR_MODES[x.band] : LWR_FALLBACK[x.band];
-    x.lwrF=v; x.lwrEst=1; LWR_EST++;
-  });
-  const cnt={};
-  BIDS.forEach(x=>{ const v=x.lwrF; cnt[v]=(cnt[v]||0)+1; });
-  LWR_MIX = Object.keys(cnt).map(v=>({v:+v, w:cnt[v]}));
-}
-/* ── 기간(개찰일) ── 오늘 날짜 기준. 개월·연 프리셋과 직접 고른 구간 중 하나만 걸린다. */
-const pad2 = n => (n<10?"0":"")+n;
-const ymd = d => d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());
-const TODAY = new Date();
-const TODAY_YMD = ymd(TODAY);
-const monthEnd = ym => { const [y,m]=ym.split("-").map(Number); return ymd(new Date(y,m,0)); };
-const FAR_END = "9999-12-31";
-/* 선택 기간의 [from,to]. 기간 제한이 없으면 null */
-function periodRange(){
-  const p=F.period;
-  if(p==="all") return null;
-  if(p==="custom"){
-    if(!F.pFrom && !F.pTo) return null;
-    return {from: F.pFrom? F.pFrom+"-01" : "", to: F.pTo? monthEnd(F.pTo) : FAR_END};
-  }
-  if(p.charAt(0)==="y"){
-    const n=+p.slice(1);
-    return {from: ymd(new Date(TODAY.getFullYear()-n, TODAY.getMonth(), TODAY.getDate())), to: FAR_END};
-  }
-  const m=+p;
-  return {from: ymd(new Date(TODAY.getFullYear(), TODAY.getMonth()-m, TODAY.getDate())), to: FAR_END};
-}
-function inPeriod(b){
-  const r=periodRange(); if(!r) return true;
-  const o=b.openg||"";
-  return !!o && o>=r.from && o<=r.to;
-}
-function periodLabel(){
-  if(F.period==="custom"){
-    if(!F.pFrom && !F.pTo) return "기간 선택(미지정)";
-    return (F.pFrom||"처음")+" ~ "+(F.pTo||"지금");
-  }
-  return PERIOD_LABEL[F.period]||F.period;
+function cutoff(){
+  const m=+F.period; if(m>=12) return "";
+  const d=new Date(META.dateTo+"T00:00:00");
+  d.setMonth(d.getMonth()-m);
+  return d.toISOString().slice(0,10);
 }
 function pass(b, skip){
   if(skip!=="ind" && F.ind.size && !F.ind.has(b.ind)) return false;
@@ -466,7 +291,7 @@ function pass(b, skip){
   if(skip!=="ag" && F.ag.size && !F.ag.has(b.ag)) return false;
   if(skip!=="band" && F.band.size && !F.band.has(b.band)) return false;
   if(skip!=="period"){
-    if(!inPeriod(b)) return false;
+    const c=cutoff(); if(c && (b.openg||"")<c) return false;
   }
   return true;
 }
@@ -556,33 +381,19 @@ function rebuildRows(){
     els.push(btn("__all","전체",tot,{all:true,pressed:F.band.size===0}));
     BANDS.forEach(k=>{
       const n=BIDS.filter(b=>b.band===k && pass(b,"band")).length;
-      els.push(btn(k,k,n,{pressed:F.band.has(k),title:"추정가격(배정예산÷1.1) "+k}));
+      els.push(btn(k,k,n,{pressed:F.band.has(k),title:"추정가격(기초금액÷1.1) "+k}));
     });
     $("#fbBand").innerHTML=els.join("");
   }
-  // ⑥ 기간 (전체·개월·연 프리셋·직접 선택 중 하나만)
+  // ⑥ 기간
   {
-    const keep={p:F.period, f:F.pFrom, t:F.pTo};
-    const cnt=p=>{ F.period=p; return BIDS.filter(b=>pass(b)).length; };
-    const els=[];
-    PERIODS.forEach(([k,l])=>{
-      els.push(btn(k,l,cnt(k),{pressed:keep.p===k, title: k==="all"?"기간 제한 없음 — 모든 개찰일":"오늘("+TODAY_YMD+") 기준 최근 "+l}));
+    const els=PERIODS.map(([m,l])=>{
+      const keep=F.period; F.period=m;
+      const n=BIDS.filter(b=>pass(b)).length;
+      F.period=keep;
+      return btn(m,l,n,{pressed:F.period===m});
     });
-    els.push(`<span class="fbdiv"></span>`);
-    YEAR_PERIODS.forEach(([k,l])=>{
-      els.push(btn(k,l,cnt(k),{pressed:keep.p===k, title:"오늘("+TODAY_YMD+") 기준 최근 "+l}));
-    });
-    els.push(btn("custom","기간 선택",cnt("custom"),{pressed:keep.p==="custom", title:"시작·끝 월을 직접 고릅니다"}));
-    F.period=keep.p; F.pFrom=keep.f; F.pTo=keep.t;
     $("#fbPeriod").innerHTML=els.join("");
-    const pan=$("#pRange");
-    pan.hidden = keep.p!=="custom";
-    const pf=$("#pFrom"), pt=$("#pTo");
-    if(pf.value!==keep.f) pf.value=keep.f;
-    if(pt.value!==keep.t) pt.value=keep.t;
-    $("#pNote").textContent = (keep.f||keep.t)
-      ? periodLabel()+" 구간만 남깁니다."
-      : "월을 고르면 바로 적용됩니다. 비우면 전체입니다.";
   }
   // ⑦ 최근 건수
   {
@@ -604,14 +415,13 @@ function renderSum(){
   if(F.sgg.size) picks.push("시·군·구 "+j([...F.sgg].map(k=>k.split("|")[1])));
   if(F.ag.size) picks.push("발주처 "+j([...F.ag]));
   picks.push("가격 "+(F.band.size?j([...F.band]):"전체"));
-  picks.push("기간 "+periodLabel());
+  picks.push("기간 "+PERIODS.find(p=>p[0]===F.period)[1]);
   picks.push("최근 "+(F.recent==="0"?"전체":F.recent+"건"));
   $("#fsum").innerHTML=`<span class="pick">${picks.join(" · ")}</span>
     <button id="reset">초기화</button>
     <span class="cnt">${fmt(cur.length)}건 · ${fmt(persons)}명</span>`;
   $("#reset").onclick=()=>{ F.ind.clear();F.reg.clear();F.sgg.clear();F.ag.clear();F.band.clear();
-    F.period="all"; F.pFrom=""; F.pTo=""; F.recent="0"; AGMORE=false; AGQ=""; GAPSEL=null; OUTOPEN=false;
-    EXCL=false; $("#exclBtn").setAttribute("aria-pressed","false"); renderAll(); };
+    F.period="12"; F.recent="0"; AGMORE=false; AGQ=""; GAPSEL=null; OUTOPEN=false; renderAll(); };
 }
 
 /* ── 필터 클릭 ── */
@@ -625,7 +435,7 @@ $("#filters").addEventListener("click", e=>{
     if(row==="ag") F.ag.clear();
     GAPSEL=null; renderAll(); return;
   }
-  if(row==="period"){ F.period=k; GAPSEL=null; renderAll(); return; }
+  if(row==="period"){ F.period=k; renderAll(); return; }
   if(row==="recent"){ F.recent=k; renderAll(); return; }
   if(row==="sgg"){
     k==="__all" ? F.sgg.clear() : (F.sgg.has(k)?F.sgg.delete(k):F.sgg.add(k));
@@ -645,44 +455,31 @@ $("#filters").addEventListener("click", e=>{
 const NB=40;
 function analyze(){
   const bids=current();
-  const vals=[], failVals=[];
-  let excl=0;
-  // 편차 = 참여자 투찰률 − 그 공고의 낙찰하한율(lwrF). 둘 다 예정가격 대비 %라 그대로 뺀다.
-  bids.forEach(b=>b.p.forEach(p=>{ const t=p[2]; if(t==null) return;
-    const dv=t-b.lwrF;
-    if(EXCL && p[3]===1){ excl++; return; }
-    vals.push(dv); if(p[3]===1) failVals.push(dv); }));
+  const vals=[];
+  bids.forEach(b=>b.p.forEach(p=>{ const t=p[2]; if(t!=null) vals.push(t); }));
   const BW=2*VIEW/NB;
-  const bins=new Array(NB).fill(0), failBins=new Array(NB).fill(0);
+  const bins=new Array(NB).fill(0);
   let lo=0, hi=0;
-  const put=(d,arr)=>{
-    if(d<-VIEW){ if(arr===bins) lo++; return; }
-    if(d>=VIEW){ if(arr===bins) hi++; return; }
-    arr[Math.min(NB-1,Math.floor((d+VIEW)/BW))]++;
-  };
-  vals.forEach(d=>put(d,bins));
-  failVals.forEach(d=>put(d,failBins));
+  vals.forEach(t=>{
+    const d=t-C;
+    if(d<-VIEW){ lo++; return; }
+    if(d>=VIEW){ hi++; return; }
+    bins[Math.min(NB-1,Math.floor((d+VIEW)/BW))]++;
+  });
   const inN=bins.reduce((a,b)=>a+b,0);
-  // 표준 평균 = 지금 표본 참여의 평균 편차(화면의 회색 세로 점선)
-  const mean = vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : null;
-  // 0 미만(하한 미달)은 '참여가 없어서'가 아니라 전원 탈락한 자리다 — 공백 판정에서 뺀다.
-  const Z=NB/2;
-  // 공백 판정 기준선 = 이웃(±4칸) 평균 밀도. 계단을 없애기 위해 한 번 더 평활.
-  // 0 미만 칸은 이웃 평균 계산에도 넣지 않는다.
+  // 표준 평균 곡선 = 주변(±4칸) 평균 밀도. 계단을 없애기 위해 한 번 더 평활.
   const raw=bins.map((v,i)=>{
-    if(i<Z) return 0;
     let s=0,c=0;
-    for(let j=Math.max(Z,i-4);j<=Math.min(NB-1,i+4);j++){ if(j===i) continue; s+=bins[j]; c++; }
+    for(let j=Math.max(0,i-4);j<=Math.min(NB-1,i+4);j++){ if(j===i) continue; s+=bins[j]; c++; }
     return c? s/c : 0;
   });
   const exp=raw.map((v,i)=>{
-    if(i<Z) return 0;
     let s=0,c=0;
-    for(let j=Math.max(Z,i-2);j<=Math.min(NB-1,i+2);j++){ s+=raw[j]; c++; }
-    return c? s/c : 0;
+    for(let j=Math.max(0,i-2);j<=Math.min(NB-1,i+2);j++){ s+=raw[j]; c++; }
+    return s/c;
   });
   const minE=Math.max(1.6, inN*0.004);
-  const gap=bins.map((v,i)=> i>=Z && exp[i]>=minE && v<=exp[i]*0.72);
+  const gap=bins.map((v,i)=> exp[i]>=minE && v<=exp[i]*0.72);
   const segs=[];
   for(let i=0;i<NB;i++){
     if(!gap[i]) continue;
@@ -694,14 +491,12 @@ function analyze(){
     s.d1=+(-VIEW+(s.b+1)*BW).toFixed(3);
     s.n=bins.slice(s.a,s.b+1).reduce((x,y)=>x+y,0);
     s.e=exp.slice(s.a,s.b+1).reduce((x,y)=>x+y,0);
-    s.fail=failBins.slice(s.a,s.b+1).reduce((x,y)=>x+y,0);
     s.w=s.b-s.a+1;
   });
   const real=segs
     .filter(s=> s.w<=6 && s.e>=Math.max(6, inN*0.006) && (s.n>=2 || s.e>=15))
     .sort((a,b)=>(b.e-b.n)-(a.e-a.n));
-  const negN=bins.slice(0,Z).reduce((a,b)=>a+b,0);
-  return {bids, vals, bins, exp, failBins, BW, inN, negN, mean, Z, lo, hi, segs:real, total:vals.length, excl};
+  return {bids, vals, bins, exp, BW, inN, lo, hi, segs:real, total:vals.length};
 }
 function cum(arr){ let s=0; return arr.map(v=>s+=v); }
 
@@ -709,174 +504,77 @@ function cum(arr){ let s=0; return arr.map(v=>s+=v); }
 function renderKPI(A){
   const top=A.segs[0];
   const gapsN=A.segs.reduce((s,x)=>s+x.n,0);
-  const rng = top ? `${sgnv(top.d0)}~${sgnv(top.d1)}` : "-";
+  const rng = top ? `${top.d0>=0?"+":""}${f1(top.d0)}~${top.d1>=0?"+":""}${f1(top.d1)}` : "-";
+  const rate = top ? `${f1(C+top.d0)}~${f1(C+top.d1)}%` : "";
   $("#kpis").innerHTML=`
     <div class="kpi card n"><b>${fmt(A.bids.length)}</b><span>공고</span><small>필터 통과</small></div>
-    <div class="kpi card go"><b>${fmt(A.inN)}</b><span>범위 안 참여</span><small>0 기준 ±${f1(VIEW)} · 전체 ${fmt(A.total)}명</small></div>
+    <div class="kpi card go"><b>${fmt(A.inN)}</b><span>범위 안 참여</span><small>화면 ±${f1(VIEW)} · 전체 ${fmt(A.total)}명</small></div>
     <div class="kpi card hot"><b>${A.segs.length}곳</b><span>참여 공백 구간</span><small>합 ${fmt(gapsN)}명</small></div>
-    <div class="kpi card w"><b>${rng||"-"}</b><span>가장 빈 구간</span><small>${top?`${top.n}명뿐${(top.n&&top.fail/top.n>=0.4)?` · 하한미달 ${Math.round(top.fail/top.n*100)}%`:""}`:"공백 없음"}</small></div>`;
+    <div class="kpi card w"><b>${rate||"-"}</b><span>가장 빈 투찰률</span><small>${top?`${rng} · ${top.n}명뿐`:"공백 없음"}</small></div>`;
 }
 
-/* ── 차트 ── 확대(핀치·휠)·이동(드래그)·원래대로(더블탭), 막대 탭 = 구간 상세 ── */
-let ZOOM={k:1,cx:0};          // k=확대 배율(1~12), cx=화면 가운데의 편차 값
-let BINSEL=null;              // 누른 막대(칸) 번호
-let COMP=null;                // data/bar-companies.json (업체 색인)
-const MIN_K=1, MAX_K=12;
-
-function clampZoom(){
-  ZOOM.k=clamp(ZOOM.k,MIN_K,MAX_K);
-  const half=VIEW/ZOOM.k;
-  ZOOM.cx=clamp(ZOOM.cx,-VIEW+half,VIEW-half);
-}
-function zoomReset(){ ZOOM={k:1,cx:0}; if(window.__A){ renderChart(window.__A); updateZoomBtn(); } }
-function updateZoomBtn(){
-  const b=$("#zoomReset"); if(!b) return;
-  const on=ZOOM.k>1.001;
-  b.hidden=!on;
-  b.textContent=on?`원래대로 ×${ZOOM.k.toFixed(1)}`:"원래대로";
-}
-let rafChart=false;
-function scheduleChart(){
-  if(rafChart) return; rafChart=true;
-  requestAnimationFrame(()=>{ rafChart=false;
-    if(window.__A){ renderChart(window.__A); updateZoomBtn(); } });
-}
-function chartGeo(){
-  const cw=$("#chart").clientWidth||900;
-  const W=1000, H=cw<520?660:(cw<820?500:420);
-  const L=cw<520?44:54, Rm=cw<520?44:58, T=cw<520?40:34, Bm=cw<520?66:54;
-  return {W,H,L,Rm,T,Bm,iw:W-L-Rm,ih:H-T-Bm,cw,FS:cw<520?27:(cw<820?17:12)};
-}
-function svgXY(e){
-  const svg=$("#chart"), r=svg.getBoundingClientRect();
-  const vb=svg.viewBox.baseVal||{width:1000,height:420};
-  return {x:(e.clientX-r.left)/(r.width||1)*vb.width, y:(e.clientY-r.top)/(r.height||1)*vb.height};
-}
-function dataAtX(px){
-  const g=chartGeo(), span=2*VIEW/ZOOM.k, lo=ZOOM.cx-span/2;
-  return lo+(px-g.L)/g.iw*span;
-}
-/* 지금 배율에서 anchor(화면 x)에 있는 값이 그 자리에 남도록 배율을 바꾼다 */
-function zoomAt(newK, anchorPx){
-  const g=chartGeo(), span0=2*VIEW/ZOOM.k, lo0=ZOOM.cx-span0/2;
-  const dA=lo0+(anchorPx-g.L)/g.iw*span0;
-  ZOOM.k=clamp(newK,MIN_K,MAX_K);
-  const span1=2*VIEW/ZOOM.k;
-  ZOOM.cx=dA-(anchorPx-g.L)/g.iw*span1+span1/2;
-  clampZoom();
-}
-/* 이론 확률 밀도(임의 지점) — 확대해도 곡선이 각지지 않게 직접 계산 */
-function theoryDensity(x){
-  const wsum=LWR_MIX.reduce((s,m)=>s+m.w,0)||1;
-  let s=0;
-  for(let j=0;j<LWR_MIX.length;j++) s+=LWR_MIX[j].w*theoryAt(x,LWR_MIX[j].v);
-  return s/wsum;
-}
-/* 0 기준 편차 표기(구간 라벨용) */
-const fdv = v => Math.abs(v)<1e-9 ? "0" : (v>0?"+":"−")+(+Math.abs(v).toFixed(3));
-
+/* ── 차트 ── */
 function renderChart(A){
-  const g0=chartGeo();
   const svg=$("#chart");
-  const W=g0.W, H=g0.H, L=g0.L, Rm=g0.Rm, T=g0.T, Bm=g0.Bm, iw=g0.iw, ih=g0.ih, FS=g0.FS, cw=g0.cw;
+  const cw=svg.clientWidth||900;
+  const W=1000, H = cw<520 ? 660 : (cw<820 ? 500 : 420);
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  clampZoom();
-  const span=2*VIEW/ZOOM.k, lo=ZOOM.cx-span/2, hi=ZOOM.cx+span/2;
-  const x = d => L + (d-lo)/span*iw;
-  const maxBar = Math.max(1, ...A.bins)*1.14;
+  const L=cw<520?44:54, Rm=cw<520?44:58, T=cw<520?40:34, Bm=cw<520?66:54;
+  const iw=W-L-Rm, ih=H-T-Bm;
+  const FS = cw<520 ? 27 : (cw<820 ? 17 : 12);
+  const TICK = cw<520 ? 1 : 0.5;
+  const x = d => L + (d+VIEW)/(2*VIEW)*iw;
+  const maxBar = Math.max(1, ...A.bins, ...A.exp)*1.14;
   const yL = v => T+ih - (v/maxBar)*ih;
   const yR = v => T+ih - (A.inN? v/A.inN : 0)*ih;
   const cumA = cum(A.bins);
-  // 0 이상(낙찰하한선 위) 첫 칸 — 이 아래는 전원 하한 미달(탈락) 구간
-  const Z=A.Z!=null ? A.Z : NB/2;
-  // 이론 확률 곡선
-  const TH = theoryCurve(VIEW);
-  // 표준 평균(실측 평균 편차) 표식
-  const meanV = (A.mean!=null && isFinite(A.mean)) ? A.mean : null;
-  const meanTxt = meanV!=null ? `표준 평균 ${sgnv(meanV)}` : "";
-  const meanW = meanV!=null ? meanTxt.length*(FS*0.6)+16 : 0;
-  const meanOn = meanV!=null && meanV>=lo-1e-9 && meanV<=hi+1e-9;
-  const meanCx = meanOn ? clamp(x(meanV), L+meanW/2, W-Rm-meanW/2) : null;
+  const expTot = A.exp.reduce((a,b)=>a+b,0)||1;
+  const cumE = cum(A.exp).map(v=> v/expTot*A.inN);
 
-  /* 눈금 간격: 보이는 폭에 맞춰 8칸 안팎 */
-  const step = [2,1,0.5,0.25,0.2,0.1,0.05,0.02].reverse().find(v=>span/v<=11) || 0.02;
-  const tickLab = d => Math.abs(d)<step/1000 ? "0" : (d>0?"+":"−")+(+Math.abs(d).toFixed(2));
-
-  let s=`<defs><clipPath id="plotclip"><rect x="${L}" y="${T}" width="${iw}" height="${ih}"/></clipPath></defs><g clip-path="url(#plotclip)">`;
-
-  // 0 미만 = 하한 미달(탈락) 구간 — 옅은 회색 바탕. 공백 강조는 하지 않는다.
-  {
-    const xa=x(-VIEW), xb=x(0);
-    if(xb>L+0.5){
-      s+=`<rect x="${xa.toFixed(1)}" y="${T}" width="${(xb-xa).toFixed(1)}" height="${ih}" fill="#eef2f6"/>`;
-      s+=`<rect x="${xa.toFixed(1)}" y="${T}" width="${(xb-xa).toFixed(1)}" height="3" fill="#c9d6e3"/>`;
-    }
-  }
-  // 공백 음영(보이는 구간만)
+  let s="";
+  // 공백 음영
   A.segs.forEach(g=>{
-    if(g.d1<lo || g.d0>hi) return;
     const x0=x(g.d0), x1=x(g.d1);
     const sel = GAPSEL && Math.abs(GAPSEL.d0-g.d0)<1e-6;
     s+=`<rect x="${x0.toFixed(1)}" y="${T}" width="${Math.max(2,(x1-x0)).toFixed(1)}" height="${ih}" fill="${sel?"#fbe0bd":"#fdf3e6"}"${sel?` stroke="#e08a1e" stroke-width="2"`:``}/>`;
     s+=`<rect x="${x0.toFixed(1)}" y="${T}" width="${Math.max(2,(x1-x0)).toFixed(1)}" height="3" fill="#e08a1e"/>`;
   });
-  // 가로 그리드
+  // 그리드 + x축
+  const step=TICK;
+  for(let d=Math.ceil(-VIEW/step)*step; d<=VIEW+1e-9; d+=step){
+    const cx=x(d), zero=Math.abs(d)<1e-9;
+    s+=`<line x1="${cx.toFixed(1)}" y1="${T}" x2="${cx.toFixed(1)}" y2="${T+ih}" stroke="${zero?"#b9c7d6":"#eef3f9"}" stroke-width="${zero?1.4:1}"/>`;
+    const lab = zero?"0":(d>0?"+":"−")+Math.abs(d).toFixed(1).replace(/\.0$/,"");
+    s+=`<text x="${cx.toFixed(1)}" y="${H-32}" text-anchor="middle" font-size="${FS}" font-weight="${zero?800:500}"
+        fill="${zero?"#0b2239":"#7d8fa3"}">${lab}</text>`;
+  }
+  // y 왼쪽(칸당 인원)
   [0,.5,1].forEach(p=>{
     const y=yL(maxBar*p);
     s+=`<line x1="${L}" y1="${y.toFixed(1)}" x2="${W-Rm}" y2="${y.toFixed(1)}" stroke="#f1f5f9"/>`;
+    s+=`<text x="${L-8}" y="${(y+FS*.35).toFixed(1)}" text-anchor="end" font-size="${FS*.9}" fill="#a8b6c6">${Math.round(maxBar*p)}</text>`;
   });
-  // 세로 그리드(0선 포함)
-  let tickTxt="";
-  const n0=Math.ceil(lo/step-1e-6), n1=Math.floor(hi/step+1e-6);
-  for(let n=n0;n<=n1;n++){
-    const d=n*step, cx=x(d), zero=n===0;
-    if(cx<L-0.5||cx>W-Rm+0.5) continue;
-    s+=`<line x1="${cx.toFixed(1)}" y1="${T}" x2="${cx.toFixed(1)}" y2="${T+ih}" stroke="${zero?"#b9c7d6":"#eef3f9"}" stroke-width="${zero?1.4:1}"/>`;
-    tickTxt+=`<text x="${cx.toFixed(1)}" y="${H-32}" text-anchor="middle" font-size="${FS}" font-weight="${zero?800:500}"
-        fill="${zero?"#0b2239":"#7d8fa3"}">${tickLab(d)}</text>`;
-  }
-  // 막대 (화면 밖 칸은 건너뛴다)
-  const bwpx=(iw/span)*A.BW;
+  // y 오른쪽(누적)
+  [.5,1].forEach(p=>{
+    s+=`<text x="${W-Rm+8}" y="${(yR(A.inN*p)+FS*.35).toFixed(1)}" font-size="${FS*.9}" fill="#a8b6c6">${fmt(Math.round(A.inN*p))}</text>`;
+  });
+  // 막대
   A.bins.forEach((v,i)=>{
     if(!v) return;
-    const d0=-VIEW+i*A.BW, d1=d0+A.BW;
-    if(d1<lo || d0>hi) return;
-    const bx0=x(d0)+1.2, w=Math.max(1.6, bwpx-2);
-    const isGap = i>=Z && v<=A.exp[i]*0.62;
-    const col= i<Z ? "#a9bccf" : (isGap?"#e08a1e":"#2f6df6");
-    const op = i<Z ? 0.42 : (isGap?0.95:(v>=A.exp[i]?0.85:0.55));
-    s+=`<rect x="${bx0.toFixed(1)}" y="${yL(v).toFixed(1)}" width="${w.toFixed(1)}" height="${(T+ih-yL(v)).toFixed(1)}"
+    const d0=-VIEW+i*A.BW, x0=x(d0)+1.2, w=Math.max(1.6, (iw/(2*VIEW))*A.BW-2);
+    const isGap=v<=A.exp[i]*0.62;
+    const col=isGap?"#e08a1e":"#2f6df6";
+    const op=isGap?0.95:(v>=A.exp[i]?0.85:0.55);
+    s+=`<rect x="${x0.toFixed(1)}" y="${yL(v).toFixed(1)}" width="${w.toFixed(1)}" height="${(T+ih-yL(v)).toFixed(1)}"
         fill="${col}" opacity="${op}" rx="1.6"/>`;
   });
-  // 누른 막대 강조
-  if(BINSEL!=null && BINSEL>=0 && BINSEL<NB){
-    const d0=-VIEW+BINSEL*A.BW, d1=d0+A.BW;
-    if(d1>=lo && d0<=hi){
-      s+=`<rect x="${x(d0).toFixed(1)}" y="${T}" width="${Math.max(2,bwpx).toFixed(1)}" height="${ih}" fill="#e08a1e" opacity=".12"/>`;
-      s+=`<rect x="${x(d0).toFixed(1)}" y="${T}" width="${Math.max(2,bwpx).toFixed(1)}" height="${ih}" fill="none" stroke="#e08a1e" stroke-width="1.6"/>`;
-    }
-  }
-  // 이론 확률 곡선 — 복수예비가격 15중 4 추첨. 높이는 확률이라 보조축(최고점=1로 정규화)
-  {
-    const topY=T+ih*0.06, pk=TH.pk||1, cut=pk*5e-5;
-    const x0=Math.max(lo,-VIEW), x1=Math.min(hi,VIEW);
-    const npx=Math.max(2, Math.round(iw/1.6));
-    let pe="", pen=false;
-    for(let i=0;i<=npx;i++){
-      const d=x0+(x1-x0)*i/npx;
-      const v=theoryDensity(d);
-      if(v<cut){ pen=false; continue; }
-      const py=Math.max(topY, T+ih-(v/pk)*ih*0.94);
-      pe+=(pen?"L":"M")+x(d).toFixed(1)+","+py.toFixed(1);
-      pen=true;
-    }
-    if(pe) s+=`<path d="${pe}" fill="none" stroke="#0b2239" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`;
-  }
-  // 표준 평균 — 실측 편차의 평균. 이론선(검정 실선)과 섞이지 않게 회색 세로 점선.
-  if(meanOn){
-    const mx=x(meanV);
-    s+=`<line x1="${mx.toFixed(1)}" y1="${T}" x2="${mx.toFixed(1)}" y2="${T+ih}" stroke="#7d8fa3" stroke-width="1.6" stroke-dasharray="3 3"/>`;
-  }
+  // 표준 평균 곡선
+  let pe="";
+  A.exp.forEach((v,i)=>{
+    const d0=-VIEW+(i+.5)*A.BW, px=x(d0), py=yL(v);
+    pe+= (i?"L":"M")+px.toFixed(1)+","+py.toFixed(1);
+  });
+  s+=`<path d="${pe}" fill="none" stroke="#0b2239" stroke-width="2" stroke-dasharray="5 4" opacity=".55"/>`;
   // 누적(실제) – 오른쪽 축
   let pa="", area="";
   A.bins.forEach((v,i)=>{
@@ -886,256 +584,59 @@ function renderChart(A){
   });
   area = `M${x(-VIEW).toFixed(1)},${(T+ih).toFixed(1)}` + area.slice(1) + `L${x(VIEW).toFixed(1)},${(T+ih).toFixed(1)}Z`;
   s+=`<path d="${area}" fill="#0fb99b" opacity=".10"/>`;
+  // 누적 기대
+  let pg="";
+  A.exp.forEach((v,i)=>{
+    const d0=-VIEW+(i+1)*A.BW, px=x(d0), py=yR(cumE[i]);
+    pg += (i?"L":"M")+px.toFixed(1)+","+py.toFixed(1);
+  });
+  s+=`<path d="${pg}" fill="none" stroke="#7d8fa3" stroke-width="1.6" stroke-dasharray="2 5" opacity=".85"/>`;
   s+=`<path d="${pa}" fill="none" stroke="#0a8f79" stroke-width="3" stroke-linejoin="round"/>`;
-  // 0선 = 그 공고의 낙찰하한선
-  if(x(0)>=L-0.5 && x(0)<=W-Rm+0.5)
-    s+=`<line x1="${x(0).toFixed(1)}" y1="${T}" x2="${x(0).toFixed(1)}" y2="${T+ih}" stroke="#0b2239" stroke-width="1.2" stroke-dasharray="4 4" opacity=".45"/>`;
-  s+=`</g>`;
-
-  /* 잘림 밖: 눈금 글자·라벨·축 이름 */
-  s+=tickTxt;
-  [0,.5,1].forEach(p=>{
-    const y=yL(maxBar*p);
-    s+=`<text x="${L-8}" y="${(y+FS*.35).toFixed(1)}" text-anchor="end" font-size="${FS*.9}" fill="#a8b6c6">${Math.round(maxBar*p)}</text>`;
-  });
-  [.5,1].forEach(p=>{
-    s+=`<text x="${W-Rm+8}" y="${(yR(A.inN*p)+FS*.35).toFixed(1)}" font-size="${FS*.9}" fill="#a8b6c6">${fmt(Math.round(A.inN*p))}</text>`;
-  });
-  // 하한 미달 구간 라벨
-  {
-    const xa=x(-VIEW), xb=x(0);
-    const va=Math.max(L,xa), vb=Math.min(W-Rm,xb);
-    if(vb>va+8){
-      const lab = A.negN>0 ? `하한 미달 구간 ${fmt(A.negN)}명` : "하한 미달 구간";
-      const wpx=lab.length*(FS*0.6)+14, hgt=FS*1.55;
-      const cxmid=clamp((va+vb)/2, L+wpx/2, W-Rm-wpx/2);
-      const ty=T-26;
-      s+=`<rect x="${(cxmid-wpx/2).toFixed(1)}" y="${ty}" width="${wpx.toFixed(1)}" height="${hgt.toFixed(1)}" rx="6" fill="#e2e9f1"/>`;
-      s+=`<text x="${cxmid.toFixed(1)}" y="${(ty+FS*1.12).toFixed(1)}" text-anchor="middle" font-size="${(FS*0.86).toFixed(1)}" font-weight="800" fill="#5b6f85">${lab}</text>`;
-    }
-  }
-  // 공백 라벨 (옆 라벨과 겹치면 비켜 놓는다 — 지시선은 제자리를 가리킨다)
-  const placed=[];
-  if(meanOn) placed.push([meanCx-meanW/2-6, meanCx+meanW/2+6]);
-  [...A.segs].slice(0,3).sort((a,b)=>a.d0-b.d0).forEach(g=>{
-    if(g.d1<lo || g.d0>hi) return;
+  // 공백 라벨
+  A.segs.slice(0,3).forEach((g,i)=>{
     const mid=x((g.d0+g.d1)/2);
     const label=`${g.n}명뿐`;
     const wpx=label.length*(FS*0.62)+16;
-    let cxmid=clamp(mid, L+wpx/2, W-Rm-wpx/2);
-    for(let t=0;t<4;t++){
-      const hit=placed.find(([a,b])=>cxmid+wpx/2+6>a && cxmid-wpx/2-6<b);
-      if(!hit) break;
-      const right=hit[1]+wpx/2+6;
-      cxmid = (right<=W-Rm-wpx/2) ? right : hit[0]-wpx/2-6;
-    }
-    cxmid=clamp(cxmid, L+wpx/2, W-Rm-wpx/2);
-    placed.push([cxmid-wpx/2-6, cxmid+wpx/2+6]);
+    const cxmid=clamp(mid, L+wpx/2, W-Rm-wpx/2);
     const ty=T-26;
     s+=`<rect x="${(cxmid-wpx/2).toFixed(1)}" y="${ty}" width="${wpx.toFixed(1)}" height="${(FS*1.55).toFixed(1)}" rx="6" fill="#e08a1e"/>`;
     s+=`<text x="${cxmid.toFixed(1)}" y="${(ty+FS*1.12).toFixed(1)}" text-anchor="middle" font-size="${FS*0.92}" font-weight="800" fill="#fff">${label}</text>`;
     s+=`<line x1="${cxmid.toFixed(1)}" y1="${ty+FS*1.55}" x2="${mid.toFixed(1)}" y2="${T}" stroke="#e08a1e" stroke-width="1.2" opacity=".8"/>`;
   });
-  // 표준 평균 라벨
-  if(meanOn){
-    const hgt=FS*1.5, ty=T-26;
-    s+=`<rect x="${(meanCx-meanW/2).toFixed(1)}" y="${ty}" width="${meanW.toFixed(1)}" height="${hgt.toFixed(1)}" rx="6" fill="#ffffff" stroke="#a8b6c6" stroke-width="1"/>`;
-    s+=`<text x="${meanCx.toFixed(1)}" y="${(ty+FS*1.08).toFixed(1)}" text-anchor="middle" font-size="${(FS*0.84).toFixed(1)}" font-weight="800" fill="#5b6f85">${meanTxt}</text>`;
+  // 0선 표시 (투찰률 88%)
+  s+=`<line x1="${x(0).toFixed(1)}" y1="${T}" x2="${x(0).toFixed(1)}" y2="${T+ih}" stroke="#0b2239" stroke-width="1.2" stroke-dasharray="4 4" opacity=".45"/>`;
+  if(cw>=520){
+    s+=`<text x="${x(0).toFixed(1)}" y="${T+ih+18}" text-anchor="middle" font-size="${FS}" font-weight="800" fill="#0b2239">88.0%</text>`;
   }
-  // 축 이름 (위쪽 띠는 라벨 자리라 그림 안쪽 모서리에 둔다)
-  s+=`<text x="${L+5}" y="${(T+FS*1.15).toFixed(1)}" font-size="${FS*0.9}" fill="#8fa1b3">구간 인원</text>`;
-  s+=`<text x="${W-Rm-5}" y="${(T+FS*1.15).toFixed(1)}" text-anchor="end" font-size="${FS*0.9}" fill="#8fa1b3">누적</text>`;
+  // 축 이름
+  s+=`<text x="${L}" y="${T-12}" font-size="${FS*0.9}" fill="#a8b6c6">구간 인원</text>`;
+  s+=`<text x="${W-Rm}" y="${T-12}" text-anchor="end" font-size="${FS*0.9}" fill="#a8b6c6">누적</text>`;
   svg.innerHTML=s;
 
   if(!A.inN){
     svg.innerHTML=`<text x="500" y="210" text-anchor="middle" fill="#7d8fa3" font-size="17">조건에 맞는 참여 기록이 없습니다</text>`;
   }
   $("#axisnote").innerHTML =
-    `가운데 <b>0 = 이 구간 낙찰하한선</b> · 화면 <b>0 기준 ±${f1(VIEW)}</b>` +
-    (ZOOM.k>1.001?` · <b>확대 ×${ZOOM.k.toFixed(1)}</b>`:``) +
-    ` · 막대는 <b>${f1(A.BW)}%p</b> 칸의 참여 인원, 검은 선은 이론 확률(복수예비가격 15중 4 추첨, 높이는 보조축), ` +
-    `회색 세로 점선은 <b>표준 평균(실측 평균 편차)</b>, 민트 선은 참여 누적입니다. ` +
-    `<b>0 미만은 전원 하한 미달(탈락) 구간</b>이라 옅은 회색으로만 칠하고 공백으로 세지 않습니다. ` +
-    `손가락으로 <b>두 손가락 확대</b>·<b>좌우로 밀기</b>·<b>더블탭이면 원래대로</b>, 막대를 누르면 그 구간 업체를 봅니다.` +
-    (EXCL?` · <b>하한 미달 ${fmt(A.excl)}명 뺐습니다</b> — 남은 참여만으로 다시 그립니다`:``);
+    `가운데 <b>0 = 투찰률 88%</b> · 화면 <b>±${f1(VIEW)}</b> (투찰률 ${f1(C-VIEW)}~${f1(C+VIEW)}%) · ` +
+    `막대는 <b>${f1(A.BW)}%p</b> 칸의 참여 인원, 점선은 주변 평균(표준 평균 곡선), 민트 선은 참여 누적입니다.`;
   $("#legend").innerHTML=`
-    <span><i class="ln" style="border-color:#0b2239"></i>이론 확률 (복수예비가격 15중 4 추첨) σ ≈ 0.48<b class="lgsub">확률 · 보조축</b></span>
-    <span><i class="ln" style="border-color:#7d8fa3;border-top-style:dotted"></i>표준 평균 (실측 평균 편차)</span>
-    <span><i style="background:#eef2f6;border:1px solid #c9d6e3"></i>0 미만 하한 미달(탈락)</span>
+    <span><i class="ln" style="border-color:#0a8f79"></i>참여 누적</span>
+    <span><i class="ln" style="border-color:#7d8fa3;border-top-style:dashed"></i>표준 평균 곡선</span>
     <span><i style="background:#2f6df6"></i>참여 인원</span>
-    <span><i style="background:#e08a1e"></i>참여 공백</span>
-    <span><i class="ln" style="border-color:#0a8f79"></i>참여 누적</span>`;
+    <span><i style="background:#e08a1e"></i>참여 공백</span>`;
   // 범위 밖
   $("#outbar").innerHTML = (A.lo+A.hi)
     ? `<button id="outbtn">범위 밖 ${fmt(A.lo+A.hi)}명 ${OUTOPEN?"접기":"펼치기"}</button>`
     : `<span class="fhint">범위를 벗어난 참여 없음 (전부 ±${f1(VIEW)} 안)</span>`;
   const ob=$("#outbtn"); if(ob) ob.onclick=()=>{ OUTOPEN=!OUTOPEN; renderChart(A); };
   $("#outpanel").innerHTML = OUTOPEN ? outPanel(A) : "";
-  updateZoomBtn();
 }
-
-/* ── 막대 구간 상세 (바텀시트) ── */
-function barSheetStats(i){
-  const A=window.__A; if(!A) return null;
-  const d0=-VIEW+i*A.BW, d1=d0+A.BW, eps=1e-9;
-  const hits=[]; let n=0, fail=0, trunc=0;
-  A.bids.forEach(b=>{
-    const ids = COMP ? (COMP.bids[b.no+"|"+b.ord]||null) : null;
-    const ranks=[], cis=[];
-    b.p.forEach((p,pi)=>{
-      if(p[2]==null) return;
-      const dv=p[2]-b.lwrF;
-      if(dv<d0-eps || dv>=d1-eps) return;
-      if(EXCL && p[3]===1) return;
-      ranks.push(p[0]); if(p[3]===1) fail++;
-      cis.push(ids && ids[pi]!=null ? ids[pi] : -1);
-    });
-    if(!ranks.length) return;
-    n+=ranks.length;
-    if(b.cnt>b.p.length) trunc++;
-    hits.push({b, ranks, cis});
-  });
-  // 업체별: 이 구간에 들어온 입찰 건수, 그 구간에서의 최고 순위
-  const agg=new Map();
-  hits.forEach(h=>{
-    h.ranks.forEach((r,idx)=>{
-      const ci=h.cis[idx];
-      if(ci==null || ci<0) return;
-      const cur=agg.get(ci) || {n:0,best:999};
-      cur.n+=1; if(typeof r==="number" && r<cur.best) cur.best=r;
-      agg.set(ci,cur);
-    });
-  });
-  const list=[...agg.entries()]
-    .map(([ci,v])=>({ci,n:v.n,best:v.best,name:(COMP.companies[ci]||["?"])[0]}))
-    .sort((a,b)=>b.n-a.n || a.best-b.best || a.name.localeCompare(b.name));
-  return {i,d0,d1,n,fail,trunc,hits,bids:hits.length,list};
-}
-function renderBarSheet(){
-  const st=barSheetStats(BINSEL);
-  const sheet=$("#barSheet");
-  if(!st){ sheet.hidden=true; return; }
-  const lab=`${fdv(st.d0)} ~ ${fdv(st.d1)}`;
-  $("#bsTitle").textContent=`${lab} 구간`;
-  $("#bsSub").textContent=`참여 ${fmt(st.n)}명 · 공고 ${fmt(st.bids)}건` +
-    (st.n?` · 하한 미달 ${fmt(st.fail)}명(${Math.round(st.fail/st.n*100)}%)`:"");
-  let h=`<div class="bsSum">
-    <span>구간 <b>${lab}</b></span>
-    <span>참여 <b>${fmt(st.n)}명</b></span>
-    <span>업체 <b>${COMP?fmt(st.list.length):"-"}곳</b></span>
-  </div>`;
-  if(COMP){
-    h+=`<div class="bsTitle2">업체별 — 입찰 건수 많은 순</div>`;
-    if(!st.list.length){
-      h+=`<p class="bsNote">이 구간에 들어온 업체가 없습니다.</p>`;
-    }else{
-      h+=st.list.slice(0,30).map(c=>`<div class="co">
-        <div class="nm">${c.name}</div>
-        <div class="c1">${c.n}건</div>
-        <div class="c2">${c.best<999?`최고 ${c.best}위`:"순위 없음"}</div>
-      </div>`).join("");
-      if(st.list.length>30) h+=`<p class="bsNote">외 ${fmt(st.list.length-30)}곳 더 있습니다.</p>`;
-    }
-  }else{
-    h+=`<p class="bsNote">업체 명부를 불러오지 못했습니다.</p>`;
-  }
-  // 이 구간 공고
-  const sorted=[...st.hits].sort((a,b)=>b.ranks.length-a.ranks.length || (b.b.openg||"").localeCompare(a.b.openg||""));
-  h+=`<div class="bsTitle2">이 구간에 쓴 공고</div>`;
-  h+=sorted.slice(0,12).map(({b,ranks})=>`<div class="brow">
-      <div><div class="t">${b.nm}</div>
-        <div class="s">${b.org} · ${b.openg} · ${b.ind} · ${b.band}</div></div>
-      <div class="v"><b>${ranks.length}명</b><nobr>참여 ${b.cnt}명 중</nobr></div>
-    </div>`).join("");
-  if(sorted.length>12) h+=`<p class="bsNote">외 ${fmt(sorted.length-12)}건 더 있습니다.</p>`;
-  const TAb = (COMP && COMP.trunc && COMP.trunc.bids!=null) ? COMP.trunc.bids : TRUNC_ALL;
-  const TRr = (COMP && COMP.trunc && COMP.trunc.rows!=null) ? COMP.trunc.rows : TRUNC_ROWS;
-  if(TAb>0) h+=`<p class="bsNote">목록 잘린 공고 ${fmt(TAb)}건 제외 (참여자 공개 상한에 걸려 빠진 참여행 ${fmt(TRr)}명)</p>`;
-  $("#bsBody").innerHTML=h;
-  sheet.hidden=false;
-}
-function closeBarSheet(){ const sh=$("#barSheet"); if(sh) sh.hidden=true; }
-
-/* ── 차트 제스처 ── */
-const svgEl=$("#chart");
-const PTR=new Map();
-let DRAG=null, PINCH=null, MOVED=0, LASTTAP=null;
-svgEl.addEventListener("pointerdown", e=>{
-  PTR.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  try{ svgEl.setPointerCapture(e.pointerId); }catch(_){}
-  MOVED=0;
-  if(PTR.size===1){ DRAG={x:e.clientX, cx:ZOOM.cx}; PINCH=null; }
-  else if(PTR.size===2){
-    const v=[...PTR.values()];
-    PINCH={d:Math.hypot(v[0].x-v[1].x, v[0].y-v[1].y)||1, k:ZOOM.k};
-    DRAG=null;
-  }
-});
-svgEl.addEventListener("pointermove", e=>{
-  if(!PTR.has(e.pointerId)) return;
-  PTR.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(PTR.size>=2 && PINCH){
-    const v=[...PTR.values()];
-    const dist=Math.hypot(v[0].x-v[1].x, v[0].y-v[1].y)||1;
-    const anchor=svgXY({clientX:(v[0].x+v[1].x)/2, clientY:(v[0].y+v[1].y)/2}).x;
-    zoomAt(PINCH.k*dist/PINCH.d, anchor);
-    MOVED=99; scheduleChart();
-    return;
-  }
-  if(PTR.size===1 && DRAG){
-    const dx=e.clientX-DRAG.x;
-    MOVED=Math.max(MOVED,Math.abs(dx));
-    const r=svgEl.getBoundingClientRect();
-    const dpx=dx*((svgEl.viewBox.baseVal.width||1000)/(r.width||1000));
-    const g=chartGeo(), span=2*VIEW/ZOOM.k;
-    ZOOM.cx=DRAG.cx - dpx*(span/g.iw);
-    clampZoom(); scheduleChart();
-  }
-});
-function endPointer(e){
-  PTR.delete(e.pointerId);
-  if(PTR.size<2) PINCH=null;
-  if(PTR.size===0){
-    const tap = DRAG && MOVED<6 && e.type==="pointerup";
-    DRAG=null;
-    if(tap) handleTap(e);
-  }
-}
-svgEl.addEventListener("pointerup", endPointer);
-svgEl.addEventListener("pointercancel", endPointer);
-svgEl.addEventListener("wheel", e=>{
-  e.preventDefault();
-  const p=svgXY(e);
-  zoomAt(ZOOM.k*Math.exp(-e.deltaY*0.0015), p.x);
-  scheduleChart();
-},{passive:false});
-function handleTap(e){
-  const p=svgXY(e), now=Date.now();
-  if(LASTTAP && now-LASTTAP.t<340 && Math.abs(p.x-LASTTAP.x)<45 && Math.abs(p.y-LASTTAP.y)<45){
-    LASTTAP=null; zoomReset(); return;   // 더블탭 = 원래대로
-  }
-  LASTTAP={t:now,x:p.x,y:p.y};
-  if(!window.__A) return;
-  const d=dataAtX(p.x);
-  const i=Math.floor((d+VIEW)/(2*VIEW/NB));
-  if(i<0||i>=NB) return;
-  BINSEL=i;
-  renderChart(window.__A);
-  renderBarSheet();
-}
-$("#zoomReset").addEventListener("click", zoomReset);
-$("#zoomIn").addEventListener("click", ()=>{ if(!window.__A) return; const g=chartGeo(); zoomAt(ZOOM.k*1.6, g.L+g.iw/2); renderChart(window.__A); updateZoomBtn(); });
-$("#zoomOut").addEventListener("click", ()=>{ if(!window.__A) return; const g=chartGeo(); zoomAt(ZOOM.k/1.6, g.L+g.iw/2); renderChart(window.__A); updateZoomBtn(); });
-$("#bsClose").addEventListener("click", ()=>{ BINSEL=null; closeBarSheet(); if(window.__A) renderChart(window.__A); });
-$("#bsBg").addEventListener("click", ()=>{ BINSEL=null; closeBarSheet(); if(window.__A) renderChart(window.__A); });
-document.addEventListener("keydown", e=>{ if(e.key==="Escape"){ BINSEL=null; closeBarSheet(); if(window.__A) renderChart(window.__A); } });
-
 function outPanel(A){
   const v=A.vals;
   const buckets=[["−3.0 미만",d=>d<-3],["−3.0~−2.5",d=>d>=-3&&d<-2.5],["−2.5~−2.0",d=>d>=-2.5&&d<-2],
                  ["+2.0~+2.5",d=>d>=2&&d<2.5],["+2.5~+3.0",d=>d>=2.5&&d<3],["+3.0 이상",d=>d>=3]];
   const rows=buckets.map(([l,f])=>{
-    const n=v.filter(t=>f(t)).length;
+    const n=v.filter(t=>f(t-C)).length;
     return `<div class="row"><span>${l}</span><b>${fmt(n)}명</b></div>`;
   }).join("");
   return `<div class="outpanel">${rows}
@@ -1159,13 +660,13 @@ function renderGaps(A){
   }
   const top=A.segs.slice(0,6);
   el.innerHTML=top.map((g,i)=>{
+    const rate0=C+g.d0, rate1=C+g.d1;
     const ratio=Math.round(g.n/Math.max(1,g.e)*100);
     const w=clamp(100-ratio,4,100);
     const sel=GAPSEL && Math.abs(GAPSEL.d0-g.d0)<1e-6;
     return `<div class="gap" data-i="${i}" aria-pressed="${!!sel}">
-      <div class="rng">${sgnv(g.d0)}~${sgnv(g.d1)}<small>0 기준 · 폭 ${f1(g.d1-g.d0)}</small></div>
-      <div class="mid">이웃 구간 평균 <b>${Math.round(g.e)}명</b>인데 <b>${g.n}명</b>뿐 · 기대의 ${ratio}%
-        ${(g.n?g.fail/g.n:0)>=0.4?`<span class="tagf">하한미달 ${Math.round(g.fail/g.n*100)}%</span>`:""}
+      <div class="rng">${f1(rate0)}~${f1(rate1)}%<small>편차 ${g.d0>=0?"+":""}${f1(g.d0)} ~ ${g.d1>=0?"+":""}${f1(g.d1)}</small></div>
+      <div class="mid">주변 평균 <b>${Math.round(g.e)}명</b>인데 <b>${g.n}명</b>뿐 · 기대의 ${ratio}%
         <div class="bar"><i style="width:${w}%"></i></div></div>
       <div class="n"><b>${g.n}</b><span>명</span></div>
     </div>`;
@@ -1184,8 +685,8 @@ function renderSegList(){
   const bids=current();
   const rows=[];
   bids.forEach(x=>{
-    const hits=x.p.filter(p=>{ const d=p[2]-x.lwrF; return d>=a && d<b; });
-    if(hits.length) rows.push({x, k:hits.length, rates:hits.map(h=>h[2]-x.lwrF)});
+    const hits=x.p.filter(p=>{ const d=p[2]-C; return d>=a && d<b; });
+    if(hits.length) rows.push({x, k:hits.length, rates:hits.map(h=>h[2])});
   });
   rows.sort((p,q)=>q.k-p.k || (q.x.openg||"").localeCompare(p.x.openg||""));
   card.hidden=false;
@@ -1193,7 +694,7 @@ function renderSegList(){
   const shown=rows.slice(0,CAP);
   const rest=rows.length-shown.length;
   const sumK=rows.reduce((s,r)=>s+r.k,0);
-  $("#segTitle").innerHTML=`0 기준 ${sgnv(a)}~${sgnv(b)} 구간 공고 <span>${rows.length}건</span>`;
+  $("#segTitle").innerHTML=`투찰률 ${f1(C+a)}~${f1(C+b)}% 구간 공고 <span>${rows.length}건</span>`;
   $("#segHint").innerHTML=`이 구간에 업체가 얼마나 썼는지 공고별로 봅니다. 이 구간 전체 <b>${g.n}명</b>이 ${rows.length}건에 나뉘었습니다 — 위에 큰 숫자가 많은 공고일수록 일부러 이 구간을 겨냥해 쓴 곳입니다.`;
   $("#blist").innerHTML = shown.map(({x,k})=>`
     <div class="brow">
@@ -1207,7 +708,6 @@ function renderSegList(){
 
 /* ── 렌더 묶음 ── */
 function renderAll(){
-  BINSEL=null; closeBarSheet();
   rebuildRows();
   const A=analyze();
   if(GAPSEL && !A.segs.some(g=>Math.abs(g.d0-GAPSEL.d0)<1e-6)) GAPSEL=null;
@@ -1221,59 +721,23 @@ $("#preset").addEventListener("click", e=>{
   renderAll();
 });
 $("#agq").addEventListener("input", e=>{ AGQ=e.target.value.trim(); rebuildRows(); renderSum(); });
-$("#exclBtn").addEventListener("click", ()=>{
-  EXCL=!EXCL; GAPSEL=null;
-  $("#exclBtn").setAttribute("aria-pressed", EXCL?"true":"false");
-  renderAll();
-});
-/* 기간 직접 선택 — 월을 고르는 즉시 적용 */
-function fillMonthOptions(){
-  const opts=[];
-  for(let i=95;i>=0;i--){
-    const d=new Date(TODAY.getFullYear(), TODAY.getMonth()-i, 1);
-    const v=ymd(d).slice(0,7);
-    opts.push(`<option value="${v}">${v.slice(0,4)}년 ${+v.slice(5,7)}월</option>`);
-  }
-  const body=opts.join("");
-  $("#pFrom").innerHTML=`<option value="">전체(처음)</option>`+body;
-  $("#pTo").innerHTML=`<option value="">전체(지금)</option>`+body;
-}
-fillMonthOptions();
-["pFrom","pTo"].forEach(id=>{
-  $("#"+id).addEventListener("change", e=>{
-    if(id==="pFrom") F.pFrom=e.target.value; else F.pTo=e.target.value;
-    if(F.period!=="custom") F.period="custom";
-    GAPSEL=null; renderAll();
-  });
-});
-$("#pClear").addEventListener("click", ()=>{
-  F.pFrom=""; F.pTo=""; F.period="custom";
-  $("#pFrom").value=""; $("#pTo").value="";
-  GAPSEL=null; renderAll();
-});
 let rz; window.addEventListener("resize", ()=>{ clearTimeout(rz); rz=setTimeout(()=>{ if(DATA) renderAll(); }, 200); });
 
 function renderNotes(){
-  const lwrLine = BANDS.map(b=>`${b} ${LWR_MODES[b]!=null?LWR_MODES[b]:LWR_FALLBACK[b]}`).join(" · ");
   $("#notesBody").innerHTML=`
-  <p><b>0 = 공고별 낙찰하한선</b> (하한율은 추정가격 구간별 ${lwrLine}) — 나라장터 개찰결과의 낙찰하한율(sucsfbidLwltRate)을 공고마다 그대로 씁니다. 모든 숫자는 <b>그 공고의 하한선에서 얼마나 위/아래인지</b>로만 적습니다.
-  하한선보다 아래로 쓰면 낙찰될 수 없어 <b>0보다 왼쪽은 대부분 이미 죽은 참여</b>입니다.</p>
-  <p><b>하한 미달</b> — 하한선보다 아래로 쓴 참여입니다(공고마다 기준선이 달라 같은 숫자라도 공고에 따라 살 수도 죽을 수도 있습니다). 공백 구간에 <span class="tagf">하한미달 N%</span> 표시를 달고, 차트 위 <b>하한 미달 빼기</b>를 누르면 살아남는 참여만으로 다시 그립니다. 표본 전체 참여의 약 30%가 하한 미달입니다.</p>
   <p><b>표본</b> — 나라장터 개찰결과 상세 공개분 ${fmt(META.bids)}건(개찰일 ${META.dateFrom}~${META.dateTo}), 참여 기록 ${fmt(META.persons)}건.
   상세 투찰내역이 공개된 ${fmt(META.bidsWithP)}건만 참여업체가 들어 있습니다. 수집을 멈춘 시점의 표본이라 새 개찰은 반영되지 않습니다.</p>
-  <p><b>가로축</b> — 참여자가 쓴 투찰률에서 <b>그 공고의 낙찰하한율</b>을 뺀 값입니다(둘 다 예정가격 대비 %라 그대로 뺍니다). 그래서 가운데 0이 그 공고의 하한선이고, 추정가격 구간 필터를 바꾸면 0의 기준도 그 구간의 하한율로 따라갑니다.
+  <p><b>가로축</b> — 업체 투찰률에서 88을 뺀 편차입니다. 나라장터 투찰률은 <b>예정가격 대비</b>(투찰금액÷예정가격×100)라서, 가운데 0은 투찰률 88%입니다.
   보이는 폭은 프리셋 ±2 → 화면 ±1.6, ±2.5 → ±1.8, ±3 → ±2.0으로 자릅니다(사용자 지정). 그 밖은 <b>범위 밖 N명</b>으로만 셉니다.</p>
-  <p><b>이론 확률(검은 선)</b> — 나라장터 복수예비가격 방식 그대로, 기초금액 98~102%를 15등분한 예비가격 후보 15개에서 <b>4개를 비복원 추첨</b>해 평균한 값이 예정가격입니다. 가능한 조합 <b>C(15,4)=1,365가지</b>를 전부 열거하면 예정가격률 평균 100.000%, 표준편차 0.547%입니다. 참여자는 공고의 하한율을 기준으로 움직이므로 이를 0 기준 편차로 옮기면 평균 0, 표준편차 <b>≈ 0.48</b>입니다.
-  차트의 검은 선은 공고마다 하한율을 0으로 옮겨 정규화한 이 분포를 전 공고 구성비로 합친 것이라, 필터를 바꿔도 모양이 같습니다. 높이는 확률이라 왼쪽 인원 축과 다른 <b>보조축</b>(최고점=1)입니다. 실제 참여가 이론보다 훨씬 넓고 납작한 것이 참여 공백의 원인입니다.</p>  <p><b>표준 평균(회색 세로 점선)</b> — 지금 필터를 통과한 참여들의 편차 평균입니다(하한 미달 빼기를 켜면 그 표본으로 다시 계산). 막대가 어느 쪽으로 치우쳤는지를 한 줄로 보는 표식이라 히스토그램을 따라가는 곡선이 아니고, 인원 축 값도 아닙니다. 이론선(검정)은 언제나 0을 중심으로 한 확률 곡선이라 둘은 다른 선입니다.</p>
-  <p><b>참여 공백 구간</b> — 0 이상(낙찰하한선 위) 구간에서만 셉니다. 이웃 구간(앞뒤 ±4칸) 평균의 62% 이하로 떨어지는 칸을 이어 붙인 구간이고, 이웃 평균을 낼 때도 0 미만 칸은 넣지 않습니다. 기준선이 표본의 0.4%보다 작은 칸(사람이 거의 없는 바깥쪽)은 공백으로 세지 않습니다.
-  <b>0 미만은 전원 하한 미달로 탈락한 자리</b>라 참여가 없는 게 아니므로, 회색 바탕의 <b>하한 미달 구간</b>으로만 칠하고 공백 강조(주황)는 하지 않습니다.</p>
+  <p><b>표준 평균 곡선</b> — 각 칸의 참여 인원을 앞뒤 ±0.32%p(±4칸) 평균으로 두 번 평활한 값입니다. 이 데이터는 복수예비가격 후보에 참여가 몰려 정규분포를 따르지 않아, 정규곡선 대신 <b>주변 평균</b>을 기준선으로 씁니다.</p>
+  <p><b>참여 공백 구간</b> — 주변 평균의 62% 이하로 떨어지는 칸을 이어 붙인 구간입니다. 기준선이 표본의 0.4%보다 작은 칸(사람이 거의 없는 바깥쪽)은 공백으로 세지 않습니다.</p>
   <p><b>업종</b> — 공고명 키워드로 폐기물 유형을 나눕니다(건설폐기물 → 지정 → 임목 → 생활 → 음식물 → 하수·오니 → 의료 → 재활용·선별 → 폐기물 일반 순으로 먼저 맞는 것).
   모든 공고가 ‘폐기물처리용역’이라 업무유형(공사/용역/물품) 필터는 두지 않았습니다.</p>
   <p><b>지역</b> — 발주기관명에서 시·도를 찾고, 그 안의 시·군·구를 붙입니다. 2026년 기준 <code>전남광주통합특별시</code>는 시·군이면 전남, 구(동구·서구·남구·북구·광산구)면 광주로 나눕니다.
   발주처가 중앙부처·전국 기관이면 <code>전국</code>으로 둡니다(전체 ${fmt((DATA.regions.find(r=>r.k==='전국')||{n:0}).n)}건).</p>
   <p><b>발주처</b> — 기관 단위로 묶었습니다. <code>한국농어촌공사 충북지역본부 진천지사</code> → <code>농어촌공사</code>, <code>경기도 파주시</code> → <code>경기</code>처럼 지사·본부·시·군은 지역 줄로 넘겼습니다.
   버튼 이름이 짧은 것은 자리 때문이고, 마우스를 올리면 전체 기관명이, 휴대폰에서는 고른 뒤 위 요약줄에 전체 이름이 나옵니다. 나머지는 검색칸으로 찾습니다.</p>
-  <p><b>추정가격</b> — 데이터의 배정예산(base)÷1.1로 추정해 적격심사 구간으로 나눴습니다(1억 미만 / 1~2억 / 2~3억 / 3~5억 / 5~10억 / 10~30억 / 30억 이상). 배정예산이 실제 기초금액보다 큰 공고 20건은 구간이 어긋날 수 있습니다(배정예산 기준 추정).</p>
+  <p><b>추정가격</b> — 기초금액÷1.1로 계산해 적격심사 구간으로 나눴습니다(1억 미만 / 1~2억 / 2~3억 / 3~5억 / 5~10억 / 10~30억 / 30억 이상).</p>
   <p><b>최근 건수</b> — 다른 필터를 통과한 공고를 개찰일 최신순으로 잘라 씁니다. 표본이 줄면 공백 판정이 흔들리므로 ‘전체’로 보는 것을 권합니다.</p>`;
 }
 
