@@ -92,6 +92,9 @@ button.b.all[aria-pressed="true"]{background:var(--mint-d);border-color:var(--mi
 .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .legend .ln{width:16px;height:0;border-top:3px solid;border-radius:2px;margin-right:5px;vertical-align:3px}
 svg.chart{display:block;width:100%;height:auto;touch-action:auto}
+/* 그림은 장식일 뿐, 누르기는 구간 판(.gapband·.binband)이 받는다 */
+svg.chart path,svg.chart line,svg.chart text{pointer-events:none}
+svg.chart rect:not(.gapband):not(.binband){pointer-events:none}
 .axisnote{font-size:11.5px;color:var(--muted);text-align:center;padding:2px 12px 10px}
 .axisnote b{color:var(--ink);font-weight:800}
 .outbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;
@@ -609,11 +612,8 @@ function renderChart(A){
     s+=`<text x="${cxmid.toFixed(1)}" y="${(ty+FS*1.12).toFixed(1)}" text-anchor="middle" font-size="${FS*0.92}" font-weight="800" fill="#fff">${label}</text>`;
     s+=`<line x1="${cxmid.toFixed(1)}" y1="${ty+FS*1.55}" x2="${mid.toFixed(1)}" y2="${T}" stroke="#e08a1e" stroke-width="1.2" opacity=".8"/>`;
   });
-  // 0선 표시 (투찰률 88%)
+  // 0선 표시 (가운데) — 눈금 '0'이 이미 중심을 가리키므로 따로 숫자를 겹쳐 그리지 않는다
   s+=`<line x1="${x(0).toFixed(1)}" y1="${T}" x2="${x(0).toFixed(1)}" y2="${T+ih}" stroke="#0b2239" stroke-width="1.2" stroke-dasharray="4 4" opacity=".45"/>`;
-  if(cw>=520){
-    s+=`<text x="${x(0).toFixed(1)}" y="${T+ih+18}" text-anchor="middle" font-size="${FS}" font-weight="800" fill="#0b2239">88.0%</text>`;
-  }
   // 축 이름
   s+=`<text x="${L}" y="${T-12}" font-size="${FS*0.9}" fill="#a8b6c6">구간 인원</text>`;
   s+=`<text x="${W-Rm}" y="${T-12}" text-anchor="end" font-size="${FS*0.9}" fill="#a8b6c6">누적</text>`;
@@ -685,14 +685,14 @@ function loadGap(){
     .then(j=>{ GAPDATA=j; GAPLOADING=false; $("#segHint").innerHTML+=""; renderSegList(); })
     .catch(()=>{ GAPLOADING=false; $("#blist").innerHTML=`<p class="empty">업체 자료를 못 불러왔습니다.</p>`; });
 }
-function f2(v){ return (v<0?"−":"")+Math.abs(v).toFixed(2); }
+function f2s(v){ return (v<0?"−":"")+Math.abs(v).toFixed(2); }
 function renderSegList(){
   const card=$("#segCard");
   if(!GAPSEL){ card.hidden=true; return; }
   const g=GAPSEL, a=g.d0, b=g.d1;
   const bids=current();
   card.hidden=false;
-  $("#segTitle").innerHTML=`투찰률 ${f2(C+a)}~${f2(C+b)}% 구간 업체 <span>${g.n}명</span>`;
+  $("#segTitle").innerHTML=`투찰률 ${f2s(C+a)}~${f2s(C+b)}% 구간 업체 <span>${g.n}명</span>`;
   if(!GAPDATA){
     $("#segHint").innerHTML=`이 구간에 투찰한 업체를 세는 중입니다.`;
     $("#blist").innerHTML=`<p class="empty">불러오는 중…</p>`;
@@ -729,8 +729,8 @@ function renderSegList(){
     const share=Math.round(r.favN/r.n*100);
     return `<div class="brow">
       <div><div class="t">${i+1}. ${c[0]||"(이름 없음)"}</div>
-        <div class="s">이 구간 ${r.n}명 · 평균 ${f2(r.avg)}%</div></div>
-      <div class="v"><b>${f2(r.fav)}%</b><nobr>${share}%</nobr></div>
+        <div class="s">이 구간 ${r.n}명 · 평균 ${f2s(r.avg)}%</div></div>
+      <div class="v"><b>${f2s(r.fav)}%</b><nobr>${share}%</nobr></div>
     </div>`;
   }).join("") + (list.length>CAP?`<p class="fhint">외 ${fmt(list.length-CAP)}곳 더 있습니다.</p>`:"")
     || `<p class="empty">이 구간에 투찰한 업체 기록이 없습니다.</p>`;
