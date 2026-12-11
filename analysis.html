@@ -1012,7 +1012,6 @@ function renderBarSheet(){
     <span>구간 <b>${lab}</b></span>
     <span>참여 <b>${fmt(st.n)}명</b></span>
     <span>업체 <b>${COMP?fmt(st.list.length):"-"}곳</b></span>
-    ${st.hits.some(x=>x.b.cnt>x.b.p.length)?`<span>목록 잘린 공고 <b>${fmt(st.trunc)}건</b></span>`:``}
   </div>`;
   if(COMP){
     h+=`<div class="bsTitle2">업체별 — 입찰 건수 많은 순</div>`;
@@ -1038,7 +1037,9 @@ function renderBarSheet(){
       <div class="v"><b>${ranks.length}명</b><nobr>참여 ${b.cnt}명 중</nobr></div>
     </div>`).join("");
   if(sorted.length>12) h+=`<p class="bsNote">외 ${fmt(sorted.length-12)}건 더 있습니다.</p>`;
-  h+=`<p class="bsNote">목록 잘린 공고 ${fmt(TRUNC_ALL)}건 제외 (참여자 20명까지만 공개 · 빠진 참여행 ${fmt(TRUNC_ROWS)}명)</p>`;
+  const TAb = (COMP && COMP.trunc && COMP.trunc.bids!=null) ? COMP.trunc.bids : TRUNC_ALL;
+  const TRr = (COMP && COMP.trunc && COMP.trunc.rows!=null) ? COMP.trunc.rows : TRUNC_ROWS;
+  h+=`<p class="bsNote">목록 잘린 공고 ${fmt(TAb)}건 제외 (참여자 20명까지만 공개 · 빠진 참여행 ${fmt(TRr)}명)</p>`;
   $("#bsBody").innerHTML=h;
   sheet.hidden=false;
 }
