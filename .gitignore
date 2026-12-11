@@ -1,0 +1,6 @@
+# 수집 원본은 저장소에 올리지 않는다 — 화면이 읽는 변환 JSON만 배포한다.
+# (원본 CSV·raw·jsonl.gz는 워크스페이스 artifacts/bid-api/에 둔다)
+artifacts/
+*.csv
+*.jsonl.gz
+raw/

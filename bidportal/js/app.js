@@ -1,9 +1,12 @@
 /* ============================================================
-   공개 낙찰판 — 검색 · 기간 필터 · 업체 상세
+   공개 낙찰판 — 전국 폐기물 용역 (2026)
+   지역 탭(낙찰업체 소재지 / 수요기관) · 검색 · 기간 · 업체 상세
+   데이터: data/national/bids.json (나라장터 오픈API 변환본)
    ============================================================ */
-import { loadPortal } from "./data.js";
+import { loadNational } from "./data.js";
 
-const OUTLIER = { min: 70, max: 130 }; // 낙찰률(기초 대비) 평균에서 빼는 이상치 범위
+const OUTLIER = { min: 70, max: 130 }; // 평균 낙찰률에서 빼는 이상치
+const PAGE = 60;                        // 한 번에 그리는 업체 수
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -11,12 +14,15 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const state = {
   all: [],
   meta: {},
-  mode: "static",
+  orgIndex: {},
+  region: "all",     // 'all' | 지역명
+  basis: "bidder",   // bidder(낙찰업체 소재지) | org(수요기관)
   q: "",
   from: "",
   to: "",
   sort: "amount",
   openId: null,
+  shown: PAGE,
 };
 
 /* ---------------- 숫자·날짜 ---------------- */
@@ -26,13 +32,12 @@ const fmtWon = (v) => (v == null ? "—" : nf.format(Math.round(v)) + "원");
 function eok(v) {
   if (v == null || Number.isNaN(+v)) return { n: "—", u: "" };
   const a = Math.abs(+v);
-  if (a >= 1e8) return { n: (v / 1e8).toFixed(1), u: "억" };
+  if (a >= 1e8) return { n: nf.format(+(v / 1e8).toFixed(1)), u: "억" };
   if (a >= 1e4) return { n: nf.format(Math.round(v / 1e4)), u: "만" };
   return { n: nf.format(Math.round(v)), u: "원" };
 }
 const eokHtml = (v) => { const { n, u } = eok(v); return `${n}<small>${u}</small>`; };
-// 원본 매출 단위: 천원 → 억원
-const cheonToEok = (v) => (v == null ? null : +v / 1e5);
+const fmtEokNum = (v) => (v == null ? "—" : nf.format(+(v / 1e8).toFixed(1)));
 const fmtRate = (r) => (r == null || Number.isNaN(r) ? "—" : (Math.round(r * 10) / 10).toFixed(1) + "%");
 const fmtDate = (d) => (d ? d.replace(/-/g, ".") : "—");
 const isoToday = () => new Date().toISOString().slice(0, 10);
@@ -44,141 +49,230 @@ function addMonthsBack(iso, months) {
   return dt.toISOString().slice(0, 10);
 }
 
-/* ---------------- 계산 ---------------- */
-function bidRate(b) {
-  if (!b || !b.base || !b.amount) return null;
-  const r = (b.amount / b.base) * 100;
-  return Number.isFinite(r) ? r : null;
+/* ---------------- 지역 ---------------- */
+const canonOrg = (r) => {
+  const v = String(r || "").trim();
+  if (!v) return "불명";
+  return v === "전남" || v === "광주" ? "전남광주" : v;
+};
+const bidRegion = (b) => (state.basis === "org" ? canonOrg(b.orgReg) : b.reg);
+function regionLabel(key) {
+  if (key === "all") return "전국";
+  if (key === "불명") return "발주지 불명";
+  return key;
 }
-function sumBids(bids) {
-  return bids.reduce((s, b) => s + (+b.amount || 0), 0);
+
+/* ---------------- 계산 ---------------- */
+const bidInDate = (b) => (!state.from || b.date >= state.from) && (!state.to || b.date <= state.to);
+const bidInRegion = (b) => state.region === "all" || bidRegion(b) === state.region;
+const isUnit = (b) => !!b.unit;
+
+function sumAmount(bids) {
+  return bids.reduce((s, b) => s + (isUnit(b) ? 0 : (+b.amount || 0)), 0);
 }
 function avgRate(bids) {
-  const rates = bids.map(bidRate).filter((r) => r != null && r >= OUTLIER.min && r <= OUTLIER.max);
+  const rates = bids.map((b) => b.rate).filter((r) => r != null && r >= OUTLIER.min && r <= OUTLIER.max);
   if (!rates.length) return null;
   return rates.reduce((a, b) => a + b, 0) / rates.length;
 }
-function bidsIn(company, from, to) {
-  return (company.bids || []).filter((b) => {
-    if (!b.date) return false;
-    if (from && b.date < from) return false;
-    if (to && b.date > to) return false;
-    return true;
-  });
-}
 function companyMatches(c, q) {
   if (!q) return true;
-  const t = q.toLowerCase().replace(/\s+/g, "");
-  const hay = [c.name, c.ceo, ...(c.bids || []).flatMap((b) => [b.name, b.org, b.region])]
-    .filter(Boolean).join(" ").toLowerCase().replace(/\s+/g, "");
-  return hay.includes(t);
+  if (c.hay == null) {
+    c.hay = [c.name, c.ceo, ...c.bids.flatMap((b) => [b.name, b.org])]
+      .filter(Boolean).join(" ").toLowerCase().replace(/\s+/g, "");
+  }
+  return c.hay.includes(q.toLowerCase().replace(/\s+/g, ""));
 }
 
-/* ---------------- 목록 렌더 ---------------- */
 function currentRows() {
   const rows = [];
+  const narrow = state.region !== "all" || state.from || state.to || state.q;
   for (const c of state.all) {
     if (!companyMatches(c, state.q)) continue;
-    const bids = bidsIn(c, state.from, state.to);
-    if ((state.from || state.to) && !bids.length) continue;
+    const bids = c.bids.filter((b) => bidInRegion(b) && bidInDate(b));
+    if (narrow && !bids.length) continue;
     rows.push({
       c,
       bids,
       count: bids.length,
-      amount: sumBids(bids),
+      amount: sumAmount(bids),
       rate: avgRate(bids),
-      rev2026: cheonToEok(c.y2026),
+      unit: bids.filter(isUnit).length,
+      latest: bids.reduce((m, b) => (b.date > m ? b.date : m), ""),
     });
   }
   const by = {
-    amount: (a, b) => b.amount - a.amount || b.count - a.count,
-    count: (a, b) => b.count - a.count || b.amount - a.amount,
-    rev: (a, b) => (b.rev2026 ?? -1) - (a.rev2026 ?? -1),
+    amount: (a, b) => b.amount - a.amount || b.count - a.count || a.c.name.localeCompare(b.c.name, "ko"),
+    count: (a, b) => b.count - a.count || b.amount - a.amount || a.c.name.localeCompare(b.c.name, "ko"),
+    rate: (a, b) => (b.rate ?? -1) - (a.rate ?? -1) || b.amount - a.amount,
     name: (a, b) => a.c.name.localeCompare(b.c.name, "ko"),
-    rank: (a, b) => (a.c.rank ?? 9e9) - (b.c.rank ?? 9e9),
   };
   return rows.sort(by[state.sort] || by.amount);
 }
 
+/* ---------------- 지역 탭 ---------------- */
+function tabsData() {
+  const meta = state.meta;
+  const out = [{ k: "all", n: meta.n || 0, amt: 0 }];
+  const src = state.basis === "org" ? state.orgRegions || [] : state.regions || [];
+  const map = {};
+  src.forEach((r) => { map[r.k] = r; });
+  (meta.regionKeys || []).forEach((k) => {
+    const r = map[k];
+    if (r && r.n > 0) out.push({ k, n: r.n, amt: r.amt || 0 });
+  });
+  if (state.basis === "org" && map["불명"] && map["불명"].n > 0) out.push({ k: "불명", n: map["불명"].n, amt: map["불명"].amt || 0 });
+  // 전국 금액 = 금액이 있는 지역 합
+  out[0].amt = src.reduce((s, r) => s + (r.amt || 0), 0);
+  return out;
+}
+
+function renderTabs() {
+  const wrap = $("#rtabs");
+  if (!wrap) return;
+  wrap.innerHTML = tabsData().map((t) => {
+    const on = state.region === t.k;
+    return `<button type="button" class="rtab${on ? " on" : ""}" role="tab" data-region="${escapeAttr(t.k)}"
+      aria-selected="${on ? "true" : "false"}" tabindex="${on ? 0 : -1}">
+      <span class="rn">${escapeHtml(regionLabel(t.k))}</span>
+      <span class="rm"><b>${fmtInt(t.n)}</b>건 · ${t.amt ? nf.format(Math.round(t.amt / 1e8)) + "억" : "—"}</span>
+    </button>`;
+  }).join("");
+}
+
+function setBasis(b) {
+  if (b === state.basis) return;
+  state.basis = b;
+  $$(".rb-basis button").forEach((el) => {
+    const on = el.dataset.basis === b;
+    el.classList.toggle("on", on);
+    el.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  const note = $("#rb-note");
+  if (note) {
+    note.innerHTML = b === "org"
+      ? "지역은 <b>수요기관(발주지)</b> 소재지 기준입니다. 낙찰업체 소재지와 다를 수 있고, 발주지가 확인되지 않는 건은 <b>발주지 불명</b>으로 모았습니다. 전남·광주는 <b>전남광주</b>로 함께 셉니다. 탭의 건수·금액은 2026년 전체 기준이고, 금액은 단가계약을 뺀 값입니다."
+      : "지역은 <b>낙찰업체 주소</b>의 시·도를 나라장터 낙찰정보 그대로 씁니다. 발주 기관 소재지와는 다를 수 있어 위 버튼으로 기준을 바꿔 볼 수 있습니다. 탭의 건수·금액은 2026년 전체 기준이고, 금액은 단가계약을 뺀 값입니다.";
+  }
+  state.shown = PAGE;
+  // 새 기준에 없는 지역(예: 발주지 '불명')이 선택돼 있으면 전국으로 돌린다
+  const keys = tabsData().map((t) => t.k);
+  if (!keys.includes(state.region)) state.region = "all";
+  renderTabs();
+  syncURL("push");
+  renderList();
+}
+
+function setRegion(k) {
+  if (k === state.region) return;
+  state.region = k;
+  state.shown = PAGE;
+  renderTabs();
+  syncURL("push");
+  renderList();
+  const wrap = $("#rtabs");
+  if (wrap) {
+    const el = wrap.querySelector(".rtab.on");
+    if (el && el.scrollIntoView) el.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+}
+
+/* ---------------- 목록 렌더 ---------------- */
 function renderStats(rows) {
   const bids = rows.flatMap((r) => r.bids);
-  const total = sumBids(bids);
+  const total = sumAmount(bids);
   const rate = avgRate(bids);
-  const { n, u } = eok(total);
-  $("#stat-companies").innerHTML = `${rows.length}<small>개</small>`;
+  const units = bids.filter(isUnit).length;
+  $("#stat-companies").innerHTML = `${fmtInt(rows.length)}<small>개</small>`;
   $("#stat-bids").innerHTML = `${fmtInt(bids.length)}<small>건</small>`;
-  $("#stat-amount").innerHTML = `${n}<small>${u}원</small>`;
+  $("#stat-amount").innerHTML = `${eokHtml(total)}<small>원</small>`;
   $("#stat-rate").innerHTML = rate == null ? "—" : `${rate.toFixed(1)}<small>%</small>`;
+  const note = $("#stat-amount-note");
+  if (note) note.textContent = units ? `단가계약 ${fmtInt(units)}건 제외` : "";
 }
 
 function rowHtml(r, i) {
   const c = r.c;
-  const rateWarn = r.rate != null && (r.rate < 85 || r.rate > 105) ? " warn" : "";
+  const rateWarn = r.rate != null && (r.rate < OUTLIER.min || r.rate > OUTLIER.max) ? " warn" : "";
   return `<tr tabindex="0" data-id="${c.id}" aria-label="${escapeAttr(c.name)} 상세 보기">
-    <td class="c"><span class="rank${(c.rank ?? 99) <= 3 ? " top" : ""}" title="원본 현황판 순위 ${c.rank ?? "—"}">${c.rank ?? "—"}</span></td>
-    <td><span class="cname">${escapeHtml(c.name)}</span><a class="ana" href="scope.html?co=${encodeURIComponent(c.id)}" title="${escapeAttr(c.name)} 분석">분석</a>
-      <span class="csub">${escapeHtml(c.ceo || "대표 미상")}</span></td>
-    <td class="r hide-md">${fmtEokNum(cheonToEok(c.y2024))}</td>
-    <td class="r hide-md">${fmtEokNum(cheonToEok(c.y2025))}</td>
-    <td class="r money">${fmtEokNum(r.rev2026)}</td>
+    <td class="c"><span class="rank${i < 3 ? " top" : ""}">${i + 1}</span></td>
+    <td><span class="cname">${escapeHtml(c.name)}</span>
+      <span class="csub">${escapeHtml(c.ceo || "대표 미상")} · ${escapeHtml(c.region || "소재지 미상")}</span></td>
     <td class="r">${fmtInt(r.count)}<span class="dim">건</span></td>
     <td class="r money big">${eokHtml(r.amount)}</td>
     <td class="r"><span class="rate${rateWarn}">${fmtRate(r.rate)}</span></td>
+    <td class="r hide-md"><span class="dim">${r.unit ? fmtInt(r.unit) + "건" : "—"}</span></td>
     <td class="chev" aria-hidden="true">›</td>
   </tr>`;
 }
-const fmtEokNum = (v) => (v == null ? "—" : (Math.round(v * 10) / 10).toFixed(1));
 
-function cardHtml(r) {
+function cardHtml(r, i) {
   const c = r.c;
   return `<div class="ccard" role="button" tabindex="0" data-id="${c.id}" aria-label="${escapeAttr(c.name)} 상세 보기">
     <div class="ccard-top">
-      <span class="rank${(c.rank ?? 99) <= 3 ? " top" : ""}">${c.rank ?? "—"}</span>
+      <span class="rank${i < 3 ? " top" : ""}">${i + 1}</span>
       <div style="flex:1 1 auto;min-width:0">
         <div class="ccard-name">${escapeHtml(c.name)}</div>
-        <div class="ccard-ceo">${escapeHtml(c.ceo || "대표 미상")}</div>
+        <div class="ccard-ceo">${escapeHtml(c.ceo || "대표 미상")} · ${escapeHtml(c.region || "소재지 미상")}</div>
       </div>
       <span class="chev" aria-hidden="true">›</span>
     </div>
     <div class="ccard-grid">
       <div><div class="k">낙찰 건</div><div class="v">${fmtInt(r.count)}<small>건</small></div></div>
       <div><div class="k">낙찰 합계</div><div class="v">${eokHtml(r.amount)}</div></div>
-      <div><div class="k">낙찰률</div><div class="v">${fmtRate(r.rate)}</div></div>
-      <div><div class="k">2026 매출</div><div class="v">${r.rev2026 == null ? "—" : fmtEokNum(r.rev2026) + "<small>억</small>"}</div></div>
-      <div><div class="k">2025 매출</div><div class="v">${c.y2025 == null ? "—" : fmtEokNum(cheonToEok(c.y2025)) + "<small>억</small>"}</div></div>
-      <div><div class="k">2024 매출</div><div class="v">${c.y2024 == null ? "—" : fmtEokNum(cheonToEok(c.y2024)) + "<small>억</small>"}</div></div>
+      <div><div class="k">평균 낙찰률</div><div class="v">${fmtRate(r.rate)}</div></div>
+      <div><div class="k">단가계약</div><div class="v">${r.unit ? fmtInt(r.unit) + "<small>건</small>" : "—"}</div></div>
+      <div><div class="k">최근 낙찰</div><div class="v">${r.latest ? fmtDate(r.latest) : "—"}</div></div>
+      <div><div class="k">소재지</div><div class="v">${escapeHtml(c.region || "—")}</div></div>
     </div>
     <div class="ccard-foot">
       <span>${state.from || state.to ? `${fmtDate(state.from) || "처음"} ~ ${fmtDate(state.to) || "현재"} 집계` : "전체 기간 집계"}</span>
       <span class="go">상세 ›</span>
     </div>
-    <a class="ana wide" href="scope.html?co=${encodeURIComponent(c.id)}">이 업체 분석</a>
   </div>`;
 }
 
+let rowsCache = [];
 function renderList() {
-  const rows = currentRows();
+  rowsCache = currentRows();
+  const rows = rowsCache;
   renderStats(rows);
   const tbody = $("#rows");
   const cards = $("#cards");
+  const more = $("#more");
+
   if (!rows.length) {
-    tbody.innerHTML = "";
-    cards.innerHTML = `<div class="empty"><b>조건에 맞는 업체가 없습니다</b>
-      검색어를 줄이거나 기간을 넓혀 보세요.<br><button class="chip on" id="reset-empty" style="margin-top:12px">전체 보기</button></div>`;
-    $("#tablecard").style.display = "none";
-    $("#reset-empty").onclick = resetFilters;
-  } else {
+    tbody.innerHTML = `<tr><td colspan="7"><div class="empty"><b>조건에 맞는 업체가 없습니다</b>
+      검색어를 줄이거나 기간·지역을 넓혀 보세요.<br><button class="chip on" id="reset-empty" style="margin-top:12px">전체 보기</button></div></td></tr>`;
+    cards.innerHTML = "";
     $("#tablecard").style.display = "";
-    tbody.innerHTML = rows.map(rowHtml).join("");
-    cards.innerHTML = rows.map(cardHtml).join("");
+    if (more) more.hidden = true;
+    if ($("#reset-empty")) $("#reset-empty").onclick = resetFilters;
+  } else {
+    const shown = Math.min(rows.length, state.shown);
+    $("#tablecard").style.display = "";
+    tbody.innerHTML = rows.slice(0, shown).map(rowHtml).join("");
+    cards.innerHTML = rows.slice(0, shown).map(cardHtml).join("");
+    if (more) {
+      more.hidden = rows.length <= shown;
+      more.textContent = `더 보기 (${fmtInt(rows.length - shown)}곳)`;
+    }
   }
+
   const bTotal = rows.reduce((s, r) => s + r.count, 0);
-  $("#resultbar").innerHTML = `<span><b>${rows.length}</b>개 업체 · 낙찰 <b>${fmtInt(bTotal)}</b>건
+  const regionTxt = state.region === "all" ? "전국" : regionLabel(state.region);
+  const basisTxt = state.basis === "org" ? "발주지" : "업체 소재지";
+  $("#resultbar").innerHTML = `<span><b>${fmtInt(rows.length)}</b>개 업체 · 낙찰 <b>${fmtInt(bTotal)}</b>건
+    · ${escapeHtml(regionTxt)} <span class="dim">(${basisTxt} 기준)</span>
     ${state.q ? `· <b>“${escapeHtml(state.q)}”</b> 검색` : ""}
     ${state.from || state.to ? `· ${fmtDate(state.from) || "처음"}~${fmtDate(state.to) || "현재"}` : "· 전체 기간"}</span>
-    <span class="r">${state.mode === "live" ? "LIVE · FIRESTORE" : "STATIC · FALLBACK"}</span>`;
+    <span class="r">나라장터 API · 2026</span>`;
 
-  $$("#rows tr").forEach((tr) => {
+  bindRows();
+}
+
+function bindRows() {
+  $$("#rows tr[data-id]").forEach((tr) => {
     tr.onclick = () => openDetail(tr.dataset.id);
     tr.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDetail(tr.dataset.id); } };
   });
@@ -186,7 +280,6 @@ function renderList() {
     el.onclick = () => openDetail(el.dataset.id);
     el.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDetail(el.dataset.id); } };
   });
-  $$(".ana").forEach((a) => a.onclick = (e) => e.stopPropagation());
 }
 
 /* ---------------- 상세 ---------------- */
@@ -194,57 +287,48 @@ function openDetail(id, push = true) {
   const c = state.all.find((x) => x.id === id);
   if (!c) return;
   state.openId = id;
-  const all = [...(c.bids || [])].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-  const filtered = bidsIn(c, state.from, state.to);
-  const useAll = !filtered.length;
-  const bids = useAll ? all : filtered.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-  const amount = sumBids(bids);
+  let scoped = c.bids.filter(bidInRegion);
+  let dateCleared = false;
+  if (state.from || state.to) {
+    const inRange = scoped.filter(bidInDate);
+    if (inRange.length) scoped = inRange;
+    else dateCleared = true;
+  }
+  const useAll = !scoped.length && (state.region !== "all" || dateCleared);
+  const bids = (useAll ? c.bids.slice() : scoped).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  const amount = sumAmount(bids);
   const rate = avgRate(bids);
-  const rawRate = c.avgRate;
-
-  const revs = [
-    { label: "2024", v: cheonToEok(c.y2024) },
-    { label: "2025", v: cheonToEok(c.y2025) },
-    { label: "2026", v: cheonToEok(c.y2026) },
-    { label: "2027 추정", v: cheonToEok(c.y2027est), est: true },
-  ];
-  const maxRev = Math.max(1, ...revs.map((r) => r.v || 0));
-  const bars = revs.map((r) => `
-    <div class="yrbar${r.est ? " est" : ""}">
-      <span class="yl">${r.label}</span>
-      <span class="track"><span class="fill" style="width:${r.v ? Math.max(2, (r.v / maxRev) * 100) : 0}%"></span></span>
-      <span class="yv">${r.v == null ? "—" : fmtEokNum(r.v)}<small>억</small></span>
-    </div>`).join("");
-
-  const regionTag = (r) => (r && r !== "-" ? `<span class="tagreg">${escapeHtml(r)}</span>` : "");
+  const units = bids.filter(isUnit).length;
+  const latest = lastDate(c.bids);
+  const regionTxt = state.region === "all" ? "전국" : regionLabel(state.region);
+  const basisTxt = state.basis === "org" ? "발주지" : "업체 소재지";
 
   const rows = bids.map((b) => {
-    const r = bidRate(b);
-    const warn = r != null && (r < OUTLIER.min || r > OUTLIER.max) ? " warn" : "";
+    const warn = b.rate != null && (b.rate < OUTLIER.min || b.rate > OUTLIER.max) ? " warn" : "";
+    const unit = b.unit ? `<span class="pill">단가계약</span> ` : "";
     return `<tr>
-      <td class="bn">${escapeHtml(b.name || "(공고명 없음)")}
-        <span class="bo">${escapeHtml(b.org || "수요기관 미상")}${regionTag(b.region)}</span></td>
+      <td class="bn">${unit}${escapeHtml(b.name || "(공고명 없음)")}
+        <span class="bo">${escapeHtml(b.org || "수요기관 미상")}${b.orgReg ? `<span class="tagreg">발주 ${escapeHtml(b.orgReg)}</span>` : ""}</span></td>
       <td class="r" style="white-space:nowrap">${fmtDate(b.date)}</td>
-      <td class="r">${fmtWon(b.amount)}</td>
+      <td class="r">${b.unit ? "단가 " + fmtWon(b.amount) : fmtWon(b.amount)}</td>
       <td class="r dim">${b.base ? fmtWon(b.base) : "—"}</td>
-      <td class="r"><span class="rate${warn}" title="${warn ? "단가계약 등으로 기초금액과 단순 비교가 맞지 않을 수 있습니다" : ""}">${fmtRate(r)}</span></td>
+      <td class="r"><span class="rate${warn}">${fmtRate(b.rate)}</span></td>
     </tr>`;
   }).join("");
 
   const listItems = bids.map((b) => {
-    const r = bidRate(b);
-    const warn = r != null && (r < OUTLIER.min || r > OUTLIER.max) ? " warn" : "";
-    const reg = b.region && b.region !== "-" ? `<span class="tagreg">${escapeHtml(b.region)}</span>` : "";
+    const warn = b.rate != null && (b.rate < OUTLIER.min || b.rate > OUTLIER.max) ? " warn" : "";
+    const unit = b.unit ? `<span class="pill">단가계약</span> ` : "";
     return `<li class="bitem">
-      <div class="btop"><span>${fmtDate(b.date)}</span><span>${reg}</span></div>
-      <div class="bname">${escapeHtml(b.name || "(공고명 없음)")}</div>
+      <div class="btop"><span>${fmtDate(b.date)}</span><span>${b.orgReg ? `<span class="tagreg">발주 ${escapeHtml(b.orgReg)}</span>` : ""}</span></div>
+      <div class="bname">${unit}${escapeHtml(b.name || "(공고명 없음)")}</div>
       <div class="borg">${escapeHtml(b.org || "수요기관 미상")}</div>
       <div class="bnum">
         <span class="bamtbox">
-          <span class="amt">${fmtWon(b.amount)}</span>
+          <span class="amt">${b.unit ? "단가 " + fmtWon(b.amount) : fmtWon(b.amount)}</span>
           <span class="bbase">기초 ${b.base ? fmtWon(b.base) : "—"}</span>
         </span>
-        <span class="brate${warn}">${fmtRate(r)}</span>
+        <span class="brate${warn}">${fmtRate(b.rate)}</span>
       </div>
     </li>`;
   }).join("");
@@ -255,19 +339,18 @@ function openDetail(id, push = true) {
       <div class="kpi"><div class="k">낙찰 건</div><div class="v">${fmtInt(bids.length)}<small>건</small></div></div>
       <div class="kpi"><div class="k">평균 낙찰률</div><div class="v">${fmtRate(rate)}</div></div>
     </div>
-    <div class="sec">
-      <div class="sec-h"><h3>연도별 매출</h3><span class="hint">단위 억원 · 원본 단위(천원) 환산</span></div>
-      <div class="yrbars">${bars}</div>
-      ${rawRate != null ? `<div class="hint" style="font-size:11px;color:var(--muted);margin-top:8px">
-        원본 제공 평균 투찰률 <b class="mono">${fmtRate(rawRate)}</b> · 평균 입찰자수 <b class="mono">${c.avgBidders ?? "—"}명</b></div>` : `
-        <div class="hint" style="font-size:11px;color:var(--muted);margin-top:8px">이 업체는 원본에 평균 투찰률·입찰자수 값이 없습니다.</div>`}
+    <div class="info-grid">
+      <div><span class="k">소재지</span><b>${escapeHtml(c.region || "—")}</b></div>
+      <div><span class="k">사업자번호</span><b class="mono">${escapeHtml(c.biz || "—")}</b></div>
+      <div><span class="k">단가계약</span><b>${units ? fmtInt(units) + "건" : "—"}</b></div>
+      <div><span class="k">최근 낙찰</span><b>${latest ? fmtDate(latest) : "—"}</b></div>
     </div>
     <div class="sec">
       <div class="sec-h">
         <h3>낙찰 내역</h3>
-        <span class="hint">${useAll || (!state.from && !state.to) ? `전체 ${all.length}건` : `${fmtDate(state.from) || "처음"}~${fmtDate(state.to)} ${bids.length}건 / 전체 ${all.length}건`}</span>
+        <span class="hint">${useAll ? `전체 ${bidCountOf(c)}건` : `${escapeHtml(regionTxt)}(${basisTxt}) ${bids.length}건 / 전체 ${bidCountOf(c)}건`}</span>
       </div>
-      ${(!useAll && (state.from || state.to)) ? `<div style="margin:-2px 0 8px"><button class="act" id="show-all-bids" style="border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 10px;font-size:11.5px;color:var(--mint-deep);font-weight:700;cursor:pointer">전체 기간 낙찰 보기</button></div>` : ""}
+      ${(state.region !== "all" || dateCleared) ? `<div style="margin:-2px 0 8px"><button class="act" id="show-all-bids" style="border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 10px;font-size:11.5px;color:var(--mint-deep);font-weight:700;cursor:pointer">${dateCleared ? "전체 기간 낙찰 보기" : "전체 지역 낙찰 보기"}</button></div>` : ""}
       <div class="tablecard bidtable-wrap" style="margin:0;overflow-x:auto">
         <table class="bidtable" style="min-width:520px">
           <thead><tr><th>공고명 · 수요기관</th><th style="text-align:right">낙찰일</th>
@@ -277,19 +360,18 @@ function openDetail(id, push = true) {
         </table>
       </div>
       <ul class="bidlist">${listItems || `<li class="bitem muted">낙찰 내역이 없습니다.</li>`}</ul>
-      <div class="note"><b>낙찰률</b>은 낙찰금액 ÷ 기초금액으로 계산했습니다. 단가계약처럼 두 값의 비교가 맞지 않는 건은 흐리게(주황) 표시하고 평균에서 제외합니다.</div>
+      <div class="note"><b>낙찰률</b>은 나라장터가 준 값입니다(없으면 낙찰금액÷기초금액). <b>단가계약</b>은 낙찰금액 자리에 단가가 들어 있어 금액 합계·평균·순위에서 빼고 건수에만 넣습니다.</div>
     </div>`;
 
-  $("#drawer-kick").textContent = `업체 상세 · 전체 순위 ${c.rank ?? "—"}`;
+  $("#drawer-kick").textContent = "업체 상세 · 2026 폐기물 낙찰";
   $("#drawer-title").textContent = c.name;
-  $("#drawer-sub").textContent = `${c.ceo || "대표 미상"} · 낙찰 ${all.length}건 · 2026 매출 ${
-    c.y2026 == null ? "—" : fmtEokNum(cheonToEok(c.y2026)) + "억"}`;
+  $("#drawer-sub").textContent = `${c.ceo || "대표 미상"} · ${c.region || "소재지 미상"} · 낙찰 ${c.bids.length}건`;
   document.title = `${c.name} · 입찰터미널 낙찰 데이터`;
 
   const showAllBtn = $("#show-all-bids");
   if (showAllBtn) showAllBtn.onclick = () => {
-    state.from = ""; state.to = "";
-    syncFilterInputs(); renderList(); openDetail(id, false);
+    state.region = "all"; state.from = ""; state.to = "";
+    syncFilterInputs(); renderTabs(); syncURL("push"); renderList(); openDetail(id, false);
   };
 
   $("#scrim").classList.add("on");
@@ -302,16 +384,32 @@ function openDetail(id, push = true) {
     history.replaceState(null, "", u);
   }
 }
+const bidCountOf = (c) => c.bids.length;
+const lastDate = (bids) => bids.reduce((m, b) => ((b.date || "") > m ? b.date : m), "");
 
 function closeDetail() {
   state.openId = null;
   $("#scrim").classList.remove("on");
   $("#drawer").classList.remove("on");
   document.body.classList.remove("lock");
-  document.title = "전북 건설폐기물 낙찰판 · 입찰터미널";
+  document.title = "전국 폐기물 낙찰판 · 입찰터미널";
   const u = new URL(location.href);
   u.searchParams.delete("c");
   history.replaceState(null, "", u);
+}
+
+/* ---------------- URL ---------------- */
+function syncURL(mode) {
+  const u = new URL(location.href);
+  const set = (k, v) => { if (v) u.searchParams.set(k, v); else u.searchParams.delete(k); };
+  set("region", state.region === "all" ? "" : state.region);
+  set("basis", state.basis === "bidder" ? "" : state.basis);
+  set("q", state.q);
+  set("from", state.from);
+  set("to", state.to);
+  set("sort", state.sort === "amount" ? "" : state.sort);
+  const next = u.pathname + u.search;
+  try { (mode === "push" ? history.pushState : history.replaceState).call(history, null, "", next); } catch (e) {}
 }
 
 /* ---------------- 필터 ---------------- */
@@ -326,14 +424,22 @@ function syncFilterInputs() {
   });
 }
 function applyRange(months) {
-  const end = state.meta.periodEnd || isoToday();
+  const end = state.meta.end || isoToday();
   if (!months) { state.from = ""; state.to = ""; }
   else { state.from = addMonthsBack(end, months); state.to = end; }
-  syncFilterInputs(); renderList();
+  state.shown = PAGE;
+  syncFilterInputs(); syncURL("push"); renderList();
 }
 function resetFilters() {
   state.q = ""; state.from = ""; state.to = ""; state.sort = "amount";
-  syncFilterInputs(); renderList();
+  state.region = "all"; state.basis = "bidder"; state.shown = PAGE;
+  $$(".rb-basis button").forEach((el) => {
+    const on = el.dataset.basis === "bidder";
+    el.classList.toggle("on", on);
+    el.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  renderTabs();
+  syncFilterInputs(); syncURL("push"); renderList();
 }
 
 function wire() {
@@ -341,30 +447,66 @@ function wire() {
   $("#q").addEventListener("input", (e) => {
     clearTimeout(t);
     const v = e.target.value;
-    t = setTimeout(() => { state.q = v.trim(); renderList(); }, 140);
+    t = setTimeout(() => { state.q = v.trim(); state.shown = PAGE; syncURL("push"); renderList(); }, 140);
     $("#qclear").hidden = !v;
   });
-  $("#qclear").onclick = () => { $("#q").value = ""; state.q = ""; $("#qclear").hidden = true; renderList(); $("#q").focus(); };
+  $("#qclear").onclick = () => { $("#q").value = ""; state.q = ""; state.shown = PAGE; $("#qclear").hidden = true; syncURL("push"); renderList(); $("#q").focus(); };
   $("#from").onchange = (e) => {
     state.from = e.target.value;
     if (state.from && state.to && state.from > state.to) { state.to = state.from; $("#to").value = state.to; }
-    renderList();
+    state.shown = PAGE; syncURL("push"); renderList();
   };
   $("#to").onchange = (e) => {
     state.to = e.target.value;
     if (state.from && state.to && state.from > state.to) { state.from = state.to; $("#from").value = state.from; }
-    renderList();
+    state.shown = PAGE; syncURL("push"); renderList();
   };
-  $("#sort").onchange = (e) => { state.sort = e.target.value; renderList(); };
+  $("#sort").onchange = (e) => { state.sort = e.target.value; state.shown = PAGE; syncURL("push"); renderList(); };
   $$(".chip[data-range]").forEach((ch) => {
-    ch.onclick = () => { applyRange(ch.dataset.range === "all" ? 0 : +ch.dataset.range); };
+    ch.onclick = () => applyRange(ch.dataset.range === "all" ? 0 : +ch.dataset.range);
   });
+  const more = $("#more");
+  if (more) more.onclick = () => { state.shown += PAGE; renderList(); };
+  $("#rtabs").addEventListener("click", (e) => {
+    const b = e.target.closest(".rtab");
+    if (b) setRegion(b.dataset.region);
+  });
+  $("#rtabs").addEventListener("keydown", (e) => {
+    const keys = ["ArrowLeft", "ArrowRight", "Home", "End"];
+    if (!keys.includes(e.key)) return;
+    const btns = $$(".rtab", $("#rtabs"));
+    if (!btns.length) return;
+    e.preventDefault();
+    let i = btns.findIndex((x) => x.classList.contains("on"));
+    if (i < 0) i = 0;
+    if (e.key === "Home") i = 0;
+    else if (e.key === "End") i = btns.length - 1;
+    else i = (i + (e.key === "ArrowRight" ? 1 : -1) + btns.length) % btns.length;
+    btns[i].focus();
+    setRegion(btns[i].dataset.region);
+  });
+  $$(".rb-basis button").forEach((el) => { el.onclick = () => setBasis(el.dataset.basis); });
   $("#scrim").onclick = closeDetail;
   $(".drawer-close").onclick = closeDetail;
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && state.openId) closeDetail(); });
-  window.addEventListener("popstate", () => {
-    const id = new URL(location.href).searchParams.get("c");
-    if (id) openDetail(id, false); else if (state.openId) closeDetail();
+  window.addEventListener("popstate", () => { state.shown = PAGE; readURL(); renderTabs(); syncFilterInputs(); renderList(); });
+}
+
+/* ---------------- URL 읽기 ---------------- */
+function readURL() {
+  const p = new URLSearchParams(location.search);
+  state.q = p.get("q") || "";
+  state.from = p.get("from") || "";
+  state.to = p.get("to") || "";
+  state.basis = p.get("basis") === "org" ? "org" : "bidder";
+  const reg = p.get("region") || "all";
+  state.region = reg;
+  const sort = p.get("sort");
+  state.sort = ["amount", "count", "rate", "name"].includes(sort) ? sort : "amount";
+  $$(".rb-basis button").forEach((el) => {
+    const on = el.dataset.basis === state.basis;
+    el.classList.toggle("on", on);
+    el.setAttribute("aria-pressed", on ? "true" : "false");
   });
 }
 
@@ -379,60 +521,58 @@ async function boot() {
   wire();
   let data;
   try {
-    data = await loadPortal();
+    data = await loadNational();
   } catch (e) {
-    $("#rows").innerHTML = `<tr><td colspan="9"><div class="empty"><b>데이터를 불러오지 못했습니다</b>
+    $("#rows").innerHTML = `<tr><td colspan="7"><div class="empty"><b>데이터를 불러오지 못했습니다</b>
       파일을 직접 열면 브라우저가 데이터를 막습니다. 폴더에서 <code>python3 -m http.server</code>로 띄워 여세요.<br>
       <span class="mono" style="font-size:11px">${escapeHtml(e.message || e)}</span></div></td></tr>`;
     $("#tablecard").style.display = "";
     return;
   }
-  state.all = data.companies || [];
   state.meta = data.meta || {};
-  state.mode = data.mode;
+  state.meta.regionKeys = (data.regions || []).map((r) => r.k);
+  state.regions = data.regions || [];
+  state.orgRegions = data.orgRegions || [];
+  state.all = (data.companies || []).map((c, i) => ({
+    id: "n" + String(i + 1).padStart(4, "0"),
+    name: c.n,
+    ceo: c.c,
+    biz: c.b,
+    region: (data.regions[c.r] || {}).k || "",
+    bids: (c.bids || []).map((b) => ({
+      name: b[0], org: data.orgNames[b[1]] || "", date: b[2], amount: b[3], base: b[4],
+      rate: b[5], type: data.types[b[6]] || "", reg: (data.regions[b[7]] || {}).k || "",
+      orgReg: data.orgRegionNames[b[8]] || "", unit: b[9], notice: b[10],
+      method: data.methods[b[11]] || "",
+    })),
+  }));
 
-  // 연결 상태 배지
   const badge = $("#conn");
-  badge.classList.toggle("static", state.mode !== "live");
-  badge.querySelector("span").textContent = state.mode === "live" ? "LIVE · FIRESTORE" : "정적 데이터";
+  badge.classList.remove("static");
+  badge.querySelector("span").textContent = "나라장터 API";
 
-  // 기간·갱신 정보
-  const ps = state.meta.periodStart, pe = state.meta.periodEnd;
+  const ps = state.meta.start, pe = state.meta.end;
   $("#period").innerHTML = ps ? `${fmtDate(ps)} ~ ${fmtDate(pe)}` : "—";
-  $("#company-count").textContent = `${fmtInt(state.all.length)}개`;
-  $("#bid-count").textContent = `${fmtInt(state.all.reduce((s, c) => s + (c.bids || []).length, 0))}건`;
-  const upd = state.meta.updatedAt;
-  const updText = upd
-    ? (typeof upd?.toDate === "function" ? upd.toDate() : new Date(upd)).toLocaleString("ko-KR", { dateStyle: "short", timeStyle: "short" })
-    : "정적 파일 기준";
+  $("#company-count").textContent = `${fmtInt(state.all.length)}곳`;
+  $("#bid-count").textContent = `${fmtInt(state.meta.n || state.all.reduce((s, c) => s + c.bids.length, 0))}건`;
+  const upd = state.meta.builtAt;
+  const updText = upd ? new Date(upd).toLocaleString("ko-KR", { dateStyle: "short", timeStyle: "short" }) : "정적 파일 기준";
   $("#updated").innerHTML = `최근 갱신 <b>${escapeHtml(updText)}</b>`;
 
-  // 데이터 각주
-  const notes = state.meta.dataNotes || [];
-  const source = state.meta.source;
-  const srcLabel = state.mode === "live" ? "Firestore (관리자 편집)" : "data/awards.json (정적)";
-  const items = [
-    `<li>원본: ${escapeHtml(source || "전북 건설폐기물 낙찰현황판")} · 현재 ${srcLabel}</li>`,
-    ...notes.map((n) => `<li>${escapeHtml(n)}</li>`),
-  ];
-  if (notes.length === 0) items.push("<li>원본 데이터 그대로 표시합니다.</li>");
-  $("#notes").innerHTML = items.join("");
+  const notes = [`원본: ${state.meta.source || "나라장터 오픈API"} · ${state.meta.scope || ""}`,
+    ...(state.meta.notes || [])];
+  $("#notes").innerHTML = notes.map((n) => `<li>${escapeHtml(n)}</li>`).join("");
 
-  // 칩: 데이터 기준일에서 역산
   $$(".chip[data-range]").forEach((ch) => {
     const m = ch.dataset.range;
     if (m === "all" || !pe) return;
     ch.title = `데이터 기준일 ${pe} 에서 ${m}개월 (${addMonthsBack(pe, +m)} ~ ${pe})`;
   });
 
-  syncFilterInputs();
-  renderList();
+  readURL();
+  renderTabs(); syncFilterInputs(); renderList();
 
-  // 딥링크
-  const params = new URLSearchParams(location.search);
-  const q = params.get("q");
-  if (q) { state.q = q; syncFilterInputs(); renderList(); }
-  const cid = params.get("c");
+  const cid = new URL(location.href).searchParams.get("c");
   if (cid) openDetail(cid, false);
 }
 

@@ -1,0 +1,203 @@
+#!/usr/bin/env python3
+"""나라장터 낙찰 CSV → 낙찰판(bidportal)이 읽는 압축 JSON.
+
+입력  : 낙찰-전국-폐기물-용역-2026.csv (UTF-8 BOM, 24열)
+출력  : deploy-bid-terminal/bidportal/data/national/bids.json
+        (회사·기관·유형·지역을 사전으로 빼고 낙찰은 배열로 압축)
+
+규칙
+- 지역(탭) 기준: 낙찰업체 주소(bidwinnrAdrs)에서 뽑힌 '지역' 열 그대로 16개 시·도.
+  나라장터 용역 낙찰 API에는 지역제한 지역명 필드가 없어 업체 소재지를 쓴다.
+- 단가계약 판정: 기초금액 > 0 이고 낙찰금액 < 기초금액 × 0.1  → 559건.
+  이 건은 '단가'가 낙찰금액 자리에 들어 있어 금액 합계·평균·순위에서 뺀다(건수에는 넣는다).
+- 발주지(수요기관지역)는 원값을 그대로 두되, 탭 묶음에서는 전남·광주 → 전남광주로 합친다.
+- 12월분·2027년분 추가: 같은 형식 CSV를 받아 이 스크립트를 다시 실행하면 된다.
+  예) python3 build_portal_data.py --csv 새파일.csv --out <repo>/bidportal/data/national/bids.json
+
+사용:
+  cd artifacts/bid-api
+  python3 build_portal_data.py
+"""
+import argparse
+import csv
+import json
+import os
+import re
+import datetime
+import collections
+
+REGIONS = ["경기", "전북", "서울", "전남광주", "경남", "충남", "경북", "충북",
+           "강원", "대전", "인천", "울산", "부산", "세종", "제주", "대구"]
+ORG_MERGE = {"전남": "전남광주", "광주": "전남광주"}  # 발주지 탭 묶음
+TYPES = ["건설폐기물", "기타(폐기물처리용역 등)", "생활", "지정", "가연성", "음식물", "의료", "재활용"]
+METHODS = ["", "수의계약", "제한경쟁", "일반경쟁", "지명경쟁"]
+
+DEFAULT_CSV = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                           "낙찰-전국-폐기물-용역-2026.csv")
+DEFAULT_OUT = "/workspace/deploy-bid-terminal/bidportal/data/national/bids.json"
+
+
+def fnum(v):
+    try:
+        if v is None or str(v).strip() == "":
+            return None
+        return float(v)
+    except ValueError:
+        return None
+
+
+def nz(s):
+    return re.sub(r"\s+", " ", (s or "").strip())
+
+
+def canon_org(r):
+    r = nz(r)
+    if not r:
+        return "불명"
+    return ORG_MERGE.get(r, r)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--csv", default=DEFAULT_CSV)
+    ap.add_argument("--out", default=DEFAULT_OUT)
+    ap.add_argument("--built-at", default=None)
+    args = ap.parse_args()
+
+    with open(args.csv, encoding="utf-8-sig", newline="") as fh:
+        rows = list(csv.DictReader(fh))
+
+    region_idx = {k: i for i, k in enumerate(REGIONS)}
+    type_idx = {k: i for i, k in enumerate(TYPES)}
+    method_idx = {k: i for i, k in enumerate(METHODS)}
+    org_region_names = []          # 원값 그대로 (표시용)
+    org_region_idx = {}
+    orgs = []                      # 수요기관명 사전
+    org_idx = {}
+    companies = {}                 # key -> dict
+    region_stats = collections.OrderedDict((k, {"n": 0, "amt": 0.0, "unit": 0}) for k in REGIONS)
+    org_stats = collections.OrderedDict()
+    unit_count = 0
+
+    def oidx(name):
+        name = nz(name) or "(수요기관 미상)"
+        if name not in org_idx:
+            org_idx[name] = len(orgs)
+            orgs.append(name)
+        return org_idx[name]
+
+    def oridx(raw):
+        raw = nz(raw)
+        if raw not in org_region_idx:
+            org_region_idx[raw] = len(org_region_names)
+            org_region_names.append(raw)
+        return org_region_idx[raw]
+
+    for r in rows:
+        name = nz(r["낙찰업체명"])
+        biz = nz(r["사업자번호"])
+        ceo = nz(r["대표자"])
+        region = nz(r["지역"])
+        if region not in region_idx:
+            region = ""            # 예상 밖 값은 전국 탭에만 남는다
+        rid = region_idx.get(region, -1)
+        amount = fnum(r["낙찰금액"]) or 0.0
+        base = fnum(r["기초금액"]) or 0.0
+        rate = fnum(r["낙찰률"])
+        if rate is None and base > 0 and amount > 0:
+            rate = amount / base * 100   # API가 낙찰률을 비워 준 80건 보충
+        unit = 1 if (base > 0 and amount < base * 0.1) else 0
+        ocanon = canon_org(r["수요기관지역"])
+        oidx_ = oidx(r["수요기관"])
+        oreg_ = oridx(r["수요기관지역"])
+        typ = nz(r["폐기물유형"])
+        tid = type_idx.get(typ, type_idx["기타(폐기물처리용역 등)"])
+        meth = nz(r["계약방법"])
+        mid = method_idx.get(meth, 0)
+
+        key = (name, biz)
+        c = companies.get(key)
+        if c is None:
+            c = companies[key] = {"n": name, "c": ceo, "b": biz, "r": rid, "bids": [],
+                                  "_regions": collections.Counter()}
+        elif ceo and not c["c"]:
+            c["c"] = ceo
+        c["_regions"][region] += 1
+        c["bids"].append([nz(r["공고명"]), oidx_, nz(r["낙찰일시"]), int(round(amount)),
+                          int(round(base)), None if rate is None else round(rate, 3),
+                          tid, rid, oreg_, unit, nz(r["공고번호"]), mid])
+
+        st = region_stats.get(region)
+        if st is not None:
+            st["n"] += 1
+            st["unit"] += unit
+            if not unit:
+                st["amt"] += amount
+        ost = org_stats.setdefault(ocanon, {"n": 0, "amt": 0.0, "unit": 0})
+        ost["n"] += 1
+        ost["unit"] += unit
+        if not unit:
+            ost["amt"] += amount
+        unit_count += unit
+
+    comp_list = []
+    for key, c in companies.items():
+        # 회사 소재지 = 가장 많이 나온 낙찰 지역
+        reg = c.pop("_regions").most_common(1)[0][0]
+        c["r"] = region_idx.get(reg, -1)
+        c["bids"].sort(key=lambda b: b[2], reverse=True)
+        comp_list.append(c)
+    comp_list.sort(key=lambda c: c["n"])
+
+    dates = [nz(r["낙찰일시"]) for r in rows if nz(r["낙찰일시"])]
+    start = "2026-01-01" if rows else ""   # 수집 창 시작일 (첫 낙찰은 01-02)
+    end = max(dates) if dates else ""
+    built = args.built_at or datetime.datetime.now().astimezone().isoformat(timespec="seconds")
+
+    out = {
+        "v": 1,
+        "meta": {
+            "source": "나라장터 오픈API — 낙찰정보(ScsbidInfoService)·입찰공고(BidPublicInfoService)",
+            "scope": "2026-01-01~12-10 낙찰결과 등록분, 공고명에 '폐기물' 포함 용역",
+            "start": start,
+            "end": end,
+            "builtAt": built,
+            "n": len(rows),
+            "companies": len(comp_list),
+            "unitPrice": unit_count,
+            "regionCount": len([k for k in REGIONS if region_stats[k]["n"] > 0]),
+            "notes": [
+                "지역은 나라장터 낙찰정보의 낙찰업체 주소에서 뽑은 시·도입니다. 발주 기관 소재지와 다를 수 있습니다.",
+                "단가계약 %d건은 낙찰금액 자리에 단가가 들어 있어 금액 합계·평균·순위에서 제외하고 건수에만 넣었습니다." % unit_count,
+                "낙찰률은 나라장터가 준 값입니다. 값이 없는 80건은 낙찰금액÷기초금액으로 계산했습니다. 평균은 70~130%% 밖의 값을 빼고 냈습니다.",
+            ],
+        },
+        "regions": [{"k": k, "n": v["n"], "amt": int(round(v["amt"])), "unit": v["unit"]}
+                    for k, v in region_stats.items()],
+        "orgRegions": [{"k": k, "n": v["n"], "amt": int(round(v["amt"])), "unit": v["unit"]}
+                       for k, v in sorted(org_stats.items(), key=lambda x: -x[1]["amt"])],
+        "types": TYPES,
+        "methods": METHODS,
+        "orgNames": orgs,
+        "orgRegionNames": org_region_names,
+        "companies": comp_list,
+    }
+
+    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
+    tmp = args.out + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(out, fh, ensure_ascii=False, separators=(",", ":"))
+    os.replace(tmp, args.out)
+
+    size = os.path.getsize(args.out)
+    print("rows        %d" % len(rows))
+    print("companies   %d" % len(comp_list))
+    print("unit price  %d (%.2f억 제외)" % (unit_count, sum(
+        b[3] for c in comp_list for b in c["bids"] if b[9]) / 1e8))
+    print("total       %.1f억" % (sum(st["amt"] for st in region_stats.values()) / 1e8))
+    print("out         %s (%.2f MB)" % (args.out, size / 1024 / 1024))
+    print("regions     " + ", ".join("%s %d" % (k, v["n"]) for k, v in region_stats.items()))
+
+
+if __name__ == "__main__":
+    main()

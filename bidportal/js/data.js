@@ -127,3 +127,11 @@ export async function loadPortal() {
 }
 
 export { isFirebaseConfigured };
+
+/** 전국 낙찰판 — 정적 JSON (나라장터 오픈API 변환본, data/national/bids.json) */
+export async function loadNational() {
+  const res = await fetch("data/national/bids.json");
+  if (!res.ok) throw new Error("national_load_failed_" + res.status);
+  const json = await res.json();
+  return json;
+}

@@ -132,10 +132,60 @@ button{font-family:inherit;font-size:inherit;color:inherit}
 .stat .k{font-size:11.5px;color:var(--muted);letter-spacing:.02em}
 .stat .v{margin-top:3px;font-size:clamp(20px,2.4vw,26px);font-weight:800;letter-spacing:-.02em;line-height:1.15}
 .stat .v small{font-size:12.5px;font-weight:600;color:var(--muted);margin-left:3px;letter-spacing:0}
+.stat .d{margin-top:2px;font-size:10.5px;color:var(--muted-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stat.accent{background:linear-gradient(150deg,var(--mint-soft),var(--card) 70%);border-color:color-mix(in srgb,var(--mint) 30%,var(--line))}
 .stat.accent .v{color:var(--mint-deep)}
 @media (max-width:900px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:420px){.stats{gap:8px}.stat{padding:11px 12px}}
+
+/* ---------------- 지역 탭 ---------------- */
+.regionbar{margin:18px 0 6px;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--r);padding:12px 12px 11px;box-shadow:var(--shadow-sm)}
+.rb-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:9px}
+.rb-k{font-size:12.5px;font-weight:800;color:var(--ink);letter-spacing:.02em}
+.rb-basis{margin-left:auto;display:inline-flex;border:1px solid var(--line);border-radius:999px;
+  background:var(--paper-2);padding:2px;gap:2px}
+.rb-basis button{border:0;background:none;color:var(--muted);font-size:12px;font-weight:700;
+  padding:5px 12px;border-radius:999px;cursor:pointer;min-height:30px;white-space:nowrap}
+.rb-basis button:hover{color:var(--ink-2)}
+.rb-basis button.on{background:var(--card);color:var(--mint-deep);box-shadow:var(--shadow-sm)}
+.rtabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px}
+.rtab{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 10px;
+  border:1px solid var(--line);border-radius:10px;background:var(--paper);cursor:pointer;
+  text-align:left;line-height:1.3;min-width:0;transition:border-color .12s,background .12s}
+.rtab .rn{font-size:13.5px;font-weight:800;color:var(--ink);letter-spacing:-.01em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.rtab .rm{font-size:10.5px;color:var(--muted);font-family:var(--mono);white-space:nowrap;
+  font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.rtab .rm b{font-weight:700;color:var(--ink-2)}
+.rtab:hover{border-color:var(--muted-2)}
+.rtab:focus-visible{outline:2px solid var(--mint);outline-offset:1px}
+.rtab.on{background:var(--bar);border-color:var(--bar)}
+.rtab.on .rn{color:#f2f8f7}
+.rtab.on .rm{color:var(--bar-muted)}
+.rtab.on .rm b{color:var(--mint-bright)}
+.rb-note{margin:9px 0 0;font-size:11.5px;color:var(--muted);line-height:1.55}
+.rb-note b{color:var(--ink-2);font-weight:700}
+@media (max-width:520px){
+  .rb-basis{margin-left:0;width:100%}
+  .rb-basis button{flex:1 1 auto;text-align:center}
+  .rtabs{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+  .rtab{padding:6px 8px}
+  .rtab .rn{font-size:12.5px}
+  .rtab .rm{font-size:10px}
+}
+
+/* 더 보기 */
+.morewrap{display:flex;justify-content:center;margin:4px 0 12px}
+.more{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 20px;
+  font-size:13px;font-weight:700;color:var(--mint-deep);cursor:pointer;min-height:42px}
+.more:hover{border-color:var(--mint)}
+
+/* 상세 정보 칸 */
+.info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.info-grid>div{background:var(--card);border:1px solid var(--line);border-radius:var(--r-sm);padding:9px 11px;min-width:0}
+.info-grid .k{display:block;font-size:10.5px;color:var(--muted);margin-bottom:2px}
+.info-grid b{font-size:13px;font-weight:700;word-break:break-all}
 
 /* ---------------- 필터 바 ---------------- */
 .filters{position:sticky;top:var(--topbar-h);z-index:40;background:
@@ -194,7 +244,8 @@ table.grid thead th{position:relative;background:var(--paper-2);color:var(--mute
   border-bottom:1px solid var(--line);white-space:nowrap;user-select:none}
 table.grid thead th.r{text-align:right}
 table.grid thead th.c{text-align:center}
-table.grid tbody td{padding:10px;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+table.grid tbody td{padding:11px 10px;border-bottom:1px solid var(--line-soft);vertical-align:middle;
+  font-variant-numeric:tabular-nums}
 table.grid tbody tr:last-child td{border-bottom:0}
 table.grid tbody tr{cursor:pointer;transition:background .12s}
 table.grid tbody tr:hover td{background:color-mix(in srgb,var(--mint-soft) 55%,transparent)}
