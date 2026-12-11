@@ -117,6 +117,10 @@ button{font-family:inherit;font-size:inherit;color:inherit}
 .authbtn.ghost:hover{color:var(--mint-bright);border-color:rgba(46,230,197,.4)}
 .conn.static i{background:#e2b64a;box-shadow:0 0 8px #e2b64a}
 .conn.none i{background:#8b969f;box-shadow:none}
+@media (max-width:900px){
+  /* 태블릿 폭에서 로그인 계정·관리자 메뉴까지 들어가도록 상태 칩은 접는다 */
+  .conn{display:none}
+}
 @media (max-width:720px){
   :root{--topbar-h:56px}
   .topbar-in{padding:0 14px;gap:10px}
