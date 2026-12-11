@@ -23,6 +23,7 @@ const mailEl = $("#auth-mail");
 const adminLink = $("#admin-link");
 
 let ctxPromise = null;
+let signInBusy = false;
 function getAuthCtx() {
   if (!isFirebaseConfigured()) return Promise.reject(new Error("firebase_not_configured"));
   if (!ctxPromise) {
@@ -102,7 +103,11 @@ function handleAuthError(e) {
 }
 
 async function doSignIn() {
+  if (signInBusy) return;
+  signInBusy = true;
   loginBtn.disabled = true;
+  /* 팝업을 그냥 닫아 버린 경우 등 응답이 오지 않을 때 버튼이 잠긴 채로 남지 않게 */
+  const watchdog = setTimeout(() => { signInBusy = false; loginBtn.disabled = false; }, 45000);
   try {
     const { auth, A } = await getAuthCtx();
     const provider = new A.GoogleAuthProvider();
@@ -128,6 +133,8 @@ async function doSignIn() {
     if (e && e.message === "firebase_not_configured") toast("로그인 설정이 아직 연결되지 않았습니다.", true);
     else handleAuthError(e);
   } finally {
+    clearTimeout(watchdog);
+    signInBusy = false;
     loginBtn.disabled = false;
   }
 }
