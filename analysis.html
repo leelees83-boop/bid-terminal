@@ -909,17 +909,23 @@ function renderChart(A){
       s+=`<text x="${cxmid.toFixed(1)}" y="${(ty+FS*1.12).toFixed(1)}" text-anchor="middle" font-size="${(FS*0.86).toFixed(1)}" font-weight="800" fill="#5b6f85">${lab}</text>`;
     }
   }
-  // 공백 라벨
-  A.segs.slice(0,3).forEach(g=>{
+  // 공백 라벨 (옆 라벨과 겹치면 비켜 놓는다 — 지시선은 제자리를 가리킨다)
+  const placed=[];
+  if(meanOn) placed.push([meanCx-meanW/2-6, meanCx+meanW/2+6]);
+  [...A.segs].slice(0,3).sort((a,b)=>a.d0-b.d0).forEach(g=>{
     if(g.d1<lo || g.d0>hi) return;
     const mid=x((g.d0+g.d1)/2);
     const label=`${g.n}명뿐`;
     const wpx=label.length*(FS*0.62)+16;
     let cxmid=clamp(mid, L+wpx/2, W-Rm-wpx/2);
-    if(meanOn && Math.abs(cxmid-meanCx) < (wpx+meanW)/2+6){
-      const right=meanCx+(meanW+wpx)/2+6, left=meanCx-(meanW+wpx)/2-6;
-      cxmid = (right<=W-Rm-wpx/2) ? right : Math.max(L+wpx/2, left);
+    for(let t=0;t<4;t++){
+      const hit=placed.find(([a,b])=>cxmid+wpx/2+6>a && cxmid-wpx/2-6<b);
+      if(!hit) break;
+      const right=hit[1]+wpx/2+6;
+      cxmid = (right<=W-Rm-wpx/2) ? right : hit[0]-wpx/2-6;
     }
+    cxmid=clamp(cxmid, L+wpx/2, W-Rm-wpx/2);
+    placed.push([cxmid-wpx/2-6, cxmid+wpx/2+6]);
     const ty=T-26;
     s+=`<rect x="${(cxmid-wpx/2).toFixed(1)}" y="${ty}" width="${wpx.toFixed(1)}" height="${(FS*1.55).toFixed(1)}" rx="6" fill="#e08a1e"/>`;
     s+=`<text x="${cxmid.toFixed(1)}" y="${(ty+FS*1.12).toFixed(1)}" text-anchor="middle" font-size="${FS*0.92}" font-weight="800" fill="#fff">${label}</text>`;
