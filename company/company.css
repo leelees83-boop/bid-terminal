@@ -176,4 +176,18 @@ body{font-size:16px}
 .cta{padding:22px 18px}
 h2{font-size:20px}
 }
+@media (max-width:600px){
+.tw{overflow:visible;border:0;background:transparent;border-radius:0}
+.tw table{min-width:0;display:block;font-size:15.5px}
+.tw thead{display:none}
+.tw tbody{display:block}
+.tw tr{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;margin:0 0 8px;padding:10px 14px}
+.tw tbody tr:hover td{background:transparent}
+.tw td{display:flex;gap:12px;justify-content:space-between;align-items:baseline;border:0;padding:3px 0;text-align:left}
+.tw td::before{content:attr(data-l);color:var(--muted);font-size:13px;font-weight:700;flex:none;min-width:4.6em}
+.tw td.n{text-align:right;justify-content:space-between}
+.tw td:first-child{display:block;font-weight:700;padding-bottom:6px}
+.tw td:first-child::before{display:block;margin-bottom:2px;font-weight:700}
+.rkt td.rk::before,.rkt td[data-l="업체"]::before{content:attr(data-l)}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

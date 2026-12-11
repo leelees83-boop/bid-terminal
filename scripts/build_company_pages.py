@@ -364,6 +364,20 @@ body{font-size:16px}
 .cta{padding:22px 18px}
 h2{font-size:20px}
 }
+@media (max-width:600px){
+.tw{overflow:visible;border:0;background:transparent;border-radius:0}
+.tw table{min-width:0;display:block;font-size:15.5px}
+.tw thead{display:none}
+.tw tbody{display:block}
+.tw tr{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;margin:0 0 8px;padding:10px 14px}
+.tw tbody tr:hover td{background:transparent}
+.tw td{display:flex;gap:12px;justify-content:space-between;align-items:baseline;border:0;padding:3px 0;text-align:left}
+.tw td::before{content:attr(data-l);color:var(--muted);font-size:13px;font-weight:700;flex:none;min-width:4.6em}
+.tw td.n{text-align:right;justify-content:space-between}
+.tw td:first-child{display:block;font-weight:700;padding-bottom:6px}
+.tw td:first-child::before{display:block;margin-bottom:2px;font-weight:700}
+.rkt td.rk::before,.rkt td[data-l="업체"]::before{content:attr(data-l)}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 """
 
@@ -533,11 +547,11 @@ def build_company(t, org_names, siblings, title_name=None, info=None):
         unit = bool(b[9])
         rows_html.append(
             "<tr>"
-            f"<td>{esc(notice)}{'<span class=\"unit\">단가</span>' if unit else ''}</td>"
-            f"<td>{esc(org)}</td>"
-            f"<td class=\"n\">{'—' if unit else won_full(amt) + '<span style=\"color:#8b969f\">원</span>'}</td>"
-            f"<td class=\"n\">{'—' if rate is None else f'{float(rate):.1f}%'}</td>"
-            f"<td class=\"n\">{esc(fmt_date(b[2]))}</td>"
+            f'<td data-l="공고명">{esc(notice)}{"<span class=\"unit\">단가</span>" if unit else ""}</td>'
+            f'<td data-l="발주기관">{esc(org)}</td>'
+            f'<td class="n" data-l="낙찰금액">{"—" if unit else "<span class=\"amtv\">" + won_full(amt) + "<span style=\"color:#8b969f\">원</span></span>"}</td>'
+            f'<td class="n" data-l="낙찰률">{"—" if rate is None else f"{float(rate):.1f}%"}</td>'
+            f'<td class="n" data-l="낙찰일">{esc(fmt_date(b[2]))}</td>'
             "</tr>")
     table_html = ("<div class=\"tw\"><table><thead><tr>"
                   "<th scope=\"col\">공고명</th><th scope=\"col\">발주기관</th>"
@@ -557,10 +571,10 @@ def build_company(t, org_names, siblings, title_name=None, info=None):
             org = org_names[b[1]] if 0 <= b[1] < len(org_names) else ""
             mrows.append(
                 "<tr>"
-                f"<td>{esc(b[0] or '(공고명 없음)')}</td>"
-                f"<td>{esc(org)}</td>"
-                f"<td class=\"n\">{won_full(b[3])}<span style=\"color:#8b969f\">원</span></td>"
-                f"<td><span class=\"who\">{esc(wname)}</span></td>"
+                f'<td data-l="공고명">{esc(b[0] or "(공고명 없음)")}</td>'
+                f'<td data-l="발주기관">{esc(org)}</td>'
+                f'<td class="n" data-l="낙찰금액"><span class="amtv">{won_full(b[3])}<span style="color:#8b969f">원</span></span></td>'
+                f'<td data-l="낙찰업체"><span class="who">{esc(wname)}</span></td>'
                 "</tr>")
         msum = sum(int(b[3] or 0) for b, _ in info["missed"])
         n_m = len(info["missed"])
@@ -818,11 +832,11 @@ def build_region(region, rows):
     for i, x in enumerate(rows, 1):
         trs.append(
             "<tr>"
-            f'<td class="n rk">{i}</td>'
-            f'<td><a class="nm" href="../../{esc(x["biz"])}/">{esc(x["name"])}</a>'
+            f'<td class="n rk" data-l="순위">{i}</td>'
+            f'<td data-l="업체"><a class="nm" href="../../{esc(x["biz"])}/">{esc(x["name"])}</a>'
             f'<span class="sg">{esc(x["sigungu"] or "")}</span></td>'
-            f'<td class="n">{x["count"]}건</td>'
-            f'<td class="n am">{won(x["amount"])}<span>원</span></td>'
+            f'<td class="n" data-l="낙찰 건수">{x["count"]}건</td>'
+            f'<td class="n am" data-l="2026년 낙찰액"><span class="amtv">{won(x["amount"])}<span>원</span></span></td>'
             "</tr>")
     table = ('<div class="tw"><table class="rkt"><thead><tr>'
              '<th class="n" scope="col">순위</th><th scope="col">업체</th>'
