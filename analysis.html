@@ -1044,7 +1044,7 @@ function renderBarSheet(){
   if(sorted.length>12) h+=`<p class="bsNote">외 ${fmt(sorted.length-12)}건 더 있습니다.</p>`;
   const TAb = (COMP && COMP.trunc && COMP.trunc.bids!=null) ? COMP.trunc.bids : TRUNC_ALL;
   const TRr = (COMP && COMP.trunc && COMP.trunc.rows!=null) ? COMP.trunc.rows : TRUNC_ROWS;
-  h+=`<p class="bsNote">목록 잘린 공고 ${fmt(TAb)}건 제외 (참여자 20명까지만 공개 · 빠진 참여행 ${fmt(TRr)}명)</p>`;
+  if(TAb>0) h+=`<p class="bsNote">목록 잘린 공고 ${fmt(TAb)}건 제외 (참여자 공개 상한에 걸려 빠진 참여행 ${fmt(TRr)}명)</p>`;
   $("#bsBody").innerHTML=h;
   sheet.hidden=false;
 }
