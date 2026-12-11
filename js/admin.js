@@ -157,7 +157,18 @@ async function initAuth() {
   const { auth, A } = await getFirebase();
   authCtx = { auth, A };
   A.onAuthStateChanged(auth, (u) => { state.user = u; route(); });
-  A.getRedirectResult(auth).catch(handleAuthError);
+  A.getRedirectResult(auth).then((res) => { if (res && res.user) leaveAfterLogin(); }).catch(handleAuthError);
+}
+/* 로그인이 막 끝났으면 첫 화면(전국 낙찰판)으로 보냅니다.
+   편집 화면으로 바로 들어오려고 admin.html?edit=1 로 연 경우에만 여기 머뭅니다. */
+let leaving = false;
+function leaveAfterLogin() {
+  if (leaving) return;
+  let edit = false;
+  try { edit = new URLSearchParams(location.search).get("edit") === "1"; } catch (e) {}
+  if (edit) return;
+  leaving = true;
+  location.replace("./");
 }
 function isMobile() {
   return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
@@ -171,6 +182,7 @@ async function signIn() {
   try {
     if (isMobile()) { await A.signInWithRedirect(auth, provider); return; }
     await A.signInWithPopup(auth, provider);
+    leaveAfterLogin();
   } catch (e) {
     if (["auth/popup-blocked", "auth/operation-not-supported-in-this-environment", "auth/cancelled-popup-request"].includes(e.code)) {
       try { await A.signInWithRedirect(auth, provider); return; } catch (e2) { handleAuthError(e2); return; }

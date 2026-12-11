@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""나라장터 낙찰 CSV → 낙찰판(bidportal)이 읽는 압축 JSON.
+"""나라장터 낙찰 CSV → 낙찰판(사이트 첫 화면)이 읽는 압축 JSON.
 
 입력  : 낙찰-전국-폐기물-용역-2026.csv (UTF-8 BOM, 24열)
-출력  : deploy-bid-terminal/bidportal/data/national/bids.json
+출력  : deploy-bid-terminal/data/national/bids.json
         (회사·기관·유형·지역을 사전으로 빼고 낙찰은 배열로 압축)
 
 규칙
@@ -12,7 +12,7 @@
   이 건은 '단가'가 낙찰금액 자리에 들어 있어 금액 합계·평균·순위에서 뺀다(건수에는 넣는다).
 - 발주지(수요기관지역)는 원값을 그대로 두되, 탭 묶음에서는 전남·광주 → 전남광주로 합친다.
 - 12월분·2027년분 추가: 같은 형식 CSV를 받아 이 스크립트를 다시 실행하면 된다.
-  예) python3 build_portal_data.py --csv 새파일.csv --out <repo>/bidportal/data/national/bids.json
+  예) python3 build_portal_data.py --csv 새파일.csv --out <repo>/data/national/bids.json
 
 사용:
   cd artifacts/bid-api
@@ -75,7 +75,7 @@ METHODS = ["", "수의계약", "제한경쟁", "일반경쟁", "지명경쟁"]
 
 DEFAULT_CSV = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                            "낙찰-전국-폐기물-용역-2026.csv")
-DEFAULT_OUT = "/workspace/deploy-bid-terminal/bidportal/data/national/bids.json"
+DEFAULT_OUT = "/workspace/deploy-bid-terminal/data/national/bids.json"
 
 
 def fnum(v):

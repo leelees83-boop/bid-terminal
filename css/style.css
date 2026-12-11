@@ -102,6 +102,19 @@ button{font-family:inherit;font-size:inherit;color:inherit}
   letter-spacing:.08em;color:var(--bar-muted);padding:5px 9px;border-radius:999px;
   border:1px solid rgba(255,255,255,.12);white-space:nowrap}
 .conn i{width:6px;height:6px;border-radius:50%;background:var(--mint-bright);box-shadow:0 0 8px var(--mint-bright)}
+/* 로그인 상태 — 첫 화면(낙찰판) 상단 */
+.authchip{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.authwho{display:inline-flex;align-items:center;gap:6px;max-width:168px;font-family:var(--mono);
+	font-size:10.5px;color:var(--bar-muted);white-space:nowrap}
+.authwho[hidden]{display:none}
+.authwho b{font-weight:600;color:var(--bar-ink);overflow:hidden;text-overflow:ellipsis}.authwho i{width:6px;height:6px;flex:0 0 auto;border-radius:50%;background:var(--mint-bright);
+	box-shadow:0 0 8px var(--mint-bright)}
+.authbtn{background:transparent;color:var(--bar-ink);border:1px solid rgba(255,255,255,.22);
+	border-radius:999px;font-size:12.5px;font-weight:700;padding:7px 13px;line-height:1.2;cursor:pointer;white-space:nowrap}
+.authbtn:hover{border-color:var(--mint-bright);color:var(--mint-bright);text-decoration:none}
+.authbtn:disabled{opacity:.55;cursor:progress}
+.authbtn.ghost{border-color:rgba(255,255,255,.12);color:var(--bar-muted);font-size:11.5px;padding:6px 10px}
+.authbtn.ghost:hover{color:var(--mint-bright);border-color:rgba(46,230,197,.4)}
 .conn.static i{background:#e2b64a;box-shadow:0 0 8px #e2b64a}
 .conn.none i{background:#8b969f;box-shadow:none}
 @media (max-width:720px){
@@ -112,6 +125,12 @@ button{font-family:inherit;font-size:inherit;color:inherit}
   .brand-sub{display:none}
   .conn{display:none}
   .topnav a{padding:6px 9px;font-size:12px}
+  .topnav a.hide-sm{display:none}
+  .authwho{max-width:none}
+  .authwho b{font-size:0}
+  .authwho b::after{content:attr(data-short);font-size:10.5px;font-weight:700;color:var(--bar-ink)}
+  .authbtn{padding:6px 10px;font-size:12px}
+  .authbtn.ghost{padding:6px 9px;font-size:11.5px}
 }
 
 /* ---------------- 레이아웃 ---------------- */

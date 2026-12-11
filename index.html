@@ -2,1721 +2,202 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>입찰 터미널 | 건설 · 폐기물 · 입찰 대행</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>전국 폐기물 낙찰판 · 입찰터미널</title>
+<meta name="description" content="2026년 나라장터에 등록된 전국 폐기물 용역 낙찰 11,437건을 지역·업체·기관·기간으로 찾아보는 입찰터미널 낙찰 데이터 포털. 지역 탭은 낙찰업체 소재지 기준이며 발주지 기준으로도 볼 수 있습니다.">
+<meta name="theme-color" content="#08131b">
+<link rel="icon" type="image/svg+xml" href="assets/brand.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gasoek+One&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<style>
-  :root{
-    --bg:#04060c;
-    --line:rgba(255,255,255,.09);
-    --ink:#eef1f8;
-    --muted:#aab4c8;
-    --cyan:#3ce0c8;
-    --blue:#4f7cff;
-    --violet:#a98bff;
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html{scroll-behavior:smooth}
-  body{
-    background:var(--bg);color:var(--ink);
-    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
-    line-height:1.78;-webkit-font-smoothing:antialiased;overflow-x:hidden;
-  }
-  .wrap{max-width:1000px;margin:0 auto;padding:0 24px;position:relative;z-index:3}
-  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,"D2Coding",monospace}
-
-  /* ================= TOP BRAND BAR ================= */
-  .topbar{position:fixed;top:0;left:0;right:0;z-index:60;padding:14px 0 12px;
-    border-bottom:1px solid rgba(150,190,255,.14);
-    background:#080c16;
-    box-shadow:0 10px 34px rgba(0,0,0,.45)}
-  .topbar-inner{max-width:1000px;margin:0 auto;padding:0 24px;
-    display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
-  .brand{display:flex;align-items:center;gap:clamp(12px,1.8vw,18px);text-decoration:none;color:inherit}
-  .brand-glyph{height:clamp(48px,4.4vw,60px);width:auto;aspect-ratio:564/416;flex:0 0 auto;
-    filter:drop-shadow(0 0 12px rgba(46,230,197,.22))}
-  @keyframes glyphspin{to{transform:rotate(360deg)}}
-  .brand-text{display:flex;flex-direction:column;line-height:1}
-  .brand-ko{
-    font-family:"Gasoek One","Pretendard Variable",sans-serif;
-    font-size:clamp(30px,5.6vw,52px);letter-spacing:0;line-height:1.1;display:inline-flex;align-items:baseline;
-    background:linear-gradient(96deg,#ffffff 6%,#c9e6ff 34%,#a98bff 66%,#7ff0dc 96%);
-    -webkit-background-clip:text;background-clip:text;
-    -webkit-text-fill-color:transparent;color:#eaf3ff;
-    filter:drop-shadow(0 0 16px rgba(120,175,255,.42)) drop-shadow(0 2px 0 rgba(0,0,0,.45));
-    margin-bottom:7px;
-  }
-  .brand-ko .ch{margin-right:.17em}
-  .brand-ko .ch:last-child{margin-right:0}
-  .brand-en{
-    font-family:"Orbitron",ui-monospace,Menlo,monospace;font-weight:700;
-    font-size:clamp(11px,1.5vw,13px);letter-spacing:.52em;color:#9dc0e6;text-transform:uppercase;
-    padding-left:6px;margin-top:8px;letter-spacing:.6em;
-  }
-  .brand-side{display:flex;align-items:center;gap:14px;font-size:11.5px;color:#a4b0c6;
-    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.12em}
-  .brand-side .live{display:inline-flex;align-items:center;gap:7px;color:#7ff0dc}
-  .brand-side .live i{width:6px;height:6px;border-radius:50%;background:#3ce0c8;box-shadow:0 0 10px #3ce0c8;
-    animation:blink 2.4s ease-in-out infinite}
-  .brand-side .side-link{color:#c9b8ff;text-decoration:none;border:1px solid rgba(169,139,255,.34);
-    background:rgba(169,139,255,.08);padding:5px 11px;border-radius:999px;letter-spacing:.06em}
-  .brand-side .side-link:hover{border-color:rgba(169,139,255,.6);color:#e4dcff}
-  .brand-side .side-link.login{color:#8ff5e2;border-color:rgba(46,230,197,.45)}
-  .brand-side .side-link.login:hover{border-color:rgba(46,230,197,.8);color:#c8fff5}
-  @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
-  @media (max-width:560px){
-    .topbar{padding:16px 0 14px}
-    .brand-glyph{height:44px;width:auto}
-    .brand-en{letter-spacing:.3em;font-size:9px}
-    .brand-side{display:flex;gap:8px}
-    .brand-side .live{display:none}
-    .brand-side .side-link{padding:6px 10px;font-size:11px}
-    .brand-side .side-link:not(.login){display:none}
-    .hero-inner{padding-top:118px}
-  }
-
-  /* ================= HERO ================= */
-  header{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
-  .hero-media{position:absolute;inset:-4%;z-index:0;perspective:1600px;container-type:size;
-    --cw:max(100cqw, calc(100cqh * 1.49953))}
-  .hero-cam{position:absolute;inset:0;transform-origin:50% 52%;animation:orbitcam 76s linear infinite;will-change:transform}
-  .hero-media img{
-    width:100%;height:100%;object-fit:cover;opacity:.95;
-    filter:brightness(1.12) saturate(1.06);
-    object-position:52% 50%;
-  }
-  /* 구름 흐름 — 지구 원판 안에서만 흐르는 얇은 구름 결 4겹(밝은 결 2 + 그림자 결 2, 속도가 달라 시차가 생김) */
-  .hero-clouds{
-    display:none; /* 조잡한 안개 제거(2026-12-10 사용자 지적) — 되살리려면 이 줄만 지움 */
-    position:absolute;inset:0;z-index:2;pointer-events:none;
-    -webkit-mask-image:url("assets/hero-ss1-cloudmask2.webp");mask-image:url("assets/hero-ss1-cloudmask2.webp");
-    -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
-    -webkit-mask-size:cover;mask-size:cover;
-    -webkit-mask-position:52% 50%;mask-position:52% 50%;
-  }
-  .cl{position:absolute;top:0;left:0;height:100%;width:calc(var(--cw) * 2);
-    background-repeat:repeat-x;background-size:50% 100%;
-    will-change:transform;backface-visibility:hidden}
-  .cl-a{background-image:url("assets/hero-ss1-cir1.webp");opacity:.62;animation:cloudA 165s linear infinite}
-  .cl-b{background-image:url("assets/hero-ss1-cir2.webp");opacity:.38;animation:cloudB 340s linear infinite;animation-delay:-150s}
-  .cl-c{background-image:url("assets/hero-ss1-cir1.webp");opacity:.36;filter:invert(1);background-position:22px 0;animation:cloudA 165s linear infinite}
-  .cl-d{background-image:url("assets/hero-ss1-cir2.webp");opacity:.26;filter:invert(1);background-position:16px 0;animation:cloudB 340s linear infinite;animation-delay:-150s}
-  @keyframes cloudA{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
-  @keyframes cloudB{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
-  /* 정거장·함선 — 떠 있는 물체처럼 아주 천천히 좌우로 흔들림 */
-  .hero-media img.hero-ship{
-    position:absolute;left:0;top:0;pointer-events:none;opacity:1;
-    filter:brightness(1.007) saturate(1.03);
-    transform-origin:72% 60%;
-    animation:shipsway 9.5s ease-in-out infinite;
-    will-change:transform;
-  }
-  @keyframes shipsway{
-    0%,100%{transform:translate3d(-3px,.4px,0) rotate(-.6deg)}
-    50%    {transform:translate3d(3px,-.4px,0) rotate(.6deg)}
-  }
-  /* 지구를 한 바퀴 빙 돌며 촬영하는 카메라 무빙 */
-  @keyframes orbitcam{
-    0%   {transform:scale(1.08) translate3d(0%,-1.6%,0) rotate(-.9deg)}
-    12.5%{transform:scale(1.1) translate3d(1.4%,-1.1%,0) rotate(-.45deg)}
-    25%  {transform:scale(1.08) translate3d(2%,0%,0) rotate(0deg)}
-    37.5%{transform:scale(1.06) translate3d(1.4%,1.1%,0) rotate(.55deg)}
-    50%  {transform:scale(1.08) translate3d(0%,1.6%,0) rotate(.9deg)}
-    62.5%{transform:scale(1.1) translate3d(-1.4%,1.1%,0) rotate(.45deg)}
-    75%  {transform:scale(1.08) translate3d(-2%,0%,0) rotate(0deg)}
-    87.5%{transform:scale(1.06) translate3d(-1.4%,-1.1%,0) rotate(-.55deg)}
-    100% {transform:scale(1.08) translate3d(0%,-1.6%,0) rotate(-.9deg)}
-  }
-  /* 움직임 줄이기 설정에서는 카메라 무빙·구름 모두 정지 */
-  @media (prefers-reduced-motion:reduce){
-    .hero-cam,.cl,.hero-media img.hero-ship{animation:none !important;transform:none !important}
-    .hero-media img.hero-ship{transform:none !important}
-  }
-  .starfield{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.55}
-  .starfield span{position:absolute;inset:-40%;background-repeat:repeat;
-    background-size:340px 340px;
-    background-image:
-      radial-gradient(1.6px 1.6px at 24% 18%,#eaf6ff 40%,transparent 41%),
-      radial-gradient(1.3px 1.3px at 68% 44%,#cfe6ff 40%,transparent 41%),
-      radial-gradient(1.8px 1.8px at 42% 72%,#ffffff 40%,transparent 41%),
-      radial-gradient(1.2px 1.2px at 86% 84%,#d8ecff 40%,transparent 41%),
-      radial-gradient(1.4px 1.4px at 12% 56%,#e6f3ff 40%,transparent 41%);
-    animation:drift 90s linear infinite;
-  }
-  .starfield span.b{opacity:.7;filter:blur(1.2px);animation-duration:150s;animation-direction:reverse}
-  @keyframes drift{from{transform:translate3d(0,0,0) scale(1.4)}to{transform:translate3d(-340px,120px,0) scale(1.4)}}
-  .orbit-arc{position:absolute;left:-30%;top:44%;width:170%;height:52vh;z-index:1;pointer-events:none;
-    border-radius:50%;border-top:1px solid rgba(120,200,255,.30);
-    filter:blur(.2px);animation:arclift 48s ease-in-out infinite}
-  @keyframes arclift{0%,100%{transform:rotate(-7deg) translateY(-1%)}50%{transform:rotate(7deg) translateY(2.4%)}}
-  .hero-media::after{
-    content:"";position:absolute;inset:0;
-    background:
-      radial-gradient(84% 88% at 40% 50%,rgba(4,6,12,.62) 0%,rgba(4,6,12,.48) 40%,rgba(4,6,12,.24) 66%,rgba(4,6,12,.05) 86%,rgba(4,6,12,0) 98%),
-      linear-gradient(96deg,rgba(4,6,12,.46) 0%,rgba(4,6,12,.30) 26%,rgba(4,6,12,.12) 50%,rgba(4,6,12,.02) 74%,rgba(4,6,12,.14) 100%),
-      linear-gradient(to bottom,rgba(4,6,12,.14),transparent 24%,transparent 72%,rgba(4,6,12,.45));
-  }
-  .twinkle{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.85}
-  .twinkle i{
-    position:absolute;width:2px;height:2px;border-radius:50%;background:#dff6ff;
-    animation:tw 4s ease-in-out infinite;
-  }
-  @keyframes tw{0%,100%{opacity:.15;transform:scale(.7)}50%{opacity:1;transform:scale(1.3)}}
-
-
-
-  /* ================= TRAFFIC ================= */
-  .traffic{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
-  .cab{
-    position:absolute;left:0;width:var(--w);
-    mix-blend-mode:screen;opacity:var(--o);
-    animation:var(--anim) var(--d) linear infinite;
-    animation-delay:var(--del);
-    will-change:transform;
-  }
-  .cab img{width:100%;display:block;filter:saturate(.8) brightness(1.1)}
-  @keyframes passR{0%{transform:translate3d(-24vw,0,0) scaleX(-1)}100%{transform:translate3d(124vw,0,0) scaleX(-1)}}
-  @keyframes passL{0%{transform:translate3d(124vw,0,0)}100%{transform:translate3d(-24vw,0,0)}}
-  @media (prefers-reduced-motion:reduce){.cab{animation:none;opacity:0}}
-
-  .scanline{position:absolute;left:0;right:0;height:200px;z-index:2;pointer-events:none;
-    background:linear-gradient(to bottom,transparent,rgba(60,224,200,.09),transparent);
-    animation:scan 10s linear infinite}
-  @keyframes scan{0%{top:-220px}100%{top:105%}}
-
-  .hero-inner{position:relative;z-index:4;padding:112px 0 92px}
-  .tag{display:inline-flex;align-items:center;gap:9px;font-size:11.5px;letter-spacing:.2em;
-    text-transform:uppercase;color:var(--cyan);border:1px solid rgba(60,224,200,.35);
-    background:rgba(60,224,200,.07);padding:8px 16px;border-radius:999px;font-weight:700;backdrop-filter:blur(6px)}
-  .pulse{width:7px;height:7px;border-radius:50%;background:var(--cyan);animation:pulse 1.8s ease-in-out infinite}
-  @keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(60,224,200,.6)}50%{opacity:.5;box-shadow:0 0 0 7px rgba(60,224,200,0)}}
-
-  h1{font-size:clamp(41px,7.8vw,78px);line-height:1.18;letter-spacing:-.038em;font-weight:800;margin:26px 0 0;
-     animation:rise 1s cubic-bezier(.2,.7,.2,1) both}
-  h1 .grad{background:linear-gradient(100deg,#3ce0c8,#4f7cff 55%,#a98bff);
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-    background-size:200% 100%;animation:shine 9s linear infinite}
-  @keyframes shine{0%{background-position:0% 50%}100%{background-position:200% 50%}}
-  @keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
-
-  .lead{font-size:19.5px;color:#b3bccd;max-width:48ch;margin-top:24px;animation:rise 1.1s .1s cubic-bezier(.2,.7,.2,1) both}
-  .cta{display:flex;gap:12px;margin-top:38px;flex-wrap:wrap;animation:rise 1.1s .22s cubic-bezier(.2,.7,.2,1) both}
-  .btn{padding:14px 26px;border-radius:11px;font-weight:700;font-size:14.5px;text-decoration:none;
-    display:inline-flex;align-items:center;gap:9px;transition:transform .2s ease,box-shadow .2s ease}
-  .btn:hover{transform:translateY(-2px)}
-  .btn.solid{background:linear-gradient(120deg,var(--cyan),var(--blue));color:#03121a;box-shadow:0 14px 40px rgba(60,224,200,.25)}
-  .btn.line{border:1px solid rgba(255,255,255,.2);color:#fff;background:rgba(255,255,255,.06);backdrop-filter:blur(8px)}
-  .btn.line:hover{border-color:rgba(60,224,200,.55)}
-  .cta-mail{display:none}
-  .hero-link{display:inline-block;margin-top:18px;font-size:12.5px;color:#a9b5c9;text-decoration:none;
-    border-bottom:1px solid rgba(169,139,255,.45);padding-bottom:2px;letter-spacing:.01em;
-    animation:rise 1.1s .3s cubic-bezier(.2,.7,.2,1) both}
-  .hero-link:hover{color:#e4dcff;border-bottom-color:rgba(169,139,255,.9)}
-  .cta-mail .btn{width:100%;justify-content:center}
-  .cta.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:30px 0 0;flex-wrap:nowrap}
-  .cta.row3 .btn{justify-content:center;padding:22px 6px;font-size:20px;font-weight:800;white-space:nowrap;letter-spacing:-.03em;border-radius:13px}
-  .cta.row3 .c-cyan{background:linear-gradient(120deg,#3ce0c8,#4f7cff);color:#03121a;border:none}
-  .cta.row3 .c-violet{background:linear-gradient(120deg,#a98bff,#6b5bff);color:#0a0620;border:none}
-  .cta.row3 .c-amber{background:linear-gradient(120deg,#ffc46b,#ff8a5b);color:#241000;border:none}
-  @media (max-width:380px){.cta.row3 .btn{font-size:18px;padding:20px 4px}}
-
-  .ticker{border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;
-    background:rgba(255,255,255,.03);position:relative;z-index:4;backdrop-filter:blur(8px)}
-  .track{display:flex;gap:46px;padding:16px 0;width:max-content;animation:slide 34s linear infinite}
-  .track span{font-size:15px;color:#b0bacd;letter-spacing:.06em;white-space:nowrap}
-  .track b{color:var(--cyan);font-weight:600}
-  @keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-
-  /* ================= SECTIONS ================= */
-  section{padding:100px 0;position:relative}
-  .eyebrow{font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:14px}
-  h2.sec{font-size:clamp(27px,4.1vw,38px);letter-spacing:-.025em;font-weight:800;line-height:1.35}
-  .sub{color:var(--muted);font-size:15.5px;margin-top:14px;max-width:52ch}
-
-  .term{position:relative;border:1px solid rgba(60,224,200,.26);border-radius:14px;overflow:hidden;
-    background:
-      radial-gradient(140% 120% at 0% 0%,rgba(22,48,72,.95),rgba(6,10,18,.98) 62%),
-      linear-gradient(180deg,rgba(10,16,28,.96),rgba(5,8,14,.98));
-    box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 0 1px rgba(60,224,200,.08) inset,0 0 70px rgba(60,224,200,.07)}
-  .term::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
-    background:repeating-linear-gradient(to bottom,rgba(130,220,255,.055) 0 1px,transparent 1px 3px);
-    opacity:.6;mix-blend-mode:screen}
-  .term::after{content:"";position:absolute;inset:9px;z-index:2;pointer-events:none;border-radius:8px;
-    background:
-      linear-gradient(var(--cyan),var(--cyan)) left top/14px 1px no-repeat,
-      linear-gradient(var(--cyan),var(--cyan)) left top/1px 14px no-repeat,
-      linear-gradient(var(--cyan),var(--cyan)) right top/14px 1px no-repeat,
-      linear-gradient(var(--cyan),var(--cyan)) right top/1px 14px no-repeat,
-      linear-gradient(var(--cyan),var(--cyan)) left bottom/14px 1px no-repeat,
-      linear-gradient(var(--cyan),var(--cyan)) left bottom/1px 14px no-repeat,
-      linear-gradient(var(--cyan),var(--cyan)) right bottom/14px 1px no-repeat,
-      linear-gradient(var(--cyan),var(--cyan)) right bottom/1px 14px no-repeat;
-    opacity:.5}
-  .term-bar{display:flex;align-items:center;gap:8px;padding:12px 16px;
-    border-bottom:1px solid rgba(60,224,200,.18);
-    background:linear-gradient(90deg,rgba(60,224,200,.12),rgba(79,124,255,.07) 55%,transparent)}
-  .term-mission{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.22em;color:#7ff3e2;
-    text-transform:uppercase;font-weight:700}
-  .term-live{margin-left:auto;display:inline-flex;align-items:center;gap:6px;
-    font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.18em;color:#8ef0d8;
-    border:1px solid rgba(60,224,200,.34);border-radius:999px;padding:3px 9px;background:rgba(60,224,200,.08)}
-  .term-live i{width:5px;height:5px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan);
-    animation:pulse 1.8s ease-in-out infinite}
-  .term-hud{display:flex;flex-wrap:wrap;gap:6px 22px;padding:11px 20px 14px;position:relative;z-index:3;
-    border-top:1px dashed rgba(60,224,200,.16);font-family:ui-monospace,Menlo,monospace;
-    font-size:10.5px;letter-spacing:.14em;color:#69788f;text-transform:uppercase}
-  .term-hud b{color:#8ef0d8;font-weight:700;letter-spacing:.08em}
-  .dot{width:10px;height:10px;border-radius:50%;background:#2a3348}
-  .dot.r{background:#ff5f57}.dot.y{background:#febc2e}.dot.g{background:#28c840}
-  .term-title{margin-left:10px;font-size:12px;color:var(--muted);letter-spacing:.08em}
-  .term-body{padding:24px 22px;font-size:13.5px;min-height:200px}
-  .term-body p{color:#9fb0c9;margin-bottom:9px;white-space:pre-wrap}
-  .ok{color:var(--cyan)}.dim{color:#808da6}
-  .caret{display:inline-block;width:8px;height:15px;background:var(--cyan);vertical-align:-2px;animation:blink 1.06s steps(1) infinite}
-  @keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
-
-  /* planet gallery */
-  .planets{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;margin-top:46px}
-  .planet{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.012));
-    transition:transform .3s ease,border-color .3s ease}
-  .planet:hover{transform:translateY(-5px);border-color:rgba(60,224,200,.4)}
-  .planet .fig{position:relative;aspect-ratio:1/1;overflow:hidden;background:#000}
-  .planet .fig img{width:100%;height:100%;object-fit:cover;animation:spinfloat 18s ease-in-out infinite alternate}
-  .planet:nth-child(2) .fig img{animation-duration:22s}
-  .planet:nth-child(3) .fig img{animation-duration:26s}
-  @keyframes spinfloat{from{transform:scale(1) translateY(0)}to{transform:scale(1.09) translateY(-8px)}}
-  .planet .cap{padding:20px 22px 24px}
-  .planet .cap h3{font-size:16px;margin-bottom:7px}
-  .planet .cap p{font-size:14px;color:var(--muted)}
-
-  /* parallax band */
-  .band{position:relative;overflow:hidden;overflow:clip;padding:130px 0;text-align:center}
-  .band-media{position:absolute;inset:-14%;z-index:0;will-change:transform;transform:scale(1.1)}
-  .band-media img{width:100%;height:100%;object-fit:cover;opacity:.6}
-  .band::after{content:"";position:absolute;inset:0;z-index:1;
-    background:radial-gradient(85% 100% at 50% 50%,rgba(4,6,12,.4),rgba(4,6,12,.92))}
-  .band .wrap{z-index:3}
-  .band h2{font-size:clamp(28px,4.8vw,43px);letter-spacing:-.03em;font-weight:800;line-height:1.3}
-  .band p{color:#a9b2c6;margin-top:16px;font-size:16px}
-
-  .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin-top:44px}
-  .card{border:1px solid var(--line);border-radius:18px;padding:28px;
-    background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.012));
-    transition:transform .25s ease,border-color .25s ease}
-  .card:hover{transform:translateY(-4px);border-color:rgba(60,224,200,.4)}
-  .ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;margin-bottom:18px;
-    background:rgba(60,224,200,.1);color:var(--cyan);border:1px solid rgba(60,224,200,.24)}
-  .card h3{font-size:16.5px;margin-bottom:9px}
-  .card p{font-size:14.5px;color:var(--muted)}
-
-  /* ================= MISSION LOG (process) ================= */
-  .console{margin-top:44px;border:1px solid rgba(96,190,255,.22);border-radius:18px;overflow:hidden;
-    background:linear-gradient(180deg,rgba(8,14,26,.94),rgba(5,8,16,.97));
-    box-shadow:0 34px 90px -46px rgba(60,224,200,.4),inset 0 1px 0 rgba(255,255,255,.05)}
-  .console-bar{display:flex;align-items:center;gap:10px;padding:13px 18px;
-    border-bottom:1px solid rgba(96,190,255,.16);background:rgba(255,255,255,.03)}
-  .console-bar .dots{display:flex;gap:6px;flex:0 0 auto}
-  .console-bar .dots i{width:8px;height:8px;border-radius:50%;background:#2b3a52;display:block}
-  .console-bar .dots i:first-child{background:rgba(255,120,120,.65)}
-  .console-bar .dots i:nth-child(2){background:rgba(255,206,140,.65)}
-  .console-bar .dots i:nth-child(3){background:rgba(60,224,200,.65)}
-  .console-bar .ttl{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#8ea3c0;letter-spacing:.03em;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .console-bar .rec{margin-left:auto;font-size:10.5px;color:var(--cyan);display:flex;align-items:center;gap:6px;
-    letter-spacing:.08em;white-space:nowrap}
-  .console-bar .rec i{width:6px;height:6px;border-radius:50%;background:var(--cyan);animation:rec 1.9s ease-in-out infinite}
-  @keyframes rec{0%,100%{opacity:.22}50%{opacity:1}}
-  .log{list-style:none;padding:6px 20px 16px;margin:0}
-  .log li{display:flex;gap:18px;padding:20px 0;border-bottom:1px solid rgba(96,190,255,.1);align-items:flex-start}
-  .log li:last-of-type{border-bottom:0;padding-bottom:8px}
-  .log .t{flex:0 0 78px;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#8d9cb6;padding-top:4px}
-  .log .t b{display:block;color:#7ff0dc;font-weight:600;letter-spacing:.02em}
-  .log .body{flex:1;min-width:0}
-  .log .cmd{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--cyan);opacity:.82;margin-bottom:8px;
-    word-break:break-word;letter-spacing:-.01em}
-  .log .cmd i{font-style:normal;color:#6d7c96}
-  .log h3{font-size:16.5px;margin-bottom:7px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;letter-spacing:-.01em}
-  .log .st{font-family:ui-monospace,Menlo,monospace;font-size:9.5px;letter-spacing:.11em;padding:3px 8px;border-radius:999px;
-    border:1px solid rgba(60,224,200,.32);color:#7ff0dc;background:rgba(60,224,200,.08);font-weight:600}
-  .log .st.wait{border-color:rgba(169,139,255,.34);color:#c9b8ff;background:rgba(169,139,255,.1)}
-  .log p{font-size:14.5px;color:var(--muted);line-height:1.78}
-  .log-end{padding:2px 0 8px 96px;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#7ff0dc;opacity:.85}
-  .log-end .caret{vertical-align:-1px;margin-left:4px}
-  @media (max-width:560px){
-    .console{margin-top:32px;border-radius:14px}
-    .console-bar{padding:11px 14px;gap:8px}
-    .console-bar .ttl{font-size:10.5px}
-    .log{padding:2px 14px 12px}
-    .log li{flex-direction:column;gap:9px;padding:18px 0}
-    .log .t{flex:none;padding-top:0;font-size:11px}
-    .log .t b{display:inline;margin:0 8px 0 0}
-    .log h3{font-size:16px}
-    .log p{font-size:14px}
-    .log-end{padding-left:0;font-size:11px}
-  }
-
-  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;margin-top:52px;
-    border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--line)}
-  .stat{background:#070a12;padding:30px 22px;text-align:center}
-  .stat .n{font-size:30px;font-weight:800;letter-spacing:-.02em}
-  .stat .n em{font-style:normal;color:var(--cyan);font-size:17px;margin-left:3px}
-  .stat .t{font-size:12.5px;color:var(--muted);margin-top:5px}
-
-  .contact{border:1px solid var(--line);border-radius:22px;padding:48px 34px;text-align:center;
-    background:radial-gradient(120% 140% at 50% 0%,rgba(79,124,255,.18),transparent 62%)}
-  .contact p{color:var(--muted);font-size:15px;margin-top:12px}
-  .contact .btn{margin-top:28px}
-
-  /* ================= SHIP ================= */
-  .ship-layer{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
-
-  /* anchor station */
-  .station{
-    position:absolute;right:-6%;top:14%;width:clamp(260px,46vw,560px);
-    opacity:.55;mix-blend-mode:screen;
-    animation:drift 26s ease-in-out infinite;
-  }
-  .station img{width:100%;display:block;filter:saturate(.8) brightness(1.05)}
-  @keyframes drift{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-14px,0)}}
-  .station-beacon{
-    position:absolute;right:30%;top:34%;width:6px;height:6px;border-radius:50%;
-    background:#7cf3e0;box-shadow:0 0 14px 4px rgba(60,224,200,.65);
-    animation:beacon 2.6s ease-in-out infinite;
-  }
-  @keyframes beacon{0%,100%{opacity:.25}50%{opacity:1}}
-
-  /* shuttles */
-  .shuttle{position:absolute;left:0;width:clamp(70px,10vw,130px);mix-blend-mode:screen;opacity:.9}
-  .shuttle img{width:100%;display:block;filter:saturate(.85)}
-  .shuttle.s1{top:26%;animation:routeA 24s linear infinite}
-  .shuttle.s2{width:clamp(46px,7vw,86px);top:56%;animation:routeB 31s linear infinite;animation-delay:-7s;opacity:.7}
-  .shuttle.s3{width:clamp(54px,8vw,100px);top:40%;animation:routeC 27s linear infinite;animation-delay:-16s;opacity:.8}
-  @keyframes routeA{
-    0%{transform:translate3d(-14vw,6vh,0) rotate(-8deg)}
-    55%{transform:translate3d(48vw,-2vh,0) rotate(-2deg)}
-    100%{transform:translate3d(108vw,-8vh,0) rotate(3deg)}
-  }
-  @keyframes routeB{
-    0%{transform:translate3d(104vw,10vh,0) rotate(178deg)}
-    50%{transform:translate3d(44vw,-3vh,0) rotate(172deg)}
-    100%{transform:translate3d(-16vw,-9vh,0) rotate(182deg)}
-  }
-  @keyframes routeC{
-    0%{transform:translate3d(-12vw,-6vh,0) rotate(4deg)}
-    60%{transform:translate3d(52vw,7vh,0) rotate(-3deg)}
-    100%{transform:translate3d(106vw,12vh,0) rotate(6deg)}
-  }
-
-
-  /* ================= WHY (on planets bg) ================= */
-  .band.why{padding:140px 0;text-align:left}
-  .band.why .band-media img{opacity:.72;filter:brightness(1.08)}
-  .band.why::after{
-    background:
-      linear-gradient(100deg,rgba(4,6,12,.86) 0%,rgba(4,6,12,.62) 46%,rgba(4,6,12,.22) 100%),
-      radial-gradient(85% 100% at 50% 50%,rgba(4,6,12,.2),rgba(4,6,12,.8));
-  }
-  .why-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0;margin-top:52px;
-    border-top:1px solid rgba(255,255,255,.14)}
-  .why-item{padding:26px 26px 26px 0;border-right:1px solid rgba(255,255,255,.08)}
-  .why-item:last-child{border-right:0}
-  .why-item .no{font-size:12px;font-size:12px;letter-spacing:.16em;color:var(--cyan);margin-bottom:12px}
-  .why-item h3{font-size:17px;margin-bottom:9px}
-  .why-item p{font-size:14.5px;color:#a8b3c7}
-  @media (max-width:760px){
-    .why-item{border-right:0;border-bottom:1px solid rgba(255,255,255,.08);padding:22px 0}
-    .why-item:last-child{border-bottom:0}
-  }
-
-
-  /* ================= SERVICES ================= */
-  .svc-wrap{position:relative;overflow:hidden}
-  .svc-bg{position:absolute;inset:0;z-index:0;opacity:.28}
-  .svc-bg img{width:100%;height:100%;object-fit:cover}
-  .svc-wrap::after{content:"";position:absolute;inset:0;z-index:1;
-    background:linear-gradient(180deg,rgba(4,6,12,.94),rgba(4,6,12,.72) 45%,rgba(4,6,12,.96))}
-  .svc-wrap > .wrap{position:relative;z-index:3}
-  .svc-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:44px}
-  @media (min-width:620px){.svc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  @media (min-width:900px){
-    .svc-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
-    .svc{grid-column:span 2}
-    .svc:nth-child(4){grid-column:2 / span 2}
-  }
-  .svc{border:1px solid rgba(255,255,255,.11);border-radius:18px;padding:26px 24px;
-    background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.012));
-    backdrop-filter:blur(4px);transition:transform .25s ease,border-color .25s ease}
-  .svc:hover{transform:translateY(-4px);border-color:rgba(60,224,200,.42)}
-  .svc svg{width:30px;height:30px;color:var(--cyan);margin-bottom:16px;display:block}
-  .svc h3{font-size:16.5px;margin-bottom:8px}
-  .svc p{font-size:14.3px;color:var(--muted)}
-
-  /* ================= FAQ ================= */
-  .faq{margin-top:40px;border-top:1px solid var(--line)}
-  .faq details{border-bottom:1px solid var(--line)}
-  .faq summary{list-style:none;cursor:pointer;padding:22px 34px 22px 0;position:relative;
-    font-size:16px;font-weight:600;letter-spacing:-.01em}
-  .faq summary::-webkit-details-marker{display:none}
-  .faq summary::after{content:"+";position:absolute;right:4px;top:50%;transform:translateY(-50%);
-    color:var(--cyan);font-size:20px;font-weight:400;transition:transform .2s ease}
-  .faq details[open] summary::after{content:"−"}
-  .faq p{padding:0 0 24px;font-size:14.8px;color:var(--muted);max-width:64ch}
-
-  /* ================= CONTACT BAND ================= */
-  .band.contact-band{padding:150px 0}
-  .band.contact-band .band-media img{opacity:.62;filter:brightness(.95)}
-  .band.contact-band::after{
-    background:
-      linear-gradient(100deg,rgba(4,6,12,.9) 0%,rgba(4,6,12,.66) 50%,rgba(4,6,12,.4) 100%),
-      radial-gradient(90% 100% at 60% 50%,rgba(4,6,12,.25),rgba(4,6,12,.85));
-  }
-  .band.contact-band .wrap{text-align:left}
-  .band.contact-band .lead2{color:#b6c0d2;margin-top:16px;font-size:15.5px;max-width:46ch}
-
-  /* ================= TERMINAL STRIPS ================= */
-  .strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);
-    background:rgba(6,10,20,.72);backdrop-filter:blur(8px);position:relative;z-index:3}
-  .strip .in{max-width:1000px;margin:0 auto;padding:11px 24px;display:flex;gap:26px;align-items:center;
-    font-size:12px;color:#8e9ab4;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
-  .strip .in::-webkit-scrollbar{display:none}
-  .strip b{color:var(--cyan);font-weight:600}
-  .strip .st{display:inline-flex;align-items:center;gap:7px}
-  .strip .led{width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 9px var(--cyan);animation:pulse 2.2s ease-in-out infinite}
-
-  /* HUD over band */
-  .band-hud{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:30px}
-  .hud{border:1px solid rgba(60,224,200,.28);background:rgba(6,12,22,.72);backdrop-filter:blur(8px);
-    border-radius:12px;padding:12px 18px;text-align:left;min-width:150px}
-  .hud b{display:block;font-size:10.5px;letter-spacing:.16em;color:#7f8aa3;text-transform:uppercase;font-weight:700}
-  .hud span{font-family:ui-monospace,Menlo,monospace;font-size:15px;color:var(--cyan);margin-top:4px;display:block}
-  .hud span span{display:inline;font-size:inherit;color:inherit;margin-top:0}
-
-  /* docking list */
-  .dock{border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:22px;
-    background:linear-gradient(180deg,rgba(12,18,32,.94),rgba(7,10,18,.96));box-shadow:0 30px 90px rgba(0,0,0,.55)}
-  .dock-row{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;
-    padding:15px 20px;border-top:1px solid rgba(255,255,255,.06);font-size:13.5px}
-  .dock-row:first-child{border-top:0}
-  .dock-row .code{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#5f6b85}
-  .dock-row .nm{color:#c8d2e4}
-  .dock-row .st{font-size:11.5px;font-size:11.5px;padding:4px 10px;border-radius:999px;border:1px solid rgba(60,224,200,.3);color:var(--cyan);background:rgba(60,224,200,.08);white-space:nowrap}
-  .dock-row.warn .st{border-color:rgba(255,180,84,.4);color:#ffb454;background:rgba(255,180,84,.08)}
-
-  /* ================= NOTICE BOARD (실제 공고) ================= */
-  .nb{margin-top:22px;border:1px solid rgba(60,224,200,.2);border-radius:16px;overflow:hidden;
-    background:linear-gradient(180deg,rgba(11,17,30,.95),rgba(6,9,16,.97));box-shadow:0 30px 90px rgba(0,0,0,.55)}
-  .nb-bar{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.07);
-    background:rgba(255,255,255,.025);flex-wrap:wrap}
-  .nb-bar .dots{display:flex;gap:6px;flex:0 0 auto}
-  .nb-bar .dots i{width:8px;height:8px;border-radius:50%;background:#2b3a52;display:block}
-  .nb-bar .dots i:first-child{background:rgba(255,120,120,.65)}
-  .nb-bar .dots i:nth-child(2){background:rgba(255,206,140,.65)}
-  .nb-bar .dots i:nth-child(3){background:rgba(60,224,200,.65)}
-  .nb-bar .ttl{font-size:11.5px;color:#9fb0c9;letter-spacing:.02em;flex:1 1 220px;min-width:0}
-  .nb-bar .stamp{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.08em;color:#7ff0dc;
-    border:1px solid rgba(60,224,200,.3);background:rgba(60,224,200,.07);padding:4px 9px;border-radius:999px;white-space:nowrap}
-  .nb-row{display:grid;grid-template-columns:58px 1fr 112px 98px;gap:14px;align-items:center;
-    padding:15px 18px;border-top:1px solid rgba(255,255,255,.055);text-decoration:none;color:inherit;
-    transition:background .18s ease}
-  .nb-row:first-child{border-top:0}
-  .nb-row:hover{background:rgba(60,224,200,.055)}
-  .nb-row .dday{font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;letter-spacing:.06em;
-    color:#7ff0dc;border:1px solid rgba(60,224,200,.32);background:rgba(60,224,200,.08);
-    border-radius:8px;padding:5px 0;text-align:center}
-  .nb-row.hot .dday{color:#ffb454;border-color:rgba(255,180,84,.42);background:rgba(255,180,84,.1)}
-  .nb-row.over{opacity:.42}
-  .nb-row.over .dday{color:#8a94a8;border-color:rgba(150,160,180,.28);background:rgba(150,160,180,.07)}
-  .nb-row .tt{display:flex;flex-direction:column;gap:4px;min-width:0}
-  .nb-row .nm{color:#dde5f2;font-size:14.5px;font-weight:600;letter-spacing:-.01em;line-height:1.45}
-  .nb-row .mt{font-size:11.5px;color:#8794ab;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
-  .nb-row .mt em{font-style:normal;color:#7ff0dc;opacity:.9}
-  .nb-row .amt{font-size:12.5px;color:#c8d2e4;text-align:right;white-space:nowrap}
-  .nb-row .due{font-size:11px;color:#9fb0c9;text-align:right;white-space:nowrap}
-  .nb-empty{padding:26px 18px;font-size:13px;color:#8794ab;text-align:center}
-  /* 목록은 마감 급한 순으로 5개까지 보이고, 나머지는 이 안에서 스크롤 */
-  .nb-bar .nb-hint{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.04em;color:#7ff0dc;
-    border:1px solid rgba(60,224,200,.28);background:rgba(60,224,200,.07);padding:4px 9px;border-radius:999px;white-space:nowrap}
-  .nb-bar .nb-hint b{color:#eafff9;font-weight:700}
-  .nb-bar .nb-hint[hidden]{display:none}
-  .nb-scroll{position:relative}
-  .nb-rows{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;
-    scrollbar-color:rgba(60,224,200,.45) rgba(255,255,255,.04)}
-  .nb-rows::-webkit-scrollbar{width:9px}
-  .nb-rows::-webkit-scrollbar-track{background:rgba(255,255,255,.03)}
-  .nb-rows::-webkit-scrollbar-thumb{background:rgba(60,224,200,.38);border-radius:9px;border:2px solid rgba(6,9,16,.9)}
-  .nb-rows::-webkit-scrollbar-thumb:hover{background:rgba(60,224,200,.62)}
-  .nb-fade{position:absolute;left:0;right:0;bottom:0;height:30px;pointer-events:none;opacity:0;transition:opacity .2s ease;
-    background:linear-gradient(180deg,rgba(6,9,16,0),rgba(6,9,16,.94))}
-  .nb-scroll.has-more .nb-fade{opacity:1}
-  .nb-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
-    padding:12px 18px;border-top:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.02);
-    font-size:11.5px;color:#8794ab}
-  .nb-foot a{color:#7ff0dc;text-decoration:none;font-weight:600}
-  .nb-foot a:hover{text-decoration:underline}
-  .nb-foot .src{font-family:ui-monospace,Menlo,monospace;font-size:10.5px;letter-spacing:.03em;color:#6f7c93}
-  @media (max-width:700px){
-    .nb-row{grid-template-columns:52px 1fr;gap:8px 12px;padding:14px 14px}
-    .nb-row .amt,.nb-row .due{grid-column:2;text-align:left}
-    .nb-row .amt{font-size:12px}
-    .nb-row .due{font-size:11px;color:#8794ab}
-    .nb-row .nm{font-size:14px}
-    .nb-bar{padding:11px 14px}
-    .nb-foot{padding:11px 14px}
-  }
-
-  /* ================= OPERATOR (실무자) ================= */
-  .who{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;margin-top:44px;align-items:stretch}
-  .who-card{position:relative;border:1px solid rgba(150,190,255,.16);border-radius:20px;padding:30px 28px 28px;
-    background:linear-gradient(160deg,rgba(20,26,44,.86),rgba(9,12,22,.92));overflow:hidden}
-  .who-card::before{content:"";position:absolute;inset:-1px;border-radius:20px;pointer-events:none;
-    background:radial-gradient(70% 60% at 12% 0%,rgba(120,160,255,.20),transparent 62%)}
-  .who-role{font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.3em;color:#7ff0dc;margin-bottom:14px}
-  .who-name{font-family:"Gasoek One","Pretendard Variable",sans-serif;font-size:clamp(30px,6vw,44px);letter-spacing:-.01em;
-    line-height:1.05;color:#f2f7ff;margin-bottom:10px}
-  .who-name span{font-size:.5em;color:#9fb0cc;letter-spacing:.16em;margin-left:10px;font-family:ui-monospace,Menlo,monospace}
-  .who-line{font-size:14px;color:#a7b4ca;line-height:1.9;margin-bottom:22px}
-  .who-tags{display:flex;display:flex;flex-wrap:wrap;gap:8px}
-  .who-tags span{font-size:11.5px;padding:6px 11px;border-radius:999px;border:1px solid rgba(150,190,255,.22);
-    color:#c3d3ea;background:rgba(120,160,255,.07)}
-  .who-facts{display:flex;flex-direction:column;gap:12px}
-  .fact{border:1px solid rgba(150,190,255,.14);border-radius:16px;padding:18px 20px;
-    background:linear-gradient(120deg,rgba(16,21,36,.8),rgba(8,11,20,.88));
-    display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
-  .fact b{font-family:"Gasoek One","Pretendard Variable",sans-serif;font-size:26px;color:#eaf3ff;letter-spacing:-.01em;min-width:96px}
-  .fact b em{font-style:normal;font-size:13px;color:#7ff0dc;margin-left:2px}
-  .fact p{font-size:13.5px;color:#9dabc4;line-height:1.7}
-  .fact p strong{color:#e7eefb;font-weight:600}
-  .fact-note{display:block;margin-top:7px;font-size:10.5px;color:#929db2;letter-spacing:.02em}
-  @media (max-width:820px){.who{grid-template-columns:1fr}}
-  @media (max-width:820px){.who{grid-template-columns:1fr !important}}
-
-  footer{padding:48px 0 76px;color:#8b97ab;font-size:12.5px;border-top:1px solid var(--line);padding-bottom:calc(76px + env(safe-area-inset-bottom))}
-  .biz{display:flex;flex-direction:column;gap:8px;margin-bottom:22px;line-height:1.75}
-  .biz-row{display:flex;flex-wrap:wrap;gap:6px 22px}
-  .biz-row b{color:#95a2b9;font-weight:600;margin-right:9px;letter-spacing:.01em}
-  .biz-row a{color:#8fb0d8;text-decoration:none;border-bottom:1px solid rgba(143,176,216,.35)}
-  .copy{color:#7d8899;font-size:12px;letter-spacing:.01em}
-
-  @media (max-width:560px){
-    .hero-inner{padding:88px 24px 72px}
-    section{padding:72px 0}
-    .band{padding:92px 0}
-  }
-
-  /* ================= INTERACTIVE: 투찰가 시뮬레이터 ================= */
-  .sim{margin-top:40px;border:1px solid rgba(96,190,255,.2);border-radius:18px;overflow:hidden;
-    background:linear-gradient(180deg,rgba(9,15,28,.94),rgba(5,8,16,.97));
-    box-shadow:0 34px 90px -50px rgba(169,139,255,.42)}
-  .sim-head{display:flex;align-items:center;gap:10px;padding:13px 18px;border-bottom:1px solid rgba(96,190,255,.14);
-    background:rgba(255,255,255,.03);flex-wrap:wrap}
-  .sim-head .dots{display:flex;gap:6px;flex:0 0 auto}
-  .sim-head .dots i{width:8px;height:8px;border-radius:50%;background:#2b3a52;display:block}
-  .sim-head .dots i:first-child{background:rgba(255,120,120,.65)}
-  .sim-head .dots i:nth-child(2){background:rgba(255,206,140,.65)}
-  .sim-head .dots i:nth-child(3){background:rgba(60,224,200,.65)}
-  #sim .lead2{color:#a9b2c6;margin-top:16px;font-size:15.5px;max-width:52ch}
-  .sim-head .ttl{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:#8ea3c0;letter-spacing:.03em}
-  .sim-head .clock{margin-left:auto;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#7ff0dc;letter-spacing:.06em;white-space:nowrap}
-  .sim-head .clock b{color:#8d9cb6;font-weight:500;margin-right:7px;letter-spacing:.1em}
-  .sim-body{padding:26px 22px 22px;display:grid;grid-template-columns:1fr 1fr;gap:26px}
-  .sim-field label{display:block;font-size:11px;color:#8ea3c0;letter-spacing:.1em;font-family:ui-monospace,Menlo,monospace;margin-bottom:9px}
-  .sim-field input[type=text]{width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(150,190,255,.22);
-    border-radius:10px;padding:13px 14px;color:#eaf3ff;font-size:17px;font-weight:700;font-family:ui-monospace,Menlo,monospace;
-    letter-spacing:.01em;outline:none;transition:border-color .2s ease,background .2s ease}
-  .sim-field input[type=text]:focus{border-color:rgba(60,224,200,.6);background:rgba(60,224,200,.06)}
-  .sim-field .unit{float:right;color:#8d9cb6;font-size:12px;font-weight:500;margin-top:4px}
-  .sim-rate{margin-top:20px}
-  .sim-rate .val{font-family:ui-monospace,Menlo,monospace;font-size:15px;color:#c9b8ff;font-weight:700}
-  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:99px;margin-top:14px;
-    background:linear-gradient(90deg,rgba(60,224,200,.7),rgba(169,139,255,.7));outline:none}
-  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;
-    background:#eaf3ff;border:2px solid #3ce0c8;box-shadow:0 0 12px rgba(60,224,200,.7);cursor:pointer}
-  input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#eaf3ff;border:2px solid #3ce0c8;cursor:pointer}
-  .sim-out{display:flex;flex-direction:column;justify-content:center;gap:16px}
-  .sim-line{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;
-    padding-bottom:13px;border-bottom:1px dashed rgba(150,190,255,.16)}
-  .sim-line:last-child{border-bottom:0;padding-bottom:0}
-  .sim-line .k{font-size:12px;color:#8ea3c0;letter-spacing:.02em}
-  .sim-line .v{font-family:ui-monospace,Menlo,monospace;font-size:19px;font-weight:700;color:#7ff0dc;white-space:nowrap}
-  .sim-line.safe .v{color:#c9b8ff}
-  .sim-line .v small{font-size:11.5px;color:#8d9cb6;font-weight:500;margin-left:5px}
-  .sim-bar-wrap{padding:0 22px 8px}
-  .sim-bar{position:relative;height:10px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
-  .sim-bar .zone{position:absolute;top:0;bottom:0;border-radius:99px;
-    background:linear-gradient(90deg,rgba(60,224,200,.85),rgba(169,139,255,.85));transition:left .18s ease,width .18s ease}
-  .sim-bar .lowmark{position:absolute;top:-3px;bottom:-3px;width:2px;background:#ffb454;opacity:.9}
-  .sim-legend{display:flex;justify-content:space-between;margin-top:9px;font-family:ui-monospace,Menlo,monospace;
-    font-size:10px;color:#8d9cb6;letter-spacing:.04em}
-  .sim-note{padding:16px 22px 22px;font-size:12px;color:#929db2;line-height:1.7}
-  @media (max-width:640px){
-    .sim-body{grid-template-columns:1fr;gap:22px;padding:22px 16px 18px}
-    .lt .sim-line{flex-direction:column;align-items:flex-start;gap:3px}
-    .lt .sim-line .v{font-size:19px;white-space:normal}
-    .sim-bar-wrap{padding:0 16px 6px}
-    .sim-note{padding:14px 16px 18px;font-size:11.5px}
-    .sim-line .v{font-size:17px}
-    .sim-head .clock{font-size:10px}
-  }
-
-  /* ================= CONNECT OVERLAY ================= */
-  .veil{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:24px;
-    background:rgba(2,4,9,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-  .veil.on{display:flex}
-  .veil-card{width:min(430px,100%);border:1px solid rgba(96,190,255,.28);border-radius:16px;overflow:hidden;
-    background:linear-gradient(180deg,rgba(10,16,30,.98),rgba(4,7,14,.99));
-    box-shadow:0 40px 120px -40px rgba(60,224,200,.5)}
-  .veil-bar{display:flex;align-items:center;gap:9px;padding:12px 16px;border-bottom:1px solid rgba(96,190,255,.16);
-    background:rgba(255,255,255,.03)}
-  .veil-bar .dots{display:flex;gap:6px}
-  .veil-bar .dots i{width:8px;height:8px;border-radius:50%;background:#2b3a52;display:block}
-  .veil-bar .dots i:first-child{background:rgba(255,120,120,.65)}
-  .veil-bar .dots i:nth-child(2){background:rgba(255,206,140,.65)}
-  .veil-bar .dots i:nth-child(3){background:rgba(60,224,200,.65)}
-  .veil-bar .ttl{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#8ea3c0;letter-spacing:.03em}
-  .veil-body{padding:18px 18px 6px;min-height:132px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;line-height:2}
-  .veil-body p{color:#7ff0dc;opacity:0;transition:opacity .2s ease}
-  .veil-body p.on{opacity:1}
-  .veil-body p i{font-style:normal;color:#6d7c96;margin-right:7px}
-  .veil-body p span{color:#9dabc4;display:block;padding-left:16px}
-  .veil-foot{padding:10px 18px 18px;text-align:center}
-  .veil-go{display:inline-block;padding:11px 20px;border-radius:999px;text-decoration:none;font-size:13px;font-weight:700;
-    color:#04060c;background:linear-gradient(96deg,#7ff0dc,#69a8ff);letter-spacing:-.01em}
-
-  #how, #sim, #faq, #contact, #notice-board{scroll-margin-top:120px}
-
-  /* ================= SAMSUNG INTERNET: 뭉개짐(블러 합성) 회피 ================= */
-  html.sb *{backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
-  html.sb .topbar{background:rgba(12,20,36,.97)}
-  html.sb .tag{background:rgba(16,42,46,.95)}
-  html.sb .btn.line{background:rgba(255,255,255,.14)}
-  html.sb .ticker{background:rgba(14,22,38,.96)}
-  html.sb .svc{background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03))}
-  html.sb .strip{background:rgba(14,22,38,.96)}
-  html.sb .hud{background:rgba(16,26,44,.96)}
-  html.sb .veil{background:rgba(6,12,24,.95)}
-  html.sb h1 .grad,html.sb .brand-ko{animation:none}
-  html.sb .brand-glyph,html.sb .brand-ko{filter:none}
-  /* ================= SCROLL GAUGE ================= */
-  .gauge{position:fixed;top:0;left:0;right:0;height:2px;z-index:70;pointer-events:none;background:rgba(255,255,255,.05)}
-  .gauge i{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:0 50%;
-    background:linear-gradient(90deg,#3ce0c8,#69a8ff 55%,#a98bff);
-    box-shadow:0 0 12px rgba(60,224,200,.75)}
-  .gauge-tag{position:fixed;bottom:16px;right:14px;z-index:70;pointer-events:none;opacity:0;transition:opacity .3s ease;
-    font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.12em;color:#7ff0dc;
-    background:rgba(4,8,16,.72);border:1px solid rgba(60,224,200,.28);border-radius:999px;padding:3px 9px}
-  .gauge-tag.on{opacity:1}
-  @media (max-width:560px) and (prefers-reduced-motion:no-preference){
-    .scanline, .twinkle i, h1 .grad, .pulse{animation:none !important}
-    .scanline{opacity:0}
-  }
-  @media (max-width:560px){ .gauge-tag{bottom:12px;right:10px;font-size:9px} }
-
-  /* ============================================================
-     2026-12-09 추가 — 50代 이상 가독성·명도 조정
-     · 상단 우주·관제 느김 줄임(움직임 정지, 별·링·빛 번짐 감소)
-     · 아래로 갈수록 밝아지고, 마지막 구간은 종이색 바탕에 검은 글자
-     · 본문 17px 이상 · 보조 14px 이상 · 줄간 1.7 · 버튼 48px 이상
-     ============================================================ */
-  body{font-size:17px;line-height:1.7;background:#05070e}
-
-  /* ---------- 1) 상단 우주 느김 줄이기 ---------- */
-  .starfield{opacity:.14}
-  .starfield span.b{display:none}
-  .twinkle{display:none}
-  .orbit-arc{display:none}
-  .scanline{display:none}
-  /* 메인 사진 — 아주 천천히 흐르는 카메라 무빙(가독성 유지용 완만 버전) */
-  .hero-cam{animation:orbitcamsoft 110s ease-in-out infinite}
-  .hero-media img.hero-photo{opacity:.95;filter:brightness(1.06) saturate(1.03)}
-  @keyframes orbitcamsoft{
-    0%  {transform:scale(1.1) translate3d(-.9%,-1%,0) rotate(-.6deg)}
-    50% {transform:scale(1.12) translate3d(.9%,1%,0) rotate(.6deg)}
-    100%{transform:scale(1.1) translate3d(-.9%,-1%,0) rotate(-.6deg)}
-  }
-  .hero-media::after{
-    background:
-      radial-gradient(88% 92% at 42% 50%,rgba(5,7,14,.64) 0%,rgba(5,7,14,.50) 40%,rgba(5,7,14,.27) 66%,rgba(5,7,14,.07) 86%,rgba(5,7,14,0) 98%),
-      linear-gradient(96deg,rgba(5,7,14,.42) 0%,rgba(5,7,14,.28) 26%,rgba(5,7,14,.12) 50%,rgba(5,7,14,.02) 74%,rgba(5,7,14,.12) 100%),
-      linear-gradient(to bottom,rgba(5,7,14,.12) 0%,transparent 24%,transparent 72%,rgba(5,7,14,.42) 100%)}
-  .brand-glyph{animation:none;filter:none}
-  .brand-ko{filter:none;background:none;-webkit-text-fill-color:#f4f8ff;color:#f4f8ff}
-  h1 .grad{animation:none;background:none;-webkit-text-fill-color:#eef4ff;color:#eef4ff}
-  .ticker .track{animation:none;width:100%;justify-content:center;flex-wrap:wrap;gap:10px 26px;padding:14px 24px}
-  .ticker .track span:nth-child(n+7){display:none}
-  .term{box-shadow:0 24px 60px rgba(0,0,0,.5)}
-
-  /* ---------- 2) 명도 단계: 위는 어둡게, 아래로 갈수록 밝게 ---------- */
-  .ticker{background:#070b14}
-  .sec-live{background:#070b14}
-  .strip{background:#0a1220}
-  #operator{background:#0b1424}
-  .svc-wrap{background:#111b2e}
-  .svc-bg{opacity:.1}
-  .svc-wrap::after{background:linear-gradient(180deg,rgba(17,27,46,.97),rgba(17,27,46,.9) 45%,rgba(17,27,46,.99))}
-  .band-mid{background:#141f34}
-  .band-mid .band-media{opacity:.2}
-  .band-mid::after{background:radial-gradient(85% 100% at 50% 50%,rgba(20,31,52,.5),rgba(20,31,52,.94))}
-  #how{background:#1a2740}
-
-  /* ---------- 3) 글자 크기·줄간 (본문 17px 이상) ---------- */
-  .lead{font-size:18px;line-height:1.75;color:#ccd6e4}
-  .sub{font-size:17px;line-height:1.78;color:#bcc6d4}
-  .eyebrow{font-size:13px;letter-spacing:.17em;color:#9dabbd}
-  h2.sec{font-size:clamp(29px,4.2vw,40px)}
-  .band h2{font-size:clamp(29px,4.6vw,42px)}
-  .band p{font-size:17px;line-height:1.75}
-  .card h3,.svc h3,.planet .cap h3,.why-item h3{font-size:19px}
-  .card p,.svc p,.why-item p{font-size:16.5px;line-height:1.75}
-  .faq summary{font-size:18px;padding:24px 38px 24px 0}
-  .faq p{font-size:17px;line-height:1.8}
-  .who-line{font-size:16.5px;line-height:1.8}
-  .fact p{font-size:16px;line-height:1.75}
-  .who-tags span{font-size:14px;padding:8px 13px}
-  .fact-note{font-size:13px}
-  .why-item .no{font-size:13px}
-  .log .t{font-size:12.5px}
-  .log .cmd{font-size:13.5px}
-  .log h3{font-size:18px}
-  .log p{font-size:16.5px;line-height:1.8}
-  .log .st{font-size:11.5px;padding:4px 9px}
-  .console-bar .ttl{font-size:13px}
-  .term-body,.term-body p{font-size:16px;line-height:1.85}
-  .term-title{font-size:13.5px}
-  .term-mission{font-size:12px;letter-spacing:.16em}
-  .term-hud{font-size:13px;letter-spacing:.06em;color:#95a4ba}
-  .term-live{font-size:11.5px}
-  .nb-bar .ttl{font-size:14.5px}
-  .nb-bar .stamp{font-size:12px;padding:5px 10px}
-  .nb-row .nm{font-size:17px;line-height:1.5}
-  .nb-row .mt{font-size:14px;line-height:1.55;color:#a5b1c4}
-  .nb-row .amt{font-size:15px}
-  .nb-row .due{font-size:14px;color:#a5b1c4}
-  .nb-row .dday{font-size:13px;padding:6px 0}
-  .nb-foot{font-size:14px}
-  .nb-foot .src{font-size:13px}
-  .nb-hint,.nb-bar .nb-hint{font-size:12px;padding:5px 10px}
-  .stat .n{font-size:34px}
-  .stat .t{font-size:15px;color:#b3bdcc}
-  .strip .in{font-size:14px;color:#a3b0c4}
-  .brand-side{font-size:13px}
-  .brand-en{font-size:12px}
-  .side-link{font-size:13px}
-  .hero-link{font-size:14px}
-  .gauge-tag{font-size:12px}
-  .cta.row3 .btn{font-size:23px;padding:24px 8px;min-height:72px}
-  .contact p{font-size:17px}
-  .footer,.copy{font-size:13.5px}
-  .biz{font-size:14px}
-  .copy{font-size:13px}
-
-  /* 버튼·입력: 손가락으로 누를 수 있는 크기 */
-  .btn{min-height:52px;padding:15px 26px;font-size:16.5px}
-
-  /* ---------- 4) 밝은 구간(.lt): 종이색 바탕 + 검은 글자 ---------- */
-  .lt{position:relative;background:#f7f8f7;color:#131519}
-  /* 관제 띠(#0a1220) → 종이색: 중간 회색 띠 없이 150px 동안 완만하게 */
-  .lt::before{content:"";display:block;height:150px;
-    background:linear-gradient(180deg,#0a1220 0%,#121a26 8%,#1e262e 18%,#2d3438 28%,#3f4547 38%,#565b5b 48%,#6f7370 58%,#8a8e89 68%,#a8aba5 78%,#c8cbc4 87%,#e3e5df 94%,#f7f8f7 100%)}
-  .lt h2,.lt h2.sec,.lt .band h2{color:#131519}
-  .lt .eyebrow{color:#4c5560}
-  .lt .sub,.lt .band p,.lt .lead2{color:#333b46}
-  .lt p{color:#2b333d}
-  .lt .band{background:transparent;text-align:center}
-  .lt .band .band-media,.lt .contact-band .band-media{display:none}
-  .lt .band::after{display:none}
-  .lt .band{padding:110px 0 40px}
-
-  /* 통계 */
-  .lt .stats{border-color:rgba(17,17,17,.14);background:rgba(17,17,17,.14)}
-  .lt .stat{background:#fff}
-  .lt .stat .n{color:#131519}
-  .lt .stat .n em{color:#0a7365}
-  .lt .stat .t{color:#404a56}
-
-  /* 투찰가 계산기 */
-  .lt .sim{background:#fff;border-color:rgba(17,17,17,.14);box-shadow:0 22px 60px -40px rgba(17,17,17,.35)}
-  .lt .sim-head{background:#f1f4f2;border-color:rgba(17,17,17,.1)}
-  .lt .sim-head .ttl,.lt .sim-head .clock{color:#3c4650}
-  .lt .sim-head .clock b{color:#5a6570}
-  .lt .sim-field label{font-size:14px;color:#3c4650;letter-spacing:.04em}
-  .lt .sim-field input[type=text]{background:#fff;border-color:#b9c4c0;color:#131519;font-size:20px}
-  .lt .sim-field input[type=text]:focus{border-color:#0a7365;background:#f4faf8}
-  .lt .sim-field .unit{color:#4c5560;font-size:14px}
-  .lt .sim-rate .val{color:#4b3fb0;font-size:17px}
-  .lt .sim-line{border-color:rgba(17,17,17,.14)}
-  .lt .sim-line .k{font-size:14px;color:#3c4650}
-  .lt .sim-line .v{font-size:22px;color:#0a7365}
-  .lt .sim-line.safe .v{color:#4b3fb0}
-  .lt .sim-line .v small{color:#4c5560;font-size:13px}
-  .lt .sim-bar{background:rgba(17,17,17,.1)}
-  .lt .sim-legend{font-size:12.5px;color:#4c5560}
-  .lt .sim-note{font-size:14px;color:#3c4650;line-height:1.75}
-
-  /* FAQ */
-  .lt .faq{border-color:rgba(17,17,17,.14)}
-  .lt .faq details{border-color:rgba(17,17,17,.14)}
-  .lt .faq summary{color:#131519}
-  .lt .faq summary::after{color:#0a7365}
-  .lt .faq p{color:#333b46}
-
-  /* 상담 */
-  .lt .contact-band{background:#eef3f0;padding:110px 0}
-  .lt .contact-band h2{color:#131519}
-  .lt .contact-band .lead2{color:#333b46}
-
-  /* 푸터 */
-  .lt footer{background:#e9eeeb;color:#3c4650;border-color:rgba(17,17,17,.14)}
-  .lt .biz-row b{color:#131519}
-  .lt .biz-row a{color:#1b5b8a;border-color:rgba(27,91,138,.45)}
-  .lt .copy{color:#4c5560}
-
-  /* 밝은 구간에서 원래 규칙(id·클래스 우선순위)에 밀리지 않게 */
-  .lt #sim .lead2{color:#333b46;font-size:17px}
-  .lt #sim .sub{color:#333b46}
-  .hud b{font-size:12px}
-  .hud span{font-size:17px}
-  .lt .copy{font-size:14px}
-  .copy{font-size:14px}
-
-  /* 밝은 구간 버튼 대비 */
-  .lt .btn.line{background:#fff;border-color:rgba(17,17,17,.22);color:#131519}
-
-  /* ---------- 5) 밝은 구간 안으로 들어온 섹션(중간 띠·#how 관제 로그) ---------- */
-  .lt #how{background:transparent}
-  .lt .band-mid{background:transparent}
-  .lt .band-mid .band-media{display:none}
-  .lt .band-mid::after{display:none}
-
-  /* 진행 띠 */
-  .lt .strip{background:#eef1ee;border-top-color:rgba(17,17,17,.14);border-bottom-color:rgba(17,17,17,.14)}
-  .lt .strip .in{color:#3c4650}
-  .lt .strip b{color:#0a7365}
-  .lt .strip .led{background:#0a7365;box-shadow:none}
-
-  /* 중간 띠 HUD */
-  .lt .hud{border-color:rgba(10,115,101,.30);background:#fff;box-shadow:0 14px 34px -28px rgba(17,17,17,.55)}
-  .lt .hud b{color:#5a6570}
-  .lt .hud span{color:#0a7365;white-space:nowrap}
-
-  /* 관제 로그 콘솔 (#how) */
-  .lt .console{background:#fff;border-color:rgba(17,17,17,.14);
-    box-shadow:0 22px 60px -46px rgba(17,17,17,.45),inset 0 1px 0 #fff}
-  .lt .console-bar{background:#f1f4f2;border-bottom-color:rgba(17,17,17,.12)}
-  .lt .console-bar .ttl{color:#3c4650}
-  .lt .console-bar .rec{color:#0a7365}
-  .lt .console-bar .rec i{background:#0a7365}
-  .lt .console-bar .dots i{background:#c6ccd2}
-  .lt .console-bar .dots i:first-child{background:#e0807a}
-  .lt .console-bar .dots i:nth-child(2){background:#dfb05c}
-  .lt .console-bar .dots i:nth-child(3){background:#3aa99b}
-  .lt .log li{border-bottom-color:rgba(17,17,17,.12)}
-  .lt .log .t{color:#4c5560}
-  .lt .log .t b{color:#0a7365}
-  .lt .log .cmd{color:#0f6f86;opacity:1}
-  .lt .log .cmd i{color:#8b95a3}
-  .lt .log h3{color:#131519}
-  .lt .log p{color:#333b46}
-  .lt .log .st{color:#0a7365;border-color:rgba(10,115,101,.42);background:rgba(10,115,101,.08)}
-  .lt .log .st.wait{color:#5b4bc4;border-color:rgba(91,75,196,.42);background:rgba(91,75,196,.09)}
-  .lt .log-end{color:#0a7365;opacity:1}
-  .lt .caret{background:#0a7365}
-
-  /* ---------- 6) 밝은 구간을 실무자(#operator)·서비스(svc-wrap)까지 올림 ---------- */
-  .lt #operator{background:transparent;padding:42px 0 96px}
-  .lt .who-card{border-color:rgba(17,17,17,.13);background:#fff;
-    box-shadow:0 24px 60px -48px rgba(17,17,17,.45)}
-  .lt .who-card::before{background:radial-gradient(72% 62% at 10% 0%,rgba(10,115,101,.07),transparent 62%)}
-  .lt .who-name{color:#131519}
-  .lt .who-name span{color:#5a6570}
-  .lt .who-line{color:#333b46;font-size:17px;line-height:1.8}
-  .lt .who-line strong{color:#0a7365;font-weight:700}
-  .lt .who-tags span{border-color:rgba(17,17,17,.14);background:#f1f5f2;color:#2b333d}
-  .lt .fact{border-color:rgba(17,17,17,.13);background:#fff;box-shadow:0 20px 50px -46px rgba(17,17,17,.5)}
-  .lt .fact b{color:#131519}
-  .lt .fact b em{color:#0a7365}
-  .lt .fact p{color:#333b46;font-size:17px}
-  .lt .fact p strong{color:#131519}
-  .lt .fact-note{color:#5a6570}
-
-  /* 서비스 카드: 종이 바탕 + 흰 카드 */
-  .lt .svc-wrap{background:#f7f8f7}
-  /* 종이 바탕에서는 은하 사진이 얼룩처럼 보여서 걷어냄 */
-  .lt .svc-bg{display:none}
-  .lt .svc-wrap::after{display:none}
-  .lt .svc{border-color:rgba(17,17,17,.13);background:#fff;backdrop-filter:none;
-    box-shadow:0 22px 54px -46px rgba(17,17,17,.45)}
-  .lt .svc:hover{transform:translateY(-4px);border-color:rgba(10,115,101,.42)}
-  .lt .svc svg{color:#0a7365}
-  .lt .svc h3{color:#131519}
-  .lt .svc p{color:#333b46;font-size:17px;line-height:1.75}
-  .lt .svc-wrap .eyebrow{color:#4c5560}
-
-  /* 삼성 인터넷(블러 대체 배경)에서도 밝은 구간은 밝게 */
-  html.sb .lt .strip{background:#eef1ee}
-  html.sb .lt .hud{background:#fff}
-  html.sb .lt .svc,html.sb .lt .who-card,html.sb .lt .fact{background:#fff}
-
-  @media (max-width:1080px){
-    .lt::before{height:130px}
-  }
-  @media (max-width:560px){
-    .topbar{padding:12px 0 10px}
-    .lead{font-size:16.5px}
-    .sub{font-size:16px}
-    .nb-row .nm{font-size:16px}
-    .nb-row .mt{font-size:13.5px}
-    .nb-row .amt,.nb-row .due{font-size:13.5px}
-    .cta.row3 .btn{font-size:20px;min-height:64px}
-    .btn{font-size:16px;min-height:52px}
-    .lt::before{height:120px}
-    .lt #operator{padding-top:32px}
-  }
-  @media (max-width:700px){
-    .nb-row{grid-template-columns:56px 1fr;gap:6px 12px;align-items:start}
-    .nb-row .dday{grid-column:1;grid-row:1 / span 2;align-self:center;margin-top:0}
-    .nb-row .tt{grid-column:2;grid-row:1}
-    .nb-row .amt{grid-column:2;grid-row:2;justify-self:start;text-align:left;padding-top:4px}
-    .nb-row .due{grid-column:2;grid-row:2;justify-self:end;text-align:right;padding-top:4px}
-    .nb-row .pt{display:none}
-  }
-  @media (max-width:360px){
-    .hero-inner{padding:88px 13px 52px}
-    .btn{padding:14px 18px;font-size:15.5px}
-  }
-
-  /* ============================================================
-     히어로 사진(지구 행성 + 우주 터미널) 살리기
-     전역 덮개는 옅게 두고, 글자가 놓인 곳만 국소 그라데이션 + 글자 그림자
-     ============================================================ */
-  .hero-inner h1{text-shadow:0 2px 28px rgba(0,0,0,.62),0 1px 3px rgba(0,0,0,.55)}
-  .hero-inner .lead{text-shadow:0 1px 16px rgba(0,0,0,.7),0 1px 2px rgba(0,0,0,.5)}
-  .hero-inner .hero-link{text-shadow:0 1px 10px rgba(0,0,0,.75)}
-
-  @media (max-width:1080px){
-    .hero-media img{object-position:56% 46%}
-    .hero-clouds{-webkit-mask-position:56% 46%;mask-position:56% 46%}
-  }
-  @media (max-width:560px){
-    .hero-media img.hero-photo{opacity:.94;filter:brightness(1.09) saturate(1.05)}
-    .hero-media img{object-position:62% 38%}
-    .hero-clouds{-webkit-mask-position:62% 38%;mask-position:62% 38%}
-    .hero-media img.hero-ship{filter:brightness(1.0246) saturate(1.05)}
-    .hero-media::after{
-      background:
-        radial-gradient(126% 66% at 42% 50%,rgba(4,6,12,.56) 0%,rgba(4,6,12,.44) 42%,rgba(4,6,12,.22) 68%,rgba(4,6,12,.05) 88%,rgba(4,6,12,0)),
-        linear-gradient(to bottom,rgba(5,7,14,.10) 0%,rgba(5,7,14,.26) 18%,rgba(5,7,14,.32) 34%,rgba(5,7,14,.34) 66%,rgba(5,7,14,.26) 84%,rgba(5,7,14,.40) 100%)}
-    .hero-inner h1{text-shadow:0 2px 22px rgba(0,0,0,.7),0 1px 3px rgba(0,0,0,.6)}
-  }
-
-  /* ===== 섹션 제목 좌우 정렬 통일 — 모두 가운데 ===== */
-  #operator .wrap > .eyebrow,
-  #operator .wrap > h2,
-  #operator .wrap > .sub,
-  .svc-wrap .wrap > .eyebrow,
-  .svc-wrap .wrap > h2,
-  .svc-wrap .wrap > .sub,
-  #how .wrap > .eyebrow,
-  #how .wrap > h2,
-  #sim .wrap > .eyebrow,
-  #sim .wrap > h2,
-  #sim .wrap > .lead2,
-  #faq .wrap > .eyebrow,
-  #faq .wrap > h2,
-  .contact-band .wrap > .eyebrow,
-  .contact-band .wrap > h2,
-  .contact-band .wrap > .lead2{text-align:center}
-  #operator .wrap > .sub,
-  .svc-wrap .wrap > .sub,
-  #sim .wrap > .lead2,
-  .contact-band .wrap > .lead2,
-  .contact-band .wrap > .cta{margin-left:auto;margin-right:auto}
-</style>
-<script>if(/SamsungBrowser/i.test(navigator.userAgent)){document.documentElement.className+=" sb";}</script>
+<link href="https://fonts.googleapis.com/css2?family=Gasoek+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=20261211-4">
 </head>
 <body>
 
-<div class="gauge" aria-hidden="true"><i id="gauge-fill"></i></div>
-<div class="gauge-tag" id="gauge-tag">관제 0%</div>
-
-
-<header id="top">
-  <div class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="#top">
-        <svg class="brand-glyph" viewBox="0 0 564 416" aria-hidden="true" focusable="false"><g fill="none" stroke="#2EE6C5" stroke-linecap="round" stroke-linejoin="round"><rect x="17.5" y="17.5" width="529" height="381" rx="98.5" stroke-width="35"/><path d="M234.5,308.08 A178,38 -4.2 0 1 234.5,235.42 M330.5,228.03 A178,38 -4.2 0 1 330.5,302.01" stroke-width="12.5" stroke-linecap="butt"/><line x1="126.5" y1="100.5" x2="438.5" y2="100.5" stroke-width="34"/><line x1="205" y1="187.5" x2="359" y2="187.5" stroke-width="40"/><line x1="282.5" y1="192" x2="282.5" y2="327" stroke-width="48"/></g><circle cx="401.5" cy="288.5" r="19" fill="#2EE6C5"/></svg>
-        <span class="brand-text">
-          <span class="brand-ko" aria-label="입찰 터미널"><span class="ch">입</span><span class="ch">찰</span><span class="ch">터</span><span class="ch">미</span><span class="ch">널</span></span>
-          <span class="brand-en">Bid Terminal</span>
-        </span>
-      </a>
-      <div class="brand-side">
-        <span class="live"><i></i>입찰 대행 접수 중</span>
-        <a class="side-link" href="waste.html">폐기물 입찰 →</a>
-        <a class="side-link login" href="bidportal/admin.html">로그인</a>
-      </div>
-    </div>
+<!-- ───────── 상단 바 ───────── -->
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="./" aria-label="입찰터미널">
+      <svg class="brand-mark" viewBox="0 0 564 416" role="img" aria-hidden="true">
+        <g fill="none" stroke="#2EE6C5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="17.5" y="17.5" width="529" height="381" rx="98.5" stroke-width="35"/>
+          <line x1="205" y1="187.5" x2="359" y2="187.5" stroke-width="40"/>
+          <line x1="282.5" y1="192" x2="282.5" y2="327" stroke-width="48"/>
+        </g>
+      </svg>
+      <span class="brand-txt">
+        <span class="brand-ko">입찰 터미널</span>
+        <span class="brand-sub">Bid Terminal · Award Data</span>
+      </span>
+    </a>
+    <span class="topbar-spacer"></span>
+    <span class="conn" id="conn" title="데이터 연결 상태"><i></i><span>불러오는 중</span></span>
+    <nav class="topnav" aria-label="주요 메뉴">
+      <a href="./" class="on hide-sm" aria-current="page">낙찰판</a>
+      <a href="about.html" class="hide-sm">소개</a>
+      <a href="admin.html?edit=1" id="admin-link" hidden>관리자</a>
+    </nav>
+    <span class="authchip" id="authchip">
+      <span class="authwho" id="auth-who" hidden><i aria-hidden="true"></i><b id="auth-mail" data-short="내 계정">—</b></span>
+      <button type="button" class="authbtn" id="auth-login">로그인</button>
+      <button type="button" class="authbtn ghost" id="auth-logout" hidden>로그아웃</button>
+    </span>
   </div>
-  <div class="hero-media"><div class="hero-cam">
-    <img class="hero-photo" src="assets/hero-ss1.jpg" alt="">
-    <div class="hero-clouds" aria-hidden="true"><div class="cl cl-a"></div><div class="cl cl-b"></div><div class="cl cl-c"></div><div class="cl cl-d"></div></div>
-    <img class="hero-ship" src="assets/hero-ss1-ship.webp" alt="" aria-hidden="true">
-  </div></div>
-  <div class="starfield"><span></span><span class="b"></span></div>
-  <div class="orbit-arc"></div>
-  <div class="twinkle">
-    <i style="top:12%;left:18%;animation-delay:0s"></i><i style="top:22%;left:62%;animation-delay:.7s"></i>
-    <i style="top:38%;left:34%;animation-delay:1.4s"></i><i style="top:16%;left:82%;animation-delay:2.1s"></i>
-    <i style="top:58%;left:12%;animation-delay:.4s"></i><i style="top:70%;left:48%;animation-delay:1.1s"></i>
-    <i style="top:48%;left:74%;animation-delay:1.8s"></i><i style="top:82%;left:28%;animation-delay:2.5s"></i>
-    <i style="top:64%;left:88%;animation-delay:.9s"></i><i style="top:30%;left:6%;animation-delay:1.6s"></i>
-  </div>
-  <div class="scanline"></div>
-
-  <div class="wrap hero-inner">
-    <div class="tag"><span class="pulse"></span>Bid Terminal · 입찰 대행</div>
-    <h1>건설 · 폐기물 · 입찰,<br><span class="grad">대신 뛰겠습니다</span></h1>
-    <p class="lead">공고를 찾고, 자격을 따지고, 서류를 맞추고, 마감을 지키는 일까지. 대표님은 현장에서 일하시고, 입찰은 저희가 맡습니다.</p>
-    <div class="cta">
-      <a class="btn solid" href="#contact">상담 신청</a>
-      <a class="btn line" href="#how">진행 방식 보기</a>
-    </div>
-    <a class="hero-link" href="waste.html">폐기물 입찰 전용 페이지 — 6분류·필요 허가·열린 공고 →</a>
-  </div>
-
 </header>
 
-  <div class="ticker">
-    <div class="track">
-      <span><b>공고</b> 수집</span><span><b>자격</b> 검토</span><span><b>서류</b> 작성</span>
-      <span><b>투찰</b> 대행</span><span><b>개찰</b> 확인</span><span><b>결과</b> 보고</span>
-      <span><b>공고</b> 수집</span><span><b>자격</b> 검토</span><span><b>서류</b> 작성</span>
-      <span><b>투찰</b> 대행</span><span><b>개찰</b> 확인</span><span><b>결과</b> 보고</span>
+<main class="wrap">
+  <!-- ───────── 히어로 ───────── -->
+  <section class="hero">
+    <div class="hero-kicker">전국 · 폐기물 용역 · 2026</div>
+    <h1>지역별 폐기물 낙찰 한눈에</h1>
+    <p>2026년 나라장터에 낙찰결과가 등록된 전국 폐기물 용역을 폐기물 유형·지역·업체·기관·기간으로 찾아봅니다. 업체를 누르면 낙찰 건별 금액과 낙찰률이 열리고, <b>분석</b>을 누르면 그 업체의 전국 낙찰 기록을 그래프로 볼 수 있습니다.</p>
+    <div class="hero-meta">
+      <span>집계 기간 <b id="period">—</b></span>
+      <span>업체 <b id="company-count">—</b></span>
+      <span>낙찰 <b id="bid-count">—</b></span>
+      <span id="updated">최근 갱신 <b>—</b></span>
+    </div>
+  </section>
+
+  <!-- ───────── 폐기물 유형 ───────── -->
+  <section class="typebar" aria-label="폐기물 유형 선택">
+    <div class="rb-top">
+      <span class="rb-k">폐기물 유형</span>
+      <span class="tb-est" title="나라장터 낙찰정보에는 업종·면허 코드가 없습니다. 공고명 글자로 나눈 추정값입니다.">공고명 기준 추정 분류</span>
+      <button type="button" class="tb-toggle" id="tb-toggle" hidden aria-expanded="false" aria-controls="ttabs">유형 더 보기</button>
+    </div>
+    <div class="rtabs ttabs" id="ttabs" role="tablist" aria-label="폐기물 유형별 낙찰 건수와 금액"></div>
+    <p class="rb-note" id="tb-note">
+      유형은 나라장터의 <b>면허·업종 코드가 아니라</b> 공고명 글자로 나눈 <b>추정 분류</b>입니다.
+      공고명에 유형이 안 적힌 건 <b id="tb-oth">—</b>이 <b>기타</b>로 남고, 공사·철거 같은 건설 현장 폐기물처리용역은 <b>건설폐기물</b>로 묶었습니다.
+      위 지역 탭과 함께 걸립니다(지역 + 유형). 탭의 건수·금액은 2026년 전체 기준이고, 금액은 단가계약을 뺤 값입니다.
+    </p>
+  </section>
+
+  <!-- ───────── 지역 탭 ───────── -->
+  <section class="regionbar" aria-label="지역 선택">
+    <div class="rb-top">
+      <span class="rb-k">지역</span>
+      <div class="rb-basis" role="group" aria-label="지역 기준">
+        <button type="button" data-basis="bidder" class="on" aria-pressed="true">낙찰업체 소재지</button>
+        <button type="button" data-basis="org" aria-pressed="false">수요기관(발주지)</button>
+      </div>
+    </div>
+    <div class="rtabs" id="rtabs" role="tablist" aria-label="지역별 낙찰 건수와 금액"></div>
+    <p class="rb-note" id="rb-note">
+      지역은 <b>낙찰업체 주소</b>의 시·도를 나라장터 낙찰정보 그대로 씁니다. 발주 기관 소재지와는 다를 수 있어 위 버튼으로 기준을 바꿔 볼 수 있습니다. 탭의 건수·금액은 2026년 전체 기준이고, 금액은 단가계약을 뺀 값입니다.
+    </p>
+  </section>
+
+  <!-- ───────── 요약 수치 ───────── -->
+  <section class="stats" aria-label="요약">
+    <div class="stat"><div class="k">표시된 업체</div><div class="v" id="stat-companies">—</div></div>
+    <div class="stat"><div class="k">낙찰 건수</div><div class="v" id="stat-bids">—</div></div>
+    <div class="stat accent"><div class="k">낙찰 금액 합계</div><div class="v" id="stat-amount">—</div><div class="d" id="stat-amount-note"></div></div>
+    <div class="stat"><div class="k">평균 낙찰률</div><div class="v" id="stat-rate">—</div></div>
+  </section>
+
+  <!-- ───────── 필터 ───────── -->
+  <section class="filters" aria-label="검색과 기간 필터">
+    <div class="filters-in">
+      <div class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+        <label class="sr" for="q">업체명·대표자·공고명·수요기관 검색</label>
+        <input id="q" type="search" inputmode="search" placeholder="업체명 · 대표자 · 공고명 · 수요기관" autocomplete="off">
+        <button class="clear" id="qclear" hidden aria-label="검색어 지우기">×</button>
+      </div>
+      <div class="date-range">
+        <label for="from">기간</label>
+        <input id="from" type="date" min="2026-01-01" max="2030-12-31" aria-label="시작일">
+        <span class="dash">–</span>
+        <input id="to" type="date" min="2026-01-01" max="2030-12-31" aria-label="종료일">
+      </div>
+      <label class="sr" for="sort">정렬</label>
+      <select class="sortsel" id="sort">
+        <option value="amount">낙찰 금액순</option>
+        <option value="count">낙찰 건수순</option>
+        <option value="rate">평균 낙찰률순</option>
+        <option value="name">업체명순</option>
+      </select>
+    </div>
+    <div class="chips" role="group" aria-label="기간 빠른 선택">
+      <button class="chip on" data-range="all">전체 기간</button>
+      <button class="chip" data-range="1">최근 1개월</button>
+      <button class="chip" data-range="3">최근 3개월</button>
+      <button class="chip" data-range="6">최근 6개월</button>
+    </div>
+  </section>
+
+  <!-- ───────── 결과 ───────── -->
+  <div class="resultbar" id="resultbar"><span>불러오는 중…</span></div>
+
+  <div class="tablecard" id="tablecard">
+    <table class="grid">
+      <thead>
+        <tr>
+          <th class="c" style="width:52px">순위</th>
+          <th>업체 · 대표</th>
+          <th class="r" style="width:74px">낙찰</th>
+          <th class="r" style="width:112px">낙찰 합계</th>
+          <th class="r" style="width:92px">평균 낙찰률</th>
+          <th class="r hide-md" style="width:76px">단가계약</th>
+          <th style="width:28px"><span class="sr">상세</span></th>
+        </tr>
+      </thead>
+      <tbody id="rows">
+        <tr><td colspan="7" style="padding:18px"><div class="skeleton"></div></td></tr>
+      </tbody>
+    </table>
+    <div style="padding:8px 12px 10px;font-size:11px;color:var(--muted);border-top:1px solid var(--line-soft)">
+      낙찰 합계는 <b>단가계약(단가 금액) 건을 뺀 값</b> · 낙찰률은 나라장터 값(없으면 낙찰금액÷기초금액) · 평균은 70~130%만
     </div>
   </div>
 
-<section class="sec-live" style="padding-top:88px">
-  <div class="wrap">
-    <div class="term">
-      <div class="term-bar">
-        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
-        <span class="term-title mono">bid-terminal — session</span>
-        <span class="term-mission">Mission Control</span>
-        <span class="term-live"><i></i>LIVE</span>
-      </div>
-      <div class="term-body mono">
-        <p><span class="dim">$</span> scan --region 전북 --field "폐기물,건설폐기물"</p>
-        <p><span class="ok">✓</span> 마감 전 전북 용역 공고 <b data-live="scan-total">319</b>건 확인 <span class="dim">(확인 시점 <span data-live="stamp">–</span>)</span></p>
-        <p><span class="dim">$</span> filter --field waste --region jeonbuk</p>
-        <p><span class="ok">✓</span> 폐기물·건설폐기물 <b data-live="waste-count">–</b>건 추림</p>
-        <p><span class="dim">$</span> dock --list <span class="dim">(마감 전)</span></p>
-        <p><span class="ok">✓</span> 지금 열린 공고 <b data-live="open-count">–</b>건 표시</p>
-        <p><span class="dim">$</span> ready<span class="caret"></span></p>
-      </div>
-      <div class="term-hud">
-        <span>Link <b>Stable</b></span><span>Scan <b data-live="stamp">–</b></span>
-        <span>Queue <b data-live="open-count">–</b></span><span>Status <b>Nominal</b></span>
-      </div>
+  <div class="cards" id="cards" aria-live="polite"></div>
+  <div class="morewrap"><button class="more" id="more" hidden>더 보기</button></div>
+
+  <p class="note" style="margin-top:14px">
+    <b>읽는 법</b> — 목록은 <b>업체</b> 단위이고, 표시된 기간·지역 안의 낙찰만 더합니다.
+    지역 기준을 <b>수요기관(발주지)</b>로 바꾸면 “우리 지역 업체가 다른 지역 공고를 딴 건”과 “다른 지역 업체가 우리 지역 공고를 딴 건”을 나눠 볼 수 있습니다.
+    업체 이름이 같아도 사업자번호가 다르면 다른 업체로 셉니다.
+  </p>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div>
+      <b>입찰 터미널</b> · 건설 · 폐기물 · 입찰 대행<br>
+      <span class="sig">BID TERMINAL · AWARD DATA PORTAL</span>
     </div>
-
-    <div class="nb" id="notice-board">
-      <div class="nb-bar">
-        <span class="dots"><i></i><i></i><i></i></span>
-        <span class="ttl">지금 열려 있는 공고 — 전북 · 폐기물·건설폐기물</span>
-        <span class="nb-hint" id="nb-hint" hidden>↓ 스크롤 <b id="nb-hint-n">2</b>건 더</span>
-        <span class="stamp">확인 <span data-live="stamp">–</span></span>
-      </div>
-      <div class="nb-scroll" id="nb-scroll">
-        <div class="nb-rows" id="nb-rows">
-          <div class="nb-empty">공고 목록을 불러오는 중입니다…</div>
-        </div>
-        <div class="nb-fade" aria-hidden="true"></div>
-      </div>
-      <div class="nb-foot">
-        <a href="waste.html">폐기물 입찰 전용 페이지에서 전체 공고 보기 →</a>
-        <span class="src">출처 나라장터 공개 공고 · 수집 <span data-live="stamp">–</span> KST · 공고문에서 자격·마감 재확인</span>
-      </div>
+    <div>
+      <b>데이터 출처</b>
+      <ul id="notes"><li>—</li></ul>
     </div>
-  </div>
-</section>
-
-<div class="strip">
-  <div class="in mono">
-    <span class="st"><i class="led"></i><b>터미널 가동 중</b></span>
-    <span>공고 확인 <b data-live="stamp">–</b></span>
-    <span>열린 공고 <b data-live="open-count">–</b>건</span>
-    <span>가장 급한 마감 <b data-live="next-dday">–</b></span>
-    <span>폐기물·건설폐기물 <b data-live="waste-count">–</b>건</span>
-  </div>
-</div>
-
-<!-- ===== 밝은 구간 시작: 관제 띠 아래 '맡는 사람이 곧 실무자입니다' 섹션부터 종이색 ===== -->
-<div class="lt">
-
-<section id="operator">
-  <div class="wrap">
-    <div class="eyebrow">Operator</div>
-    <h2 class="sec">맡는 사람이 곧 실무자입니다</h2>
-    <p class="sub">대행을 다시 하청으로 넘기지 않습니다. 서류 한 장, 필기 한 줄까지 제가 직접 씁니다.</p>
-
-    <div class="who">
-      <div class="who-card">
-        
-        <div class="who-name">입찰 터미널<span>BID TERMINAL</span></div>
-        <p class="who-line">
-          입찰 터미널은 건설 · 폐기물 · 입찰의 <strong>실무</strong>를 처음부터 끝까지 직접 해 온 실무자입니다.<br>
-          공고를 읽고, 자격을 따지고, 서면을 쓰고, 마감을 맞추는 일까지 — 남에게 넘기지 않고 제 손으로 해 왔습니다.
-                    그 실무로 <strong>연간 수주 금액을 300%, 이듬해 600%까지</strong> 성장시킨 경험이 있습니다.
-        </p>
-        <div class="who-tags">
-          <span>공고 분석</span><span>자격 검토</span><span>서면·필기 작성</span>
-          <span>투찰 실무</span><span>개찰·사후 처리</span>
-        </div>
-      </div>
-
-      <div class="who-facts">
-        <div class="fact">
-          <b>직접<em>실무</em></b>
-          <p><strong>모든 업무의 실무를 직접</strong> 맡아 왔습니다. 대행을 다시 넘기지 않습니다.</p>
-        </div>
-        <div class="fact">
-          <b>전 과정</b>
-          <p>공고 수집부터 <strong>필기물·서면 작성</strong>, 투찰, 개찰 확인까지 한 사람이 끝까지.</p>
-        </div>
-        <div class="fact" id="stat-hit">
-          <b>600<em>%</em></b>
-          <p>직접 실무로 <strong>입찰 규모를 600% 성장</strong>시킨 경험이 있습니다. 늘리는 법을 아는 사람이 맡습니다.</p>
-        </div>
-      </div>
+    <div style="text-align:right">
+      <a href="about.html">회사 소개</a> · <a href="admin.html?edit=1">관리자</a><br>
+      <span class="dim">자료 갱신은 나라장터 API 수집 후 변환 스크립트로</span>
     </div>
-  </div>
-</section>
-
-<section class="svc-wrap" style="padding:104px 0 68px">
-  <div class="svc-bg"><img loading="lazy" decoding="async" src="assets/terminal.jpg" alt=""></div>
-  <div class="wrap">
-    <div class="eyebrow">Service</div>
-    <h2 class="sec">입찰 한 건에 필요한 건<br>네 가지입니다</h2>
-    <p class="sub">공고 찾기부터 개찰 분석까지, 끊지 않고 한 창구에서 처리합니다.</p>
-    <div class="svc-grid">
-      <div class="svc">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
-        <h3>공고 스캔</h3>
-        <p>나라장터·지자체·공사 공고를 매일 훑어 해당 업종만 골라 냅니다.</p>
-      </div>
-      <div class="svc">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6l7-3z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>
-        <h3>자격 진단</h3>
-        <p>면허·실적·지역 제한을 먼저 따져 응찰 가능한 건만 남깁니다.</p>
-      </div>
-      <div class="svc">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 17l5-5 4 3 3-4 6 6"/><path d="M3 21h18"/><path d="M8 6h4M10 4v4"/></svg>
-        <h3>적격심사 점수 컨설팅</h3>
-        <p>공고 배점표 그대로 신인도·시공경험·경영상태를 계산해, 이번 건 예상 점수와 올려야 할 항목을 짚어 드립니다.</p>
-      </div>
-      <div class="svc">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 13h6M10 17h4"/></svg>
-        <h3>서류 작성</h3>
-        <p>기술서·산출내역·확약서까지 회사 정보 기준으로 맞춰 씁니다.</p>
-      </div>
-      <div class="svc">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 20V10M10 20V5M16 20v-7M22 20H2"/></svg>
-        <h3>개찰 분석</h3>
-        <p>결과와 투찰가 분포를 정리해 다음 판단에 바로 쓰게 합니다.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<div class="band band-mid">
-  <div class="band-media"><img loading="lazy" decoding="async" src="assets/service.jpg" alt=""></div>
-  <div class="wrap">
-    <h2>남들이 보는 공고가 아니라<br>우리가 이길 수 있는 공고</h2>
-    <p>조건을 걸어두면, 화면은 늘 우리 편에 맞춰져 있습니다.</p>
-    <div class="band-hud mono">
-      <div class="hud"><b>Open</b><span><span data-live="open-count">–</span> 공고</span></div>
-      <div class="hud"><b>Field</b><span>폐기물</span></div>
-      <div class="hud"><b>Next</b><span data-live="next-dday">–</span></div>
-      <div class="hud"><b>Status</b><span>LIVE</span></div>
-    </div>
-  </div>
-</div>
-
-<div class="strip">
-  <div class="in mono">
-    <span class="st"><i class="led"></i><b>BID TERMINAL</b></span>
-    <span>접수 → 검토 → 도킹 → 투찰 → 개찰</span>
-    <span>한 줄로 이어지는 <b>입찰 관제</b></span>
-  </div>
-</div>
-
-<section id="how">
-  <div class="wrap">
-    <div class="eyebrow">Process</div>
-    <h2 class="sec">맡기시면 이렇게 됩니다</h2>
-
-    <div class="console">
-      <div class="console-bar">
-        <span class="dots"><i></i><i></i><i></i></span>
-        <span class="ttl">bid-terminal — 관제 로그</span>
-        <span class="rec"><i></i>LIVE</span>
-      </div>
-      <ol class="log">
-        <li>
-          <div class="t"><b>D-14</b>09:02</div>
-          <div class="body">
-            <div class="cmd"><i>&gt;</i> register --company</div>
-            <h3>회사 정보 정리 <span class="st">OK</span></h3>
-            <p>면허, 시공 능력, 실적, 가능 지역을 한 번만 정리해 둡니다. 이후 모든 판단의 기준이 됩니다.</p>
-          </div>
-        </li>
-        <li>
-          <div class="t"><b>D-09</b>매일 08:10</div>
-          <div class="body">
-            <div class="cmd"><i>&gt;</i> scan --daily --filter</div>
-            <h3>맞는 공고만 추리기 <span class="st">AUTO</span></h3>
-            <p>새로 올라온 공고 중 응찰 가능한 것만 골라 아침에 보내드립니다. 안 되는 공고는 이유와 함께 걸러 둡니다.</p>
-          </div>
-        </li>
-        <li>
-          <div class="t"><b>D-05</b>14:30</div>
-          <div class="body">
-            <div class="cmd"><i>&gt;</i> submit --with-confirm</div>
-            <h3>서류와 투찰 대행 <span class="st wait">승인 대기</span></h3>
-            <p>서류는 저희가 맞춥니다. 금액만 대표님이 정하시면, 투찰은 그대로 대행합니다.</p>
-          </div>
-        </li>
-        <li>
-          <div class="t"><b>D+0</b>개찰 후</div>
-          <div class="body">
-            <div class="cmd"><i>&gt;</i> report --result</div>
-            <h3>개찰 결과 보고 <span class="st">결과</span></h3>
-            <p>결과와 이유, 다음 판에 쓸 숫자까지 정리해 올립니다.</p>
-          </div>
-        </li>
-      </ol>
-      <div class="log-end">&gt; 로그는 다음 공고부터 다시 시작됩니다<span class="caret"></span></div>
-    </div>
-  </div>
-</section>
-
-<section style="padding:0" class="lt-start">
-  <div class="band" style="padding:120px 0">
-    <div class="band-media"><img loading="lazy" decoding="async" src="assets/band.jpg" alt=""></div>
-    <div class="wrap" style="text-align:center">
-      <h2>터미널 하나로<br>공고부터 개찰까지</h2>
-      <p>여러 사이트를 돌 필요 없이, 창구는 한 곳이면 됩니다.</p>
-    </div>
-  </div>
-</section>
-
-<section style="padding-top:0" class="lt-stats">
-  <div class="wrap">
-    <div class="stats">
-      <div class="stat"><div class="n">매일</div><div class="t">공고 확인</div></div>
-      <div class="stat"><div class="n">1<em>곳</em></div><div class="t">창구 일원화</div></div>
-      <div class="stat"><div class="n">0<em>건</em></div><div class="t">놓친 마감</div></div>
-      <div class="stat"><div class="n">24<em>시간</em></div><div class="t">연락 가능</div></div>
-    </div>
-  </div>
-</section>
-
-
-
-<section id="sim">
-  <div class="wrap">
-    <div class="eyebrow">Simulator</div>
-    <h2 class="sec">투찰가, 얼마가 안전할까</h2>
-    <p class="lead2">예정가격과 낙찰하한율만 넣으면 들어갈 수 있는 구간을 바로 계산합니다.</p>
-    <div class="sim">
-      <div class="sim-head">
-        <span class="dots"><i></i><i></i><i></i></span>
-        <span class="ttl">투찰가 계산기</span>
-        <span class="clock"><b>KST</b><span id="sim-clock">--:--:--</span></span>
-      </div>
-      <div class="sim-body">
-        <div>
-          <div class="sim-field">
-            <label>예정가격 <span class="unit">원</span></label>
-            <input id="sim-price" type="text" inputmode="numeric" value="320,000,000" aria-label="예정가격">
-          </div>
-          <div class="sim-field sim-rate">
-            <label>낙찰하한율 <span class="val" id="sim-rate-val">87.745%</span></label>
-            <input id="sim-rate" type="range" min="80" max="95" step="0.001" value="87.745" aria-label="낙찰하한율">
-          </div>
-        </div>
-        <div class="sim-out">
-          <div class="sim-line"><span class="k">하한가</span><span class="v" id="sim-low">-</span></div>
-          <div class="sim-line safe"><span class="k">권장 투찰 구간</span><span class="v" id="sim-zone">-</span></div>
-          <div class="sim-line"><span class="k">예정가격 대비</span><span class="v" id="sim-gap">-</span></div>
-        </div>
-      </div>
-      <div class="sim-bar-wrap">
-        <div class="sim-bar"><div class="zone" id="sim-band"></div><div class="lowmark" id="sim-mark"></div></div>
-        <div class="sim-legend"><span>80%</span><span>90%</span><span>100% 예정가격</span></div>
-      </div>
-      <div class="sim-note">실제 낙찰가는 사정률과 경쟁사 투찰가에 따라 달라집니다. 이 계산은 판단의 출발점으로만 쓰고, 투찰 전 저희가 해당 공고의 투찰가 분포를 함께 올립니다.</div>
-    </div>
-  </div>
-</section>
-
-<section id="faq">
-  <div class="wrap">
-    <div class="eyebrow">FAQ</div>
-    <h2 class="sec">맡기기 전에 많이 물으십니다</h2>
-    <div class="faq">
-      <details open>
-        <summary>입찰 대행은 어디까지 해 주나요</summary>
-        <p>공고 찾기, 자격 검토, 서류 작성, 투찰, 개찰 확인까지입니다. 최종 투찰 금액은 대표님이 정하시고, 저희는 근거가 되는 투찰가 분포와 경쟁 구도를 함께 올립니다.</p>
-      </details>
-      <details>
-        <summary>면허가 없어도 응찰할 수 있나요</summary>
-        <p>건설폐기물 처리업 허가, 폐기물 수집운반 허가 등 공고마다 요건이 다릅니다. 먼저 어떤 허가를 갖고 계신지 확인하고, 갖고 계신 걸로 응찰 가능한 공고만 추립니다.</p>
-      </details>
-      <details>
-        <summary>적격심사 점수도 봐 주시나요</summary>
-        <p>봅니다. 공고문 배점표를 기준으로 신인도, 시공경험, 경영상태를 항목별로 계산해 예상 종합점수를 내고, 부족한 항목은 무엇으로 메울 수 있는지까지 정리해 드립니다. 통과선에 걸리는 건은 미리 걸러 드립니다.</p>
-      </details>
-      <details>
-        <summary>비용은 어떻게 되나요</summary>
-        <p>건별 수수료와 월 단위 관리 방식이 있습니다. 회사 규모와 응찰 건수에 따라 달라서, 상담에서 정확한 금액을 드립니다.</p>
-      </details>
-      <details>
-        <summary>지방 공고도 되나요</summary>
-        <p>됩니다. 군산·전북을 비롯해 전국 공고를 보되, 대표님이 현장 대응 가능한 지역을 기준으로 먼저 골라 드립니다.</p>
-      </details>
-    </div>
-  </div>
-</section>
-
-<div class="band contact-band" id="contact">
-  <div class="band-media"><img loading="lazy" decoding="async" src="assets/contact.jpg" alt=""></div>
-  <div class="wrap">
-    <div class="eyebrow">Contact</div>
-    <h2>지금 응찰 가능한 공고,<br>한 번 뽑아 드릴까요</h2>
-    <p class="lead2">회사 이름과 면허 종류만 알려 주시면, 이번 주 공고부터 추려서 정리해 드립니다.</p>
-
-    <div class="cta row3">
-      <a class="btn c-cyan" href="sms:01099470078?body=%5B%EC%9E%85%EC%B0%B0%20%ED%84%B0%EB%AF%B8%EB%84%90%20%EC%83%81%EB%8B%B4%20%EC%8B%A0%EC%B2%AD%5D%0A%ED%9A%8C%EC%82%AC%EB%AA%85%3A%0A%EB%A9%B4%ED%97%88%20%EC%A2%85%EB%A5%98%3A%0A%EA%B4%80%EC%8B%AC%20%EA%B3%B5%EA%B3%A0%28%EC%A7%80%EC%97%AD/%EC%97%85%EB%AC%B4%29%3A%0A%EC%97%B0%EB%9D%BD%EC%B2%98%3A">문자</a>
-      <a class="btn c-violet" href="tel:01099470078">전화</a>
-      <a class="btn c-amber" href="mailto:leelees83@naver.com?subject=%EC%9E%85%EC%B0%B0%20%ED%84%B0%EB%AF%B8%EB%84%90%20%EC%83%81%EB%8B%B4%20%EB%AC%B8%EC%9D%98">메일</a>
-    </div>
-  </div>
-</div>
-
-
-
-
-<div class="veil" id="veil" role="dialog" aria-modal="true" aria-label="문자 상담 연결">
-  <div class="veil-card">
-    <div class="veil-bar">
-      <span class="dots"><i></i><i></i><i></i></span>
-      <span class="ttl">입찰 터미널 — 상담 연결</span>
-    </div>
-    <div class="veil-body" id="veil-log"></div>
-    <div class="veil-foot"><a class="veil-go" id="veil-go" href="#">문자 앱 열기</a></div>
-  </div>
-</div>
-
-<footer>
-  <div class="wrap">
-    <div class="biz">
-      <div class="biz-row">
-        <span><b>상호</b>입찰 터미널</span>
-        <span><b>대표</b>이강영</span>
-        <span><b>사업자등록번호</b>304-39-01444</span>
-        <span><b>대표전화</b><a href="tel:01099470078">010-9947-0078</a></span>
-        <span><b>이메일</b><a href="mailto:leelees83@naver.com">leelees83@naver.com</a></span>
-      </div>
-      <div class="biz-row">
-        <span><b>사업장 소재지</b>전북특별자치도 군산시</span>
-      </div>
-      <div class="biz-row">
-        <span><b>업태</b>전문, 과학 및 기술서비스업</span>
-        <span><b>종목</b>경영 컨설팅업</span>
-      </div>
-    </div>
-    <div class="copy">© 입찰 터미널 · 건설 · 폐기물 · 입찰 대행</div>
   </div>
 </footer>
-</div>
-<!-- ===== 밝은 구간 끝 ===== -->
 
+<!-- ───────── 상세 드로어 ───────── -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+  <div class="drawer-head">
+    <div class="t">
+      <div class="kick" id="drawer-kick">업체 상세</div>
+      <h2 id="drawer-title">—</h2>
+      <div class="sub" id="drawer-sub">—</div>
+    </div>
+    <button class="drawer-close" aria-label="닫기">×</button>
+  </div>
+  <div class="drawer-body" id="drawer-body"></div>
+</aside>
 
+<div class="toast" id="toast"></div>
 
-<script>
-(function(){
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  /* 1) 관제 로그 순차 표시 */
-  var log = document.querySelector('.log');
-  if(log && !reduce && 'IntersectionObserver' in window){
-    var items = [].slice.call(log.querySelectorAll('li'));
-    items.forEach(function(li){ li.style.opacity='0'; li.style.transform='translateY(10px)'; li.style.transition='opacity .45s ease,transform .45s ease'; });
-    var reveal = function(){ items.forEach(function(li,i){ setTimeout(function(){ li.style.opacity='1'; li.style.transform='none'; }, i*150); }); };
-    var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ reveal(); io.disconnect(); } }); },{threshold:.15});
-    io.observe(log);
-    setTimeout(reveal, 4000);
-  }
-
-  /* 2) KST 관제 시계 */
-  var clk = document.getElementById('sim-clock');
-  function pad(n){ return n<10 ? '0'+n : ''+n; }
-  function tick(){
-    var d = new Date();
-    var kst = new Date(d.getTime() + (d.getTimezoneOffset()*60000) + 9*3600000);
-    if(clk) clk.textContent = pad(kst.getHours())+':'+pad(kst.getMinutes())+':'+pad(kst.getSeconds());
-  }
-  tick(); setInterval(tick, 1000);
-
-  /* 3) 투찰가 계산 */
-  var priceEl=document.getElementById('sim-price'), rateEl=document.getElementById('sim-rate');
-  var rateVal=document.getElementById('sim-rate-val'), lowEl=document.getElementById('sim-low'),
-      zoneEl=document.getElementById('sim-zone'), gapEl=document.getElementById('sim-gap'),
-      band=document.getElementById('sim-band'), mark=document.getElementById('sim-mark');
-  function comma(n){ return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
-  function eok(n){
-    if(n >= 100000000){ var eo = Math.floor(n/100000000), man = Math.round((n%100000000)/10000);
-      return eo+'억'+(man? ' '+(man>=10000? comma(man) : man)+'만':'')+'원'; }
-    if(n >= 10000) return (Math.round(n/10000)+'만원');
-    return comma(n)+'원';
-  }
-  function calc(){
-    var p = parseFloat((priceEl.value||'').replace(/[^0-9.]/g,'')) || 0;
-    var r = parseFloat(rateEl.value) || 0;
-    rateVal.textContent = r.toFixed(3)+'%';
-    var low = p * r / 100;
-    var high = low + p * 0.015;
-    lowEl.innerHTML = comma(low)+' <small>원</small>';
-    zoneEl.innerHTML = eok(low)+' ~ '+eok(high);
-    gapEl.innerHTML = r.toFixed(3)+'% ~ '+(r+1.5).toFixed(3)+'%';
-    var left = (r-80)/20*100, w = Math.max(1.2, 1.5/20*100);
-    if(left<0) left=0; if(left+w>100) w=100-left;
-    band.style.left = left+'%'; band.style.width = w+'%';
-    mark.style.left = left+'%';
-  }
-  if(priceEl && rateEl){
-    priceEl.addEventListener('input', function(){
-      var raw = this.value.replace(/[^0-9]/g,'');
-      this.value = raw ? comma(raw) : '';
-      calc();
-    });
-    rateEl.addEventListener('input', calc);
-    calc();
-  }
-})();
-</script>
-
-
-<script>
-(function(){
-  var veil = document.getElementById('veil'), logEl = document.getElementById('veil-log'), goEl = document.getElementById('veil-go');
-  if(!veil || !logEl || !goEl) return;
-  var lines = [
-    ['>', 'connect --consultant', '상담 창구를 엽니다'],
-    ['>', 'draft --sms', '회사명·면허·관심 공고 양식 준비 완료'],
-    ['>', 'open --messages', '문자 앱으로 넘깁니다']
-  ];
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  function play(href){
-    logEl.innerHTML = '';
-    goEl.setAttribute('href', href);
-    veil.classList.add('on');
-    var made = lines.map(function(l){
-      var p = document.createElement('p');
-      p.innerHTML = '<i>'+l[0]+'</i>'+l[1]+'<span>'+l[2]+'</span>';
-      logEl.appendChild(p);
-      return p;
-    });
-    var wait = reduce ? 0 : 260;
-    made.forEach(function(p, i){
-      setTimeout(function(){ p.classList.add('on'); }, i*wait + (reduce?0:60));
-    });
-    setTimeout(function(){ try{ window.location.href = href; }catch(e){} }, made.length*wait + 420);
-  }
-
-  var smsLinks = document.querySelectorAll('a[href^="sms:"]');
-  [].forEach.call(smsLinks, function(a){
-    a.addEventListener('click', function(e){
-      if(!reduce){ e.preventDefault(); play(a.getAttribute('href')); }
-    });
-  });
-
-  veil.addEventListener('click', function(e){
-    if(e.target === veil) veil.classList.remove('on');
-  });
-  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') veil.classList.remove('on'); });
-})();
-</script>
-
-
-<script>
-(function(){
-  var fill = document.getElementById('gauge-fill'), tag = document.getElementById('gauge-tag');
-  if(!fill) return;
-  var raf = 0;
-  function upd(){
-    raf = 0;
-    var h = document.documentElement.scrollHeight - window.innerHeight;
-    var p = h > 0 ? Math.min(1, Math.max(0, window.scrollY / h)) : 0;
-    fill.style.transform = 'scaleX('+p+')';
-    if(tag){
-      tag.textContent = '관제 '+Math.round(p*100)+'%';
-      tag.classList.toggle('on', window.scrollY > 320);
-    }
-  }
-  window.addEventListener('scroll', function(){ if(!raf) raf = requestAnimationFrame(upd); }, {passive:true});
-  window.addEventListener('resize', upd);
-  upd();
-})();
-</script>
-
-<script>
-(function(){
-  var board = document.getElementById('nb-rows');
-  if(!board) return;
-  var KST = 9*3600*1000;
-  function parts(ms){ var t = new Date(ms + KST); return {y:t.getUTCFullYear(),m:t.getUTCMonth()+1,d:t.getUTCDate(),h:t.getUTCHours(),mi:t.getUTCMinutes()}; }
-  function dayDiff(a,b){ return Math.round((Date.UTC(b.y,b.m-1,b.d) - Date.UTC(a.y,a.m-1,a.d))/86400000); }
-  function p2(n){ return n<10 ? '0'+n : ''+n; }
-  function comma(n){ return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
-  function money(n){
-    if(!n) return '–';
-    if(n >= 100000000) return parseFloat((n/100000000).toFixed(n>=1000000000?1:2)) + '억';
-    if(n >= 10000000) return comma(Math.round(n/10000)) + '만';
-    return comma(n) + '원';
-  }
-  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-  function setLive(key, val){
-    var els = document.querySelectorAll('[data-live="'+key+'"]');
-    for(var i=0;i<els.length;i++) els[i].textContent = val;
-  }
-  function fail(msg){
-    board.innerHTML = '<div class="nb-empty">' + esc(msg) + '</div>';
-  }
-
-  /* 한 화면에 마감 급한 순 5개까지만, 나머지는 목록 안에서 스크롤 */
-  var LIMIT = 5;
-  var scrollBox = document.getElementById('nb-scroll');
-  var hint = document.getElementById('nb-hint');
-  var hintN = document.getElementById('nb-hint-n');
-  var extraCount = 0;
-  function updFade(){
-    if(!scrollBox) return;
-    var more = board.scrollHeight - board.scrollTop - board.clientHeight > 4;
-    scrollBox.classList.toggle('has-more', more);
-    if(hint) hint.hidden = extraCount <= 0 || board.scrollTop > 6;
-  }
-  function fitRows(){
-    var rows = board.querySelectorAll('.nb-row');
-    if(!rows.length) return;
-    var total = 0, h5 = 0, hs = [];
-    for(var i = 0; i < rows.length; i++){
-      var h = rows[i].getBoundingClientRect().height;
-      hs.push(h); total += h;
-      if(i < LIMIT) h5 += h;
-    }
-    var cap = Math.round(window.innerHeight * 0.9);
-    /* offsetHeight는 정수로 반올림돼 5건이 1~3px 모자라게 잘린다. 실측값으로 +1px 여유 */
-    var maxH = Math.min(Math.ceil(h5) + 1, cap);
-    if(total <= maxH + 1 && rows.length <= LIMIT){
-      extraCount = 0;
-      if(hint) hint.hidden = true;
-      if(scrollBox) scrollBox.classList.remove('has-more');
-      return;
-    }
-    board.style.maxHeight = maxH + 'px';
-    var vis = 0, acc = 0;
-    for(var j = 0; j < rows.length; j++){
-      if(acc + hs[j] <= maxH + 0.5){ acc += hs[j]; vis++; } else break;
-    }
-    extraCount = rows.length - vis;
-    if(hintN) hintN.textContent = extraCount;
-    updFade();
-  }
-  var fitTimer = null;
-  function refitSoon(){
-    fitRows();
-    setTimeout(fitRows, 300);
-    setTimeout(fitRows, 1200);
-    setTimeout(fitRows, 2600);
-  }
-  function scheduleFit(){
-    if(fitTimer) return;
-    fitTimer = setTimeout(function(){ fitTimer = null; fitRows(); }, 150);
-  }
-  /* 폰트·줄바꿈으로 행 높이가 바뀌면 다시 맞춘다 */
-  var ro = window.ResizeObserver ? new ResizeObserver(scheduleFit) : null;
-  function observeRows(){
-    if(!ro) return;
-    ro.disconnect();
-    var rs = board.querySelectorAll('.nb-row');
-    for(var i = 0; i < rs.length; i++) ro.observe(rs[i]);
-  }
-  board.addEventListener('scroll', updFade, {passive:true});
-  window.addEventListener('resize', fitRows);
-  window.addEventListener('load', fitRows);
-  if(document.fonts && document.fonts.ready) document.fonts.ready.then(refitSoon).catch(function(){});
-
-  fetch('assets/notices.json', {cache:'no-cache'}).then(function(r){
-    if(!r.ok) throw new Error('HTTP '+r.status);
-    return r.json();
-  }).then(function(data){
-    var meta = data.meta || {};
-    var items = data.hero || [];
-    var now = parts(Date.now());
-    var stamp = meta.collected_at ? (function(){
-      var t = parts(new Date(meta.collected_at).getTime());
-      return p2(t.m)+'.'+p2(t.d)+' '+p2(t.h)+':'+p2(t.mi);
-    })() : '–';
-
-    setLive('stamp', stamp);
-    if(meta.scan_total) setLive('scan-total', meta.scan_total);
-    var wasteOpenCount = (data.waste_open||[]).filter(function(x){ return new Date(x.deadline).getTime() >= Date.now(); }).length;
-    setLive('waste-count', wasteOpenCount || '–');
-
-    var open = 0, next = null, shown = 0, frag = document.createDocumentFragment();
-    items.forEach(function(it){
-      var ms = new Date(it.deadline).getTime();
-      var dl = parts(ms);
-      var over = ms < Date.now();
-      var diff = dayDiff(now, dl);
-      if(over) return; /* 마감 지난 건은 목록에서 빼고, 제목·숫자와 일치시킴 */
-      open++;
-      if(next === null || diff < next) next = diff;
-      shown++;
-      var a = document.createElement('a');
-      a.className = 'nb-row' + (over ? ' over' : '') + (!over && diff <= 1 ? ' hot' : '');
-      a.href = it.url;
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-      var dd = over ? '마감' : (diff > 0 ? 'D-'+diff : 'D-DAY');
-      var tags = (it.tags || []).join(' · ');
-      var region = it.region ? ' · 지역 ' + esc(it.region) : '';
-      a.innerHTML =
-        '<span class="dday">' + esc(dd) + '</span>' +
-        '<span class="tt"><span class="nm">' + esc(it.title) + '</span>' +
-          '<span class="mt">' + esc(it.org) + (tags ? ' <em>' + esc(tags) + '</em>' : '') + '<span class="pt"> · ' + esc(it.point) + '</span>' + region + '</span></span>' +
-        '<span class="amt">' + esc(money(it.price)) + '</span>' +
-        '<span class="due">' + p2(dl.m) + '.' + p2(dl.d) + ' ' + p2(dl.h) + ':' + p2(dl.mi) + ' 마감</span>';
-      frag.appendChild(a);
-    });
-
-    board.innerHTML = '';
-    if(shown){ board.appendChild(frag); } else { fail('확인된 공고가 없습니다.'); }
-    setLive('open-count', open);
-    setLive('next-dday', next === null ? '마감' : (next === 0 ? 'D-DAY' : 'D-'+next));
-    observeRows();
-    refitSoon();
-  }).catch(function(){
-    fail('공고 목록을 불러오지 못했습니다. 새로고침해 주세요.');
-  });
-})();
-</script>
-
+<script type="module" src="js/app.js?v=20261211-3"></script>
+<script type="module" src="js/auth.js?v=20261211-4"></script>
 </body>
 </html>

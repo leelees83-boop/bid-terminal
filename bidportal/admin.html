@@ -2,168 +2,24 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow">
-<title>관리자 · 입찰터미널 낙찰 데이터</title>
-<meta name="theme-color" content="#08131b">
-<link rel="icon" type="image/svg+xml" href="assets/brand.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Gasoek+One&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/admin.css">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이동 중 · 관리자 | 입찰터미널</title>
+<meta name="robots" content="noindex,follow">
+<link rel="icon" type="image/svg+xml" href="../assets/brand.svg">
+<noscript><meta http-equiv="refresh" content="0;url=../admin.html"></noscript>
+<script>
+/* 예전 주소(/bidportal/admin.html)는 새 경로의 관리자 화면으로 보냅니다. */
+(function () {
+  location.replace("../admin.html" + location.search + location.hash);
+})();
+</script>
+<style>
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#08131b;color:#eaf3f1;
+    font:15px/1.6 "Pretendard","Malgun Gothic",system-ui,sans-serif;text-align:center;padding:24px}
+  a{color:#2ee6c5}
+</style>
 </head>
 <body>
-
-<header class="topbar">
-  <div class="topbar-in">
-    <a class="brand" href="./" aria-label="입찰터미널 낙찰 데이터 포털">
-      <svg class="brand-mark" viewBox="0 0 564 416" role="img" aria-hidden="true">
-        <g fill="none" stroke="#2EE6C5" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="17.5" y="17.5" width="529" height="381" rx="98.5" stroke-width="35"/>
-          <line x1="205" y1="187.5" x2="359" y2="187.5" stroke-width="40"/>
-          <line x1="282.5" y1="192" x2="282.5" y2="327" stroke-width="48"/>
-        </g>
-      </svg>
-      <span class="brand-txt">
-        <span class="brand-ko">입찰 터미널</span>
-        <span class="brand-sub">Bid Terminal · Admin</span>
-      </span>
-    </a>
-    <span class="topbar-spacer"></span>
-    <span class="conn" id="conn" title="데이터 연결 상태"><i></i><span>관리자</span></span>
-    <nav class="topnav" aria-label="주요 메뉴">
-      <a href="./">낙찰판</a>
-      <a href="scope.html">낙찰 분석</a>
-      <a href="admin.html" class="on" aria-current="page">관리자</a>
-    </nav>
-  </div>
-</header>
-
-<!-- ───────── 로그인 / 잠금 화면 ───────── -->
-<main class="gate" id="gate">
-  <div class="gate-card" id="gate-card">
-    <div class="skeleton" style="width:46px;height:46px;border-radius:14px"></div>
-    <div class="skeleton" style="width:60%;height:18px;margin:16px 0 10px"></div>
-    <div class="skeleton" style="width:100%;height:12px;margin-bottom:6px"></div>
-    <div class="skeleton" style="width:80%;height:12px"></div>
-  </div>
-</main>
-
-<!-- ───────── 관리자 편집 화면 ───────── -->
-<section id="admin" hidden>
-  <div class="adminbar">
-    <div class="adminbar-in wrap" style="padding-left:20px;padding-right:20px">
-      <span class="who-chip"><i></i><b id="who">—</b></span>
-      <span class="dirty" id="dirty">변경 0건</span>
-      <span class="sp"></span>
-      <button class="btn sm ghost" id="btn-revert-all" title="마지막으로 저장된 상태로 되돌립니다">되돌리기</button>
-      <button class="btn sm" id="btn-signout">로그아웃</button>
-      <button class="btn sm primary" id="btn-save">저장</button>
-    </div>
-  </div>
-
-  <div class="wrap">
-    <section class="hero" style="padding-top:20px">
-      <div class="hero-kicker">관리자 편집</div>
-      <h1>낙찰 데이터 고치기</h1>
-      <p>표에서 업체를 눌러 매출·낙찰 내역을 고칩니다. 고친 내용은 위 <b>저장</b>을 누를 때 Firestore에 기록되고, 공개 낙찰판에 바로 반영됩니다.</p>
-    </section>
-
-    <div id="banner"></div>
-
-    <div class="upload" id="upload" hidden>
-      <h3>초기 데이터가 아직 없습니다</h3>
-      <p>Firestore <code>companies</code> 컬렉션이 비어 있습니다. <code>data/seed.json</code>(업체 52곳 · 낙찰 638건)을 한 번에 올리면 공개 낙찰판이 바로 채워집니다.</p>
-      <div class="row">
-        <button class="btn primary" id="btn-seed">data/seed.json 업로드</button>
-        <button class="btn ghost" id="btn-seed-file">다른 파일 고르기</button>
-        <input type="file" id="seed-file" accept="application/json,.json" hidden>
-      </div>
-      <div class="progress" id="seed-progress"><i></i></div>
-    </div>
-
-    <div class="tools">
-      <div class="search">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
-        <label class="sr" for="aq">업체·대표 검색</label>
-        <input id="aq" type="search" placeholder="업체명 · 대표자" autocomplete="off">
-      </div>
-      <button class="btn" id="btn-add">+ 업체 추가</button>
-      <span class="sp" style="flex:1 1 auto"></span>
-      <span class="meta-line" id="metaline" style="margin:0"></span>
-    </div>
-
-    <div class="tablecard" id="admin-table">
-      <table class="atable">
-        <thead>
-          <tr>
-            <th style="width:48px">순위</th>
-            <th>업체 · 대표</th>
-            <th class="r at-hide" style="width:110px">2026 매출</th>
-            <th class="r" style="width:70px">낙찰</th>
-            <th class="r" style="width:110px">낙찰 합계</th>
-            <th class="r at-hide" style="width:104px">최근 낙찰</th>
-            <th style="width:84px;text-align:right">관리</th>
-          </tr>
-        </thead>
-        <tbody id="arows"></tbody>
-      </table>
-    </div>
-    <div class="cards" id="acards"></div>
-
-    <p class="note" style="margin:16px 0 40px">
-      <b>주의</b> — 여기서 고치는 값은 Firestore(온라인 데이터)에 저장됩니다.
-      Firebase를 끄고 정적 파일로만 열 때 쓰는 <code>data/awards.json</code>은 자동으로 바뀌지 않으니,
-      필요하면 <code>python3 scripts/build_seed.py</code>를 다시 돌려 맞춰 주세요.
-    </p>
-  </div>
-</section>
-
-<!-- ───────── 업체 편집 드로어 ───────── -->
-<div class="scrim" id="scrim"></div>
-<aside class="drawer wide" id="editor" role="dialog" aria-modal="true" aria-labelledby="ed-title">
-  <div class="drawer-head">
-    <div class="t">
-      <div class="kick" id="ed-kick">업체 편집</div>
-      <h2 id="ed-title">—</h2>
-      <div class="sub" id="ed-sub">—</div>
-    </div>
-    <button class="drawer-close" id="ed-close" aria-label="닫기">×</button>
-  </div>
-  <div class="drawer-body" id="ed-body"></div>
-  <div class="drawer-foot">
-    <span class="l" id="ed-foot-l"></span>
-    <button class="btn sm" id="ed-revert">이 업체 되돌리기</button>
-    <button class="btn sm ghost" id="ed-done">닫기</button>
-    <button class="btn sm primary" id="ed-save">저장</button>
-  </div>
-</aside>
-
-<!-- ───────── 설정 안내 모달 ───────── -->
-<div class="modal" id="modal">
-  <div class="scrim2" data-close="1"></div>
-  <div class="modal-card">
-    <button class="close" data-close="1" aria-label="닫기">×</button>
-    <h2 id="modal-title">Firebase 설정이 필요합니다</h2>
-    <p class="sub">코드는 다 준비되어 있습니다. 아래 네 단계만 하면 로그인과 저장이 켜집니다. (자세한 화면 설명은 README.md)</p>
-    <ol id="modal-steps">
-      <li><b>Firebase 프로젝트 만들기</b> — console.firebase.google.com 에서 새 프로젝트(무료 Spark).</li>
-      <li><b>웹앱 등록</b> — 프로젝트 설정 → 내 앱 → 웹(‹/›) → 앱 등록 → 나오는 <code>firebaseConfig</code> 복사.</li>
-      <li><b>설정 붙이기</b> — <code>js/firebase-config.js</code>의 <code>FIREBASE_CONFIG</code>에 붙여넣고, <code>ADMIN_EMAILS</code>에 강영 님 구글 이메일 추가.</li>
-      <li><b>로그인·규칙 켜기</b> — Authentication → Google 사용 설정, Hosting 도메인 승인, <code>firestore.rules</code> 배포(관리자 이메일을 규칙에도 추가).</li>
-    </ol>
-    <p class="sub" style="margin:14px 0 0">마지막으로 이 화면에서 <code>data/seed.json</code>을 업로드하면 데이터가 들어갑니다.</p>
-    <div class="modal-actions">
-      <a class="btn ghost" href="README.md" target="_blank" rel="noopener">README 열기</a>
-      <button class="btn primary" data-close="1">확인</button>
-    </div>
-  </div>
-</div>
-
-<div class="toast" id="toast"></div>
-
-<script type="module" src="js/admin.js"></script>
+  <p>관리자 화면으로 이동합니다.<br><a href="../admin.html">바로 가기 →</a></p>
 </body>
 </html>

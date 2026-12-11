@@ -2,195 +2,26 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>전국 폐기물 낙찰판 · 입찰터미널</title>
-<meta name="description" content="2026년 나라장터에 등록된 전국 폐기물 용역 낙찰 11,437건을 지역·업체·기관·기간으로 찾아보는 입찰터미널 낙찰 데이터 포털. 지역 탭은 낙찰업체 소재지 기준이며 발주지 기준으로도 볼 수 있습니다.">
-<meta name="theme-color" content="#08131b">
-<link rel="icon" type="image/svg+xml" href="assets/brand.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Gasoek+One&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261211-3">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이동 중 · 전국 폐기물 낙찰판 | 입찰터미널</title>
+<meta name="robots" content="noindex,follow">
+<link rel="icon" type="image/svg+xml" href="../assets/brand.svg">
+<noscript><meta http-equiv="refresh" content="0;url=../"></noscript>
+<script>
+/* 예전 주소(/bidportal/)로 들어온 북마크·링크는 사이트 첫 화면(전국 낙찰판)으로 보냅니다.
+   검색 조건(?region=…&c=… 등)은 그대로 넘깁니다. */
+(function () {
+  var to = "../" + location.search + location.hash;
+  location.replace(to);
+})();
+</script>
+<style>
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#08131b;color:#eaf3f1;
+    font:15px/1.6 "Pretendard","Malgun Gothic",system-ui,sans-serif;text-align:center;padding:24px}
+  a{color:#2ee6c5}
+</style>
 </head>
 <body>
-
-<!-- ───────── 상단 바 ───────── -->
-<header class="topbar">
-  <div class="topbar-in">
-    <a class="brand" href="../" aria-label="입찰터미널">
-      <svg class="brand-mark" viewBox="0 0 564 416" role="img" aria-hidden="true">
-        <g fill="none" stroke="#2EE6C5" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="17.5" y="17.5" width="529" height="381" rx="98.5" stroke-width="35"/>
-          <line x1="205" y1="187.5" x2="359" y2="187.5" stroke-width="40"/>
-          <line x1="282.5" y1="192" x2="282.5" y2="327" stroke-width="48"/>
-        </g>
-      </svg>
-      <span class="brand-txt">
-        <span class="brand-ko">입찰 터미널</span>
-        <span class="brand-sub">Bid Terminal · Award Data</span>
-      </span>
-    </a>
-    <span class="topbar-spacer"></span>
-    <span class="conn" id="conn" title="데이터 연결 상태"><i></i><span>불러오는 중</span></span>
-    <nav class="topnav" aria-label="주요 메뉴">
-      <a href="./" class="on" aria-current="page">낙찰판</a>
-      <a href="admin.html" id="admin-link">관리자</a>
-    </nav>
-  </div>
-</header>
-
-<main class="wrap">
-  <!-- ───────── 히어로 ───────── -->
-  <section class="hero">
-    <div class="hero-kicker">전국 · 폐기물 용역 · 2026</div>
-    <h1>지역별 폐기물 낙찰 한눈에</h1>
-    <p>2026년 나라장터에 낙찰결과가 등록된 전국 폐기물 용역을 폐기물 유형·지역·업체·기관·기간으로 찾아봅니다. 업체를 누르면 낙찰 건별 금액과 낙찰률이 열리고, <b>분석</b>을 누르면 그 업체의 전국 낙찰 기록을 그래프로 볼 수 있습니다.</p>
-    <div class="hero-meta">
-      <span>집계 기간 <b id="period">—</b></span>
-      <span>업체 <b id="company-count">—</b></span>
-      <span>낙찰 <b id="bid-count">—</b></span>
-      <span id="updated">최근 갱신 <b>—</b></span>
-    </div>
-  </section>
-
-  <!-- ───────── 폐기물 유형 ───────── -->
-  <section class="typebar" aria-label="폐기물 유형 선택">
-    <div class="rb-top">
-      <span class="rb-k">폐기물 유형</span>
-      <span class="tb-est" title="나라장터 낙찰정보에는 업종·면허 코드가 없습니다. 공고명 글자로 나눈 추정값입니다.">공고명 기준 추정 분류</span>
-      <button type="button" class="tb-toggle" id="tb-toggle" hidden aria-expanded="false" aria-controls="ttabs">유형 더 보기</button>
-    </div>
-    <div class="rtabs ttabs" id="ttabs" role="tablist" aria-label="폐기물 유형별 낙찰 건수와 금액"></div>
-    <p class="rb-note" id="tb-note">
-      유형은 나라장터의 <b>면허·업종 코드가 아니라</b> 공고명 글자로 나눈 <b>추정 분류</b>입니다.
-      공고명에 유형이 안 적힌 건 <b id="tb-oth">—</b>이 <b>기타</b>로 남고, 공사·철거 같은 건설 현장 폐기물처리용역은 <b>건설폐기물</b>로 묶었습니다.
-      위 지역 탭과 함께 걸립니다(지역 + 유형). 탭의 건수·금액은 2026년 전체 기준이고, 금액은 단가계약을 뺤 값입니다.
-    </p>
-  </section>
-
-  <!-- ───────── 지역 탭 ───────── -->
-  <section class="regionbar" aria-label="지역 선택">
-    <div class="rb-top">
-      <span class="rb-k">지역</span>
-      <div class="rb-basis" role="group" aria-label="지역 기준">
-        <button type="button" data-basis="bidder" class="on" aria-pressed="true">낙찰업체 소재지</button>
-        <button type="button" data-basis="org" aria-pressed="false">수요기관(발주지)</button>
-      </div>
-    </div>
-    <div class="rtabs" id="rtabs" role="tablist" aria-label="지역별 낙찰 건수와 금액"></div>
-    <p class="rb-note" id="rb-note">
-      지역은 <b>낙찰업체 주소</b>의 시·도를 나라장터 낙찰정보 그대로 씁니다. 발주 기관 소재지와는 다를 수 있어 위 버튼으로 기준을 바꿔 볼 수 있습니다. 탭의 건수·금액은 2026년 전체 기준이고, 금액은 단가계약을 뺀 값입니다.
-    </p>
-  </section>
-
-  <!-- ───────── 요약 수치 ───────── -->
-  <section class="stats" aria-label="요약">
-    <div class="stat"><div class="k">표시된 업체</div><div class="v" id="stat-companies">—</div></div>
-    <div class="stat"><div class="k">낙찰 건수</div><div class="v" id="stat-bids">—</div></div>
-    <div class="stat accent"><div class="k">낙찰 금액 합계</div><div class="v" id="stat-amount">—</div><div class="d" id="stat-amount-note"></div></div>
-    <div class="stat"><div class="k">평균 낙찰률</div><div class="v" id="stat-rate">—</div></div>
-  </section>
-
-  <!-- ───────── 필터 ───────── -->
-  <section class="filters" aria-label="검색과 기간 필터">
-    <div class="filters-in">
-      <div class="search">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
-        <label class="sr" for="q">업체명·대표자·공고명·수요기관 검색</label>
-        <input id="q" type="search" inputmode="search" placeholder="업체명 · 대표자 · 공고명 · 수요기관" autocomplete="off">
-        <button class="clear" id="qclear" hidden aria-label="검색어 지우기">×</button>
-      </div>
-      <div class="date-range">
-        <label for="from">기간</label>
-        <input id="from" type="date" min="2026-01-01" max="2030-12-31" aria-label="시작일">
-        <span class="dash">–</span>
-        <input id="to" type="date" min="2026-01-01" max="2030-12-31" aria-label="종료일">
-      </div>
-      <label class="sr" for="sort">정렬</label>
-      <select class="sortsel" id="sort">
-        <option value="amount">낙찰 금액순</option>
-        <option value="count">낙찰 건수순</option>
-        <option value="rate">평균 낙찰률순</option>
-        <option value="name">업체명순</option>
-      </select>
-    </div>
-    <div class="chips" role="group" aria-label="기간 빠른 선택">
-      <button class="chip on" data-range="all">전체 기간</button>
-      <button class="chip" data-range="1">최근 1개월</button>
-      <button class="chip" data-range="3">최근 3개월</button>
-      <button class="chip" data-range="6">최근 6개월</button>
-    </div>
-  </section>
-
-  <!-- ───────── 결과 ───────── -->
-  <div class="resultbar" id="resultbar"><span>불러오는 중…</span></div>
-
-  <div class="tablecard" id="tablecard">
-    <table class="grid">
-      <thead>
-        <tr>
-          <th class="c" style="width:52px">순위</th>
-          <th>업체 · 대표</th>
-          <th class="r" style="width:74px">낙찰</th>
-          <th class="r" style="width:112px">낙찰 합계</th>
-          <th class="r" style="width:92px">평균 낙찰률</th>
-          <th class="r hide-md" style="width:76px">단가계약</th>
-          <th style="width:28px"><span class="sr">상세</span></th>
-        </tr>
-      </thead>
-      <tbody id="rows">
-        <tr><td colspan="7" style="padding:18px"><div class="skeleton"></div></td></tr>
-      </tbody>
-    </table>
-    <div style="padding:8px 12px 10px;font-size:11px;color:var(--muted);border-top:1px solid var(--line-soft)">
-      낙찰 합계는 <b>단가계약(단가 금액) 건을 뺀 값</b> · 낙찰률은 나라장터 값(없으면 낙찰금액÷기초금액) · 평균은 70~130%만
-    </div>
-  </div>
-
-  <div class="cards" id="cards" aria-live="polite"></div>
-  <div class="morewrap"><button class="more" id="more" hidden>더 보기</button></div>
-
-  <p class="note" style="margin-top:14px">
-    <b>읽는 법</b> — 목록은 <b>업체</b> 단위이고, 표시된 기간·지역 안의 낙찰만 더합니다.
-    지역 기준을 <b>수요기관(발주지)</b>로 바꾸면 “우리 지역 업체가 다른 지역 공고를 딴 건”과 “다른 지역 업체가 우리 지역 공고를 딴 건”을 나눠 볼 수 있습니다.
-    업체 이름이 같아도 사업자번호가 다르면 다른 업체로 셉니다.
-  </p>
-</main>
-
-<footer class="foot">
-  <div class="wrap foot-in">
-    <div>
-      <b>입찰 터미널</b> · 건설 · 폐기물 · 입찰 대행<br>
-      <span class="sig">BID TERMINAL · AWARD DATA PORTAL</span>
-    </div>
-    <div>
-      <b>데이터 출처</b>
-      <ul id="notes"><li>—</li></ul>
-    </div>
-    <div style="text-align:right">
-      <a href="admin.html">관리자</a><br>
-      <span class="dim">자료 갱신은 나라장터 API 수집 후 변환 스크립트로</span>
-    </div>
-  </div>
-</footer>
-
-<!-- ───────── 상세 드로어 ───────── -->
-<div class="scrim" id="scrim"></div>
-<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
-  <div class="drawer-head">
-    <div class="t">
-      <div class="kick" id="drawer-kick">업체 상세</div>
-      <h2 id="drawer-title">—</h2>
-      <div class="sub" id="drawer-sub">—</div>
-    </div>
-    <button class="drawer-close" aria-label="닫기">×</button>
-  </div>
-  <div class="drawer-body" id="drawer-body"></div>
-</aside>
-
-<div class="toast" id="toast"></div>
-
-<script type="module" src="js/app.js?v=20261211-3"></script>
+  <p>전국 폐기물 낙찰판으로 이동합니다.<br><a href="../">바로 가기 →</a></p>
 </body>
 </html>

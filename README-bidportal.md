@@ -10,7 +10,9 @@
   규칙은 `scripts/build_country_data.py`의 `waste_type()`에 있습니다. 화면에도 “공고명 기준 추정 분류”라고 적어 두었습니다.
 - **업체 분석**: 낙찰판 행의 `분석`(모바일은 업체 상세 안의 `이 업체 전국 분석`)을 누르면
   `scope.html?nat=<사업자번호>`로 열려 그 업체의 전국 낙찰을 그래프로 봅니다.
-  `scope.html`은 **관리자 로그인 전용**이며(아래), 상단 `전국 · 2026 / 전북 52곳 (기존)` 버튼으로 자료를 바꿉니다.
+  **전국 분석(`?nat=` / `?src=nat`)은 로그인 없이 누구나** 봅니다(2026-12-11 공개).
+  전북 52곳(기존) 자료는 계속 **관리자 로그인 전용**이며, 관리자로 들어오면 상단 `전국 · 2026 / 전북 52곳 (기존)` 버튼으로 자료를 바꿉니다.
+  공개 화면에서는 그 버튼이 숨겨지고 `← 낙찰판`으로 돌아갑니다.
 - **지역 탭**: 전국 + 16개 시·도(경기·전북·서울·전남광주·경남·충남·경북·충북·강원·대전·인천·울산·부산·세종·제주·대구).
   기본은 **낙찰업체 소재지** 기준이고, 버튼으로 **수요기관(발주지)** 기준으로 바꿀 수 있습니다. 두 기준은 다릅니다.
   나라장터 용역 낙찰 API에는 지역제한 지역명 필드가 없어, 지역은 낙찰업체 주소(`bidwinnrAdrs`)에서 뽑은 시·도를 씁니다.
@@ -35,8 +37,9 @@
 
 | 항목 | 실제 값 |
 |---|---|
-| 라이브 주소 | <https://leelees83-boop.github.io/bid-terminal/bidportal/> |
-| 관리자 화면 | <https://leelees83-boop.github.io/bid-terminal/bidportal/admin.html> |
+| 라이브 주소(첫 화면 = 전국 낙찰판) | <https://leelees83-boop.github.io/bid-terminal/> |
+| 관리자 화면 | <https://leelees83-boop.github.io/bid-terminal/admin.html?edit=1> |
+| 회사 소개(예전 홈) | <https://leelees83-boop.github.io/bid-terminal/about.html> |
 | Firebase 프로젝트 | `bid-terminal-portal` (Spark 무료, 애널리틱스 없음) |
 | Auth | Google 로그인 **사용 설정됨**, 승인 도메인에 `leelees83-boop.github.io` 포함 |
 | Firestore | `asia-northeast3`(서울), 프로덕션 모드, `firestore.rules` 게시됨 |
@@ -44,31 +47,37 @@
 | 관리자 이메일 | `leelees83@naver.com` — `js/firebase-config.js`의 `ADMIN_EMAILS` + `firestore.rules`의 `isAdmin()` 두 곳 |
 | 정적 폴백 | `data/awards.json` 그대로 유지 (Firestore가 비거나 막힐 때 자동 사용) |
 
-> 배포 위치는 `bid-terminal` 저장소 안 `bidportal/` 폴더입니다(GitHub Pages가 `main` 루트를 서빙).
-> GitHub 연결 앱에 저장소 생성 권한이 없어 새 저장소 대신 이 폴더를 썼습니다. 따로 저장소를 만들면
-> `firebase` 승인 도메인은 이미 `leelees83-boop.github.io`로 같아서 그대로 동작합니다.
+> 2026-12-11 통합: 낙찰판이 저장소 루트로 올라와 **첫 화면**이 됐습니다(명함에 인쇄된 주소가 루트).
+> 예전 주소 `/bidportal/`(`…/index.html`, `/admin.html`, `/scope.html`)는 새 경로로 넘겨 주는 안내 페이지만 남아 있습니다.
+> 예전 회사 소개 홈은 `about.html`로 옮겼고, 낙찰판 상단 `소개` 메뉴로 들어갑니다.
 
 ---
 
 ## 1. 폴더 구조
 
 ```
-bidportal/
-├── index.html            공개 낙찰판 (검색·기간 필터·업체 상세)
+(저장소 루트)
+├── index.html            첫 화면 = 전국 낙찰판 (검색·기간·지역/유형 탭·업체 상세)
+├── about.html            회사 소개 (예전 홈 — 낙찰판 상단 '소개')
+├── waste.html            폐기물 입찰 안내
 ├── admin.html            관리자 편집 화면 (로그인 → 표 편집 → 저장)
+├── scope.html            업체 낙찰 분석 (전국은 ?nat=사업자번호로 공개, 전북 52곳은 관리자 전용)
 ├── css/
 │   ├── style.css         공통 디자인 토큰 + 공개 화면
 │   └── admin.css         관리자 화면 전용
 ├── js/
 │   ├── firebase-config.js  ★ 설정 + ADMIN_EMAILS
-│   ├── data.js             Firestore ↔ 정적 폴백 로더
-│   ├── app.js              공개 낙찰판 로직
+│   ├── data.js             Firestore ↔ 정적 폴백 로더 · 전국 JSON 로더
+│   ├── app.js              낙찰판 로직
+│   ├── auth.js             첫 화면 상단 로그인 상태(로그인/로그아웃/관리자 메뉴)
 │   └── admin.js            로그인·편집·저장 로직
 ├── data/
 │   ├── awards.json       정적 폴백 (Firebase 없이 열 때 쓰는 파일)
-│   └── seed.json         Firestore 업로드용 (업체 52 + 메타)
+│   ├── seed.json         Firestore 업로드용 (업체 52 + 메타)
+│   └── national/bids.json 전국 폐기물 낙찰 11,437건 (낙찰판이 읽는 파일)
 ├── scripts/
-│   └── build_seed.py     원본 awards_raw.json → 위 두 파일 생성
+│   ├── build_seed.py     원본 awards_raw.json → 위 두 파일 생성
+│   └── build_country_data.py  나라장터 낙찰 CSV → data/national/bids.json
 ├── firestore.rules       보안 규칙 (읽기 공개 / 쓰기 관리자) — 콘솔에 게시된 내용과 동일
 ├── firebase.json         Hosting·규칙 배포 설정(Firebase CLI를 쓸 경우)
 └── assets/brand.svg      파비콘
@@ -88,7 +97,7 @@ bidportal/
 ## 2. 로컬에서 먼저 보기
 
 ```bash
-cd bidportal
+cd <저장소 루트>
 python3 -m http.server 8080
 ```
 
@@ -144,14 +153,13 @@ Firestore는 allow 규칙이 하나라도 참이면 허용하므로, 아래쪽 `
 
 ## 4. 배포
 
-지금은 **GitHub Pages**로 서빙합니다. `bid-terminal` 저장소의 `main` 루트가 공개되므로 이 폴더가 `bidportal/` 아래에 있습니다.
+지금은 **GitHub Pages**로 서빙합니다. `bid-terminal` 저장소의 `main` 루트가 그대로 공개됩니다.
 
 ```bash
-# 이 폴더 내용을 bid-terminal 저장소의 bidportal/ 로 복사한 뒤
-git add bidportal && git commit -m "낙찰 데이터 포털 수정" && git push origin main
+git add -A && git commit -m "낙찰판 수정" && git push origin main
 ```
 
-- 반영까지 1분 안팎 걸립니다. 주소는 `https://leelees83-boop.github.io/bid-terminal/bidportal/`.
+- 반영까지 1분 안팎 걸립니다. 주소는 `https://leelees83-boop.github.io/bid-terminal/` (첫 화면 = 전국 낙찰판).
 - 새 주소(다른 저장소·도메인)로 옮기면 **Authentication → 승인된 도메인에 그 호스트를 추가**해야 로그인이 됩니다.
   (`auth/unauthorized-domain` 오류가 나면 이것.)
 - Firebase Hosting을 쓰려면 `firebase deploy`(Hosting + firestore:rules). 다만 `firebase login`은 강영 님 구글 계정으로 한 번 필요합니다.

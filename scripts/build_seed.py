@@ -25,7 +25,7 @@ from pathlib import Path
 
 KST = timezone(timedelta(hours=9))
 DEFAULT_SRC = Path("/workspace/artifacts/waste-jeonbuk/awards_raw.json")
-DEFAULT_OUT = Path(__file__).resolve().parent.parent  # work-bidportal/
+DEFAULT_OUT = Path(__file__).resolve().parent.parent  # 저장소 루트(data/)
 
 SOURCE_LABEL = "전북 건설폐기물 처리업체 낙찰현황판 (원본 awards_raw.json)"
 BID_KEYS = ("name", "item", "region", "org", "date", "amount", "base")
