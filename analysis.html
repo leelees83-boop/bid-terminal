@@ -623,7 +623,8 @@ function renderChart(P){
   }
   const W=1000, H = cw<520 ? 520 : (cw<820 ? 430 : 400);
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  const L=cw<520?52:60, Rm=cw<520?62:58, T=cw<520?70:44, Bm=cw<520?44:38;
+  const many = !(P.lines.length && P.lines.length<=15);   // 세로 점선·번호를 접는 경우
+  const L=cw<520?52:60, Rm=cw<520?62:58, T=many?(cw<520?32:22):(cw<520?70:44), Bm=cw<520?44:38;
   const iw=W-L-Rm, ih=H-T-Bm;
   const FS = cw<520 ? 21 : 12.5;
   const R=P.Rmax, nB=P.nB, bw=P.binW;
