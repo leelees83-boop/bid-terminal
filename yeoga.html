@@ -30,7 +30,7 @@ h1{font-size:21px;margin:4px 0 4px;letter-spacing:-.02em}
 .lg b{width:8px;height:8px;border-radius:2px;display:inline-block}
 table{width:100%;border-collapse:collapse;font-size:12.5px}
 th,td{text-align:left;padding:8px 8px;border-bottom:1px solid #eef3f9;vertical-align:top}
-td:last-child,th:last-child{white-space:nowrap;width:1%}
+td:last-child,th:last-child{white-space:nowrap}
 td:last-child a{font-weight:800}
 th{font-size:11.5px;color:var(--muted);font-weight:800;background:#fafcff}
 td.sc{font-weight:900;font-size:14px;color:var(--c);white-space:nowrap}
@@ -38,6 +38,7 @@ td.sc{font-weight:900;font-size:14px;color:var(--c);white-space:nowrap}
 details{margin-top:4px} summary{cursor:pointer;font-size:11px;color:var(--blue);font-weight:700}
 q{display:block;margin:4px 0 0;padding:6px 8px;background:#f7faff;border-left:2px solid var(--line);font-size:11px;color:var(--ink2);line-height:1.6;quotes:none}
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.reg{table-layout:fixed;min-width:760px}
 .t2 td.em{font-weight:900;color:var(--orange);white-space:nowrap}
 .note{font-size:12px;color:var(--ink2);line-height:1.75}
 .note b{color:var(--ink)}
@@ -109,7 +110,8 @@ input[type=search]{width:100%;border:1px solid var(--line);border-radius:10px;pa
 <div class="card">
   <h2>3. 규정 원문 표</h2>
   <div class="scroll">
-  <table>
+  <table class="reg">
+    <colgroup><col style="width:29%"><col style="width:9%"><col style="width:13%"><col style="width:17%"><col style="width:25%"><col style="width:7%"></colgroup>
     <thead><tr><th>발주처 유형</th><th>예가범위</th><th>개수·분포</th><th>예정가격 원단위</th><th>근거 조문·문서</th><th>원문</th></tr></thead>
     <tbody><tr id="reg-national">
       <td><b>국가기관·조달청·방위사업청(국가계약)</b><div class="who">중앙부처, 지방국토관리청·유역환경청 등 소속기관, 조달청, 방위사업청, 국립대학</div></td>
@@ -206,7 +208,7 @@ input[type=search]{width:100%;border:1px solid var(--line);border-radius:10px;pa
     <li>(계약예규) 예정가격 작성기준 <span style="color:var(--muted)">재정경제부계약예규 제171호, 2026.8.25. 시행</span> — <a href="https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000284228" target="_blank" rel="noopener">원문</a></li><li>국방부 계약업무처리훈령 <span style="color:var(--muted)">발령 제2981호, 2024.10.24. 시행</span> — <a href="https://www.law.go.kr/LSW/admRulLsInfoP.do?admRulSeq=2100000253324" target="_blank" rel="noopener">원문</a></li><li>지방자치단체 입찰 및 계약집행기준 <span style="color:var(--muted)">행정안전부 예규 제395호, 2026.11.6. 시행</span> — <a href="https://www.mois.go.kr/frt/bbs/type001/commonSelectBoardArticle.do?bbsId=BBSMSTR_000000000016&amp;nttId=130722" target="_blank" rel="noopener">원문</a></li><li>지방자치단체를 당사자로 하는 계약에 관한 법률 시행령 <span style="color:var(--muted)">대통령령 제36853호, 2026.11.24. 시행</span> — <a href="https://www.law.go.kr/법령/지방자치단체를당사자로하는계약에관한법률시행령" target="_blank" rel="noopener">원문</a></li>
   </ul>
   <p class="foot">분류 규칙: 이름에 ‘수자원공사·국가철도공단’ → ±2.5 / ‘교육청’ → ±3 / 시·도·시·군·구 본청과 소속기관 → ±3 / 국방부·부대 → ±2(절사) / 중앙부처·청 → ±2 / 공기업 → ±2 / 지방공사·공단·출자출연·민간법인 → 확인필요 / 그 밖 → 미분류.
-  분류는 발주처 <b>이름</b>만 보고 한 것이며, 실제 공고의 예가범위를 개찰 데이터에서 확인한 것은 아닙니다. 갱신 2026-12-12 02:20 · 데이터 기준 2026-12-12T01:46:09+09:00.</p>
+  분류는 발주처 <b>이름</b>만 보고 한 것이며, 실제 공고의 예가범위를 개찰 데이터에서 확인한 것은 아닙니다. 갱신 2026-12-12 02:22 · 데이터 기준 2026-12-12T01:46:09+09:00.</p>
 </div>
 </div>
 <script>
