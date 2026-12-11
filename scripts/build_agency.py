@@ -26,7 +26,30 @@ for k,a in agg.items():
                  'sd':round(st.pstdev(a['dev']),2),
                  'fav':fav,'favN':max(a['fav'].values()),
                  'win':round(sum(a['win'])/len(a['win']),2) if a['win'] else None,'winN':len(a['win'])})
+def kind(ag):
+    if ag.endswith('교육청'): return '교육청'
+    if ag.endswith(('광역시','특별시','특별자치시','특별자치도','도')) and not ag.startswith(('한국','대한')): return '지자체'
+    if ag.startswith(('주식회사','재단법인')) or ag.endswith(('대학교','과학기술원','테크노파크')): return '기타'
+    if ag.endswith(('공사','공단','공공기관','관리원','테크')): return '공기업'
+    if ag.endswith(('부','청','처','위원회')): return '중앙부처'
+    return '공기업'
 rows.sort(key=lambda r:(-r['bids'],-r['p']))
-json.dump({'v':1,'builtAt':'2026-12-12','center':C,'rows':rows},open('data/agency.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
+for r in rows:
+    r['kind']=kind(r['ag'])
+    # 그 발주처 안에서 + 쪽과 − 쪽 비중
+    a=agg[r['ag']]; pos=sum(v for k,v in a['fav'].items() if k>0); neg=sum(v for k,v in a['fav'].items() if k<0); tot=pos+neg or 1
+    r['posPct']=round(pos/tot*100); r['negPct']=round(neg/tot*100)
+groups={}
+for r in rows:
+    g=groups.setdefault(r['kind'],{'bids':0,'p':0,'pos':0,'neg':0,'fav':collections.Counter()})
+    g['bids']+=r['bids'] if 'bids_orig' in r else r['bids']; g['p']+=r['p']
+    a=agg[r['ag']]
+    g['pos']+=sum(v for k,v in a['fav'].items() if k>0); g['neg']+=sum(v for k,v in a['fav'].items() if k<0)
+    g['fav'].update(a['fav'])
+for k,g in groups.items():
+    t=g['pos']+g['neg'] or 1
+    g['posPct']=round(g['pos']/t*100); g['negPct']=round(g['neg']/t*100)
+    g['fav']=max(g['fav'].items(), key=lambda kv:(kv[0] and kv[1], kv[1]))[0]/100
+json.dump({'v':2,'builtAt':'2026-12-12','center':C,'rows':rows,'groups':groups},open('data/agency.json','w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
 print(len(rows))
 for r in rows[:12]: print(r['ag'], r['bids'], r['p'], r['mean'], r['sd'], r['fav'], r['win'])
