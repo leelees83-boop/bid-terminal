@@ -794,8 +794,8 @@ function renderChart(A){
   const meanCx = meanOn ? clamp(x(meanV), L+meanW/2, W-Rm-meanW/2) : null;
 
   /* 눈금 간격: 보이는 폭에 맞춰 8칸 안팎 */
-  const step = [2,1,0.5,0.25,0.2,0.1,0.05,0.02].find(v=>span/v<=8) || 0.02;
-  const tickLab = d => Math.abs(d)<1e-9 ? "0" : (d>0?"+":"−")+(+Math.abs(d).toFixed(2));
+  const step = [2,1,0.5,0.25,0.2,0.1,0.05,0.02].reverse().find(v=>span/v<=11) || 0.02;
+  const tickLab = d => Math.abs(d)<step/1000 ? "0" : (d>0?"+":"−")+(+Math.abs(d).toFixed(2));
 
   let s=`<defs><clipPath id="plotclip"><rect x="${L}" y="${T}" width="${iw}" height="${ih}"/></clipPath></defs><g clip-path="url(#plotclip)">`;
 
@@ -822,8 +822,9 @@ function renderChart(A){
   });
   // 세로 그리드(0선 포함)
   let tickTxt="";
-  for(let d=Math.ceil(lo/step)*step-1e-9; d<=hi+1e-9; d+=step){
-    const cx=x(d), zero=Math.abs(d)<step/1000;
+  const n0=Math.ceil(lo/step-1e-6), n1=Math.floor(hi/step+1e-6);
+  for(let n=n0;n<=n1;n++){
+    const d=n*step, cx=x(d), zero=n===0;
     if(cx<L-0.5||cx>W-Rm+0.5) continue;
     s+=`<line x1="${cx.toFixed(1)}" y1="${T}" x2="${cx.toFixed(1)}" y2="${T+ih}" stroke="${zero?"#b9c7d6":"#eef3f9"}" stroke-width="${zero?1.4:1}"/>`;
     tickTxt+=`<text x="${cx.toFixed(1)}" y="${H-32}" text-anchor="middle" font-size="${FS}" font-weight="${zero?800:500}"
