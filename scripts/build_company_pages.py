@@ -707,6 +707,8 @@ def build_company(t, org_names, siblings, title_name=None, info=None):
         ],
     }
 
+    nat_n = info["nat_n"] if info else 0
+    reg_n = info["reg_n"] if info else 0
     body = f"""{header(prefix)}<main class="wrap">
 <nav class="crumb" aria-label="현재 위치"><a href="{prefix}">입찰터미널</a><span aria-hidden="true">›</span><a href="{prefix}company/">업체 낙찰 이력</a><span aria-hidden="true">›</span><a href="{prefix}company/region/{REGION_SLUG.get(region, "etc")}/">{esc(region)}</a><span aria-hidden="true">›</span><b>{esc(name)}</b></nav>
 <section class="hero">
@@ -733,7 +735,8 @@ def build_company(t, org_names, siblings, title_name=None, info=None):
 {steps_html}
 {trust_html}
 {final_html}
-<p class="note">허가 정보가 실제와 다르거나 이 페이지의 정보를 고치실 부분이 있으면 <a href="{prefix}about.html#contact">알려 주세요</a>. 확인 후 반영하겠습니다.</p>
+<p class="note">순위와 상위 %는 이 사이트에 실린 중간처리 허가 업체 {nat_n:,}곳의 2026년 낙찰액 합계(단가계약 제외) 기준입니다.
+지역 순위는 같은 시·도 업체 {reg_n}곳 안에서 매깁니다. 허가 정보가 실제와 다르거나 고치실 부분이 있으면 <a href="{prefix}about.html#contact">알려 주세요</a>. 확인 후 반영하겠습니다.</p>
 </main>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 """ + FOOT.replace("{p}", prefix)
