@@ -1,0 +1,58 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>발주처별 투찰 편차 — 입찰터미널</title>
+<style>
+:root{--ink:#0b2239;--ink2:#3c4f63;--muted:#7d8fa3;--line:#e5ecf4;--blue:#2f6df6;--orange:#e08a1e;--mint:#0fb99b}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);background:#f5f8fc}
+.wrap{max-width:900px;margin:0 auto;padding:18px 14px 60px}
+h1{font-size:20px;margin:6px 0 4px;letter-spacing:-.02em}
+.sub{color:var(--muted);font-size:12.5px;line-height:1.6;margin:0 0 14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.seg button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 11px;font-size:12.5px;font-weight:700;color:var(--ink2)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 74px;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid #f1f5f9}
+.row:last-child{border-bottom:0}
+.nm{font-size:14px;font-weight:800;letter-spacing:-.01em}
+.meta{font-size:11.5px;color:var(--muted);margin-top:3px}
+.fav{font-size:15px;font-weight:900;text-align:right;letter-spacing:-.02em}
+.fav small{display:block;font-size:10.5px;color:var(--muted);font-weight:700}
+.bar{height:6px;border-radius:99px;background:#eef3f9;margin-top:6px;overflow:hidden;position:relative}
+.bar i{position:absolute;top:0;height:100%;background:var(--blue)}
+.bar i.pos{background:var(--orange)}
+.note{font-size:11.5px;color:var(--muted);line-height:1.7}
+</style></head><body><div class="wrap">
+<h1>발주처별 투찰 편차</h1>
+<p class="sub" id="scope">불러오는 중…</p>
+<div class="card">
+  <div class="seg" id="srt"></div>
+  <div id="list"></div>
+</div>
+<div class="card note" id="note"></div>
+</div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const f2=v=>(v<0?"−":"+")+Math.abs(v).toFixed(2);
+let R=[], S="bids";
+const SRTS=[["bids","공고 많은 순"],["p","참여 많은 순"],["fav","편차 큰 순"],["sd","흔들리는 순"]];
+function render(){
+  $("#scope").innerHTML=`개찰 <b>${R.reduce((s,r)=>s+r.bids,0).toLocaleString()}건</b>·참여 <b>${R.reduce((s,r)=>s+r.p,0).toLocaleString()}명</b>을 발주처 ${R.length}곳으로 나눴습니다. 0 = 투찰률 88%(예정가격 대비).`;
+  $("#srt").innerHTML=SRTS.map(([k,l])=>`<button data-k="${k}" aria-pressed="${S===k}">${l}</button>`).join("");
+  $("#srt").querySelectorAll("button").forEach(b=>b.onclick=()=>{S=b.dataset.k;render();});
+  const rows=[...R].sort((a,b)=>S==="sd"?b.sd-a.sd:S==="fav"?Math.abs(b.fav)-Math.abs(a.fav):b[S]-a[S]);
+  const mx=Math.max(...rows.map(r=>Math.abs(r.fav)))||1;
+  $("#list").innerHTML=rows.map(r=>{
+    const w=Math.abs(r.fav)/mx*50, pos=r.fav>=0;
+    return `<div class="row"><div>
+      <div class="nm">${r.ag}</div>
+      <div class="meta">공고 ${r.bids}건 · 참여 ${r.p.toLocaleString()}명 · 평균 ${f2(r.mean)} · 표준편차 ${r.sd.toFixed(2)}${r.win!==null?` · 낙찰 평균 ${f2(r.win)}`:""}</div>
+      <div class="bar"><i class="${pos?"pos":""}" style="${pos?`left:50%`:`left:${50-w}%`};width:${w}%"></i></div>
+    </div><div class="fav">${f2(r.fav)}<small>가장 많이 쓴 편차</small></div></div>`;
+  }).join("");
+  $("#note").innerHTML=`<b>읽는 법</b> — ‘가장 많이 쓴 편차’는 그 발주처 공고에서 업체들이 제일 자주 쓴 투찰률에서 88%를 뺀 값(소수 둘째 자리)입니다. 표준편차가 작을수록 그 발주처는 편차가 곱게 정해져 있고, 크면 공고마다 달라집니다.<br>
+  사정률 자체(예정가격 ÷ 기초금액)는 기초금액이 공개돼야 역산되므로, 여기서는 공개된 개찰 금액으로 실제 쓴 편차를 집게 셌습니다.`;
+}
+fetch("data/agency.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{R=j.rows;render();});
+</script></body></html>
