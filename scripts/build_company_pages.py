@@ -49,6 +49,13 @@ SHORT_REGION = {
 REGION_ORDER = ["서울", "부산", "대구", "인천", "광주", "대전", "울산", "세종",
                 "경기", "강원", "충북", "충남", "전북", "경북", "경남", "제주",
                 "전남광주"]
+REGION_SLUG = {
+    "서울": "seoul", "부산": "busan", "대구": "daegu", "인천": "incheon",
+    "대전": "daejeon", "울산": "ulsan", "세종": "sejong", "경기": "gyeonggi",
+    "강원": "gangwon", "충북": "chungbuk", "충남": "chungnam", "전북": "jeonbuk",
+    "경북": "gyeongbuk", "경남": "gyeongnam", "제주": "jeju", "전남광주": "jeonnam-gwangju",
+    "기타": "etc",
+}
 MAX_TABLE = 30
 RATE_MIN, RATE_MAX = 70.0, 130.0
 
@@ -307,6 +314,19 @@ tbody tr:hover td{background:#fbfcfb}
 .foot ul{margin:6px 0 0;padding-left:16px}
 .foot li{margin:3px 0;line-height:1.5}
 .foot .r{text-align:right}
+.rkt .rk{color:var(--muted);font-weight:800;width:3.2em}
+.rkt td{vertical-align:middle}
+.rkt .nm{font-weight:700;color:var(--ink);border-bottom:1px solid rgba(14,140,120,.3)}
+.rkt .nm:hover{color:var(--mint-deep);text-decoration:none;border-bottom-color:var(--mint-deep)}
+.rkt .sg{display:block;font-size:13px;color:var(--muted);margin-top:1px}
+.rkt .am{font-weight:800;color:var(--mint-deep)}
+.rkt .am span{font-weight:700;color:var(--muted);margin-left:2px}
+.sgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 20px}
+.sgg h3{font-size:15.5px;font-weight:800;margin:0 0 6px;color:var(--ink2)}
+.sgg h3 span{font-size:13px;font-weight:600;color:var(--muted);margin-left:4px}
+.sgg ul{list-style:none;margin:0;padding:0}
+.sgg li{padding:4px 0;font-size:15px;border-bottom:1px solid var(--line-soft);line-height:1.45}
+.sgg li a{color:var(--ink2)}
 .hub-hero{padding:10px 0 0}
 .hub-lead{max-width:70ch;color:var(--ink2)}
 .finder{position:sticky;top:0;z-index:20;background:var(--paper);padding:12px 0 10px;margin-top:6px}
@@ -314,6 +334,7 @@ tbody tr:hover td{background:#fbfcfb}
 .finder input:focus{outline:2px solid #9ed8ca;outline-offset:1px}
 .rg{margin:22px 0 0}
 .rg-h{font-family:var(--disp);font-size:21px;margin:0 0 4px;display:flex;gap:8px;align-items:baseline}
+.rg-h a{color:inherit}
 .rg-h span{font-family:var(--font);font-size:13.5px;color:var(--muted);font-weight:600}
 .sg{margin:12px 0 0;border-top:1px solid var(--line);padding-top:10px}
 .sg-h{font-size:15px;font-weight:700;color:var(--ink2);margin:0 0 6px}
@@ -324,6 +345,7 @@ tbody tr:hover td{background:#fbfcfb}
 .empty{color:var(--muted);padding:20px 0}
 @media (max-width:860px){
 .steps{grid-template-columns:1fr}
+.sgs{grid-template-columns:1fr 1fr}
 .foot-in{grid-template-columns:1fr 1fr}
 .foot .r{text-align:left}
 }
@@ -672,7 +694,7 @@ def build_company(t, org_names, siblings, title_name=None, info=None):
     }
 
     body = f"""{header(prefix)}<main class="wrap">
-<nav class="crumb" aria-label="현재 위치"><a href="{prefix}">입찰터미널</a><span aria-hidden="true">›</span><a href="{prefix}company/">업체 낙찰 이력</a><span aria-hidden="true">›</span><b>{esc(name)}</b></nav>
+<nav class="crumb" aria-label="현재 위치"><a href="{prefix}">입찰터미널</a><span aria-hidden="true">›</span><a href="{prefix}company/">업체 낙찰 이력</a><span aria-hidden="true">›</span><a href="{prefix}company/region/{REGION_SLUG.get(region, "etc")}/">{esc(region)}</a><span aria-hidden="true">›</span><b>{esc(name)}</b></nav>
 <section class="hero">
 <p class="kicker">BID RECORD // 2026</p>
 <h1>{esc(name)}</h1>
@@ -721,7 +743,8 @@ def build_hub(items):
     for region in sorted(groups, key=rkey):
         subs = groups[region]
         n_r = sum(len(v) for v in subs.values())
-        out.append(f'<section class="rg"><h2 class="rg-h">{esc(region)} <span>{n_r}곳</span></h2>')
+        rslug = REGION_SLUG.get(region, "etc")
+        out.append(f'<section class="rg"><h2 class="rg-h"><a href="./region/{rslug}/">{esc(region)}</a> <span>{n_r}곳</span></h2>')
         for sg in sorted(subs, key=lambda s: (-len(subs[s]), s)):
             lst = sorted(subs[sg], key=lambda x: (-x["count"], x["name"]))
             out.append(f'<div class="sg"><h3 class="sg-h">{esc(sg)} <span style="font-weight:600;color:#8b969f">{len(lst)}곳</span></h3><ul>')
@@ -778,6 +801,108 @@ q.addEventListener('input',run);
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 """ + FOOT.replace("{p}", prefix)
     return head("업체별 낙찰 이력 · 중간처리 허가 업체 목록 | 입찰터미널", desc, canonical, prefix) + body
+
+
+# ─────────────────────────── 지역 허브 ───────────────────────────
+def build_region(region, rows):
+    """한 시·도의 업체 목록 + 낙찰액 순위 페이지."""
+    slug = REGION_SLUG.get(region, "etc")
+    prefix = "../../../"
+    canonical = f"{BASE}company/region/{slug}/"
+    rows = sorted(rows, key=lambda x: (-x["amount"], x["name"]))
+    total_amt = sum(x["amount"] for x in rows)
+    total_cnt = sum(x["count"] for x in rows)
+    n = len(rows)
+
+    trs = []
+    for i, x in enumerate(rows, 1):
+        trs.append(
+            "<tr>"
+            f'<td class="n rk">{i}</td>'
+            f'<td><a class="nm" href="../../{esc(x["biz"])}/">{esc(x["name"])}</a>'
+            f'<span class="sg">{esc(x["sigungu"] or "")}</span></td>'
+            f'<td class="n">{x["count"]}건</td>'
+            f'<td class="n am">{won(x["amount"])}<span>원</span></td>'
+            "</tr>")
+    table = ('<div class="tw"><table class="rkt"><thead><tr>'
+             '<th class="n" scope="col">순위</th><th scope="col">업체</th>'
+             '<th class="n" scope="col">낙찰 건수</th><th class="n" scope="col">2026년 낙찰액</th>'
+             '</tr></thead><tbody>' + "".join(trs) + "</tbody></table></div>")
+
+    # 시·군 그룹
+    subs = collections.defaultdict(list)
+    for x in rows:
+        subs[x["sigungu"] or region].append(x)
+    sg_html = []
+    for sg in sorted(subs, key=lambda k: (-len(subs[k]), k)):
+        items_ = sorted(subs[sg], key=lambda x: (-x["amount"], x["name"]))
+        lis = "".join(f'<li><a href="../../{esc(x["biz"])}/">{esc(x["name"])}</a></li>' for x in items_)
+        sg_html.append(f'<div class="sgg"><h3>{esc(sg)} <span>{len(items_)}곳</span></h3><ul>{lis}</ul></div>')
+
+    ld = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "CollectionPage",
+                "name": f"{region} 폐기물 처리업체 낙찰 이력",
+                "url": canonical,
+                "isPartOf": {"@type": "WebSite", "name": "입찰터미널", "url": BASE},
+                "about": f"{region} 소재 폐기물 중간처리 허가 업체 {n}곳의 2026년 나라장터 낙찰 기록",
+            },
+            {
+                "@type": "ItemList",
+                "name": f"{region} 중간처리 업체 낙찰액 순위",
+                "numberOfItems": n,
+                "itemListElement": [
+                    {"@type": "ListItem", "position": i, "name": x["name"],
+                     "url": f"{BASE}company/{x['biz']}/"}
+                    for i, x in enumerate(rows[:50], 1)
+                ],
+            },
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": 1, "name": "입찰터미널", "item": BASE},
+                    {"@type": "ListItem", "position": 2, "name": "업체 낙찰 이력", "item": BASE + "company/"},
+                    {"@type": "ListItem", "position": 3, "name": region, "item": canonical},
+                ],
+            },
+        ],
+    }
+    desc = (f"{region} 폐기물 중간처리(중간처분·중간재활용) 허가 업체 {n}곳의 "
+            f"2026년 나라장터 낙찰 {total_cnt}건, 낙찰액 합계 {won_full(total_amt)}원. 낙찰액 순위와 업체별 기록.")
+
+    body = f"""{header(prefix, 'company')}<main class="wrap">
+<nav class="crumb" aria-label="현재 위치"><a href="{prefix}">입찰터미널</a><span aria-hidden="true">›</span><a href="{prefix}company/">업체 낙찰 이력</a><span aria-hidden="true">›</span><b>{esc(region)}</b></nav>
+<section class="hub-hero">
+<p class="kicker">REGION // {esc(region)}</p>
+<h1>{esc(region)} 폐기물 처리업체 {n}곳</h1>
+<p class="hub-lead">2026년 나라장터 폐기물 용역에서 <b>{esc(region)}</b> 업체가 낙찰받은 금액은
+<b>{won(total_amt)}원</b>({total_cnt:,}건)입니다. 아래는 중간처리 허가 기록이 있는 {n}곳을 낙찰액 순으로 세운 표입니다.</p>
+</section>
+<section class="sec">
+<div class="sec-h"><h2>낙찰액 순위</h2><span>2026-01-01 ~ 12-10 · 단가계약 제외</span></div>
+{table}
+<p class="note">순위는 2026년 낙찰금액 합계 기준입니다(단가계약은 건수에만 포함). 낙찰액이 같으면 이름 순입니다.
+업체를 누르면 그 업체의 낙찰 목록과 허가 정보, {esc(region)} 안에서의 순위·격차가 나옵니다.</p>
+</section>
+<section class="sec">
+<div class="sec-h"><h2>시·군별 업체</h2><span>{esc(region)} {n}곳</span></div>
+<div class="sgs">{''.join(sg_html)}</div>
+</section>
+<section class="final">
+<h2>{esc(region)} 다음 공고 한 건부터</h2>
+<p>이 지역 업체들의 낙찰 기록을 보고, 다음 공고를 같이 골라보겠습니다.</p>
+<a class="btn-big" href="{prefix}about.html#contact">상담 신청 — 다음 공고 한 건부터</a>
+<span class="sub">전화·메일 상담 · 비용은 상담에서 안내합니다</span>
+</section>
+<p class="note">자료: 나라장터 낙찰정보 2026-01-01 ~ 12-10 등록분 · 허가 정보는 공개 인허가 자료를 업체명으로 대조한 것입니다.
+<a href="{prefix}company/">전국 업체 목록</a>으로 돌아가기</p>
+</main>
+<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+""" + FOOT.replace("{p}", prefix)
+
+    return head(f"{region} 폐기물 처리업체 낙찰 이력 {n}곳 | 입찰터미널", desc, canonical, prefix) + body
 
 
 # ─────────────────────────── main ───────────────────────────
@@ -871,11 +996,24 @@ def main():
 
     (OUT_DIR / "index.html").write_text(build_hub(items), encoding="utf-8")
 
+    # 시·도 허브
+    reg_dir = OUT_DIR / "region"
+    reg_dir.mkdir(exist_ok=True)
+    region_pages = []
+    for region, rows in sorted(by_region_items.items(), key=lambda kv: (REGION_ORDER.index(kv[0]) if kv[0] in REGION_ORDER else 99, kv[0])):
+        region = region or "기타"
+        slug = REGION_SLUG.get(region, "etc")
+        d = reg_dir / slug
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "index.html").write_text(build_region(region, rows), encoding="utf-8")
+        region_pages.append((region, slug, len(rows), sum(x["amount"] for x in rows)))
+
     today = datetime.date.today().isoformat()
     pages = sorted(items, key=lambda x: x["biz"])
     urls = [(BASE, "1.0"), (BASE + "about.html", "0.8"), (BASE + "scope.html", "0.7"),
             (BASE + "waste.html", "0.6"), (BASE + "company/", "0.9")]
     urls += [(f"{BASE}company/{x['biz']}/", "0.8") for x in pages]
+    urls += [(f"{BASE}company/region/{slug}/", "0.85") for _r, slug, _n, _a in region_pages]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u, pr in urls:
