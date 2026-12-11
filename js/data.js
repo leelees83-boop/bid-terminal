@@ -130,7 +130,7 @@ export { isFirebaseConfigured };
 
 /** 전국 낙찰판 — 정적 JSON (나라장터 오픈API 변환본, data/national/bids.json) */
 export async function loadNational() {
-  const res = await fetch("data/national/bids.json");
+  const res = await fetch("data/national/bids.json?v=20261211-s1");  // 자료 바뀌면 이 값 올리기
   if (!res.ok) throw new Error("national_load_failed_" + res.status);
   const json = await res.json();
   return json;

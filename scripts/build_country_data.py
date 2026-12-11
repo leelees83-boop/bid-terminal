@@ -73,6 +73,13 @@ def waste_type(notice):
     return OTH
 METHODS = ["", "수의계약", "제한경쟁", "일반경쟁", "지명경쟁"]
 
+# 입찰 범위 (참가 가능 지역). 나라장터 용역 API에 지역명 필드가 없어 공고의
+# '지역제한 존재 신호'로 추정한다 — 자세한 규칙은 scripts/classify_scope.py 상단.
+SCOPES = ["nat", "do", "sg", "unk"]
+SCOPE_LABEL = {"nat": "전국", "do": "도·광역", "sg": "시·군·구", "unk": "분류 불명"}
+SCOPE_DO = ["경기", "전북", "서울", "전남광주", "경남", "충남", "경북", "충북",
+            "강원", "대전", "인천", "울산", "부산", "세종", "제주", "대구"]
+
 DEFAULT_CSV = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                            "낙찰-전국-폐기물-용역-2026.csv")
 DEFAULT_OUT = "/workspace/deploy-bid-terminal/data/national/bids.json"
@@ -103,10 +110,20 @@ def main():
     ap.add_argument("--csv", default=DEFAULT_CSV)
     ap.add_argument("--out", default=DEFAULT_OUT)
     ap.add_argument("--built-at", default=None)
+    ap.add_argument("--scope-csv", default=None,
+                    help="입찰 범위 분류표(공고번호,차수,범위,도) — artifacts/bid-api/classify_scope.py --csv-out 결과")
     args = ap.parse_args()
 
     with open(args.csv, encoding="utf-8-sig", newline="") as fh:
         rows = list(csv.DictReader(fh))
+
+    scope_map = {}
+    if args.scope_csv:
+        with open(args.scope_csv, encoding="utf-8-sig", newline="") as fh:
+            for r in csv.DictReader(fh):
+                scope_map[(r["공고번호"], r["차수"])] = (r["범위"], r["도"])
+    scope_idx = {k: i for i, k in enumerate(SCOPES)}
+    do_idx = {k: i for i, k in enumerate(SCOPE_DO)}
 
     region_idx = {k: i for i, k in enumerate(REGIONS)}
     type_idx = {k: i for i, k in enumerate(TYPES)}
@@ -120,6 +137,10 @@ def main():
     type_stats = collections.OrderedDict((k, {"n": 0, "amt": 0.0, "unit": 0}) for k in TYPES)
     type_move = collections.Counter()     # 기존 CSV 유형 → 새 유형 (보고용)
     org_stats = collections.OrderedDict()
+    scope_stats = collections.OrderedDict((k, {"n": 0, "amt": 0.0, "unit": 0}) for k in SCOPES)
+    scope_do_stats = collections.OrderedDict((k, {"n": 0, "amt": 0.0, "unit": 0}) for k in SCOPE_DO)
+    scope_type_stats = {k: collections.OrderedDict((t, {"n": 0, "amt": 0.0}) for t in TYPES) for k in SCOPES}
+    scope_missing = 0
     unit_count = 0
 
     def oidx(name):
@@ -161,6 +182,14 @@ def main():
         meth = nz(r["계약방법"])
         mid = method_idx.get(meth, 0)
 
+        sc, scdo = scope_map.get((nz(r["공고번호"]), nz(r["차수"])), ("unk", ""))
+        if sc not in scope_idx:
+            sc = "unk"
+        sid = scope_idx[sc]
+        did = do_idx.get(scdo, -1) if sc == "do" else -1
+        if args.scope_csv and (nz(r["공고번호"]), nz(r["차수"])) not in scope_map:
+            scope_missing += 1
+
         key = (name, biz)
         c = companies.get(key)
         if c is None:
@@ -171,7 +200,7 @@ def main():
         c["_regions"][region] += 1
         c["bids"].append([nz(r["공고명"]), oidx_, nz(r["낙찰일시"]), int(round(amount)),
                           int(round(base)), None if rate is None else round(rate, 3),
-                          tid, rid, oreg_, unit, nz(r["공고번호"]), mid])
+                          tid, rid, oreg_, unit, nz(r["공고번호"]), mid, sid, did])
 
         st = region_stats.get(region)
         if st is not None:
@@ -184,6 +213,21 @@ def main():
         tst["unit"] += unit
         if not unit:
             tst["amt"] += amount
+        sst = scope_stats[sc]
+        sst["n"] += 1
+        sst["unit"] += unit
+        if not unit:
+            sst["amt"] += amount
+        if sc == "do" and did >= 0:
+            dst = scope_do_stats[SCOPE_DO[did]]
+            dst["n"] += 1
+            dst["unit"] += unit
+            if not unit:
+                dst["amt"] += amount
+        tst2 = scope_type_stats[sc][typ]
+        tst2["n"] += 1
+        if not unit:
+            tst2["amt"] += amount
         ost = org_stats.setdefault(ocanon, {"n": 0, "amt": 0.0, "unit": 0})
         ost["n"] += 1
         ost["unit"] += unit
@@ -206,7 +250,7 @@ def main():
     built = args.built_at or datetime.datetime.now().astimezone().isoformat(timespec="seconds")
 
     out = {
-        "v": 1,
+        "v": 2,
         "meta": {
             "source": "나라장터 오픈API — 낙찰정보(ScsbidInfoService)·입찰공고(BidPublicInfoService)",
             "scope": "2026-01-01~12-10 낙찰결과 등록분, 공고명에 '폐기물' 포함 용역",
@@ -231,6 +275,19 @@ def main():
         "typeStats": [{"k": k, "n": v["n"], "amt": int(round(v["amt"])), "unit": v["unit"]}
                       for k, v in type_stats.items()],
         "methods": METHODS,
+        "scopes": SCOPES,
+        "scopeLabel": SCOPE_LABEL,
+        "scopeStats": [{"k": k, "n": v["n"], "amt": int(round(v["amt"])), "unit": v["unit"]}
+                       for k, v in scope_stats.items()],
+        "scopeRegions": [{"k": k, "n": v["n"], "amt": int(round(v["amt"])), "unit": v["unit"]}
+                         for k, v in scope_do_stats.items()],
+        "scopeTypes": {k: [{"k": t, "n": v["n"], "amt": int(round(v["amt"]))} for t, v in ts.items()]
+                       for k, ts in scope_type_stats.items()},
+        "scopeRule": {
+            "basis": "공동수급지역제한=Y → 도·광역 단위 / 지역제한 판단기준 있음 → 발주기관 급 / 둘 다 없음 → 전국",
+            "unknown": scope_missing,
+            "note": "공고 상세 '참가가능지역' 표본 10건 대조(9건 일치, 1건 '공고서참조'). 추정 분류입니다.",
+        },
         "orgNames": orgs,
         "orgRegionNames": org_region_names,
         "companies": comp_list,
@@ -252,6 +309,8 @@ def main():
     print("regions     " + ", ".join("%s %d" % (k, v["n"]) for k, v in region_stats.items()))
     print("types       " + ", ".join("%s %d(%.1f억)" % (k, v["n"], v["amt"] / 1e8)
                                      for k, v in type_stats.items()))
+    print("scopes      " + ", ".join("%s %d(%.1f억)" % (SCOPE_LABEL[k], v["n"], v["amt"] / 1e8)
+                                     for k, v in scope_stats.items()))
     print("type moves  " + ", ".join("%s→%s %d" % (a, b, n) for (a, b), n in type_move.most_common(12)))
 
 

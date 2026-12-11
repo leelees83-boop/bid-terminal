@@ -3,7 +3,7 @@
    지역 탭(낙찰업체 소재지 / 수요기관) · 검색 · 기간 · 업체 상세
    데이터: data/national/bids.json (나라장터 오픈API 변환본)
    ============================================================ */
-import { loadNational, loadPermits } from "./data.js?v=20261211-3";
+import { loadNational, loadPermits } from "./data.js?v=20261211-4";
 
 const OUTLIER = { min: 70, max: 130 }; // 평균 낙찰률에서 빼는 이상치
 const PAGE = 60;                        // 한 번에 그리는 업체 수
@@ -17,6 +17,8 @@ const state = {
   orgIndex: {},
   region: "all",     // 'all' | 지역명
   basis: "bidder",   // bidder(낙찰업체 소재지) | org(수요기관)
+  scope: "all",      // 'all' | nat(전국) | do(도·광역) | sg(시·군·구) | unk(분류 불명)
+  sdo: "all",        // 도·광역 범위 안에서 고른 시·도 (입찰 범위의 도)
   type: "all",       // 'all' | 폐기물 유형(공고명 기준 추정)
   typeOpen: false,   // 모바일에서 유형 줄 펼침
   q: "",
@@ -211,6 +213,9 @@ function regionLabel(key) {
 const bidInDate = (b) => (!state.from || b.date >= state.from) && (!state.to || b.date <= state.to);
 const bidInRegion = (b) => state.region === "all" || bidRegion(b) === state.region;
 const bidInType = (b) => state.type === "all" || b.type === state.type;
+/* 입찰 범위 — 전국 / 도·광역 / 시·군·구 / 분류 불명. 도·광역이면 시·도까지 */
+const bidInScope = (b) => (state.scope === "all" || b.scope === state.scope)
+  && (state.scope !== "do" || state.sdo === "all" || b.scopeDo === state.sdo);
 const isUnit = (b) => !!b.unit;
 
 function sumAmount(bids) {
@@ -238,11 +243,11 @@ function hasPermit(c) {
 
 function currentRows() {
   const rows = [];
-  const narrow = state.region !== "all" || state.type !== "all" || state.from || state.to || state.q || state.permitOnly;
+  const narrow = state.scope !== "all" || state.sdo !== "all" || state.region !== "all" || state.type !== "all" || state.from || state.to || state.q || state.permitOnly;
   for (const c of state.all) {
     if (state.permitOnly && !hasPermit(c)) continue;
     if (!companyMatches(c, state.q)) continue;
-    const bids = c.bids.filter((b) => bidInRegion(b) && bidInType(b) && bidInDate(b));
+    const bids = c.bids.filter((b) => bidInScope(b) && bidInRegion(b) && bidInType(b) && bidInDate(b));
     if (narrow && !bids.length) continue;
     rows.push({
       c,
@@ -308,6 +313,74 @@ function setType(k) {
   const idx = typeTabs().findIndex((t) => t.k === k);
   if (idx >= TYPE_COLLAPSE && window.innerWidth < 640) state.typeOpen = true;
   renderTypeTabs();
+  syncURL("push");
+  renderList();
+}
+
+/* ---------------- 입찰 범위 탭 ---------------- */
+const SCOPE_ORDER = ["all", "nat", "do", "sg", "unk"];
+const SCOPE_LABEL = { all: "전체", nat: "전국", do: "도·광역", sg: "시·군·구", unk: "분류 불명" };
+const SCOPE_HINT = {
+  nat: "지역제한 없음 — 전국 업체 참가",
+  do: "참가가능지역이 시·도 단위",
+  sg: "시·군·구로 좁힌 공고 · 집계 제외",
+  unk: "지역을 가릴 수 없는 공고",
+};
+function scopeStats() {
+  const src = state.meta.scopeStats || [];
+  const map = {};
+  src.forEach((s) => { map[s.k] = s; });
+  const total = src.reduce((s, r) => s + (r.n || 0), 0);
+  const amtAll = src.reduce((s, r) => s + (r.amt || 0), 0);
+  return SCOPE_ORDER.map((k) => {
+    const s = map[k] || { n: 0, amt: 0 };
+    return { k, n: k === "all" ? total : s.n, amt: k === "all" ? amtAll : (s.amt || 0) };
+  }).filter((s) => s.k === "all" || s.n > 0);
+}
+function renderScopeTabs() {
+  const wrap = $("#stabs");
+  if (!wrap) return;
+  wrap.innerHTML = scopeStats().map((t) => {
+    const on = state.scope === t.k;
+    return `<button type="button" class="rtab${on ? " on" : ""}" role="tab" data-scope="${escapeAttr(t.k)}"
+      aria-selected="${on ? "true" : "false"}" tabindex="${on ? 0 : -1}"
+      title="${escapeAttr(SCOPE_HINT[t.k] || "")}">
+      <span class="rn">${escapeHtml(SCOPE_LABEL[t.k])}</span>
+      <span class="rm"><b>${fmtInt(t.n)}</b>건 · ${t.amt ? nf.format(Math.round(t.amt / 1e8)) + "억" : "—"}</span>
+    </button>`;
+  }).join("");
+  const doWrap = $("#stabs-do");
+  if (!doWrap) return;
+  const doOn = state.scope === "do";
+  doWrap.hidden = !doOn;
+  if (!doOn) { doWrap.innerHTML = ""; return; }
+  const src = state.meta.scopeRegions || [];
+  const total = src.reduce((s, r) => s + (r.n || 0), 0);
+  const amtAll = src.reduce((s, r) => s + (r.amt || 0), 0);
+  const items = [{ k: "all", n: total, amt: amtAll }, ...src.filter((r) => r.n > 0)];
+  doWrap.innerHTML = items.map((t) => {
+    const on = state.sdo === t.k;
+    return `<button type="button" class="rtab${on ? " on" : ""}" role="tab" data-sdo="${escapeAttr(t.k)}"
+      aria-selected="${on ? "true" : "false"}" tabindex="${on ? 0 : -1}">
+      <span class="rn">${escapeHtml(t.k === "all" ? "도 전체" : regionLabel(t.k))}</span>
+      <span class="rm"><b>${fmtInt(t.n)}</b>건 · ${t.amt ? nf.format(Math.round(t.amt / 1e8)) + "억" : "—"}</span>
+    </button>`;
+  }).join("");
+}
+function setScope(k) {
+  if (k === state.scope) return;
+  state.scope = k;
+  state.sdo = "all";
+  state.shown = PAGE;
+  renderScopeTabs();
+  syncURL("push");
+  renderList();
+}
+function setSdo(k) {
+  if (k === state.sdo) return;
+  state.sdo = k;
+  state.shown = PAGE;
+  renderScopeTabs();
   syncURL("push");
   renderList();
 }
@@ -463,9 +536,12 @@ function renderList() {
 
   const bTotal = rows.reduce((s, r) => s + r.count, 0);
   const permitN = rows.filter((r) => hasPermit(r.c)).length;
-  const regionTxt = state.region === "all" ? "전국" : regionLabel(state.region);
+  const regionTxt = state.region === "all" ? "지역 전체" : regionLabel(state.region);
   const basisTxt = state.basis === "org" ? "발주지" : "업체 소재지";
+  const scopeTxt = state.scope === "all" ? "" :
+    (state.scope === "do" && state.sdo !== "all" ? `입찰 범위 <b>${escapeHtml(state.sdo === "전남광주" ? "전남·광주" : state.sdo)}</b> 도 단위` : `입찰 범위 <b>${escapeHtml(SCOPE_LABEL[state.scope])}</b>`);
   $("#resultbar").innerHTML = `<span><b>${fmtInt(rows.length)}</b>개 업체 · 낙찰 <b>${fmtInt(bTotal)}</b>건
+    ${scopeTxt ? `· ${scopeTxt}` : ""}
     · ${escapeHtml(regionTxt)} <span class="dim">(${basisTxt} 기준)</span>
     ${state.type !== "all" ? `· 유형 <b>${escapeHtml(typeLabel(state.type))}</b>` : ""}
     · 허가(영업중) <b>${fmtInt(permitN)}</b>곳
@@ -499,14 +575,14 @@ function openDetail(id, push = true) {
   const c = state.all.find((x) => x.id === id);
   if (!c) return;
   state.openId = id;
-  let scoped = c.bids.filter(bidInRegion);
+  let scoped = c.bids.filter((b) => bidInScope(b) && bidInRegion(b));
   let dateCleared = false;
   if (state.from || state.to) {
     const inRange = scoped.filter(bidInDate);
     if (inRange.length) scoped = inRange;
     else dateCleared = true;
   }
-  const useAll = !scoped.length && (state.region !== "all" || dateCleared);
+  const useAll = !scoped.length && (state.scope !== "all" || state.sdo !== "all" || state.region !== "all" || dateCleared);
   const bids = (useAll ? c.bids.slice() : scoped).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
   const amount = sumAmount(bids);
   const rate = avgRate(bids);
@@ -515,12 +591,17 @@ function openDetail(id, push = true) {
   const regionTxt = state.region === "all" ? "전국" : regionLabel(state.region);
   const basisTxt = state.basis === "org" ? "발주지" : "업체 소재지";
 
+  const scopeTag = (b) => {
+    if (!b.scope) return "";
+    const t = b.scope === "do" && b.scopeDo ? `도 ${b.scopeDo === "전남광주" ? "전남·광주" : b.scopeDo}` : SCOPE_LABEL[b.scope];
+    return `<span class="tagreg tscope">${escapeHtml(t)}</span>`;
+  };
   const rows = bids.map((b) => {
     const warn = b.rate != null && (b.rate < OUTLIER.min || b.rate > OUTLIER.max) ? " warn" : "";
     const unit = b.unit ? `<span class="pill">단가계약</span> ` : "";
     return `<tr>
       <td class="bn">${unit}${escapeHtml(b.name || "(공고명 없음)")}
-        <span class="bo">${escapeHtml(b.org || "수요기관 미상")}${b.orgReg ? `<span class="tagreg">발주 ${escapeHtml(b.orgReg)}</span>` : ""}${b.type ? `<span class="tagreg">${escapeHtml(b.type)}</span>` : ""}</span></td>
+        <span class="bo">${escapeHtml(b.org || "수요기관 미상")}${b.orgReg ? `<span class="tagreg">발주 ${escapeHtml(b.orgReg)}</span>` : ""}${b.type ? `<span class="tagreg">${escapeHtml(b.type)}</span>` : ""}${scopeTag(b)}</span></td>
       <td class="r" style="white-space:nowrap">${fmtDate(b.date)}</td>
       <td class="r">${b.unit ? "단가 " + fmtWon(b.amount) : fmtWon(b.amount)}</td>
       <td class="r dim">${b.base ? fmtWon(b.base) : "—"}</td>
@@ -532,7 +613,7 @@ function openDetail(id, push = true) {
     const warn = b.rate != null && (b.rate < OUTLIER.min || b.rate > OUTLIER.max) ? " warn" : "";
     const unit = b.unit ? `<span class="pill">단가계약</span> ` : "";
     return `<li class="bitem">
-      <div class="btop"><span>${fmtDate(b.date)}</span><span>${b.orgReg ? `<span class="tagreg">발주 ${escapeHtml(b.orgReg)}</span>` : ""}${b.type ? `<span class="tagreg">${escapeHtml(b.type)}</span>` : ""}</span></div>
+      <div class="btop"><span>${fmtDate(b.date)}</span><span>${b.orgReg ? `<span class="tagreg">발주 ${escapeHtml(b.orgReg)}</span>` : ""}${b.type ? `<span class="tagreg">${escapeHtml(b.type)}</span>` : ""}${scopeTag(b)}</span></div>
       <div class="bname">${unit}${escapeHtml(b.name || "(공고명 없음)")}</div>
       <div class="borg">${escapeHtml(b.org || "수요기관 미상")}</div>
       <div class="bnum">
@@ -626,6 +707,8 @@ function syncURL(mode) {
   const u = new URL(location.href);
   const set = (k, v) => { if (v) u.searchParams.set(k, v); else u.searchParams.delete(k); };
   set("region", state.region === "all" ? "" : state.region);
+  set("scope", state.scope === "all" ? "" : state.scope);
+  set("sdo", state.scope === "do" && state.sdo !== "all" ? state.sdo : "");
   set("basis", state.basis === "bidder" ? "" : state.basis);
   set("type", state.type === "all" ? "" : state.type);
   set("q", state.q);
@@ -663,6 +746,7 @@ function applyRange(months) {
 function resetFilters() {
   state.q = ""; state.from = ""; state.to = ""; state.sort = "amount";
   state.region = "all"; state.basis = "bidder"; state.type = "all"; state.typeOpen = false; state.shown = PAGE;
+  state.scope = "all"; state.sdo = "all";
   state.permitOnly = false;
   $$(".rb-basis button").forEach((el) => {
     const on = el.dataset.basis === "bidder";
@@ -670,6 +754,7 @@ function resetFilters() {
     el.setAttribute("aria-pressed", on ? "true" : "false");
   });
   renderTabs();
+  renderScopeTabs();
   renderTypeTabs();
   syncFilterInputs(); syncURL("push"); renderList();
 }
@@ -753,6 +838,20 @@ function wire() {
     const b = e.target.closest(".rtab");
     if (b) setRegion(b.dataset.region);
   });
+  const stabs = $("#stabs");
+  if (stabs) {
+    stabs.addEventListener("click", (e) => {
+      const b = e.target.closest(".rtab[data-scope]");
+      if (b) setScope(b.dataset.scope);
+    });
+  }
+  const stabsDo = $("#stabs-do");
+  if (stabsDo) {
+    stabsDo.addEventListener("click", (e) => {
+      const b = e.target.closest(".rtab[data-sdo]");
+      if (b) setSdo(b.dataset.sdo);
+    });
+  }
   const ttabs = $("#ttabs");
   if (ttabs) {
     ttabs.addEventListener("click", (e) => {
@@ -794,7 +893,7 @@ function wire() {
   $("#scrim").onclick = closeDetail;
   $(".drawer-close").onclick = closeDetail;
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && state.openId) closeDetail(); });
-  window.addEventListener("popstate", () => { state.shown = PAGE; readURL(); renderTabs(); renderTypeTabs(); syncFilterInputs(); renderList(); });
+  window.addEventListener("popstate", () => { state.shown = PAGE; readURL(); renderScopeTabs(); renderTabs(); renderTypeTabs(); syncFilterInputs(); renderList(); });
 }
 
 /* ---------------- URL 읽기 ---------------- */
@@ -808,6 +907,11 @@ function readURL() {
   state.region = reg;
   const typ = p.get("type") || "all";
   state.type = typeTabs().some((t) => t.k === typ) ? typ : "all";
+  const sc = p.get("scope") || "all";
+  state.scope = SCOPE_ORDER.includes(sc) ? sc : "all";
+  const sdo = p.get("sdo") || "all";
+  const sdoKeys = (state.meta.scopeRegions || []).map((r) => r.k);
+  state.sdo = state.scope === "do" && sdoKeys.includes(sdo) ? sdo : "all";
   const sort = p.get("sort");
   state.sort = ["amount", "count", "rate", "name"].includes(sort) ? sort : "amount";
   state.permitOnly = p.get("permit") === "1";
@@ -848,6 +952,13 @@ async function boot() {
   state.meta = data.meta || {};
   state.meta.regionKeys = (data.regions || []).map((r) => r.k);
   state.meta.typeStats = data.typeStats || [];
+  if (!(data.scopeStats && data.scopeStats.length)) {
+    const sb = $(".scopebar"); if (sb) sb.hidden = true;   // 옛 자료(캐시)면 범위 탭을 숨긴다
+  }
+  state.meta.scopeStats = data.scopeStats || [];
+  state.meta.scopeRegions = data.scopeRegions || [];
+  state.meta.scopeRule = data.scopeRule || {};
+  if (data.scopeLabel) Object.assign(SCOPE_LABEL, data.scopeLabel);
   state.meta.amtTotal = (data.regions || []).reduce((s, r) => s + (r.amt || 0), 0);
   state.regions = data.regions || [];
   state.orgRegions = data.orgRegions || [];
@@ -862,6 +973,8 @@ async function boot() {
       rate: b[5], type: data.types[b[6]] || "", reg: (data.regions[b[7]] || {}).k || "",
       orgReg: data.orgRegionNames[b[8]] || "", unit: b[9], notice: b[10],
       method: data.methods[b[11]] || "",
+      scope: (data.scopes && data.scopes[b[12]]) || "",
+      scopeDo: (data.scopeRegions && b[13] >= 0 ? (data.scopeRegions[b[13]] || {}).k : "") || "",
     })),
   }));
 
@@ -888,6 +1001,7 @@ async function boot() {
   });
 
   readURL();
+  renderScopeTabs();
   renderTabs(); renderTypeTabs(); syncFilterInputs(); renderList();
 
   const cid = new URL(location.href).searchParams.get("c");

@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>전국 폐기물 낙찰판 · 입찰터미널</title>
-<meta name="description" content="2026년 나라장터에 등록된 전국 폐기물 용역 낙찰 11,437건을 지역·업체·기관·기간으로 찾아보는 입찰터미널 낙찰 데이터 포털. 지역 탭은 낙찰업체 소재지 기준이며 발주지 기준으로도 볼 수 있습니다.">
+<meta name="description" content="2026년 나라장터에 등록된 전국 폐기물 용역 낙찰 11,437건을 입찰 범위(전국·도·광역)·지역·업체·기관·기간으로 찾아보는 입찰터미널 낙찰 데이터 포털.">
 <meta name="theme-color" content="#08131b">
 <link rel="icon" type="image/svg+xml" href="assets/brand.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Gasoek+One&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261211-6">
+<link rel="stylesheet" href="css/style.css?v=20261211-9">
 </head>
 <body>
 
@@ -50,14 +50,29 @@
   <!-- ───────── 히어로 ───────── -->
   <section class="hero">
     <div class="hero-kicker">전국 · 폐기물 용역 · 2026</div>
-    <h1>지역별 폐기물 낙찰 한눈에</h1>
-    <p>2026년 나라장터에 낙찰결과가 등록된 전국 폐기물 용역을 폐기물 유형·지역·업체·기관·기간으로 찾아봅니다. 업체를 누르면 낙찰 건별 금액과 낙찰률이 열리고, <b>분석</b>을 누르면 그 업체의 전국 낙찰 기록을 그래프로 볼 수 있습니다.</p>
+    <h1>전국 · 도 · 시·군, 어디까지 열린 입찰인지</h1>
+    <p>2026년 나라장터에 낙찰결과가 등록된 전국 폐기물 용역을 <b>입찰 범위</b>(전국 / 도·광역 / 시·군·구)·폐기물 유형·지역·업체·기관·기간으로 찾아봅니다. 업체를 누르면 낙찰 건별 금액과 낙찰률이 열리고, <b>분석</b>을 누르면 그 업체의 전국 낙찰 기록을 그래프로 볼 수 있습니다.</p>
     <div class="hero-meta">
       <span>집계 기간 <b id="period">—</b></span>
       <span>업체 <b id="company-count">—</b></span>
       <span>낙찰 <b id="bid-count">—</b></span>
       <span id="updated">최근 갱신 <b>—</b></span>
     </div>
+  </section>
+
+  <!-- ───────── 입찰 범위 ───────── -->
+  <section class="regionbar scopebar" aria-label="입찰 범위 선택">
+    <div class="rb-top">
+      <span class="rb-k">입찰 범위</span>
+      <span class="tb-est" title="나라장터 용역 공고 API에는 지역제한 지역명 필드가 없습니다. 공고의 지역제한 유무 신호와 발주기관 급으로 나눈 추정값입니다.">공고 지역제한 기준 · 추정 분류</span>
+    </div>
+    <div class="rtabs stabs" id="stabs" role="tablist" aria-label="입찰 범위별 낙찰 건수와 금액"></div>
+    <div class="rtabs stabs dobars" id="stabs-do" role="tablist" aria-label="도·광역 단위 입찰의 시·도별 낙찰" hidden></div>
+    <p class="rb-note" id="sb-note">
+      입찰 범위는 <b>그 공고에 어디 업체까지 참가할 수 있었는지</b>입니다. <b>전국</b>은 지역제한이 없는 공고,
+      <b>도·광역</b>은 참가가능지역이 시·도(광역) 단위인 공고(도청이 낸 입찰과, 시·군이 냈지만 참가범위를 도 전체로 연 입찰 모두), <b>시·군·구</b>는 그 시·군·구로 좁힌 공고입니다.
+      <b>시·군·구는 집계에 넣지 않고 참고로만</b> 보여 줍니다.
+    </p>
   </section>
 
   <!-- ───────── 폐기물 유형 ───────── -->
@@ -156,7 +171,7 @@
       </tbody>
     </table>
     <div style="padding:8px 12px 10px;font-size:11px;color:var(--muted);border-top:1px solid var(--line-soft)">
-      낙찰 합계는 <b>단가계약(단가 금액) 건을 뺀 값</b> · 낙찰률은 나라장터 값(없으면 낙찰금액÷기초금액) · 평균은 70~130%만
+      낙찰 합계는 <b>단가계약(단가 금액) 건을 뺀 값</b> · 낙찰률은 나라장터 값(없으면 낙찰금액÷기초금액) · 평균은 70~130%만 · 위 <b>입찰 범위</b> 탭과 함께 걸립니다
     </div>
   </div>
 
@@ -171,8 +186,15 @@
     나라장터에는 사업자번호가 있어도 허가 자료에는 없어 <b>업체명으로만</b> 붙였습니다 — 같은 이름의 다른 회사일 수 있습니다.
   </p>
 
+  <p class="note" style="margin-top:14px" id="scope-note">
+    <b>입찰 범위는 추정 분류입니다.</b> 나라장터 용역 공고 API에는 <b>지역제한 지역명 필드가 없습니다</b>.
+    그래서 공고의 <b>공동수급 지역제한 여부</b>와 <b>지역제한 판단기준</b>, <b>발주기관 급(도·광역 / 시·군·구)</b>으로 나눴습니다.
+    나라장터 공고 상세의 <b>참가가능지역</b> 문구를 표본 <b>10건</b> 열어 대조해 보니 <b>9건 일치</b>했고, 1건은 “지역제한: 공고서참조”로만 적혀 기계적으로 알 수 없었습니다.
+    분류가 안 되는 건은 <b>분류 불명</b>으로 따로 남깁니다. 참가가능지역이 서울·경기·인천처럼 <b>여러 시·도</b>인 경우는 발주 시·도로 묶었습니다.
+  </p>
+
   <p class="note" style="margin-top:14px">
-    <b>읽는 법</b> — 목록은 <b>업체</b> 단위이고, 표시된 기간·지역 안의 낙찰만 더합니다.
+    <b>읽는 법</b> — 목록은 <b>업체</b> 단위이고, 표시된 기간·범위·지역 안의 낙찰만 더합니다.
     지역 기준을 <b>수요기관(발주지)</b>로 바꾸면 “우리 지역 업체가 다른 지역 공고를 딴 건”과 “다른 지역 업체가 우리 지역 공고를 딴 건”을 나눠 볼 수 있습니다.
     업체 이름이 같아도 사업자번호가 다르면 다른 업체로 셉니다.
   </p>
@@ -211,7 +233,7 @@
 
 <div class="toast" id="toast"></div>
 
-<script type="module" src="js/app.js?v=20261211-4"></script>
+<script type="module" src="js/app.js?v=20261211-9"></script>
 <script type="module" src="js/auth.js?v=20261211-5"></script>
 </body>
 </html>

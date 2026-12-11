@@ -402,6 +402,32 @@ td.c,th.c{text-align:center;font-variant-numeric:tabular-nums}
 .bidtable .bo{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
 .bidtable .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bidtable tbody tr:hover td{background:color-mix(in srgb,var(--mint-soft) 40%,transparent)}
+/* ---------------- 입찰 범위 탭 (폐기물 유형·지역 탭 위) ---------------- */
+.scopebar{margin-top:18px;border-color:var(--line);position:relative;overflow:hidden}
+.scopebar::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--mint);opacity:.5}
+.scopebar .rb-k{font-size:13px}
+.scopebar .stabs{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
+.scopebar .rtab .rn{font-size:14px}
+.dobars{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line-soft, var(--line))}
+.dobars .rtab{padding:6px 8px;background:var(--paper-2)}
+.dobars .rtab.on{background:var(--bar);border-color:var(--bar)}
+.dobars .rtab.on .rn{color:#f2f8f7}
+.dobars .rtab.on .rm{color:var(--bar-muted)}
+.dobars .rtab.on .rm b{color:var(--mint-bright)}
+.dobars .rtab .rn{font-size:12.5px}
+.dobars .rtab .rm{font-size:10px}
+.tagreg.tscope{background:rgba(14,140,120,.12);color:var(--mint-deep);font-weight:700}
+@media (max-width:520px){
+  .scopebar .stabs{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+  .scopebar .rtab .rn{font-size:12.5px}
+}
+@media (max-width:900px){
+  /* 도 목록은 한 줄 가로 스크롤 — 모바일에서 세로로 길어지지 않게 */
+  .dobars{display:flex;overflow-x:auto;gap:6px;padding-bottom:2px;scrollbar-width:none}
+  .dobars::-webkit-scrollbar{height:0}
+  .dobars .rtab{flex:0 0 auto;min-width:92px}
+}
+
 .tagreg{display:inline-block;font-size:10px;padding:1px 5px;border-radius:4px;background:var(--paper-2);color:var(--muted);margin-left:4px}
 
 /* 모바일: 낙찰 내역을 카드 리스트로 */
