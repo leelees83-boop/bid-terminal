@@ -996,7 +996,7 @@ function barSheetStats(i){
       const ci=h.cis[idx];
       if(ci==null || ci<0) return;
       const cur=agg.get(ci) || {n:0,best:999};
-      cur.n+=1; if(r<cur.best) cur.best=r;
+      cur.n+=1; if(typeof r==="number" && r<cur.best) cur.best=r;
       agg.set(ci,cur);
     });
   });
@@ -1026,7 +1026,7 @@ function renderBarSheet(){
       h+=st.list.slice(0,30).map(c=>`<div class="co">
         <div class="nm">${c.name}</div>
         <div class="c1">${c.n}건</div>
-        <div class="c2">최고 ${c.best}위</div>
+        <div class="c2">${c.best<999?`최고 ${c.best}위`:"순위 없음"}</div>
       </div>`).join("");
       if(st.list.length>30) h+=`<p class="bsNote">외 ${fmt(st.list.length-30)}곳 더 있습니다.</p>`;
     }
