@@ -658,7 +658,6 @@ function renderChart(A){
       pe+=(i?"L":"M")+x(d).toFixed(1)+","+py.toFixed(1);
     });
     s+=`<path d="${pe}" fill="none" stroke="#0b2239" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`;
-    if(cw>=520) s+=`<text x="${(L+6).toFixed(1)}" y="${(T+FS*1.05).toFixed(1)}" font-size="${(FS*0.85).toFixed(1)}" font-weight="800" fill="#0b2239" opacity=".45">이론 확률 · 보조축</text>`;
   }
   // 누적(실제) – 오른쪽 축
   let pa="", area="";
