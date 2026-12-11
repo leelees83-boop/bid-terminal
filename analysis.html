@@ -66,8 +66,8 @@ button.b.all[aria-pressed="true"]{background:var(--mint-d);border-color:var(--mi
   background:#fbfdff;border-radius:10px;font-size:12px;color:var(--ink2)}
 .prange[hidden]{display:none}
 .prange b{font-weight:800;color:var(--ink);font-size:11.5px;white-space:nowrap}
-.prange input[type=month]{font:inherit;font-size:12px;font-weight:700;padding:5px 7px;border:1px solid var(--line);
-  border-radius:8px;background:#fff;color:var(--ink);min-width:0;max-width:152px}
+.prange select{font:inherit;font-size:12px;font-weight:700;padding:5px 7px;border:1px solid var(--line);
+  border-radius:8px;background:#fff;color:var(--ink);min-width:0;max-width:168px}
 .prange .fhint{padding:0}
 .fbwrap{display:flex;flex-direction:column;gap:6px;min-width:0}
 .fsum{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);
@@ -225,9 +225,9 @@ svg.chart:active{cursor:grabbing}
         <div class="fb" id="fbPeriod"></div>
         <div class="prange" id="pRange" hidden>
           <b>기간 선택</b>
-          <input type="month" id="pFrom" min="2018-01" aria-label="시작 월" title="시작 월">
+          <select id="pFrom" aria-label="시작 월" title="시작 월"></select>
           <span>~</span>
-          <input type="month" id="pTo" min="2018-01" aria-label="끝 월" title="끝 월">
+          <select id="pTo" aria-label="끝 월" title="끝 월"></select>
           <button class="b" id="pClear" type="button">비우기</button>
           <span class="fhint" id="pNote">월을 고르면 바로 적용됩니다.</span>
         </div>
@@ -572,7 +572,6 @@ function rebuildRows(){
     const pan=$("#pRange");
     pan.hidden = keep.p!=="custom";
     const pf=$("#pFrom"), pt=$("#pTo");
-    pf.max=TODAY_YMD.slice(0,7); pt.max=TODAY_YMD.slice(0,7);
     if(pf.value!==keep.f) pf.value=keep.f;
     if(pt.value!==keep.t) pt.value=keep.t;
     $("#pNote").textContent = (keep.f||keep.t)
@@ -1220,6 +1219,18 @@ $("#exclBtn").addEventListener("click", ()=>{
   renderAll();
 });
 /* 기간 직접 선택 — 월을 고르는 즉시 적용 */
+function fillMonthOptions(){
+  const opts=[];
+  for(let i=95;i>=0;i--){
+    const d=new Date(TODAY.getFullYear(), TODAY.getMonth()-i, 1);
+    const v=ymd(d).slice(0,7);
+    opts.push(`<option value="${v}">${v.slice(0,4)}년 ${+v.slice(5,7)}월</option>`);
+  }
+  const body=opts.join("");
+  $("#pFrom").innerHTML=`<option value="">전체(처음)</option>`+body;
+  $("#pTo").innerHTML=`<option value="">전체(지금)</option>`+body;
+}
+fillMonthOptions();
 ["pFrom","pTo"].forEach(id=>{
   $("#"+id).addEventListener("change", e=>{
     if(id==="pFrom") F.pFrom=e.target.value; else F.pTo=e.target.value;
