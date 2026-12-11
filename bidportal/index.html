@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Gasoek+One&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261211-2">
+<link rel="stylesheet" href="css/style.css?v=20261211-3">
 </head>
 <body>
 
@@ -45,13 +45,28 @@
   <section class="hero">
     <div class="hero-kicker">전국 · 폐기물 용역 · 2026</div>
     <h1>지역별 폐기물 낙찰 한눈에</h1>
-    <p>2026년 나라장터에 낙찰결과가 등록된 전국 폐기물 용역을 지역·업체·기관·기간으로 찾아봅니다. 업체를 누르면 낙찰 건별 금액과 낙찰률이 열립니다.</p>
+    <p>2026년 나라장터에 낙찰결과가 등록된 전국 폐기물 용역을 폐기물 유형·지역·업체·기관·기간으로 찾아봅니다. 업체를 누르면 낙찰 건별 금액과 낙찰률이 열리고, <b>분석</b>을 누르면 그 업체의 전국 낙찰 기록을 그래프로 볼 수 있습니다.</p>
     <div class="hero-meta">
       <span>집계 기간 <b id="period">—</b></span>
       <span>업체 <b id="company-count">—</b></span>
       <span>낙찰 <b id="bid-count">—</b></span>
       <span id="updated">최근 갱신 <b>—</b></span>
     </div>
+  </section>
+
+  <!-- ───────── 폐기물 유형 ───────── -->
+  <section class="typebar" aria-label="폐기물 유형 선택">
+    <div class="rb-top">
+      <span class="rb-k">폐기물 유형</span>
+      <span class="tb-est" title="나라장터 낙찰정보에는 업종·면허 코드가 없습니다. 공고명 글자로 나눈 추정값입니다.">공고명 기준 추정 분류</span>
+      <button type="button" class="tb-toggle" id="tb-toggle" hidden aria-expanded="false" aria-controls="ttabs">유형 더 보기</button>
+    </div>
+    <div class="rtabs ttabs" id="ttabs" role="tablist" aria-label="폐기물 유형별 낙찰 건수와 금액"></div>
+    <p class="rb-note" id="tb-note">
+      유형은 나라장터의 <b>면허·업종 코드가 아니라</b> 공고명 글자로 나눈 <b>추정 분류</b>입니다.
+      공고명에 유형이 안 적힌 건 <b id="tb-oth">—</b>이 <b>기타</b>로 남고, 공사·철거 같은 건설 현장 폐기물처리용역은 <b>건설폐기물</b>로 묶었습니다.
+      위 지역 탭과 함께 걸립니다(지역 + 유형). 탭의 건수·금액은 2026년 전체 기준이고, 금액은 단가계약을 뺤 값입니다.
+    </p>
   </section>
 
   <!-- ───────── 지역 탭 ───────── -->
@@ -176,6 +191,6 @@
 
 <div class="toast" id="toast"></div>
 
-<script type="module" src="js/app.js?v=20261211-2"></script>
+<script type="module" src="js/app.js?v=20261211-3"></script>
 </body>
 </html>

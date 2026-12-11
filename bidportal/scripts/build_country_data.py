@@ -29,7 +29,48 @@ import collections
 REGIONS = ["경기", "전북", "서울", "전남광주", "경남", "충남", "경북", "충북",
            "강원", "대전", "인천", "울산", "부산", "세종", "제주", "대구"]
 ORG_MERGE = {"전남": "전남광주", "광주": "전남광주"}  # 발주지 탭 묶음
-TYPES = ["건설폐기물", "기타(폐기물처리용역 등)", "생활", "지정", "가연성", "음식물", "의료", "재활용"]
+TYPES = ["건설폐기물", "생활폐기물", "지정폐기물", "음식물류", "의료폐기물",
+         "가연성", "재활용", "사업장폐기물", "수집·운반", "기타(폐기물처리용역 등)"]
+OTH = "기타(폐기물처리용역 등)"
+
+# 폐기물 유형은 나라장터 API가 주는 업종·면허 코드가 아니라 **공고명 글자로 나눈 추정값**이다.
+# 1차 규칙 = 수집 때 쓴 규칙(build_csv.py)과 같게 두어, 이미 분류된 건은 그대로 둔다.
+BASE_RULES = [
+    ("건설폐기물", ("건설폐기물", "건설 폐기물")),
+    ("음식물류", ("음식물",)),
+    ("의료폐기물", ("의료",)),
+    ("생활폐기물", ("생활",)),
+    ("지정폐기물", ("지정",)),
+    ("가연성", ("가연성",)),
+    ("재활용", ("재활용",)),
+]
+# 2차 규칙 = 기타로 뭉친 건만 다시 나눈다(2026-12-11 추가).
+SUB_RULES = [
+    ("사업장폐기물", ("사업장폐기물", "사업장 폐기물", "위탁처리", "위탁 처리",
+                  "소각재", "슬러지", "오니")),
+    ("수집·운반", ("수집운반", "수집·운반", "수집 및 운반")),
+]
+# 3차 = 공고명에 공사·철거 같은 '건설 현장' 문맥이 있으면 건설폐기물(추정).
+CONSTRUCTION = re.compile(
+    r"공사|철거|해체|신축|증축|개축|리모델링|건립|도로|하천|정비사업|정비공사|개설|포장|"
+    r"준설|석축|호안|제방|교량|터널|상수도|하수도|하수관로|배수지|저류지|복개|굴착|벌목|"
+    r"숲가꾸기|임목|사면|옹벽|관로|지하차도|아스콘|콘크리트|건설오니|건축물|건축|증설|"
+    r"재해복구|도시침수|농촌공간정비|어촌신활력|산업단지|공업용수|확장공사|개보수|보수공사|"
+    r"설치공사|조성사업|시설공사|환경개선공사|기타공사")
+
+
+def waste_type(notice):
+    """공고명 → 폐기물 유형(추정). 원본 CSV의 폐기물유형 값은 건드리지 않는다."""
+    n = notice or ""
+    for t, keys in BASE_RULES:
+        if any(k in n for k in keys):
+            return t
+    for t, keys in SUB_RULES:
+        if any(k in n for k in keys):
+            return t
+    if CONSTRUCTION.search(n):
+        return "건설폐기물"
+    return OTH
 METHODS = ["", "수의계약", "제한경쟁", "일반경쟁", "지명경쟁"]
 
 DEFAULT_CSV = os.path.join(os.path.dirname(os.path.abspath(__file__)),
@@ -76,6 +117,8 @@ def main():
     org_idx = {}
     companies = {}                 # key -> dict
     region_stats = collections.OrderedDict((k, {"n": 0, "amt": 0.0, "unit": 0}) for k in REGIONS)
+    type_stats = collections.OrderedDict((k, {"n": 0, "amt": 0.0, "unit": 0}) for k in TYPES)
+    type_move = collections.Counter()     # 기존 CSV 유형 → 새 유형 (보고용)
     org_stats = collections.OrderedDict()
     unit_count = 0
 
@@ -110,8 +153,11 @@ def main():
         ocanon = canon_org(r["수요기관지역"])
         oidx_ = oidx(r["수요기관"])
         oreg_ = oridx(r["수요기관지역"])
-        typ = nz(r["폐기물유형"])
-        tid = type_idx.get(typ, type_idx["기타(폐기물처리용역 등)"])
+        typ = waste_type(r["공고명"])
+        tid = type_idx.get(typ, type_idx[OTH])
+        was = nz(r["폐기물유형"])
+        if was != typ:
+            type_move[(was or "(빈값)", typ)] += 1
         meth = nz(r["계약방법"])
         mid = method_idx.get(meth, 0)
 
@@ -133,6 +179,11 @@ def main():
             st["unit"] += unit
             if not unit:
                 st["amt"] += amount
+        tst = type_stats[typ]
+        tst["n"] += 1
+        tst["unit"] += unit
+        if not unit:
+            tst["amt"] += amount
         ost = org_stats.setdefault(ocanon, {"n": 0, "amt": 0.0, "unit": 0})
         ost["n"] += 1
         ost["unit"] += unit
@@ -177,6 +228,8 @@ def main():
         "orgRegions": [{"k": k, "n": v["n"], "amt": int(round(v["amt"])), "unit": v["unit"]}
                        for k, v in sorted(org_stats.items(), key=lambda x: -x[1]["amt"])],
         "types": TYPES,
+        "typeStats": [{"k": k, "n": v["n"], "amt": int(round(v["amt"])), "unit": v["unit"]}
+                      for k, v in type_stats.items()],
         "methods": METHODS,
         "orgNames": orgs,
         "orgRegionNames": org_region_names,
@@ -197,6 +250,9 @@ def main():
     print("total       %.1f억" % (sum(st["amt"] for st in region_stats.values()) / 1e8))
     print("out         %s (%.2f MB)" % (args.out, size / 1024 / 1024))
     print("regions     " + ", ".join("%s %d" % (k, v["n"]) for k, v in region_stats.items()))
+    print("types       " + ", ".join("%s %d(%.1f억)" % (k, v["n"], v["amt"] / 1e8)
+                                     for k, v in type_stats.items()))
+    print("type moves  " + ", ".join("%s→%s %d" % (a, b, n) for (a, b), n in type_move.most_common(12)))
 
 
 if __name__ == "__main__":

@@ -175,6 +175,26 @@ button{font-family:inherit;font-size:inherit;color:inherit}
   .rtab .rm{font-size:9.5px}
 }
 
+/* ---------------- 폐기물 유형 탭 (지역 탭 위) ---------------- */
+.typebar{margin:18px 0 0;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--r);padding:12px 12px 11px;box-shadow:var(--shadow-sm)}
+.typebar .rb-top{margin-bottom:9px}
+.tb-est{font-size:10.5px;color:var(--muted-2);border:1px dashed var(--line);
+  border-radius:999px;padding:2px 8px;white-space:nowrap;letter-spacing:-.01em}
+.tb-toggle{display:none;margin-left:auto;border:1px solid var(--line);background:var(--card);
+  color:var(--mint-deep);font-size:11.5px;font-weight:700;border-radius:999px;
+  padding:5px 11px;cursor:pointer;min-height:30px;white-space:nowrap}
+.tb-toggle:hover{border-color:var(--mint)}
+.tb-toggle[hidden]{display:none !important}
+.ttab .rn{font-size:13px}
+@media (max-width:639px){
+  .typebar{padding:10px 10px 9px}
+  .ttabs{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+  .ttabs:not(.open) .ttab:nth-child(n+7){display:none}
+  .tb-toggle:not([hidden]){display:inline-flex;align-items:center}
+  .tb-est{order:3;flex:1 1 100%;text-align:left;border:0;padding:0;font-size:10px}
+}
+
 /* 더 보기 */
 .morewrap{display:flex;justify-content:center;margin:4px 0 12px}
 .more{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 20px;

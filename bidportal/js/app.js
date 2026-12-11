@@ -17,6 +17,8 @@ const state = {
   orgIndex: {},
   region: "all",     // 'all' | 지역명
   basis: "bidder",   // bidder(낙찰업체 소재지) | org(수요기관)
+  type: "all",       // 'all' | 폐기물 유형(공고명 기준 추정)
+  typeOpen: false,   // 모바일에서 유형 줄 펼침
   q: "",
   from: "",
   to: "",
@@ -65,6 +67,7 @@ function regionLabel(key) {
 /* ---------------- 계산 ---------------- */
 const bidInDate = (b) => (!state.from || b.date >= state.from) && (!state.to || b.date <= state.to);
 const bidInRegion = (b) => state.region === "all" || bidRegion(b) === state.region;
+const bidInType = (b) => state.type === "all" || b.type === state.type;
 const isUnit = (b) => !!b.unit;
 
 function sumAmount(bids) {
@@ -86,10 +89,10 @@ function companyMatches(c, q) {
 
 function currentRows() {
   const rows = [];
-  const narrow = state.region !== "all" || state.from || state.to || state.q;
+  const narrow = state.region !== "all" || state.type !== "all" || state.from || state.to || state.q;
   for (const c of state.all) {
     if (!companyMatches(c, state.q)) continue;
-    const bids = c.bids.filter((b) => bidInRegion(b) && bidInDate(b));
+    const bids = c.bids.filter((b) => bidInRegion(b) && bidInType(b) && bidInDate(b));
     if (narrow && !bids.length) continue;
     rows.push({
       c,
@@ -108,6 +111,55 @@ function currentRows() {
     name: (a, b) => a.c.name.localeCompare(b.c.name, "ko"),
   };
   return rows.sort(by[state.sort] || by.amount);
+}
+
+/* ---------------- 폐기물 유형 탭 ---------------- */
+const TYPE_COLLAPSE = 6;   // 모바일에서 접었을 때 보이는 버튼 수
+const typeLabel = (k) => (k === "all" ? "전체" : String(k).replace(/\s*\(.*\)\s*$/, "").trim());
+
+function typeTabs() {
+  const stats = state.meta.typeStats || [];
+  const all = {
+    k: "all",
+    n: stats.reduce((s, r) => s + (r.n || 0), 0) || state.meta.n || 0,
+    amt: stats.reduce((s, r) => s + (r.amt || 0), 0) || state.meta.amtTotal || 0,
+  };
+  return [all, ...stats.filter((r) => r.n > 0)];
+}
+
+function renderTypeTabs() {
+  const wrap = $("#ttabs");
+  if (!wrap) return;
+  const tabs = typeTabs();
+  wrap.innerHTML = tabs.map((t) => {
+    const on = state.type === t.k;
+    return `<button type="button" class="rtab ttab${on ? " on" : ""}" role="tab" data-type="${escapeAttr(t.k)}"
+      aria-selected="${on ? "true" : "false"}" tabindex="${on ? 0 : -1}">
+      <span class="rn">${escapeHtml(typeLabel(t.k))}</span>
+      <span class="rm"><b>${fmtInt(t.n)}</b>건 · ${t.amt ? nf.format(Math.round(t.amt / 1e8)) + "억" : "—"}</span>
+    </button>`;
+  }).join("");
+  wrap.classList.toggle("open", state.typeOpen);
+  const tg = $("#tb-toggle");
+  if (tg) {
+    tg.hidden = tabs.length <= TYPE_COLLAPSE;
+    tg.setAttribute("aria-expanded", state.typeOpen ? "true" : "false");
+    tg.textContent = state.typeOpen ? "유형 접기" : `유형 더 보기 (${tabs.length - TYPE_COLLAPSE})`;
+  }
+  const oth = tabs.find((t) => t.k === "기타(폐기물처리용역 등)");
+  const othEl = $("#tb-oth");
+  if (othEl && oth) othEl.textContent = `${fmtInt(oth.n)}건(${Math.round((oth.n / (state.meta.n || oth.n)) * 100)}%)`;
+}
+
+function setType(k) {
+  if (k === state.type) return;
+  state.type = k;
+  state.shown = PAGE;
+  const idx = typeTabs().findIndex((t) => t.k === k);
+  if (idx >= TYPE_COLLAPSE && window.innerWidth < 640) state.typeOpen = true;
+  renderTypeTabs();
+  syncURL("push");
+  renderList();
 }
 
 /* ---------------- 지역 탭 ---------------- */
@@ -196,7 +248,7 @@ function rowHtml(r, i) {
   const rateWarn = r.rate != null && (r.rate < OUTLIER.min || r.rate > OUTLIER.max) ? " warn" : "";
   return `<tr tabindex="0" data-id="${c.id}" aria-label="${escapeAttr(c.name)} 상세 보기">
     <td class="c"><span class="rank${i < 3 ? " top" : ""}">${i + 1}</span></td>
-    <td><span class="cname">${escapeHtml(c.name)}</span>
+    <td><span class="cname">${escapeHtml(c.name)}</span><a class="ana" href="${scopeHref(c)}" data-ana title="${escapeAttr(c.name)} 전국 분석">분석</a>
       <span class="csub">${escapeHtml(c.ceo || "대표 미상")} · ${escapeHtml(c.region || "소재지 미상")}</span></td>
     <td class="r">${fmtInt(r.count)}<span class="dim">건</span></td>
     <td class="r money big">${eokHtml(r.amount)}</td>
@@ -264,6 +316,7 @@ function renderList() {
   const basisTxt = state.basis === "org" ? "발주지" : "업체 소재지";
   $("#resultbar").innerHTML = `<span><b>${fmtInt(rows.length)}</b>개 업체 · 낙찰 <b>${fmtInt(bTotal)}</b>건
     · ${escapeHtml(regionTxt)} <span class="dim">(${basisTxt} 기준)</span>
+    ${state.type !== "all" ? `· 유형 <b>${escapeHtml(typeLabel(state.type))}</b>` : ""}
     ${state.q ? `· <b>“${escapeHtml(state.q)}”</b> 검색` : ""}
     ${state.from || state.to ? `· ${fmtDate(state.from) || "처음"}~${fmtDate(state.to) || "현재"}` : "· 전체 기간"}</span>
     <span class="r">나라장터 API · 2026</span>`;
@@ -271,7 +324,14 @@ function renderList() {
   bindRows();
 }
 
+/* 업체 분석(scope.html) — 전국 자료 기준. 회사는 사업자번호로 넘긴다. */
+const scopeHref = (c) => `scope.html?nat=${encodeURIComponent(c.biz || "")}&n=${encodeURIComponent(c.name || "")}`;
+
 function bindRows() {
+  $$("#rows [data-ana]").forEach((a) => {
+    a.addEventListener("click", (e) => e.stopPropagation());
+    a.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") e.stopPropagation(); });
+  });
   $$("#rows tr[data-id]").forEach((tr) => {
     tr.onclick = () => openDetail(tr.dataset.id);
     tr.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDetail(tr.dataset.id); } };
@@ -308,7 +368,7 @@ function openDetail(id, push = true) {
     const unit = b.unit ? `<span class="pill">단가계약</span> ` : "";
     return `<tr>
       <td class="bn">${unit}${escapeHtml(b.name || "(공고명 없음)")}
-        <span class="bo">${escapeHtml(b.org || "수요기관 미상")}${b.orgReg ? `<span class="tagreg">발주 ${escapeHtml(b.orgReg)}</span>` : ""}</span></td>
+        <span class="bo">${escapeHtml(b.org || "수요기관 미상")}${b.orgReg ? `<span class="tagreg">발주 ${escapeHtml(b.orgReg)}</span>` : ""}${b.type ? `<span class="tagreg">${escapeHtml(b.type)}</span>` : ""}</span></td>
       <td class="r" style="white-space:nowrap">${fmtDate(b.date)}</td>
       <td class="r">${b.unit ? "단가 " + fmtWon(b.amount) : fmtWon(b.amount)}</td>
       <td class="r dim">${b.base ? fmtWon(b.base) : "—"}</td>
@@ -320,7 +380,7 @@ function openDetail(id, push = true) {
     const warn = b.rate != null && (b.rate < OUTLIER.min || b.rate > OUTLIER.max) ? " warn" : "";
     const unit = b.unit ? `<span class="pill">단가계약</span> ` : "";
     return `<li class="bitem">
-      <div class="btop"><span>${fmtDate(b.date)}</span><span>${b.orgReg ? `<span class="tagreg">발주 ${escapeHtml(b.orgReg)}</span>` : ""}</span></div>
+      <div class="btop"><span>${fmtDate(b.date)}</span><span>${b.orgReg ? `<span class="tagreg">발주 ${escapeHtml(b.orgReg)}</span>` : ""}${b.type ? `<span class="tagreg">${escapeHtml(b.type)}</span>` : ""}</span></div>
       <div class="bname">${unit}${escapeHtml(b.name || "(공고명 없음)")}</div>
       <div class="borg">${escapeHtml(b.org || "수요기관 미상")}</div>
       <div class="bnum">
@@ -333,6 +393,7 @@ function openDetail(id, push = true) {
     </li>`;
   }).join("");
 
+  const typeTop = topType(bids);
   $("#drawer-body").innerHTML = `
     <div class="kpis">
       <div class="kpi hl"><div class="k">낙찰 합계</div><div class="v">${eokHtml(amount)}</div></div>
@@ -344,7 +405,9 @@ function openDetail(id, push = true) {
       <div><span class="k">사업자번호</span><b class="mono">${escapeHtml(c.biz || "—")}</b></div>
       <div><span class="k">단가계약</span><b>${units ? fmtInt(units) + "건" : "—"}</b></div>
       <div><span class="k">최근 낙찰</span><b>${latest ? fmtDate(latest) : "—"}</b></div>
+      ${typeTop ? `<div><span class="k">주 유형</span><b>${escapeHtml(typeTop[0])} <span class="dim">${fmtInt(typeTop[1])}건</span></b></div>` : ""}
     </div>
+    <a class="ana wide" href="${scopeHref(c)}">이 업체 전국 분석 →</a>
     <div class="sec">
       <div class="sec-h">
         <h3>낙찰 내역</h3>
@@ -386,6 +449,13 @@ function openDetail(id, push = true) {
 }
 const bidCountOf = (c) => c.bids.length;
 const lastDate = (bids) => bids.reduce((m, b) => ((b.date || "") > m ? b.date : m), "");
+function topType(bids) {
+  const m = new Map();
+  for (const b of bids) if (b.type) m.set(b.type, (m.get(b.type) || 0) + 1);
+  let best = null;
+  for (const [k, n] of m) if (!best || n > best[1]) best = [k, n];
+  return best;
+}
 
 function closeDetail() {
   state.openId = null;
@@ -404,6 +474,7 @@ function syncURL(mode) {
   const set = (k, v) => { if (v) u.searchParams.set(k, v); else u.searchParams.delete(k); };
   set("region", state.region === "all" ? "" : state.region);
   set("basis", state.basis === "bidder" ? "" : state.basis);
+  set("type", state.type === "all" ? "" : state.type);
   set("q", state.q);
   set("from", state.from);
   set("to", state.to);
@@ -432,13 +503,14 @@ function applyRange(months) {
 }
 function resetFilters() {
   state.q = ""; state.from = ""; state.to = ""; state.sort = "amount";
-  state.region = "all"; state.basis = "bidder"; state.shown = PAGE;
+  state.region = "all"; state.basis = "bidder"; state.type = "all"; state.typeOpen = false; state.shown = PAGE;
   $$(".rb-basis button").forEach((el) => {
     const on = el.dataset.basis === "bidder";
     el.classList.toggle("on", on);
     el.setAttribute("aria-pressed", on ? "true" : "false");
   });
   renderTabs();
+  renderTypeTabs();
   syncFilterInputs(); syncURL("push"); renderList();
 }
 
@@ -471,6 +543,29 @@ function wire() {
     const b = e.target.closest(".rtab");
     if (b) setRegion(b.dataset.region);
   });
+  const ttabs = $("#ttabs");
+  if (ttabs) {
+    ttabs.addEventListener("click", (e) => {
+      const b = e.target.closest(".ttab");
+      if (b) setType(b.dataset.type);
+    });
+    ttabs.addEventListener("keydown", (e) => {
+      const keys = ["ArrowLeft", "ArrowRight", "Home", "End"];
+      if (!keys.includes(e.key)) return;
+      const btns = $$(".ttab", ttabs).filter((x) => x.offsetParent !== null);
+      if (!btns.length) return;
+      e.preventDefault();
+      let i = btns.findIndex((x) => x.classList.contains("on"));
+      if (i < 0) i = 0;
+      if (e.key === "Home") i = 0;
+      else if (e.key === "End") i = btns.length - 1;
+      else i = (i + (e.key === "ArrowRight" ? 1 : -1) + btns.length) % btns.length;
+      btns[i].focus();
+      setType(btns[i].dataset.type);
+    });
+  }
+  const tbToggle = $("#tb-toggle");
+  if (tbToggle) tbToggle.onclick = () => { state.typeOpen = !state.typeOpen; renderTypeTabs(); };
   $("#rtabs").addEventListener("keydown", (e) => {
     const keys = ["ArrowLeft", "ArrowRight", "Home", "End"];
     if (!keys.includes(e.key)) return;
@@ -489,7 +584,7 @@ function wire() {
   $("#scrim").onclick = closeDetail;
   $(".drawer-close").onclick = closeDetail;
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && state.openId) closeDetail(); });
-  window.addEventListener("popstate", () => { state.shown = PAGE; readURL(); renderTabs(); syncFilterInputs(); renderList(); });
+  window.addEventListener("popstate", () => { state.shown = PAGE; readURL(); renderTabs(); renderTypeTabs(); syncFilterInputs(); renderList(); });
 }
 
 /* ---------------- URL 읽기 ---------------- */
@@ -501,6 +596,8 @@ function readURL() {
   state.basis = p.get("basis") === "org" ? "org" : "bidder";
   const reg = p.get("region") || "all";
   state.region = reg;
+  const typ = p.get("type") || "all";
+  state.type = typeTabs().some((t) => t.k === typ) ? typ : "all";
   const sort = p.get("sort");
   state.sort = ["amount", "count", "rate", "name"].includes(sort) ? sort : "amount";
   $$(".rb-basis button").forEach((el) => {
@@ -534,6 +631,8 @@ async function boot() {
   }
   state.meta = data.meta || {};
   state.meta.regionKeys = (data.regions || []).map((r) => r.k);
+  state.meta.typeStats = data.typeStats || [];
+  state.meta.amtTotal = (data.regions || []).reduce((s, r) => s + (r.amt || 0), 0);
   state.regions = data.regions || [];
   state.orgRegions = data.orgRegions || [];
   state.all = (data.companies || []).map((c, i) => ({
@@ -573,7 +672,7 @@ async function boot() {
   });
 
   readURL();
-  renderTabs(); syncFilterInputs(); renderList();
+  renderTabs(); renderTypeTabs(); syncFilterInputs(); renderList();
 
   const cid = new URL(location.href).searchParams.get("c");
   if (cid) openDetail(cid, false);

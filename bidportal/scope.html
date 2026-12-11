@@ -63,6 +63,25 @@ button{font-family:inherit}
 .submeta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--muted);margin-bottom:10px}
 .submeta b{color:var(--ink-2)}
 
+/* 자료 범위 전환 */
+.srcbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 11px}
+.srcbar button{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;
+  padding:5px 12px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;min-height:30px;white-space:nowrap}
+.srcbar button:hover{color:var(--ink-2)}
+.srcbar button.on{background:var(--mint-soft);border-color:#bfe3da;color:var(--mint-deep)}
+[data-theme="dark"] .srcbar button.on{border-color:#235b52}
+.srcnote{font-size:10.5px;color:var(--muted-2);line-height:1.4}
+.selinfo{margin:0 0 12px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);
+  font-size:11.5px;color:var(--muted);line-height:1.65;box-shadow:var(--shadow-sm)}
+.selinfo b{color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums}
+.selinfo .dot{font-style:normal;color:var(--muted-2);margin:0 6px}
+.ubadge{display:inline-block;font-size:9px;font-weight:800;color:#8a6207;border:1px solid #e5d7a8;
+  background:#fbf3d9;border-radius:999px;padding:0 5px;margin-right:4px;vertical-align:1px}
+[data-theme="dark"] .ubadge{color:#e2b64a;border-color:#4a3d1c;background:#2c2413}
+.tytag{display:inline-block;font-size:9px;font-weight:700;color:var(--muted);border:1px solid var(--line);
+  background:var(--paper-2);border-radius:999px;padding:0 5px;vertical-align:1px}
+.ybar button:disabled{opacity:.38;cursor:not-allowed}
+
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:11px 12px;box-shadow:var(--shadow-sm);min-width:0}
 .stat .k{font-size:10.5px;color:var(--muted)}
@@ -347,7 +366,13 @@ html.locked header.topbar,html.locked main.wrap,html.locked .scrim,html.locked .
     <p>업체와 기간을 골라 낙찰 기록을 그래프와 목록으로 봅니다.</p>
   </div>
 
-  <div class="submeta"><span>집계 기간 <b>2026-01-05 ~ 2026-12-09</b></span><span>낙찰 <b id="meta-n">638건</b></span><span>업체 <b id="meta-c">52곳</b></span></div>
+  <div class="submeta"><span>집계 기간 <b id="meta-range">2026-01-05 ~ 2026-12-09</b></span><span>낙찰 <b id="meta-n">638건</b></span><span>업체 <b id="meta-c">52곳</b></span></div>
+
+  <div class="srcbar" id="srcbar" role="group" aria-label="자료 범위">
+    <button type="button" data-src="national">전국 · 2026</button>
+    <button type="button" data-src="legacy">전북 52곳 (기존)</button>
+    <span class="srcnote" id="srcnote"></span>
+  </div>
 
   <div class="stats">
     <div class="stat"><div class="k" id="k-n">낙찰 건수</div><div class="v" id="s-n">–</div></div>
@@ -355,6 +380,8 @@ html.locked header.topbar,html.locked main.wrap,html.locked .scrim,html.locked .
     <div class="stat"><div class="k" id="k-r">평균 낙찰률</div><div class="v" id="s-r">–</div></div>
     <div class="stat"><div class="k" id="k-c">참여 업체</div><div class="v" id="s-c">–</div></div>
   </div>
+
+  <p class="selinfo" id="selinfo" hidden></p>
 
   <div class="docksent" id="docksent" aria-hidden="true"></div>
   <div class="dock" id="dock">
@@ -393,6 +420,18 @@ html.locked header.topbar,html.locked main.wrap,html.locked .scrim,html.locked .
     <div class="card-f" id="c-foot"></div>
   </div>
 
+  <div class="card" id="card-type" hidden>
+    <div class="card-h"><h3>폐기물 유형 분포</h3><span class="meta" id="ty-meta"></span></div>
+    <div class="hbars" id="ty-bars"></div>
+    <div class="card-f" id="ty-foot"></div>
+  </div>
+
+  <div class="card" id="card-reg" hidden>
+    <div class="card-h"><h3>낙찰업체 소재지 분포</h3><span class="meta" id="rg-meta"></span></div>
+    <div class="hbars" id="rg-bars"></div>
+    <div class="card-f" id="rg-foot"></div>
+  </div>
+
   <div class="card card-list" id="cardlist">
     <div class="card-h"><h3 id="t-l">낙찰 목록</h3><span class="meta" id="l-meta"></span></div>
     <div class="thead-wrap" id="thead"></div>
@@ -402,7 +441,7 @@ html.locked header.topbar,html.locked main.wrap,html.locked .scrim,html.locked .
 
   <p class="condline" id="condline" aria-live="polite"></p>
 
-  <p class="footnote">
+  <p class="footnote" id="foot-note">
     데이터 읽는 법 — 낙찰률은 기초금액이 있는 <b id="f-rated">426</b>건 중 150% 초과 3건(단가계약 등 기초금액 오류)을 빼고 계산합니다. 기초금액이 없는 209건은 낙찰률에서 빠지고 건수·낙찰액에는 들어갑니다. 낙찰액은 낙찰금액(원) 기준입니다.
   </p>
 </main>
@@ -420,11 +459,39 @@ html.locked header.topbar,html.locked main.wrap,html.locked .scrim,html.locked .
 (function(){
 "use strict";
 
-/* ───────────── 데이터 (한 번만 파싱) ───────────── */
+/* ───────────── 데이터 ─────────────
+   두 자료를 같이 쓴다.
+   · legacy    : 전북 52곳 · 638건 (페이지에 박혀 있는 #dat, 2024~2026 연도별 매출 있음)
+   · national  : 전국 1,918곳 · 11,437건 (data/national/bids.json, 낙찰판이 쓰는 자료, 2026 한 해)
+   ───────────── */
 var D=JSON.parse(document.getElementById('dat').textContent);
-var CO=D.c, NCO=CO.length;
+var CO=[], NCO=0;
 var ALL_IDX=[], COIDX={}, COPT=[], COPT_BY={};
 var BIDS=[], MONTHS=[], MI={};
+var MONTHS0='2026-01', MONTH_END='2026-12';
+var YEARS=[2024,2025,2026], YKEY=['a24','a25','a26'];
+var SRC='legacy', NATMETA=null, NATPROMISE=null;
+var DATA={legacy:null,national:null};
+
+function resetData(){
+  CO=[]; NCO=0; ALL_IDX=[]; COIDX={}; COPT=[]; COPT_BY={}; BIDS=[]; MONTHS=[]; MI={};
+}
+function snapshot(){
+  return {CO:CO,NCO:NCO,ALL_IDX:ALL_IDX,COIDX:COIDX,COPT:COPT,COPT_BY:COPT_BY,
+          BIDS:BIDS,MONTHS:MONTHS,MI:MI,MONTHS0:MONTHS0,MONTH_END:MONTH_END};
+}
+function restore(s){
+  CO=s.CO; NCO=s.NCO; ALL_IDX=s.ALL_IDX; COIDX=s.COIDX; COPT=s.COPT; COPT_BY=s.COPT_BY;
+  BIDS=s.BIDS; MONTHS=s.MONTHS; MI=s.MI; MONTHS0=s.MONTHS0; MONTH_END=s.MONTH_END;
+}
+function finishBids(){
+  MONTHS.sort();
+  MONTHS.forEach(function(m,i){ MI[m]=i; });
+  BIDS.forEach(function(b){ b.mi=MI.hasOwnProperty(b.m)?MI[b.m]:-1; });
+  BIDS.sort(function(a,b){ return a.date<b.date?1:a.date>b.date?-1:(a.name<b.name?1:a.name>b.name?-1:0); });
+  MONTHS0=MONTHS[0]||'2026-01';
+  MONTH_END=MONTHS[MONTHS.length-1]||'2026-12';
+}
 
 function num(v){ return (v==null||isNaN(v))?null:Number(v)*1000; }   /* 천원 → 원 */
 var CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
@@ -436,43 +503,91 @@ function fmtEok(v){ var e=v/1e8; if(e<0.1) return Math.round(v/1e4).toLocaleStri
 function fmtEok2(v){ var e=v/1e8; if(!e) return '0억'; return e>=10?e.toFixed(1)+'억':e.toFixed(2)+'억'; }
 function fmtCell(v){ if(v==null) return '—'; var e=v/1e8; return e>=10?e.toFixed(1):e.toFixed(2); }
 
-CO.forEach(function(co,ci){
-  ALL_IDX.push(ci);
-  COIDX[co.i]=ci;
-  var a=co.y||[];
-  co.ay=[num(a[0]),num(a[1]),num(a[2])];
-  co.keyQ=normQ(co.n);
-  co.choQ=choso(co.n);
-  var bs=co.b||[], k, sum=0;
-  for(k=0;k<bs.length;k++){
-    var bb=bs[k];
-    var rec={ci:ci, co:co.n, name:bb[0], org:bb[1], date:bb[2], amount:bb[3]||0, base:bb[4]||0};
-    rec.rate=(rec.base>0)?(rec.amount/rec.base*100):null;
-    rec.ok=(rec.rate!=null&&rec.rate<=150);
-    sum+=rec.amount;
-    BIDS.push(rec);
+/* 전북 52곳 (기존 자료) */
+function buildLegacy(){
+  resetData();
+  CO=D.c; NCO=CO.length;
+  CO.forEach(function(co,ci){
+    ALL_IDX.push(ci);
+    COIDX[co.i]=ci;
+    var a=co.y||[];
+    co.ay=[num(a[0]),num(a[1]),num(a[2])];
+    co.keyQ=normQ(co.n);
+    co.choQ=choso(co.n);
+    var bs=co.b||[], k, sum=0;
+    for(k=0;k<bs.length;k++){
+      var bb=bs[k];
+      var rec={ci:ci, co:co.n, name:bb[0], org:bb[1], date:bb[2], amount:bb[3]||0, base:bb[4]||0};
+      rec.rate=(rec.base>0)?(rec.amount/rec.base*100):null;
+      rec.ok=(rec.rate!=null&&rec.rate<=150);
+      sum+=rec.amount;
+      BIDS.push(rec);
+    }
+    co.cnt=bs.length; co.sum=sum;
+  });
+  BIDS.forEach(function(b){
+    var m=b.date?b.date.slice(0,7):'';
+    b.m=m; b.y=b.date?b.date.slice(0,4):'';
+    if(m&&MONTHS.indexOf(m)<0) MONTHS.push(m);
+  });
+  finishBids();
+}
+
+/* 전국 (낙찰판과 같은 data/national/bids.json) */
+function buildNational(ND){
+  resetData();
+  NATMETA=ND.meta||{};
+  var reg=ND.regions||[], orgNames=ND.orgNames||[], types=ND.types||[], orgRegs=ND.orgRegionNames||[];
+  var comps=ND.companies||[];
+  CO=comps.map(function(c,i){
+    return {i:'n'+i, n:c.n, ceo:c.c, biz:c.b, region:(reg[c.r]||{}).k||'',
+            ay:[null,null,null], y:[], nat:true, keyQ:normQ(c.n), choQ:choso(c.n)};
+  });
+  NCO=CO.length;
+  comps.forEach(function(c,ci){
+    ALL_IDX.push(ci);
+    if(c.b) COIDX['b'+c.b]=ci;
+    var sum=0, cnt=0, k, rec, b;
+    for(k=0;k<(c.bids||[]).length;k++){
+      b=c.bids[k];
+      var amount=b[3]||0, base=b[4]||0;
+      var rate=(b[5]!=null)?b[5]:((base>0&&amount>0)?(amount/base*100):null);
+      rec={ci:ci, co:c.n, name:b[0], org:orgNames[b[1]]||'', date:b[2], amount:amount, base:base,
+           rate:rate, ok:(rate!=null&&rate>=70&&rate<=130), unit:!!b[9],
+           type:types[b[6]]||'', reg:(reg[b[7]]||{}).k||'', orgReg:orgRegs[b[8]]||''};
+      var m=rec.date?rec.date.slice(0,7):'';
+      rec.m=m; rec.y=rec.date?rec.date.slice(0,4):'';
+      if(m&&MONTHS.indexOf(m)<0) MONTHS.push(m);
+      if(!rec.unit){ sum+=amount; }
+      cnt++;
+      BIDS.push(rec);
+    }
+    CO[ci].cnt=cnt; CO[ci].sum=sum;
+  });
+  finishBids();
+}
+
+/* 자료 선택 */
+function useLegacy(){
+  if(!DATA.legacy){ buildLegacy(); DATA.legacy=snapshot(); } else restore(DATA.legacy);
+  SRC='legacy';
+}
+function useNational(ND){
+  if(!DATA.national){ buildNational(ND); DATA.national=snapshot(); } else restore(DATA.national);
+  SRC='national';
+}
+function loadNational(){
+  if(!NATPROMISE){
+    NATPROMISE=fetch('data/national/bids.json').then(function(r){
+      if(!r.ok) throw new Error('national_load_failed_'+r.status);
+      return r.json();
+    });
   }
-  co.cnt=bs.length; co.sum=sum;
-});
-
-BIDS.forEach(function(b){
-  var m=b.date?b.date.slice(0,7):'';
-  b.m=m; b.y=b.date?b.date.slice(0,4):'';
-  if(m&&MONTHS.indexOf(m)<0) MONTHS.push(m);
-});
-MONTHS.sort();
-MONTHS.forEach(function(m,i){ MI[m]=i; });
-BIDS.forEach(function(b){ b.mi=MI.hasOwnProperty(b.m)?MI[b.m]:-1; });
-/* 기본 정렬은 최신순 — 한 번만 */
-BIDS.sort(function(a,b){ return a.date<b.date?1:a.date>b.date?-1:(a.name<b.name?1:a.name>b.name?-1:0); });
-
-var MONTHS0=MONTHS[0]||'2026-01';
-var MONTH_END=MONTHS[MONTHS.length-1]||'2026-12';
-var YEARS=[2024,2025,2026];
-var YKEY=['a24','a25','a26'];
+  return NATPROMISE;
+}
 
 /* ───────────── 상태 ───────────── */
-var SS='scope.v1', RKEY='scope.recent';
+var SS='scope.v1';
 var F={co:[],from:MONTHS0,to:MONTH_END,yr:null};
 var SORT_A={k:'v',d:-1};     /* 연간 표: v(선택연도)·a24·a25·a26·d·name */
 var SORT_B={k:'date',d:-1};  /* 낙찰 목록: date·amount·rate */
@@ -485,17 +600,18 @@ function annualMode(){ return F.yr!=null&&F.yr!==2026; }
 /* ───────────── URL 상태 ───────────── */
 function readState(){
   F.co=[]; F.from=MONTHS0; F.to=MONTH_END; F.yr=null;
+  var p;
+  try{ p=new URLSearchParams(location.search); }catch(e){ return; }
+  var hasSrc=p.has('nat')||p.has('src');
   try{
     var saved=JSON.parse(sessionStorage.getItem(SS)||'null');
-    if(saved&&saved.F){
+    if(!hasSrc&&saved&&saved.F&&saved.src===SRC){
       F.co=(saved.F.co||[]).filter(function(v){return typeof v==='number'&&v>=0&&v<NCO;});
       if(MI.hasOwnProperty(saved.F.from)) F.from=saved.F.from;
       if(MI.hasOwnProperty(saved.F.to)) F.to=saved.F.to;
       if(YEARS.indexOf(+saved.F.yr)>=0) F.yr=+saved.F.yr;
     }
   }catch(e){}
-  var p;
-  try{ p=new URLSearchParams(location.search); }catch(e){ return; }
   if(p.has('y')){
     var y=p.get('y');
     F.yr=(y==='2024'||y==='2025'||y==='2026')?+y:null;
@@ -509,14 +625,29 @@ function readState(){
     });
     F.co=arr;
   }
+  /* 낙찰판에서 넘어온 전국 업체: ?nat=사업자번호 (없으면 ?n=회사명) */
+  if(p.has('nat')||p.has('n')){
+    var hit=null, biz=(p.get('nat')||'').trim();
+    if(biz&&COIDX.hasOwnProperty('b'+biz)) hit=COIDX['b'+biz];
+    if(hit==null&&p.has('n')){
+      var nq=normQ(p.get('n'));
+      for(var i2=0;i2<NCO;i2++){ if(CO[i2].keyQ===nq){ hit=i2; break; } }
+    }
+    if(hit!=null) F.co=[hit];
+  }
   if(p.has('from')&&MI.hasOwnProperty(p.get('from'))) F.from=p.get('from');
   if(p.has('to')&&MI.hasOwnProperty(p.get('to'))) F.to=p.get('to');
   if(F.from>F.to){ var t=F.from; F.from=F.to; F.to=t; }
 }
 function stateQS(){
   var p=new URLSearchParams();
+  if(SRC==='national'){
+    p.set('src','nat');
+    if(F.co.length===1&&CO[F.co[0]]&&CO[F.co[0]].biz) p.set('nat',CO[F.co[0]].biz);
+  }
   if(F.yr!=null) p.set('y',String(F.yr));
-  if(F.co.length) p.set('co',F.co.map(function(i){return CO[i].i;}).join(','));
+  if(F.co.length&&SRC!=='national') p.set('co',F.co.map(function(i){return CO[i].i;}).join(','));
+  else if(F.co.length>1&&SRC==='national') p.set('co',F.co.map(function(i){return CO[i].i;}).join(','));
   if(!annualMode()&&(F.from!==MONTHS0||F.to!==MONTH_END)){ p.set('from',F.from); p.set('to',F.to); }
   return p.toString();
 }
@@ -529,7 +660,7 @@ function applyURL(mode){
   try{ (mode==='push'?history.pushState:history.replaceState).call(history,{scope:1},'',next); }catch(e){}
 }
 function save(){
-  try{ sessionStorage.setItem(SS,JSON.stringify({F:F,theme:theme})); }catch(e){}
+  try{ sessionStorage.setItem(SS,JSON.stringify({F:F,theme:theme,src:SRC})); }catch(e){}
 }
 
 /* ───────────── 집계 ───────────── */
@@ -550,10 +681,10 @@ function filtered(){
 function summarize(list){
   var amt=0, rn=0, rs=0, cos={}, ccount=0, maxB=0, i, b;
   for(i=0;i<list.length;i++){
-    b=list[i]; amt+=b.amount;
+    b=list[i];
+    if(!b.unit){ amt+=b.amount; if(b.amount>maxB) maxB=b.amount; }
     if(b.ok){ rs+=b.rate; rn++; }
     if(!cos[b.ci]){ cos[b.ci]=1; ccount++; }
-    if(b.amount>maxB) maxB=b.amount;
   }
   return {n:list.length, amt:amt, avg:rn?rs/rn:null, rated:rn, companies:ccount, max:maxB};
 }
@@ -564,7 +695,7 @@ function byCompany(list){
     b=list[i];
     o=m[b.ci];
     if(!o){ o=m[b.ci]={v:0,n:0}; }
-    o.v+=b.amount; o.n++;
+    if(!b.unit) o.v+=b.amount; o.n++;
   }
   var out=[];
   for(var k in m) out.push({ci:+k,label:CO[+k].n,value:m[k].v,n:m[k].n});
@@ -684,7 +815,8 @@ function renderListB(list){
   for(i=0;i<end;i++){
     var b=rows[i];
     out.push('<div class="row br" data-ci="'+b.ci+'" tabindex="0" role="button" aria-label="'+esc(b.co)+' 업체 분석 보기">'
-      +'<div class="n">'+esc(b.name)+'</div><div class="m">'
+      +'<div class="n">'+(b.unit?'<span class="ubadge">단가계약</span>':'')+esc(b.name)
+      +((b.type&&SRC==='national')?' <span class="tytag">'+esc(b.type)+'</span>':'')+'</div><div class="m">'
       +'<span>'+b.date+'</span>'
       +'<span>'+esc(b.org)+'</span>'
       +'<b>'+fmtEok(b.amount)+'</b>'
@@ -804,10 +936,10 @@ function renderBids(){
   $('t-m').textContent='월별 낙찰액 · 건수 추이';
   $('t-c').textContent='업체별 낙찰액 상위 10';
   $('t-l').textContent='낙찰 목록';
-  $('s-n').innerHTML=s.n+'<small>건</small>';
+  $('s-n').innerHTML=s.n.toLocaleString('ko-KR')+'<small>건</small>';
   $('s-a').textContent=fmtEok2(s.amt);
   $('s-r').innerHTML=s.avg==null?'—':s.avg.toFixed(1)+'<small>%</small>';
-  $('s-c').innerHTML=s.companies+'<small>곳</small>';
+  $('s-c').innerHTML=s.companies.toLocaleString('ko-KR')+'<small>곳</small>';
   $('conn-txt').textContent='낙찰 '+s.n+'건';
 
   drawMonthly(cur);
@@ -817,7 +949,7 @@ function renderBids(){
   for(mi=(MI.hasOwnProperty(F.from)?MI[F.from]:0); mi<=(MI.hasOwnProperty(F.to)?MI[F.to]:MONTHS.length-1); mi++) months.push(MONTHS[mi]);
   $('m-meta').textContent=months.length?months[0]+' ~ '+months[months.length-1]:'';
   var comps=byCompany(cur);
-  $('c-meta').textContent=comps.length+'곳 중 상위 '+Math.min(10,comps.length)+'곳';
+  $('c-meta').textContent=comps.length.toLocaleString('ko-KR')+'곳 중 상위 '+Math.min(10,comps.length)+'곳';
   var top3=0; for(mi=0;mi<Math.min(3,comps.length);mi++) top3+=comps[mi].value;
   $('c-foot').textContent=s.amt?('상위 3곳이 낙찰액의 '+(top3/s.amt*100).toFixed(1)+'% · 막대는 낙찰액 합계'):'';
   $('m-foot').textContent=s.n?('단일 최대 낙찰 '+fmtEok2(s.max)+' · 낙찰률 계산 '+s.rated+'건'):'';
@@ -825,6 +957,72 @@ function renderBids(){
   $('thead').innerHTML=sortBarB();
   renderListB(cur);
   $('condline').innerHTML=condLineBid(s);
+  if(SRC==='national') natExtras(cur,s); else legacyExtras();
+}
+
+/* ───────────── 전국 자료 화면 요소 ───────────── */
+function fillBars(el, items){
+  if(!items.length){ el.innerHTML='<p class="empty">표시할 자료가 없습니다.</p>'; return; }
+  var max=Math.max.apply(null,items.map(function(i){return i.v;}).concat([1]));
+  el.innerHTML=items.map(function(it,i){
+    return '<div class="hb'+(i>4?' dim':'')+'">'
+      +'<span class="n" title="'+esc(it.label)+'">'+esc(it.label)+'</span>'
+      +'<span class="t"><i style="width:'+Math.max(1.5,it.v/max*100).toFixed(1)+'%"></i></span>'
+      +'<span class="v">'+it.txt+'</span></div>';
+  }).join('');
+}
+function groupBy(list, key){
+  var m={}, i, b, k;
+  for(i=0;i<list.length;i++){
+    b=list[i]; k=key(b)||'미상';
+    var o=m[k]||(m[k]={n:0,amt:0});
+    o.n++; if(!b.unit) o.amt+=b.amount;
+  }
+  return Object.keys(m).map(function(x){ return {k:x,n:m[x].n,amt:m[x].amt}; })
+    .sort(function(a,b){ return b.n-a.n||b.amt-a.amt; });
+}
+function natExtras(list,s){
+  $('card-type').hidden=false; $('card-reg').hidden=false;
+  var ty=groupBy(list,function(b){return b.type;});
+  fillBars($('ty-bars'), ty.map(function(x){ return {label:x.k,v:x.n,txt:x.n+'건'}; }));
+  $('ty-meta').textContent=ty.length+'개 유형';
+  var oth=ty.filter(function(x){return x.k.indexOf('기타')===0;})[0];
+  $('ty-foot').innerHTML='공고명 기준 추정 분류(면허·업종 코드 아님)'
+    +(oth?' · 기타 <b>'+(oth.n/ (list.length||1) *100).toFixed(0)+'%</b>':'');
+
+  var rg=groupBy(list,function(b){return b.reg;});
+  fillBars($('rg-bars'), rg.slice(0,12).map(function(x){ return {label:x.k,v:x.n,txt:x.n+'건 · '+fmtEok2(x.amt)}; }));
+  $('rg-meta').textContent=rg.length+'개 시·도';
+  var top3=0, i;
+  for(i=0;i<Math.min(3,rg.length);i++) top3+=rg[i].n;
+  $('rg-foot').textContent=list.length?('상위 3개 시·도가 '+(top3/list.length*100).toFixed(1)+'% · 낙찰업체 소재지 기준'):'';
+
+  if(F.co.length===1){
+    var ci=F.co[0], c=CO[ci], rank=1, j;
+    for(j=0;j<NCO;j++){ if(j!==ci&&CO[j].sum>c.sum) rank++; }
+    $('k-c').textContent='전국 낙찰액 순위';
+    $('s-c').innerHTML=rank.toLocaleString('ko-KR')+'<small>위</small>';
+    var latest='';
+    for(j=0;j<BIDS.length;j++){ if(BIDS[j].ci===ci&&BIDS[j].date>latest) latest=BIDS[j].date; }
+    var units=0, total=0;
+    for(j=0;j<BIDS.length;j++){ if(BIDS[j].ci===ci){ total++; if(BIDS[j].unit) units++; } }
+    $('selinfo').hidden=false;
+    $('selinfo').innerHTML='<b>'+esc(c.n)+'</b>'
+      +'<i class="dot">·</i>소재지 <b>'+esc(c.region||'—')+'</b>'
+      +'<i class="dot">·</i>사업자번호 <b>'+esc(c.biz||'—')+'</b>'
+      +'<i class="dot">·</i>최근 낙찰 <b>'+(latest||'—')+'</b>'
+      +'<i class="dot">·</i>전국 '+NCO.toLocaleString('ko-KR')+'곳 중 <b>'+rank.toLocaleString('ko-KR')+'위</b> (상위 '+(rank/NCO*100).toFixed(1)+'%)'
+      +'<i class="dot">·</i>낙찰 <b>'+total+'건</b>'+(units?' (단가계약 '+units+'건 포함)':'');
+    $('s-r').innerHTML=s.avg==null?'—':s.avg.toFixed(1)+'<small>%</small>';
+  }else{
+    $('selinfo').hidden=true;
+  }
+  $('foot-note').innerHTML='데이터 읽는 법 — 전국 자료는 나라장터 낙찰정보 2026-01-01 ~ '+esc((NATMETA&&NATMETA.end)||'2026-12-10')
+    +' 등록분입니다. <b>단가계약</b>은 낙찰금액 자리에 단가가 들어 있어 금액 합계·평균·순위에서 빼고 건수에만 넣었습니다(단가계약 '+(NATMETA?NATMETA.unitPrice:'—')+'건). 낙찰률은 나라장터 값(없으면 낙찰금액÷기초금액)이고, 평균은 <b>70~130%</b>만 냈습니다. <b>연도별 매출</b>은 이 자료에 없어 표시하지 않습니다.';
+}
+function legacyExtras(){
+  $('card-type').hidden=true; $('card-reg').hidden=true; $('selinfo').hidden=true;
+  $('foot-note').innerHTML='데이터 읽는 법 — 낙찰률은 기초금액이 있는 <b id="f-rated">'+BIDS.filter(function(b){return b.ok;}).length+'</b>건 중 150% 초과 3건(단가계약 등 기초금액 오류)을 빼고 계산합니다. 기초금액이 없는 209건은 낙찰률에서 빠지고 건수·낙찰액에는 들어갑니다. 낙찰액은 낙찰금액(원) 기준입니다.';
 }
 function sortBarB(){
   var items=[['date','최신순'],['amount','낙찰액'],['rate','낙찰률']];
@@ -849,7 +1047,7 @@ function condLine(extra){
   return '<span class="cl-k">지금 보는 조건</span>'+condParts().join('<i class="dot">·</i>')+'<i class="dot">·</i>'+extra;
 }
 function condLineBid(s){
-  return condLine('<b>'+s.n+'건</b> · <b>'+fmtEok2(s.amt)+'</b> · <b>'+s.companies+'곳</b>');
+  return condLine('<b>'+s.n.toLocaleString('ko-KR')+'건</b> · <b>'+fmtEok2(s.amt)+'</b> · <b>'+s.companies.toLocaleString('ko-KR')+'곳</b>');
 }
 function condLineAnnual(y,total,nc){
   return condLine('<b>'+nc+'곳</b> · <b>'+fmtEok2(total)+'</b>');
@@ -890,6 +1088,10 @@ function syncYearBar(){
   var btns=$('ybar').querySelectorAll('button[data-y]'), i;
   for(i=0;i<btns.length;i++){
     var v=btns[i].getAttribute('data-y');
+    var off=(SRC==='national'&&(v==='2024'||v==='2025'));
+    btns[i].disabled=off;
+    btns[i].setAttribute('aria-disabled',off?'true':'false');
+    btns[i].title=off?'전국 자료는 2026년 한 해뿐입니다':'';
     var on=(F.yr==null&&v==='all')||(v!=='all'&&+v===F.yr);
     btns[i].classList.toggle('on',on);
     btns[i].setAttribute('aria-selected',on?'true':'false');
@@ -897,6 +1099,7 @@ function syncYearBar(){
   }
 }
 function setYear(y,push){
+  if(SRC==='national'&&y!=null&&y!==2026) return false;
   if(y===F.yr) return false;
   F.yr=y;
   if(y===2026||y==null){
@@ -942,7 +1145,7 @@ function coOpts(){
 }
 function recentList(){
   try{
-    var a=JSON.parse(localStorage.getItem(RKEY)||'[]');
+    var a=JSON.parse(localStorage.getItem(RKEY())||'[]');
     if(!Array.isArray(a)) return [];
     return a.filter(function(v){ return typeof v==='number'&&v>=0&&v<NCO; }).slice(0,3);
   }catch(e){ return []; }
@@ -950,7 +1153,7 @@ function recentList(){
 function pushRecent(ci){
   var a=recentList().filter(function(v){ return v!==ci; });
   a.unshift(ci); if(a.length>3) a.length=3;
-  try{ localStorage.setItem(RKEY,JSON.stringify(a)); }catch(e){}
+  try{ localStorage.setItem(RKEY(),JSON.stringify(a)); }catch(e){}
 }
 var sheetOpened=false, sheetURL0='';
 function openSheet(){
@@ -1123,7 +1326,43 @@ $('more').addEventListener('click',function(){
   else renderListB(cur);
 });
 
+/* ───────────── 자료 범위(전국/전북) ───────────── */
+function markSource(){
+  var btns=$('srcbar').querySelectorAll('button[data-src]'), i;
+  for(i=0;i<btns.length;i++) btns[i].classList.toggle('on',btns[i].getAttribute('data-src')===SRC);
+  var nat=(SRC==='national');
+  $('srcnote').textContent=nat?'낙찰판과 같은 전국 자료 · 2026 한 해(연도별 매출 없음)':'2024~2026 연도별 매출이 있는 기존 전북 자료';
+  var start=nat?((NATMETA&&NATMETA.start)||'2026-01-01'):((D.meta&&D.meta.start)||'2026-01-05');
+  var end=nat?((NATMETA&&NATMETA.end)||'2026-12-10'):((D.meta&&D.meta.end)||'2026-12-09');
+  $('meta-range').textContent=start+' ~ '+end;
+  $('meta-n').textContent=BIDS.length.toLocaleString('ko-KR')+'건';
+  $('meta-c').textContent=NCO.toLocaleString('ko-KR')+'곳';
+}
+function afterSource(){
+  ALLOPT.cnt=BIDS.length;
+  F.co=[]; F.yr=null; F.from=MONTHS0; F.to=MONTH_END; shown=PAGE;
+  sigM=''; sigY=''; sigH=''; lastKey='';
+  fillMonths($('f-from'),F.from); fillMonths($('f-to'),F.to);
+  $('f-from').value=F.from; $('f-to').value=F.to;
+  markSource(); syncYearBar(); render(true);
+}
+function setSource(src){
+  if(src===SRC) return;
+  if(src==='national'){
+    loadNational().then(function(ND){ useNational(ND); afterSource(); },
+      function(){ $('srcnote').textContent='전국 자료를 불러오지 못했습니다 (data/national/bids.json)'; });
+  } else { useLegacy(); afterSource(); }
+}
+(function(){
+  var bar=$('srcbar'); if(!bar) return;
+  bar.addEventListener('click',function(e){
+    var b=e.target.closest('button[data-src]'); if(!b) return;
+    setSource(b.getAttribute('data-src'));
+  });
+})();
+
 /* ───────────── 테마 ───────────── */
+function RKEY(){ return 'scope.recent.'+SRC; }
 function setTheme(t){
   theme=t;
   document.documentElement.setAttribute('data-theme',t);
@@ -1180,19 +1419,37 @@ function bindDock(){
 }
 
 /* ───────────── 시작 ───────────── */
-function scopeBoot(){
-  $('f-rated').textContent=BIDS.filter(function(b){return b.ok;}).length;
-  $('meta-n').textContent=BIDS.length+'건';
-  $('meta-c').textContent=NCO+'곳';
+function scopeStart(){
+  $('meta-n').textContent=BIDS.length.toLocaleString('ko-KR')+'건';
+  $('meta-c').textContent=NCO.toLocaleString('ko-KR')+'곳';
   coOpts();
   readState();
   fillMonths($('f-from'),F.from); fillMonths($('f-to'),F.to);
   $('f-from').value=F.from; $('f-to').value=F.to;
   $('theme').textContent=(theme==='dark'?'☀':'☾');
   setWide(); bindDock();
+  markSource();
   syncYearBar();
   lastW=chartW($('m-chart'));
   render(true);
+}
+function scopeBoot(){
+  var p=null;
+  try{ p=new URLSearchParams(location.search); }catch(e){}
+  var wantNat=!!(p&&(p.has('nat')||p.get('src')==='nat'));
+  if(wantNat){
+    loadNational().then(function(ND){
+      useNational(ND);
+      try{ scopeStart(); }catch(e){ if(window.console) console.error(e); }
+    },function(){
+      useLegacy();
+      $('srcnote').textContent='전국 자료를 불러오지 못했습니다. 기존 전북 자료로 열었습니다.';
+      try{ scopeStart(); }catch(e){ if(window.console) console.error(e); }
+    });
+  }else{
+    useLegacy();
+    scopeStart();
+  }
 }
 window.__scopeBoot=scopeBoot;
 if(!document.documentElement.classList.contains('locked')) scopeBoot();
