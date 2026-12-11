@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://leelees83-boop.github.io/bid-terminal/sitemap.xml

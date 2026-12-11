@@ -630,6 +630,18 @@ function loadPermits(){
   }
   return PERMITSP;
 }
+/* 업체별 페이지 지도 — 사업자번호 → company/{번호}/ (없으면 링크 생략) */
+var COPAGES=null, COPAGESP=null;
+function loadCopages(){
+  if(!COPAGESP){
+    COPAGESP=fetch('data/company-pages.json').then(function(r){
+      if(!r.ok) throw new Error('copages_load_failed_'+r.status);
+      return r.json();
+    }).then(function(d){ COPAGES=(d&&d.p)||null; return COPAGES; })
+    .catch(function(){ COPAGES=null; return null; });
+  }
+  return COPAGESP;
+}
 function normPermitName(s){
   return String(s||'').replace(/\u3000/g,' ')
     .replace(/\(주\)|\(유\)|\(합\)|\(사\)|\(자\)|주식회사|유한회사|합자회사|유한책임회사|사단법인|㈜|（주）/g,'')
@@ -676,6 +688,7 @@ function permitLine(c){
   if(tels.length) l2.push('<a href="tel:'+esc(tels[0].replace(/[^0-9+]/g,''))+'">'+esc(fmtTel(tels[0]))+'</a>');
   if(rec[5]) l2.push('시설 '+esc(rec[5]));
   l2.push('<span style="color:var(--muted-2)">업체명 대조(사업자번호 대조 없음)</span>');
+  if(COPAGES&&c&&c.biz&&COPAGES[c.biz]) l2.push('<a href="company/'+encodeURIComponent(c.biz)+'/">업체 페이지 →</a>');
   el.innerHTML='<span class="pl1">'+l1+'</span><span class="pl2">'+l2.join('<i class="dot">·</i>')+'</span>';
   el.hidden=false;
 }
@@ -1450,6 +1463,7 @@ function setSource(src){
   if(src==='national'){
     loadNational().then(function(ND){ useNational(ND); afterSource();
       loadPermits().then(function(){ if(F.co.length===1) permitLine(CO[F.co[0]]); });
+      loadCopages().then(function(){ if(F.co.length===1) permitLine(CO[F.co[0]]); });
     },
       function(){ $('srcnote').textContent='전국 자료를 불러오지 못했습니다 (data/national/bids.json)'; });
   } else { useLegacy(); afterSource(); }
@@ -1534,6 +1548,9 @@ function scopeStart(){
   lastW=chartW($('m-chart'));
   render(true);
   loadPermits().then(function(){
+    if(SRC==='national'&&F.co.length===1) permitLine(CO[F.co[0]]);
+  });
+  loadCopages().then(function(){
     if(SRC==='national'&&F.co.length===1) permitLine(CO[F.co[0]]);
   });
 }

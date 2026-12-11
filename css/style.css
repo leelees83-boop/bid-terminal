@@ -847,3 +847,14 @@ td.c,th.c{text-align:center;font-variant-numeric:tabular-nums}
   .home-bay .ccard-grid .v{font-size:14px}
   .home-bay #cards .ccard:nth-child(-n+3) .ccard-grid .v{font-size:17px}
 }
+
+/* ── 업체별 페이지(company/) 연결 ─────────────────────────────── */
+.cname .copage{color:inherit;text-decoration:none;border-bottom:1px solid rgba(14,140,120,.35)}
+.cname .copage:hover,.cname .copage:focus-visible{color:var(--mint-deep);border-bottom-color:var(--mint-deep);text-decoration:none}
+.ccard-name .copage{color:inherit;text-decoration:none;border-bottom:1px solid rgba(14,140,120,.35)}
+.ccard-name .copage:hover{color:var(--mint-deep);border-bottom-color:var(--mint-deep);text-decoration:none}
+.copage-wide{display:flex;width:100%;justify-content:center;align-items:center;margin:10px 0 0;padding:8px 10px;
+  font-size:12.5px;font-weight:700;border-radius:10px;border:1px solid var(--mint);color:var(--mint-deep);
+  background:var(--mint-soft);text-decoration:none}
+.copage-wide:hover,.copage-wide:focus-visible{background:#d6efe8;text-decoration:none}
+@media (prefers-color-scheme:dark){.copage-wide{background:#12302b;color:#5fdcc7;border-color:#2b5f56}}

@@ -3,7 +3,7 @@
    지역 탭(낙찰업체 소재지 / 수요기관) · 검색 · 기간 · 업체 상세
    데이터: data/national/bids.json (나라장터 오픈API 변환본)
    ============================================================ */
-import { loadNational, loadPermits } from "./data.js?v=20261211-4";
+import { loadNational, loadPermits, loadCompanyPages } from "./data.js?v=20261211-5";
 
 const OUTLIER = { min: 70, max: 130 }; // 평균 낙찰률에서 빼는 이상치
 const PAGE = 60;                        // 한 번에 그리는 업체 수
@@ -31,6 +31,7 @@ const state = {
 };
 
 /* ---------------- 폐기물 허가 (data/permits.json) ---------------- */
+let COPAGES = null;      // 사업자번호 → 업체 페이지 경로
 let PERMITS = null;      // 정규화 업체명 → [업종, 상태, 허가일, 기관, 전화, 주소, 근거, 시도]
 let PERMIT_META = {};
 
@@ -471,7 +472,7 @@ function rowHtml(r, i) {
   const rateWarn = r.rate != null && (r.rate < OUTLIER.min || r.rate > OUTLIER.max) ? " warn" : "";
   return `<tr tabindex="0" data-id="${c.id}" aria-label="${escapeAttr(c.name)} 상세 보기">
     <td class="c"><span class="rank${i < 3 ? " top" : ""}">${i + 1}</span></td>
-    <td><span class="cname">${escapeHtml(c.name)}</span>${permitBadge(c)}<a class="ana" href="${scopeHref(c)}" data-ana title="${escapeAttr(c.name)} 전국 분석">분석</a>
+    <td><span class="cname">${coNameHtml(c)}</span>${permitBadge(c)}<a class="ana" href="${scopeHref(c)}" data-ana title="${escapeAttr(c.name)} 전국 분석">분석</a>
       <span class="csub">${escapeHtml(c.ceo || "대표 미상")} · ${escapeHtml(c.region || "소재지 미상")}</span></td>
     <td class="r">${fmtInt(r.count)}<span class="dim">건</span></td>
     <td class="r money big">${eokHtml(r.amount)}</td>
@@ -487,7 +488,7 @@ function cardHtml(r, i) {
     <div class="ccard-top">
       <span class="rank${i < 3 ? " top" : ""}">${i + 1}</span>
       <div style="flex:1 1 auto;min-width:0">
-        <div class="ccard-name">${escapeHtml(c.name)}${permitBadge(c)}</div>
+        <div class="ccard-name">${coNameHtml(c)}${permitBadge(c)}</div>
         <div class="ccard-ceo">${escapeHtml(c.ceo || "대표 미상")} · ${escapeHtml(c.region || "소재지 미상")}</div>
       </div>
       <span class="chev" aria-hidden="true">›</span>
@@ -554,8 +555,19 @@ function renderList() {
 
 /* 업체 분석(scope.html) — 전국 자료 기준. 회사는 사업자번호로 넘긴다. */
 const scopeHref = (c) => `scope.html?nat=${encodeURIComponent(c.biz || "")}&n=${encodeURIComponent(c.name || "")}`;
+/* 업체 페이지(company/{사업자번호}/)가 있으면 이름을 그 링크로 */
+const coPageHref = (c) => (COPAGES && c.biz && COPAGES[c.biz]) ? `company/${COPAGES[c.biz]}` : "";
+const coNameHtml = (c) => {
+  const h = coPageHref(c);
+  return h ? `<a class="copage" href="${escapeAttr(h)}" data-copage title="${escapeAttr(c.name)} 업체 페이지">${escapeHtml(c.name)}</a>`
+           : escapeHtml(c.name);
+};
 
 function bindRows() {
+  $$("#rows [data-copage], #cards [data-copage]").forEach((a) => {
+    a.addEventListener("click", (e) => e.stopPropagation());
+    a.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") e.stopPropagation(); });
+  });
   $$("#rows [data-ana]").forEach((a) => {
     a.addEventListener("click", (e) => e.stopPropagation());
     a.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") e.stopPropagation(); });
@@ -641,6 +653,7 @@ function openDetail(id, push = true) {
       ${typeTop ? `<div><span class="k">주 유형</span><b>${escapeHtml(typeTop[0])} <span class="dim">${fmtInt(typeTop[1])}건</span></b></div>` : ""}
     </div>
     ${permitBoxHtml(c)}
+    ${coPageHref(c) ? `<a class="copage-wide" href="${escapeAttr(coPageHref(c))}">업체 페이지 — 허가·낙찰 요약 →</a>` : ""}
     <a class="ana wide" href="${scopeHref(c)}">이 업체 전국 분석 →</a>
     <div class="sec">
       <div class="sec-h">
@@ -936,6 +949,9 @@ async function boot() {
   wire();
   let data;
   /* 허가 정보는 별도 경량 파일 — 실패해도 배지만 빈 채록 목록은 그대로 연다 */
+  const copagesPromise = loadCompanyPages().then((d) => {
+    if (d && d.p) COPAGES = d.p;
+  }).catch(() => {});
   const permitsPromise = loadPermits().then((d) => {
     if (d && d.p) { PERMITS = d.p; PERMIT_META = d.meta || {}; }
   }).catch((e) => { console.warn("[permits] 허가 자료를 불러오지 못했습니다 — 배지 없이 진행", e && e.message); });
@@ -948,7 +964,7 @@ async function boot() {
     $("#tablecard").style.display = "";
     return;
   }
-  await permitsPromise;
+  await Promise.all([permitsPromise, copagesPromise]);
   state.meta = data.meta || {};
   state.meta.regionKeys = (data.regions || []).map((r) => r.k);
   state.meta.typeStats = data.typeStats || [];

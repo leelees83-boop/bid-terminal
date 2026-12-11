@@ -136,6 +136,14 @@ export async function loadNational() {
   return json;
 }
 
+/** 업체별 페이지 지도 — 사업자번호 → 페이지 경로 (scripts/build_company_pages.py 생성, 약 20KB)
+ *  실패해도 낙찰판은 그대로 뜨고 업체명 링크만 안 걸린다. */
+export async function loadCompanyPages() {
+  const res = await fetch("data/company-pages.json?v=20261211-1");
+  if (!res.ok) throw new Error("company_pages_load_failed_" + res.status);
+  return res.json();
+}
+
 /** 폐기물 처리업 허가 정보 — 별도 경량 파일(scripts/build_permits.py 생성, 약 300KB)
  *  실패해도 낙찰판은 그대로 뜨고 배지만 비어 있게 한다. */
 export async function loadPermits() {
