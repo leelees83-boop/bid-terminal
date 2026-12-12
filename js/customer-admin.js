@@ -1,0 +1,423 @@
+/* ============================================================
+   관리자 화면 — "고객 승인" 탭 (admin.html)
+   ------------------------------------------------------------
+   · 잠금은 기존 방식 그대로: ADMIN_EMAILS(화면) + firestore.rules isAdmin()(서버)
+   · 보는 것: 가입 신청의 회사 정보(상호·사업자번호·허가·투찰분야·주력지역·낙찰 이력)
+   · 하는 것: 조건 수정 · 승인(확인 체크 2개 필요) · 거절(사유 메모)
+   · 승인한 고객이 넣은 투찰가는 **읽기 전용**으로만 봅니다.
+   · demo 모드(?demo=customers)는 localhost 에서만 동작합니다.
+   ============================================================ */
+import { getFirebase } from "./data.js";
+import { isAdminEmail } from "./firebase-config.js";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+const nf = new Intl.NumberFormat("ko-KR");
+const digits = (v) => String(v ?? "").replace(/\D/g, "");
+const comma = (v) => (v === "" || v == null ? "" : Number(v).toLocaleString("ko-KR"));
+const fmtBiz = (v) => String(v || "").replace(/(\d{3})(\d{2})(\d{5})/, "$1-$2-$3");
+const fmtPhone = (v) => String(v || "").replace(/(\d{3})(\d{3,4})(\d{4})/, "$1-$2-$3");
+const fmtDT = (v) => {
+  if (!v) return "—";
+  const d = v.toDate ? v.toDate() : (v.seconds ? new Date(v.seconds * 1000) : new Date(v));
+  if (Number.isNaN(d.getTime())) return "—";
+  return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+};
+const DEMO = ["localhost", "127.0.0.1"].includes(location.hostname) &&
+  new URLSearchParams(location.search).get("demo") === "customers";
+
+const TYPES = ["건설폐기물", "생활폐기물", "지정폐기물", "음식물류", "의료폐기물",
+  "가연성", "재활용", "사업장폐기물", "수집·운반", "기타(폐기물처리용역 등)"];
+const REGIONS = ["전북", "전남", "경기", "서울", "부산", "대구", "인천", "대전",
+  "울산", "세종", "강원", "충북", "충남", "경북", "경남", "제주", "전국"];
+
+const state = { rows: [], open: new Set(), bids: new Map(), adminEmail: "" };
+
+/* ---------------- 탭 ---------------- */
+function initTabs() {
+  const bar = $("#atabs");
+  if (!bar) return;
+  bar.hidden = false;
+  bar.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-atab]");
+    if (!btn) return;
+    const tab = btn.dataset.atab;
+    $$("#atabs [data-atab]").forEach((b) => b.setAttribute("aria-selected", String(b === btn)));
+    $("#pane-data").hidden = tab !== "data";
+    $("#customers").hidden = tab !== "customers";
+    if (tab === "customers") load();
+  });
+}
+
+/* ---------------- 자료 ---------------- */
+async function fetchRows() {
+  if (DEMO) return demoRows();
+  const { db, F } = await getFirebase();
+  const snap = await F.getDocs(F.collection(db, "customers"));
+  return snap.docs.map((d) => ({ uid: d.id, ...d.data() }));
+}
+
+function demoRows() {
+  return [
+    {
+      uid: "demo-uid", email: "demo@example.com", displayName: "김데모",
+      company: "데모환경 주식회사", bizNo: "1234567890", phone: "01012345678",
+      permitNo: "제2019-12호", permitOffice: "전북 군산시", g2bName: "데모환경",
+      fields: ["수집·운반"], mainRegions: ["전북"], managerName: "김데모", managerTitle: "대표",
+      attest: true, oneAccount: true, status: "approved",
+      history: { bids: 7, name: "데모환경 주식회사" },
+      conditions: { types: ["건설폐기물"], regions: ["전북"], sggs: [], priceMin: 0, priceMax: 0 },
+      adminChecks: { userRegAt: new Date().toISOString(), bizCertAt: new Date().toISOString(), by: "leelees83@naver.com" },
+      approvedAt: new Date(Date.now() - 86400000).toISOString(),
+      createdAt: new Date(Date.now() - 86400000 * 2).toISOString(),
+      _bids: [
+        { id: "R26BK01887994", noticeName: "(계속비) 포천고 면암관 환경개선공사 폐기물 처리용역", amount: 10600000, updatedAt: Date.now() - 3600000 },
+        { id: "R26BK01891253", noticeName: "군산시 생활폐기물 수집·운반 대행 용역", amount: 88400000, updatedAt: Date.now() - 86400000 },
+      ],
+    },
+    {
+      uid: "demo-uid-2", email: "newbiz@example.com", displayName: "이신규",
+      company: "신규산업(주)", bizNo: "9876543210", phone: "01099998888",
+      permitNo: "제2021-7호", permitOffice: "충남 천안시", g2bName: "",
+      fields: ["중간처리"], mainRegions: ["충남"], managerName: "이신규", managerTitle: "이사",
+      attest: true, oneAccount: true, status: "pending",
+      history: { bids: 0, name: "" },
+      conditions: { types: [], regions: ["충남"], sggs: [], priceMin: 50000000, priceMax: 0 },
+      createdAt: new Date(Date.now() - 3600000 * 5).toISOString(),
+    },
+  ];
+}
+
+async function loadBids(uid) {
+  if (state.bids.has(uid)) return state.bids.get(uid);
+  if (DEMO) {
+    const row = (await fetchRows()).find((r) => r.uid === uid);
+    const b = row?._bids || [];
+    state.bids.set(uid, b);
+    return b;
+  }
+  try {
+    const { db, F } = await getFirebase();
+    const snap = await F.getDocs(F.collection(db, "customers", uid, "bids"));
+    const b = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    b.sort((x, y) => (y.updatedAt?.seconds || 0) - (x.updatedAt?.seconds || 0));
+    state.bids.set(uid, b);
+    return b;
+  } catch (e) {
+    console.error(e);
+    state.bids.set(uid, []);
+    return [];
+  }
+}
+
+/* ---------------- 그리기 ---------------- */
+async function load() {
+  const list = $("#cust-list");
+  try {
+    state.rows = await fetchRows();
+  } catch (e) {
+    console.error(e);
+    list.innerHTML = `<div class="cu-card"><p class="lead" style="margin:0">고객 목록을 불러오지 못했습니다.
+      firestore.rules 를 게시했는지 확인해 주세요.</p></div>`;
+    return;
+  }
+  render();
+}
+
+function summaryHTML() {
+  const n = { pending: 0, approved: 0, rejected: 0 };
+  state.rows.forEach((r) => { n[r.status] = (n[r.status] || 0) + 1; });
+  const total = state.rows.length || 1;
+  const seg = (k, cls, label) => `<i class="${cls}" style="width:${(n[k] / total) * 100}%" title="${label} ${n[k]}명"></i>`;
+  return `<div class="cu-card" style="padding:18px 20px;margin-bottom:16px">
+    <div class="cu-head" style="margin:0">
+      <h2 style="font-size:19px">신청 ${state.rows.length}명</h2>
+      <span class="cu-count">대기 ${n.pending} · 승인 ${n.approved} · 거절 ${n.rejected}</span>
+    </div>
+    <div class="kbar" style="display:flex;height:14px;margin-top:12px;background:transparent;gap:3px">
+      ${seg("approved", "ok", "승인")}${seg("pending", "wait", "대기")}${seg("rejected", "no", "거절")}
+    </div>
+    <p class="cu-note" style="margin-top:10px">막대 = 승인(초록) · 대기(노랑) · 거절(빨강) 비율</p>
+  </div>`;
+}
+
+function flag(ok, text) {
+  return `<span class="cust-flag ${ok ? "ok" : "no"}">${ok ? "✓" : "!"} ${esc(text)}</span>`;
+}
+
+function customerHTML(r) {
+  const open = state.open.has(r.uid);
+  const st = r.status || "pending";
+  const stName = { pending: "대기", approved: "승인", rejected: "거절" }[st] || st;
+  const histN = r.history?.bids || 0;
+  const maxHist = Math.max(10, ...state.rows.map((x) => x.history?.bids || 0));
+  return `<article class="cust" data-uid="${esc(r.uid)}">
+    <div class="cust-head" data-toggle>
+      <span class="nm">${esc(r.company || "(상호 없음)")}</span>
+      <span class="em">${esc(r.email || "")}</span>
+      <span class="st ${esc(st)}">${stName}</span>
+    </div>
+    ${open ? `<div class="cust-body">
+      <h5>회사 정보</h5>
+      <div class="cust-grid">
+        <div class="kv"><dt>상호</dt><dd>${esc(r.company || "—")}</dd></div>
+        <div class="kv"><dt>사업자등록번호</dt><dd class="mono">${esc(fmtBiz(r.bizNo))}</dd></div>
+        <div class="kv"><dt>연락처</dt><dd class="mono">${esc(fmtPhone(r.phone))}</dd></div>
+        <div class="kv"><dt>허가·등록번호</dt><dd>${esc(r.permitNo || "—")}</dd></div>
+        <div class="kv"><dt>허가 관청</dt><dd>${esc(r.permitOffice || "—")}</dd></div>
+        <div class="kv"><dt>나라장터 업체명</dt><dd>${esc(r.g2bName || "—")}</dd></div>
+        <div class="kv"><dt>담당자</dt><dd>${esc([r.managerName, r.managerTitle].filter(Boolean).join(" · ") || "—")}</dd></div>
+        <div class="kv"><dt>투찰 분야</dt><dd>${esc((r.fields || []).join(" · ") || "—")}</dd></div>
+        <div class="kv"><dt>주력 지역</dt><dd>${esc((r.mainRegions || []).join(" · ") || "—")}</dd></div>
+        <div class="kv"><dt>신청 시각</dt><dd>${esc(fmtDT(r.createdAt))}</dd></div>
+      </div>
+
+      <h5>확인 표시</h5>
+      <div>
+        ${flag(histN > 0, histN > 0 ? `나라장터 투찰·낙찰 이력 ${histN}건` : "낙찰 이력 없음 — 서류로 직접 확인")}
+        ${flag(!!r.attest, r.attest ? "직접 투찰 사업자 체크" : "직접 투찰 체크 없음")}
+        ${flag(!!r.oneAccount, r.oneAccount ? "회사당 1인 동의" : "1인 동의 없음")}
+        ${flag(!!r.adminChecks?.userRegAt, r.adminChecks?.userRegAt ? "이용자 등록 화면 확인" : "이용자 등록 미확인")}
+        ${flag(!!r.adminChecks?.bizCertAt, r.adminChecks?.bizCertAt ? "사업자등록증 확인" : "사업자등록증 미확인")}
+      </div>
+      <div class="kbar" style="margin:10px 0 0;height:10px"><i style="width:${Math.round((histN / maxHist) * 100)}%"></i></div>
+      <p class="cu-note">막대 = 낙찰 이력 건수(목록에서 가장 많은 고객 기준). 이력이 없다고 가입을 막지는 않고, 관리자가 서류로 확인합니다.</p>
+
+      <h5>희망 조건 <span style="font-weight:600;color:var(--muted-2)">— 승인할 때 고쳐 저장할 수 있습니다</span></h5>
+      <div id="cond-${esc(r.uid)}">${condEditorHTML(r)}</div>
+
+      ${st === "approved" ? `<h5>고객이 넣은 투찰가 <span style="font-weight:600;color:var(--muted-2)">— 읽기 전용</span></h5>
+        <div id="bids-${esc(r.uid)}"><p class="cu-note">불러오는 중…</p></div>` : ""}
+
+      ${st === "rejected" && r.adminNote ? `<h5>거절 사유</h5><p class="cu-note" style="font-size:15px">${esc(r.adminNote)}</p>` : ""}
+
+      <h5>${st === "approved" ? "승인 정보" : "승인 / 거절"}</h5>
+      ${st === "approved"
+        ? `<p class="cu-note" style="font-size:15px">승인 ${esc(fmtDT(r.approvedAt))} · 확인자 ${esc(r.adminChecks?.by || "—")}</p>`
+        : `<label class="cust-check" data-chk="userReg"><input type="checkbox" data-check="userReg">
+             <span>나라장터 이용자(입찰담당자) 등록 화면을 확인했습니다</span></label>
+           <label class="cust-check" data-chk="bizCert"><input type="checkbox" data-check="bizCert">
+             <span>사업자등록증(상호·사업자번호·허가)을 확인했습니다</span></label>
+           <div class="cu-field" style="margin:10px 0 0">
+             <label for="note-${esc(r.uid)}" style="font-size:14px">메모 <span class="opt">거절 사유로도 쓰입니다</span></label>
+             <input class="cu-in" id="note-${esc(r.uid)}" style="height:48px" value="${esc(r.adminNote || "")}" placeholder="예) 허가번호 확인 필요">
+           </div>
+           <div class="cust-actions">
+             <button type="button" class="cu-btn primary" data-act="approve" disabled>승인</button>
+             <button type="button" class="cu-btn" data-act="reject">거절</button>
+           </div>`}
+    </div>` : ""}
+  </article>`;
+}
+
+function condEditorHTML(r) {
+  const c = r.conditions || {};
+  const types = c.types || [], regs = c.regions || [];
+  const chip = (list, sel, key) => `<div class="cu-chips" data-cchips="${key}">` + list.map((v) =>
+    `<button type="button" class="cu-chip sm" data-cval="${esc(v)}" aria-pressed="${sel.includes(v)}">${esc(v)}</button>`).join("") + `</div>`;
+  return `
+    <div class="cu-field" style="margin-bottom:12px"><label style="font-size:14px">업종</label>${chip(TYPES, types, "types")}</div>
+    <div class="cu-field" style="margin-bottom:12px"><label style="font-size:14px">지역</label>${chip(REGIONS, regs, "regions")}</div>
+    <div class="cu-row" style="max-width:420px">
+      <div class="cu-field" style="margin:0"><label style="font-size:14px">최소 (만원)</label>
+        <input class="cu-in mono" data-price="min" style="height:48px" value="${c.priceMin ? comma(c.priceMin / 10000) : ""}"></div>
+      <div class="cu-field" style="margin:0"><label style="font-size:14px">최대 (만원)</label>
+        <input class="cu-in mono" data-price="max" style="height:48px" value="${c.priceMax ? comma(c.priceMax / 10000) : ""}"></div>
+    </div>`;
+}
+
+async function renderBids(uid) {
+  const box = $("#bids-" + uid);
+  if (!box) return;
+  const rows = await loadBids(uid);
+  if (!rows.length) { box.innerHTML = `<p class="cu-note">아직 넣은 투찰가가 없습니다.</p>`; return; }
+  const max = Math.max(...rows.map((b) => Number(b.amount) || 0)) || 1;
+  box.innerHTML = `<table class="cbidlist">
+    <thead><tr><th>공고</th><th class="r">투찰가</th><th style="width:88px">크기</th><th class="r">저장</th></tr></thead>
+    <tbody>${rows.map((b) => {
+      const amt = Number(b.amount) || 0;
+      return `<tr>
+        <td>${esc(b.noticeName || b.noticeNo || "")}<div class="cu-note" style="margin:0;font-size:12px">${esc(b.noticeNo || "")}</div></td>
+        <td class="r mono">${nf.format(amt)}원</td>
+        <td><div class="kbar" style="height:8px"><i style="width:${Math.round((amt / max) * 100)}%"></i></div></td>
+        <td class="r">${esc(fmtDT(b.updatedAt || b.savedAt))}</td>
+      </tr>`;
+    }).join("")}</tbody></table>`;
+}
+
+function render() {
+  $("#cust-pending").textContent = state.rows.filter((r) => r.status === "pending").length || "";
+  $("#cust-summary").innerHTML = summaryHTML();
+  $("#cust-list").innerHTML = state.rows.length
+    ? [...state.rows].sort((a, b) => {
+      const order = { pending: 0, approved: 1, rejected: 2 };
+      return (order[a.status] ?? 3) - (order[b.status] ?? 3);
+    }).map(customerHTML).join("")
+    : `<div class="cu-card"><p class="lead" style="margin:0">아직 가입 신청이 없습니다.</p></div>`;
+  const c = $("#customers");
+  if (c && !c.hidden) {
+    state.rows.filter((r) => r.status === "approved" && state.open.has(r.uid)).forEach((r) => renderBids(r.uid));
+  }
+}
+
+/* ---------------- 동작 ---------------- */
+async function saveConditions(uid) {
+  const box = $("#cond-" + uid);
+  if (!box) return null;
+  const types = $$('[data-cchips="types"] [aria-pressed="true"]', box).map((b) => b.dataset.cval);
+  const regions = $$('[data-cchips="regions"] [aria-pressed="true"]', box).map((b) => b.dataset.cval);
+  const min = digits(box.querySelector('[data-price="min"]')?.value) * 10000;
+  const max = digits(box.querySelector('[data-price="max"]')?.value) * 10000;
+  return { types, regions, sggs: [], priceMin: min || 0, priceMax: max || 0 };
+}
+
+async function approve(uid) {
+  const row = state.rows.find((r) => r.uid === uid);
+  if (!row) return;
+  const conditions = await saveConditions(uid);
+  const note = $("#note-" + uid)?.value?.trim() || "";
+  const checks = {
+    userRegAt: new Date().toISOString(),
+    bizCertAt: new Date().toISOString(),
+    by: state.adminEmail,
+  };
+  try {
+    if (!DEMO) {
+      const { db, F } = await getFirebase();
+      await F.updateDoc(F.doc(db, "customers", uid), {
+        status: "approved",
+        approvedAt: F.serverTimestamp(),
+        adminChecks: checks,
+        adminNote: note,
+        conditions,
+        updatedAt: F.serverTimestamp(),
+      });
+    }
+    row.status = "approved"; row.adminChecks = checks; row.approvedAt = new Date(); row.conditions = conditions;
+    toast("승인했습니다.");
+    render();
+  } catch (e) {
+    console.error(e);
+    toast("승인을 저장하지 못했습니다 — 규칙·권한을 확인해 주세요.", true);
+  }
+}
+
+async function reject(uid) {
+  const row = state.rows.find((r) => r.uid === uid);
+  if (!row) return;
+  const note = $("#note-" + uid)?.value?.trim() || "";
+  if (!note) { toast("거절 사유를 메모에 적어 주세요.", true); $("#note-" + uid)?.focus(); return; }
+  if (!confirm("이 신청을 거절할까요? 거절하면 같은 사업자번호로 다시 신청할 수 있습니다.")) return;
+  try {
+    if (!DEMO) {
+      const { db, F } = await getFirebase();
+      await F.updateDoc(F.doc(db, "customers", uid), {
+        status: "rejected", adminNote: note, updatedAt: F.serverTimestamp(),
+      });
+      // 사업자번호 색인을 풀어 준다(다시 신청할 수 있게)
+      if (row.bizNo) {
+        try { await F.deleteDoc(F.doc(db, "bizNoIndex", digits(row.bizNo))); } catch (e) { console.warn(e); }
+      }
+    }
+    row.status = "rejected"; row.adminNote = note;
+    toast("거절로 표시했습니다.");
+    render();
+  } catch (e) {
+    console.error(e);
+    toast("저장하지 못했습니다 — 다시 시도해 주세요.", true);
+  }
+}
+
+function bindList() {
+  const list = $("#cust-list");
+  if (!list) return;
+  list.addEventListener("click", async (e) => {
+    const head = e.target.closest("[data-toggle]");
+    if (head) {
+      const uid = head.closest(".cust").dataset.uid;
+      if (state.open.has(uid)) state.open.delete(uid); else state.open.add(uid);
+      render();
+      if (state.open.has(uid)) {
+        const row = state.rows.find((r) => r.uid === uid);
+        if (row?.status === "approved") renderBids(uid);
+      }
+      return;
+    }
+    const chip = e.target.closest("[data-cval]");
+    if (chip) {
+      chip.setAttribute("aria-pressed", chip.getAttribute("aria-pressed") === "true" ? "false" : "true");
+      return;
+    }
+    const chk = e.target.closest("[data-check]");
+    if (chk) {
+      const art = chk.closest(".cust");
+      art.querySelectorAll("[data-check]").forEach((c) => {
+        c.closest(".cust-check").classList.toggle("on", c.checked);
+      });
+      const both = art.querySelector('[data-check="userReg"]').checked && art.querySelector('[data-check="bizCert"]').checked;
+      const btn = art.querySelector('[data-act="approve"]');
+      if (btn) btn.disabled = !both;
+      return;
+    }
+    const act = e.target.closest("[data-act]");
+    if (!act) return;
+    const uid = act.closest(".cust").dataset.uid;
+    if (act.dataset.act === "approve") await approve(uid);
+    if (act.dataset.act === "reject") await reject(uid);
+  });
+  list.addEventListener("input", (e) => {
+    const el = e.target.closest("[data-price]");
+    if (!el) return;
+    const raw = digits(el.value).slice(0, 9);
+    el.value = comma(raw);
+  });
+}
+
+let toastTimer = null;
+function toast(msg, isErr) {
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.toggle("err", !!isErr);
+  el.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("on"), isErr ? 4600 : 2600);
+}
+
+/* ---------------- 시작 ---------------- */
+async function boot() {
+  initTabs();
+  bindList();
+  if (DEMO) {
+    state.adminEmail = "leelees83@naver.com";
+    state.rows = await fetchRows();
+    const c = $("#customers");
+    if (c) c.hidden = false;
+    const pd = $("#pane-data"); if (pd) pd.hidden = true;
+    const tabBtn = $('#atabs [data-atab="customers"]');
+    if (tabBtn) tabBtn.setAttribute("aria-selected", "true");
+    document.documentElement.setAttribute("data-demo", "customers");
+    const admin = $("#admin"); if (admin) admin.hidden = false;
+    const gate = $("#gate"); if (gate) gate.hidden = true;
+    state.open.add("demo-uid");
+    render();
+    return;
+  }
+  try {
+    const { auth, A } = await getFirebase();
+    A.onAuthStateChanged(auth, async (u) => {
+      if (!u || !isAdminEmail(u.email)) { $("#atabs")?.setAttribute("hidden", ""); return; }
+      state.adminEmail = u.email;
+      $("#atabs")?.removeAttribute("hidden");
+      state.rows = await fetchRows().catch(() => []);
+      const pending = state.rows.filter((r) => r.status === "pending").length;
+      $("#cust-pending").textContent = pending || "";
+      if (!$("#customers").hidden) render();
+    });
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+boot();

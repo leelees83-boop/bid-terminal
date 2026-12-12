@@ -13,6 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Gasoek+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/admin.css">
+<link rel="stylesheet" href="css/customer.css?v=20261212-1">
 </head>
 <body>
 
@@ -35,7 +36,7 @@
     <span class="conn" id="conn" title="데이터 연결 상태"><i></i><span>관리자</span></span>
     <nav class="topnav" aria-label="주요 메뉴">
       <a href="./">낙찰판</a>
-      <a href="scope.html">낙찰 분석</a>
+      <a href="scope.html">업체 낙찰 이력</a>
       <a href="admin.html" class="on" aria-current="page">관리자</a>
     </nav>
   </div>
@@ -64,7 +65,12 @@
     </div>
   </div>
 
-  <div class="wrap">
+  <div class="atabs" id="atabs" role="tablist" aria-label="관리자 화면" hidden>
+    <button type="button" data-atab="data" aria-selected="true">낙찰 데이터</button>
+    <button type="button" data-atab="customers" aria-selected="false">고객 승인 <span class="n" id="cust-pending"></span></button>
+  </div>
+
+  <div class="wrap" id="pane-data">
     <section class="hero" style="padding-top:20px">
       <div class="hero-kicker">관리자 편집</div>
       <h1>낙찰 데이터 고치기</h1>
@@ -121,6 +127,22 @@
   </div>
 </section>
 
+<!-- ───────── 고객 승인 ───────── -->
+<section id="customers" hidden>
+  <div class="wrap" style="padding-top:18px">
+    <section class="hero" style="padding-top:6px">
+      <div class="hero-kicker">고객 승인</div>
+      <h1>가입 신청 확인</h1>
+      <p>사업자등록증과 <b>나라장터 이용자(입찰담당자) 등록 화면</b>을 직접 확인한 뒤 승인해 주세요.
+        승인 전에는 고객 화면에 <b>내공고</b>가 열리지 않습니다.</p>
+    </section>
+    <div id="cust-summary"></div>
+    <div class="cu-list" id="cust-list">
+      <div class="cu-card"><div class="cu-skel" style="width:40%;height:20px"></div><div class="cu-skel"></div></div>
+    </div>
+  </div>
+</section>
+
 <!-- ───────── 업체 편집 드로어 ───────── -->
 <div class="scrim" id="scrim"></div>
 <aside class="drawer wide" id="editor" role="dialog" aria-modal="true" aria-labelledby="ed-title">
@@ -165,5 +187,6 @@
 <div class="toast" id="toast"></div>
 
 <script type="module" src="js/admin.js"></script>
+<script type="module" src="js/customer-admin.js?v=20261212-1"></script>
 </body>
 </html>

@@ -247,3 +247,54 @@ python3 scripts/build_permits.py
   한 사람의 편집 사용에는 충분합니다. 카드를 등록하지 않았으므로 한도를 넘어도 과금되지 않고 당일만 막힙니다.
 - 낙찰률은 **낙찰금액 ÷ 기초금액**으로 화면에서 계산합니다. 단가계약처럼 두 값의 비교가 맞지 않는 건(70% 미만·130% 초과)은
   평균에서 빼고, 상세 표에서 주황색으로 표시합니다. 원본이 제공한 `avgRate`(평균 투찰률)는 업체 상세에 따로 적습니다.
+
+---
+
+## 8. 고객 로그인 · 승인 · 내공고 (2026-12-12)
+
+| 화면 | 주소 | 누가 |
+|---|---|---|
+| 고객 페이지(가입·내공고) | `/my.html` | 나라장터에서 직접 투찰하는 사업자 (관리자 승인 후) |
+| 관리자 – 고객 승인 | `/admin.html` → 탭 **고객 승인** | 관리자(`ADMIN_EMAILS`) |
+
+### 흐름
+1. 고객이 **구글 계정** 또는 **이메일/비밀번호**로 로그인 → 가입 신청서 작성
+2. **회사당 1계정**: 사업자등록번호 10자리를 `bizNoIndex/{번호}` 문서로 선점합니다(트랜잭션). 이미 있으면 가입이 막힙니다.
+3. 관리자가 **나라장터 이용자(입찰담당자) 등록 화면**과 **사업자등록증**을 확인하고 체크한 뒤 승인 → 고객 화면에 `내공고`가 열립니다.
+4. `내공고` = 승인된 조건(업종·지역·추정가격)에 맞는 **마감 전 공고**(마감 임박순) + **최근 개찰 공고**(참고)
+5. 카드의 `투찰하기` → 나라장터 공고 상세(새 창). 실제 투찰은 나라장터에서 본인 인증서로 합니다.
+6. `투찰가 입력` → `customers/{uid}/bids/{공고번호}` 에 저장. **본인과 관리자만** 읽고 씁니다. 저장하면 과거 낙찰률 분포 위의 위치(백분위)를 그림으로 보여 줍니다.
+
+### Firestore 구조
+| 경로 | 내용 |
+|---|---|
+| `customers/{uid}` | email, displayName, bizNo(10자리), company, phone, permitNo, permitOffice, g2bName, fields[], mainRegions[], managerName, managerTitle, conditions{types,regions,sggs,priceMin,priceMax}, history{bids,name,checkedAt}, attest, oneAccount, status(pending/approved/rejected), adminNote, adminChecks{userRegAt,bizCertAt,by}, createdAt, updatedAt, approvedAt |
+| `customers/{uid}/bids/{공고번호}` | noticeNo, noticeName, noticeOrg, noticeClose, amount, savedAt, updatedAt |
+| `bizNoIndex/{사업자번호10자리}` | uid, createdAt — 회사당 1계정 잠금 |
+
+### 콘솔에서 해야 할 일 (한 번)
+1. **Email/Password 로그인 켜기**: Firebase 콘솔 → Authentication → Sign-in method → **Email/Password** 사용 설정
+2. **보안 규칙 게시**: Firestore → 규칙 → 저장소의 `firestore.rules` 전문을 붙여넣고 **게시**
+   (`customers`·`customers/{uid}/bids`·`bizNoIndex` 규칙이 들어 있습니다. 게시 전에는 가입·투찰가 저장이 `permission-denied`로 막힙니다.)
+3. (선택) 비밀번호 재설정 메일 문구: Authentication → Templates → 비밀번호 재설정 — 문구 편집은 콘솔에서만 됩니다.
+
+### 자료 다시 만들기
+```bash
+# 마감 전 공고(공고 API) + 최근 개찰 공고 → data/customer-notices.json
+DATA_GO_KR_KEY=... python3 scripts/build_customer_notices.py --days 14
+# 사업자번호 → 낙찰 이력 색인 → data/company-index.json
+python3 scripts/build_company_index.py
+# 과거 낙찰률 분포 → data/rate-dist.json
+python3 scripts/build_rate_dist.py
+```
+- `customer-notices.json`의 `open`(마감 전)은 **하루 한 번 새로 받아야** 최신입니다. 화면은 마감 시각이 지난 공고를 자동으로 빼고 보여 줍니다.
+- 공고 API는 `getBidPblancListInfoServcPPSSrch`(공고명 검색), 한 번에 7일을 넘는 구간은 거부합니다(오류 07).
+- 인증키는 환경변수로만 쓰고 저장소에 넣지 않습니다.
+
+### 시험용 화면 (localhost 전용)
+`http://localhost:8080/my.html?demo=auth|pending|approved|admin`, `http://localhost:8080/admin.html?demo=customers`
+→ `localhost`/`127.0.0.1` 에서만 동작하고, 운영 주소에서는 무시됩니다. demo 값은 가짜 사업자번호·허가번호입니다.
+
+### 업체 '낙찰 이력' 버튼
+낙찰판에서 업체 옆 버튼(`scope.html` 전국 분석)은 **`낙찰 이력`** 으로 이름을 바꿨습니다.
+공고 옆 `분석`(`analysis.html` 사정률 분석)은 이름 그대로이고, **고객 화면에서는 관리자에게만** 보입니다.

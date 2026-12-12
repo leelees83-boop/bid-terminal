@@ -3,17 +3,21 @@ rules_version = '2';
 // ============================================================
 // 입찰터미널 낙찰 데이터 포털 — Firestore 보안 규칙
 // ------------------------------------------------------------
-//  · 읽기: 누구나 (공개 낙찰판)
-//  · 쓰기: 관리자 이메일만
+//  · 공개 자료(companies, meta): 읽기 누구나 / 쓰기 관리자
+//  · 고객 자료(customers, customers/{uid}/bids): 본인 + 관리자만
+//  · 사업자번호 색인(bizNoIndex): 로그인한 사람이 '그 번호 하나'만 조회 가능
+//    (목록 조회 금지 — 다른 회사 사업자번호를 훑을 수 없게)
 //  · 관리자 이메일은 js/firebase-config.js 의 ADMIN_EMAILS 와
 //    반드시 같게 유지하세요. (클라이언트는 화면 잠금, 규칙은 실제 차단)
 // ============================================================
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
     function isAdmin() {
-      // ★ 아래 목록에 강영 님 구글 계정 이메일을 넣고, 안내용 자리표시자는 지우세요.
-      //   목록이 비면 아무도 저장할 수 없습니다(안전한 기본값).
       let emails = [
         "leelees83@naver.com"
       ];
@@ -22,6 +26,11 @@ service cloud.firestore {
         && request.auth.token.email.lower() in emails;
     }
 
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // ---- 공개 낙찰 자료 ----
     // 업체 1개 = 문서 1개 (bids 배열 포함)
     match /companies/{companyId} {
       allow read: if true;
@@ -33,6 +42,89 @@ service cloud.firestore {
     match /meta/{docId} {
       allow read: if true;
       allow write: if isAdmin();
+    }
+
+    // ---- 고객 (가입 신청 1건 = 문서 1개, 문서 id = 로그인 uid) ----
+    // 사업자번호·허가번호는 민감정보라 **본인과 관리자만** 읽습니다.
+    function customerFields() {
+      return [
+        'email', 'displayName', 'photoURL',
+        'bizNo', 'company', 'phone',
+        'permitNo', 'permitOffice', 'g2bName',
+        'fields', 'mainRegions',
+        'managerName', 'managerTitle',
+        'conditions', 'history',
+        'attest', 'oneAccount',
+        'status', 'createdAt', 'updatedAt'
+      ];
+    }
+    function adminFields() {
+      return ['adminNote', 'approvedAt', 'adminChecks', 'status', 'updatedAt'];
+    }
+
+    match /customers/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+
+      // 처음 신청: 본인 문서만, 상태는 반드시 pending, 관리자 필드는 넣지 못함
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(customerFields())
+        && request.resource.data.status == 'pending'
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.bizNo is string
+        && request.resource.data.bizNo.matches('^[0-9]{10}$')
+        && !('approvedAt' in request.resource.data)
+        && !('adminNote' in request.resource.data)
+        && !('adminChecks' in request.resource.data);
+
+      // 본인 수정: 프로필·조건만. 상태는 그대로, 거절된 뒤 다시 신청할 때만 pending 으로.
+      allow update: if isOwner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(customerFields())
+        && !('approvedAt' in request.resource.data.diff(resource.data).affectedKeys())
+        && !('adminNote' in request.resource.data.diff(resource.data).affectedKeys())
+        && !('adminChecks' in request.resource.data.diff(resource.data).affectedKeys())
+        && !('createdAt' in request.resource.data.diff(resource.data).affectedKeys())
+        && request.resource.data.bizNo == resource.data.bizNo
+        && request.resource.data.email == resource.data.email
+        && (
+             request.resource.data.status == resource.data.status
+             || (resource.data.status == 'rejected' && request.resource.data.status == 'pending')
+           );
+
+      // 관리자: 승인·거절·메모, 조건·가입정보 수정. 고객 문서 삭제는 관리자만.
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(customerFields().concat(adminFields()));
+      allow delete: if isAdmin();
+
+      // ---- 고객이 넣은 투찰가 (공고 1건 = 문서 1개) ----
+      // 다른 고객은 읽을 수도 쓸 수도 없습니다.
+      match /bids/{noticeNo} {
+        allow read: if isOwner(uid) || isAdmin();
+        allow create, update: if isOwner(uid)
+          && request.resource.data.keys()
+               .hasOnly(['noticeNo', 'noticeName', 'noticeOrg', 'noticeClose',
+                         'amount', 'savedAt', 'updatedAt'])
+          && request.resource.data.noticeNo == noticeNo
+          && request.resource.data.amount is number
+          && request.resource.data.amount > 0
+          && request.resource.data.amount < 1000000000000
+          && request.resource.data.updatedAt == request.time;
+        allow delete: if isOwner(uid) || isAdmin();
+      }
+    }
+
+    // ---- 사업자번호 1개 = 문서 1개 (회사당 1계정) ----
+    // 고객은 '자기 uid'로만 새로 만들 수 있고, 이미 있으면 만들 수 없습니다(덮어쓰기 불가).
+    // 값은 uid·신청시각만 담아 다른 회사 정보가 새지 않게 합니다.
+    match /bizNoIndex/{bizNo} {
+      allow get: if isSignedIn();                 // 가입 화면의 '이미 가입된 회사' 확인용
+      allow list: if isAdmin();                   // 목록 훑기는 관리자만
+      allow create: if isSignedIn()
+        && request.resource.data.keys().hasOnly(['uid', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && bizNo.matches('^[0-9]{10}$');
+      allow update, delete: if isAdmin();
     }
 
     // 그 밖의 경로는 모두 닫습니다.

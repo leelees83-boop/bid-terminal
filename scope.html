@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>낙찰 분석 · 관리자 | 입찰 터미널</title>
+<title>업체 낙찰 이력 · 관리자 | 입찰 터미널</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="icon" type="image/svg+xml" href="assets/brand.svg">
@@ -13,7 +13,7 @@
    전북 52곳(기존) 자료는 예전처럼 관리자 계정만 본다(html.locked 유지). */
 var pub=false;
 try{var q=new URLSearchParams(location.search);pub=q.has('nat')||q.get('src')==='nat';}catch(e){}
-if(pub){document.documentElement.classList.remove('locked');document.documentElement.setAttribute('data-public','nat');document.title='전국 낙찰 분석 · 입찰 터미널';}
+if(pub){document.documentElement.classList.remove('locked');document.documentElement.setAttribute('data-public','nat');document.title='업체 낙찰 이력 · 입찰 터미널';}
 else{document.documentElement.classList.add('locked');}
 try{var s=JSON.parse(sessionStorage.getItem('scope.v1')||'{}');var t=s.theme||((window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();
 </script>
@@ -1628,7 +1628,7 @@ function unlock(user) {
   document.documentElement.classList.remove("locked");
   document.documentElement.removeAttribute("data-public");
   if (gate) gate.remove();
-  document.title = "낙찰 분석 · 관리자 | 입찰 터미널";
+  document.title = "업체 낙찰 이력 · 관리자 | 입찰 터미널";
   const home = document.getElementById("home-back");
   if (home) { home.textContent = "← 관리자 화면"; home.setAttribute("href", LOGIN_PAGE); }
   const em = document.getElementById("adm-email"); if (em) em.textContent = user.email || "";

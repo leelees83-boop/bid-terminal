@@ -472,7 +472,7 @@ function rowHtml(r, i) {
   const rateWarn = r.rate != null && (r.rate < OUTLIER.min || r.rate > OUTLIER.max) ? " warn" : "";
   return `<tr tabindex="0" data-id="${c.id}" aria-label="${escapeAttr(c.name)} 상세 보기">
     <td class="c"><span class="rank${i < 3 ? " top" : ""}">${i + 1}</span></td>
-    <td><span class="cname">${coNameHtml(c)}</span>${permitBadge(c)}<a class="ana" href="${scopeHref(c)}" data-ana title="${escapeAttr(c.name)} 전국 분석">분석</a>
+    <td><span class="cname">${coNameHtml(c)}</span>${permitBadge(c)}<a class="ana" href="${scopeHref(c)}" data-ana title="${escapeAttr(c.name)} 낙찰 이력">낙찰 이력</a>
       <span class="csub">${escapeHtml(c.ceo || "대표 미상")} · ${escapeHtml(c.region || "소재지 미상")}</span></td>
     <td class="r">${fmtInt(r.count)}<span class="dim">건</span></td>
     <td class="r money big">${eokHtml(r.amount)}</td>
@@ -670,7 +670,7 @@ function openDetail(id, push = true) {
     </div>
     ${permitBoxHtml(c)}
     ${coPageHref(c) ? `<a class="copage-wide" href="${escapeAttr(coPageHref(c))}">업체 페이지 — 허가·낙찰 요약 →</a>` : ""}
-    <a class="ana wide" href="${scopeHref(c)}">이 업체 전국 분석 →</a>
+    <a class="ana wide" href="${scopeHref(c)}">이 업체 낙찰 이력 →</a>
     <div class="sec">
       <div class="sec-h">
         <h3>낙찰 내역</h3>
