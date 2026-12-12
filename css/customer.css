@@ -23,13 +23,24 @@
 .cu-card > h2{margin:0 0 6px;font-size:21px;letter-spacing:-.02em}
 .cu-card > p.lead{margin:0 0 18px;color:var(--muted);font-size:16px;line-height:1.65}
 
-/* ---------------- 로그인 방식 탭 ---------------- */
-.cu-tabs{display:flex;gap:8px;margin:0 0 18px;border-bottom:1px solid var(--line);padding-bottom:0}
-.cu-tabs button{flex:1 1 0;height:52px;border:0;background:none;font:inherit;font-size:17px;font-weight:800;
-  color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
-.cu-tabs button[aria-selected="true"]{color:var(--mint-deep);border-bottom-color:var(--mint)}
-.cu-split{display:flex;align-items:center;gap:14px;margin:20px 0;color:var(--muted-2);font-size:14.5px}
-.cu-split::before,.cu-split::after{content:"";flex:1 1 auto;height:1px;background:var(--line)}
+/* ---------------- 가입 단계 (구글 로그인 → 사업자번호 → 신청) ---------------- */
+.cu-steps{display:flex;gap:8px;margin:0 0 14px}
+.cu-steps span{flex:1 1 0;display:flex;align-items:center;gap:7px;min-width:0;padding:11px 10px;
+  border-radius:12px;background:var(--paper);border:1px solid var(--line-soft);
+  font-size:14.5px;font-weight:800;color:var(--muted);white-space:nowrap}
+.cu-steps span i{flex:0 0 auto;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;
+  background:var(--line);color:#fff;font-size:12.5px;font-style:normal;font-weight:900}
+.cu-steps span.done{color:var(--mint-deep);border-color:var(--mint);background:var(--mint-soft)}
+.cu-steps span.done i{background:var(--mint-deep)}
+.cu-steps span.on{color:var(--ink-2);border-color:var(--mint);box-shadow:inset 0 0 0 2px var(--mint-soft)}
+.cu-steps span.on i{background:var(--mint)}
+/* 자동으로 채운 상호 — 입력칸 대신 글자만 */
+.cu-static{display:flex;align-items:center;min-height:54px;margin:0;padding:0 15px;border-radius:12px;
+  background:var(--paper-2);border:1px solid var(--line-soft);font-size:18px;font-weight:800;color:var(--ink-2)}
+@media (max-width:420px){
+  .cu-steps span{font-size:12.5px;padding:9px 7px;gap:5px}
+  .cu-steps span i{width:19px;height:19px;font-size:11px}
+}
 
 /* ---------------- 버튼 ---------------- */
 .cu-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:52px;padding:0 22px;

@@ -1,8 +1,9 @@
 /* ============================================================
    고객 페이지(my.html) — 로그인 · 가입 신청 · 승인 확인 · 내공고
    ------------------------------------------------------------
-   · 로그인: Firebase 구글 로그인 + 이메일/비밀번호
-   · 가입: 회사당 1계정(사업자번호 색인 트랜잭션) + 관리자 승인
+   · 로그인: Firebase 구글 로그인 하나만
+   · 가입: 사업자등록번호 10자리만 — 상호·낙찰 이력은 data/company-index.json 으로 자동 대조
+   · 회사당 1계정(사업자번호 색인 트랜잭션) + 관리자 승인
    · 내공고: 승인된 조건에 맞는 마감 전 공고(공고 API 스냅샷) + 최근 개찰 공고
    · 투찰하기: 나라장터 공고 상세로 새 창 (실제 투찰은 나라장터에서 본인 인증서로)
    · 투찰가: customers/{uid}/bids/{공고번호} — 본인+관리자만 읽고 씀
@@ -22,19 +23,12 @@ const comma = (v) => (v === "" || v == null ? "" : Number(v).toLocaleString("ko-
 const nf = new Intl.NumberFormat("ko-KR");
 
 /* ---------------- 조건 선택지 (낙찰판·분석판 필터와 같은 값) ---------------- */
-const TYPES = ["건설폐기물", "생활폐기물", "지정폐기물", "음식물류", "의료폐기물",
-  "가연성", "재활용", "사업장폐기물", "수집·운반", "기타(폐기물처리용역 등)"];
 const REGIONS = [
   ["전북", "전북"], ["전남", "전남·광주"], ["경기", "경기"], ["서울", "서울"],
   ["부산", "부산"], ["대구", "대구"], ["인천", "인천"], ["대전", "대전"],
   ["울산", "울산"], ["세종", "세종"], ["강원", "강원"], ["충북", "충북"],
   ["충남", "충남"], ["경북", "경북"], ["경남", "경남"], ["제주", "제주"],
   ["전국", "전국(중앙부처)"],
-];
-const BID_FIELDS = ["수집·운반", "중간처리", "최종처리", "기타"];
-const PRICE_PRESETS = [
-  ["전체", 0, 0], ["5천만원 미만", 0, 50000000], ["5천만~1억", 50000000, 100000000],
-  ["1~3억", 100000000, 300000000], ["3억 이상", 300000000, 0],
 ];
 
 /* ---------------- 상태 ---------------- */
@@ -206,13 +200,9 @@ function demoStore() {
       if (c) return c;
       const seed = {
         email: "demo@example.com", displayName: "김데모",
-        bizNo: "1234567890", company: "데모환경 주식회사", phone: "01012345678",
-        permitNo: "제2019-12호", permitOffice: "전북 군산시", g2bName: "데모환경",
-        fields: ["수집·운반"], mainRegions: ["전북"],
-        managerName: "김데모", managerTitle: "대표",
-        conditions: { types: ["건설폐기물"], regions: ["전북"], sggs: [], priceMin: 0, priceMax: 0 },
-        attest: true, oneAccount: true,
-        history: { bids: 7, name: "데모환경 주식회사", checkedAt: new Date().toISOString() },
+        bizNo: "2228102233", company: "(명)의림실업",
+        conditions: { types: [], regions: ["전북"], sggs: [], priceMin: 0, priceMax: 0 },
+        history: { bids: 1, name: "(명)의림실업", checkedAt: new Date().toISOString() },
         status: "approved", adminNote: "",
         adminChecks: { userRegAt: new Date().toISOString(), bizCertAt: new Date().toISOString(), by: "demo" },
         createdAt: { seconds: Math.floor(Date.now() / 1000) },
@@ -373,18 +363,16 @@ async function historyOf(bizNo) {
   return hit ? { name: hit[0] || "", bids: hit[1] || 0 } : null;
 }
 
-/* ---------------- 로그인 ---------------- */
+/* ---------------- 로그인 (구글 계정 하나) ---------------- */
 function authError(e, target) {
   const code = (e && e.code) || "";
   const set = (msg) => { const el = target ? $(target) : null; if (el) el.textContent = msg; else toast(msg, true); };
-  if (code === "auth/operation-not-allowed") set("이메일 로그인 준비 중입니다. 구글 계정으로 먼저 이용해 주세요.");
-  else if (["auth/wrong-password", "auth/invalid-credential", "auth/user-not-found", "auth/invalid-login-credentials"].includes(code)) set("이메일 또는 비밀번호가 맞지 않습니다.");
-  else if (code === "auth/email-already-in-use") set("이미 가입된 이메일입니다. 로그인해 주세요.");
-  else if (code === "auth/weak-password") set("비밀번호는 6자 이상으로 정해 주세요.");
-  else if (code === "auth/invalid-email") set("이메일 주소 형식을 확인해 주세요.");
+  if (code === "auth/operation-not-allowed") set("구글 로그인이 아직 켜지지 않았습니다 — Firebase 콘솔 Authentication → Google 을 켜 주세요.");
   else if (code === "auth/unauthorized-domain") set("이 도메인은 로그인이 허용되지 않았습니다.");
   else if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") set("");
+  else if (code === "auth/popup-blocked") set("로그인 창이 차단되었습니다 — 다시 눌러 주세요.");
   else if (code === "auth/too-many-requests") set("시도가 너무 많습니다. 잠시 뒤 다시 해 주세요.");
+  else if (code === "auth/account-exists-with-different-credential") set("같은 이메일의 다른 계정이 있습니다. 구글 계정으로 로그인해 주세요.");
   else { console.error(e); set("로그인에 실패했습니다: " + ((e && e.message) || code || "알 수 없는 오류")); }
 }
 const isMobile = () => /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
@@ -409,42 +397,6 @@ async function doGoogle() {
       throw e;
     }
   } catch (e) { authError(e, "#google-msg"); }
-}
-async function doEmailLogin() {
-  const email = $("#pw-email").value.trim();
-  const pass = $("#pw-pass").value;
-  const msg = $("#pw-msg");
-  msg.className = "cu-msg";
-  if (!email || !pass) { msg.textContent = "이메일과 비밀번호를 적어 주세요."; msg.classList.add("err"); return; }
-  try {
-    const { auth, A } = await getFirebase();
-    await A.signInWithEmailAndPassword(auth, email, pass);
-  } catch (e) { authError(e, "#pw-msg"); msg.className = "cu-msg err"; }
-}
-async function doEmailSignup() {
-  const email = $("#pw-email").value.trim();
-  const pass = $("#pw-pass").value;
-  const msg = $("#pw-msg");
-  msg.className = "cu-msg";
-  if (!email || !pass) { msg.textContent = "이메일과 비밀번호를 정해 주세요."; msg.classList.add("err"); return; }
-  if (pass.length < 6) { msg.textContent = "비밀번호는 6자 이상으로 정해 주세요."; msg.classList.add("err"); return; }
-  try {
-    const { auth, A } = await getFirebase();
-    await A.createUserWithEmailAndPassword(auth, email, pass);
-    toast("가입되었습니다. 이제 사업자 정보를 적어 주세요.");
-  } catch (e) { authError(e, "#pw-msg"); msg.className = "cu-msg err"; }
-}
-async function doReset() {
-  const email = $("#pw-email").value.trim();
-  const msg = $("#pw-msg");
-  msg.className = "cu-msg";
-  if (!email) { msg.textContent = "비밀번호를 받을 이메일을 먼저 적어 주세요."; msg.classList.add("err"); return; }
-  try {
-    const { auth, A } = await getFirebase();
-    await A.sendPasswordResetEmail(auth, email);
-    msg.textContent = "비밀번호 재설정 메일을 보냈습니다. 메일함을 확인해 주세요.";
-    msg.classList.add("ok");
-  } catch (e) { authError(e, "#pw-msg"); msg.className = "cu-msg err"; }
 }
 async function doSignOut() {
   try { const { auth, A } = await getFirebase(); await A.signOut(auth); } catch (e) { /* noop */ }
@@ -472,297 +424,142 @@ async function route() {
   renderPending();
 }
 
-/* ---------------- 가입 신청 / 조건 수정 ---------------- */
-function chips(list, selected, key, opts = {}) {
-  return `<div class="cu-chips" data-chips="${key}">` + list.map((v) => {
-    const [val, label] = Array.isArray(v) ? v : [v, v];
-    const on = selected.includes(val);
-    return `<button type="button" class="cu-chip${opts.small ? " sm" : ""}" data-val="${esc(val)}"
-      aria-pressed="${on}">${esc(label)}</button>`;
-  }).join("") + `</div>`;
-}
+/* ---------------- 가입 신청 — 사업자등록번호 한 칸 ---------------- */
+const fmtBizNo = (v) => digits(v).replace(/^(\d{3})(\d{2})(\d{5})$/, "$1-$2-$3");
 function fieldHTML(id, label, value, opts = {}) {
   return `<div class="cu-field">
-    <label for="${id}">${esc(label)}${opts.req ? '<span class="req">필수</span>' : opts.opt ? '<span class="opt">선택</span>' : ""}</label>
+    <label for="${id}">${esc(label)}${opts.req ? '<span class="req">필수</span>' : ""}</label>
     ${opts.hint ? `<p class="hint">${opts.hint}</p>` : ""}
     <input class="cu-in${opts.mono ? " mono" : ""}" id="${id}" value="${esc(value || "")}"
       type="${opts.type || "text"}" ${opts.mode ? `inputmode="${opts.mode}"` : ""}
       ${opts.readonly ? "readonly" : ""} placeholder="${esc(opts.ph || "")}" autocomplete="${opts.ac || "off"}">
-    ${opts.msg ? `<p class="cu-msg" id="${id}-msg"></p>` : ""}
   </div>`;
 }
 
 async function openForm(mode) {
-  try { await loadNotices(); } catch (e) { /* 시·군·구 목록만 비게 된다 */ }
   const c = state.customer || {};
-  const cond = c.conditions || {};
-  const draft = {
-    bizNo: c.bizNo || "", company: c.company || "", phone: c.phone || "",
-    permitNo: c.permitNo || "", permitOffice: c.permitOffice || "",
-    g2bName: c.g2bName || "", managerName: c.managerName || "", managerTitle: c.managerTitle || "",
-    fields: c.fields || [], mainRegions: c.mainRegions || [],
-    types: cond.types || [], regions: cond.regions || [], sggs: cond.sggs || [],
-    priceMin: cond.priceMin || 0, priceMax: cond.priceMax || 0,
-    attest: !!c.attest, oneAccount: !!c.oneAccount, history: c.history || null,
+  state.draft = {
+    bizNo: c.bizNo || "",
+    company: c.company || "",
+    companyAuto: c.history?.name || "",
+    history: c.history || null,
   };
-  if (mode === "new" && state.demo === "form") {
-    draft.bizNo = "1234567890"; draft.company = "데모환경 주식회사"; draft.phone = "01012345678";
-    draft.permitNo = "제2019-12호"; draft.permitOffice = "전북 군산시";
-    draft.types = ["건설폐기물"]; draft.regions = ["전북"];
-  }
-  state.draft = draft;
   renderForm(mode);
 }
 
 function renderForm(mode) {
   const d = state.draft;
-  const email = state.user?.email || "";
   const isEdit = mode === "edit";
-  const minMan = d.priceMin ? Math.round(d.priceMin / 10000) : "";
-  const maxMan = d.priceMax ? Math.round(d.priceMax / 10000) : "";
+  const email = state.user?.email || "";
+  const locked = !!state.customer;   /* 번호는 가입 뒤에 바꿀 수 없다(회사당 1계정) */
+
   $("#view-form").innerHTML = `
-    <div class="cu-rule">
-      <i aria-hidden="true">1</i>
-      <p>나라장터에서 직접 투찰하는 사업자만 가입할 수 있습니다.
-        <small>관리자 확인 후 이용이 열립니다. 사업자번호·허가번호는 본인과 관리자만 봅니다.</small></p>
+    <div class="cu-steps" aria-label="가입 단계">
+      <span class="done"><i aria-hidden="true">1</i>구글 로그인</span>
+      <span class="on" aria-current="step"><i aria-hidden="true">2</i>사업자번호</span>
+      <span><i aria-hidden="true">3</i>신청 완료</span>
     </div>
 
     <div class="cu-card">
       <h1>${isEdit ? "신청 내용 고치기" : "가입 신청"}</h1>
-      <p class="lead">로그인 계정 <b>${esc(email)}</b> 으로 신청합니다. 회사당 1계정만 됩니다.</p>
+      <p class="lead"><b>사업자등록번호</b>만 넣으면 됩니다. 상호와 나라장터 낙찰 이력은 자동으로 맞춰 봅니다.</p>
+      <p class="cu-note" style="margin:-4px 0 20px">로그인 계정 <b>${esc(email)}</b> · 회사당 1계정만 됩니다.</p>
 
-      <h2 style="font-size:18px;margin:22px 0 12px">회사 정보</h2>
-
-      ${fieldHTML("f-biz", "사업자등록번호", d.bizNo, {
-        req: true, mono: true, mode: "numeric", ph: "123-45-67890", msg: true,
-        readonly: isEdit, hint: "숫자 10자리. 가입 뒤에는 고칠 수 없습니다(회사당 1계정).",
+      ${fieldHTML("f-biz", "사업자등록번호", d.bizNo ? fmtBizNo(d.bizNo) : "", {
+        req: true, mono: true, mode: "numeric", ph: "123-45-67890", readonly: locked,
+        hint: locked ? "가입 뒤에는 번호를 고칠 수 없습니다(회사당 1계정)." : "숫자 10자리.",
       })}
       <div id="hist-box"></div>
+      <div id="company-field"></div>
 
-      ${fieldHTML("f-company", "상호(사업자등록증 상호)", d.company, { req: true, ph: "예) 데모환경 주식회사" })}
-      ${fieldHTML("f-phone", "연락처(휴대폰)", d.phone, { req: true, mono: true, mode: "tel", ph: "010-1234-5678", ac: "tel" })}
-
-      <div class="cu-row">
-        ${fieldHTML("f-permit", "폐기물 처리업 허가·등록번호", d.permitNo, { req: true, ph: "예) 제2019-12호" })}
-        ${fieldHTML("f-permit-office", "허가 관청", d.permitOffice, { req: true, ph: "예) 전북 군산시" })}
-      </div>
-
-      ${fieldHTML("f-g2b", "나라장터에 등록된 업체명", d.g2bName, { opt: true, ph: "사업자등록증 상호와 다를 때만", hint: "사업자등록증 상호와 다르면 적어 주세요." })}
-
-      <div class="cu-row">
-        ${fieldHTML("f-manager", "담당자 이름·아이디", d.managerName, { opt: true, ph: "나라장터 입찰담당자" })}
-        ${fieldHTML("f-manager-title", "직함", d.managerTitle, { opt: true, ph: "예) 대표" })}
-      </div>
-
-      <div class="cu-field">
-        <label>투찰 분야<span class="opt">선택 · 여러 개</span></label>
-        <p class="hint">공고 업종과 이름이 같은 항목만 조건에 함께 씁니다(‘수집·운반’). 나머지는 관리자 참고용입니다.</p>
-        ${chips(BID_FIELDS, d.fields, "fields", { small: true })}
-      </div>
-      <div class="cu-field">
-        <label>주력 지역<span class="opt">선택 · 여러 개</span></label>
-        <p class="hint">희망 지역을 비워 두면 이 지역으로 맞춥니다.</p>
-        ${chips(REGIONS, d.mainRegions, "mainRegions", { small: true })}
-      </div>
-
-      <h2 style="font-size:18px;margin:26px 0 12px">희망 조건 — 내공고에 모을 공고</h2>
-
-      <div class="cu-field">
-        <label>업종<span class="opt">여러 개 · 비우면 전체</span></label>
-        <p class="hint">공고명 글자로 나눈 추정 분류입니다.</p>
-        ${chips(TYPES, d.types, "types", { small: true })}
-      </div>
-      <div class="cu-field">
-        <label>지역<span class="opt">여러 개 · 비우면 전체</span></label>
-        <p class="hint">발주기관 소재지 기준입니다.</p>
-        ${chips(REGIONS, d.regions, "regions", { small: true })}
-      </div>
-      <div class="cu-field" id="sgg-field" hidden>
-        <label>시·군·구<span class="opt">선택</span></label>
-        <p class="hint">시·도를 하나 골랐을 때 고를 수 있습니다. 시·군·구를 모르는 공고는 시·도만 맞으면 함께 보여 줍니다.</p>
-        <div id="sgg-chips"></div>
-      </div>
-
-      <div class="cu-field">
-        <label>추정가격 범위<span class="opt">만원 단위 · 비우면 전체</span></label>
-        <p class="hint">공고의 추정가격을 기준으로 거릅니다.</p>
-        <div class="cu-chips" id="price-presets" style="margin-bottom:12px">
-          ${PRICE_PRESETS.map(([label], i) => `<button type="button" class="cu-chip sm" data-preset="${i}" aria-pressed="false">${esc(label)}</button>`).join("")}
-        </div>
-        <div class="cu-row">
-          <input class="cu-in mono" id="f-min" inputmode="numeric" value="${esc(minMan)}" placeholder="최소 (만원)">
-          <input class="cu-in mono" id="f-max" inputmode="numeric" value="${esc(maxMan)}" placeholder="최대 (만원)">
-        </div>
-        <p class="cu-msg" id="f-price-msg"></p>
-      </div>
-
-      <h2 style="font-size:18px;margin:26px 0 12px">확인</h2>
-
-      <label class="cu-check${d.attest ? " on" : ""}" id="ck-attest-wrap">
-        <input type="checkbox" id="ck-attest" ${d.attest ? "checked" : ""}>
-        <span>나라장터 전자입찰로 직접 투찰하는 사업자입니다<span><small>대신 투찰해 주는 서비스가 아닙니다. 실제 투찰은 나라장터에서 본인 인증서로 합니다.</small></span></span>
-      </label>
-      <label class="cu-check${d.oneAccount ? " on" : ""}" id="ck-one-wrap">
-        <input type="checkbox" id="ck-one">
-        <span>회사당 1명만 가입하는 원칙에 동의합니다</span>
-      </label>
-
-      <p class="cu-note" style="margin:4px 0 18px">
-        승인 전에는 <b>나라장터 이용자(입찰담당자) 등록 화면</b>과 <b>사업자등록증</b>을 관리자가 확인합니다.
-        이 화면에서는 자동으로 확인하지 않습니다.
-      </p>
-
-      <button type="button" class="cu-btn primary big wide" id="btn-apply" disabled>${isEdit ? "수정해서 다시 신청" : "가입 신청하기"}</button>
+      <button type="button" class="cu-btn primary big wide" id="btn-apply" disabled>${isEdit ? "저장" : "가입 신청"}</button>
       <p class="cu-msg" id="apply-msg"></p>
       ${isEdit ? `<p style="text-align:center;margin:12px 0 0"><button type="button" class="cu-link" id="btn-cancel-edit">돌아가기</button></p>` : ""}
+      <p class="cu-note" style="margin-top:20px">관리자가 <b>사업자등록증</b>과 <b>나라장터 이용자(입찰담당자) 등록 화면</b>을 확인한 뒤 <b>내공고</b>가 열립니다. 사업자번호는 본인과 관리자만 봅니다.</p>
     </div>`;
 
-  /* ---- 입력 연결 ---- */
-  const biz = $("#f-biz");
-  if (biz) {
-    biz.addEventListener("input", () => {
-      const raw = digits(biz.value).slice(0, 10);
-      biz.value = raw.replace(/^(\d{3})(\d{1,2})(\d{1,5})$/, (m, a, b, c) => `${a}-${b}-${c}`).replace(/^(\d{3})(\d{1,2})$/, "$1-$2").replace(/^(\d{3})$/, "$1");
-      state.draft.bizNo = raw;
-      checkHistory();
-    });
-    if (d.bizNo) biz.value = d.bizNo.replace(/(\d{3})(\d{2})(\d{5})/, "$1-$2-$3");
-  }
-  const phone = $("#f-phone");
-  if (phone) {
-    phone.addEventListener("input", () => {
-      const raw = digits(phone.value).slice(0, 11);
-      phone.value = raw.replace(/(\d{3})(\d{3,4})(\d{4})/, "$1-$2-$3");
-      state.draft.phone = raw;
-    });
-    if (d.phone) phone.value = d.phone.replace(/(\d{3})(\d{3,4})(\d{4})/, "$1-$2-$3");
-  }
-  [["f-company", "company"], ["f-permit", "permitNo"], ["f-permit-office", "permitOffice"],
-   ["f-g2b", "g2bName"], ["f-manager", "managerName"], ["f-manager-title", "managerTitle"]]
-    .forEach(([id, key]) => {
-      const el = $("#" + id);
-      if (el) el.addEventListener("input", () => { state.draft[key] = el.value.trim(); });
-    });
-
-  /* 칩 */
-  $$("[data-chips]").forEach((box) => {
-    box.addEventListener("click", (e) => {
-      const btn = e.target.closest("button[data-val]");
-      if (!btn) return;
-      const key = box.dataset.chips;
-      const val = btn.dataset.val;
-      const arr = state.draft[key];
-      const i = arr.indexOf(val);
-      if (i >= 0) arr.splice(i, 1); else arr.push(val);
-      btn.setAttribute("aria-pressed", String(i < 0));
-      if (key === "regions") renderSgg();
-      if (key === "mainRegions") renderSgg();
-    });
-  });
-
-  function renderSgg() {
-    const regs = state.draft.regions.length ? state.draft.regions : state.draft.mainRegions;
-    const box = $("#sgg-field");
-    if (!box) return;
-    const list = regs.length === 1 ? (state.sggMap[regs[0]] || []) : [];
-    if (!list.length) {
-      box.hidden = true;
-      const old = $("#sgg-chips");
-      if (old) old.innerHTML = "";
-      state.draft.sggs = [];
-      return;
-    }
-    box.hidden = false;
-    const cur = state.draft.sggs.filter((s) => list.includes(s));
-    state.draft.sggs = cur;
-    const box2 = $("#sgg-chips");
-    box2.innerHTML = chips(list.map((s) => [s, s]), cur, "sggs", { small: true });
-    box2.onclick = (e) => {
-      const btn = e.target.closest("button[data-val]");
-      if (!btn) return;
-      const val = btn.dataset.val;
-      const i = state.draft.sggs.indexOf(val);
-      if (i >= 0) state.draft.sggs.splice(i, 1); else state.draft.sggs.push(val);
-      btn.setAttribute("aria-pressed", String(i < 0));
-    };
-  }
-  renderSgg();
-
-  /* 가격 */
-  const minEl = $("#f-min"), maxEl = $("#f-max");
-  [minEl, maxEl].forEach((el) => el && el.addEventListener("input", () => {
-    const raw = digits(el.value).slice(0, 9);
-    el.value = comma(raw);
-    state.draft.priceMin = minEl.value ? digits(minEl.value) * 10000 : 0;
-    state.draft.priceMax = maxEl.value ? digits(maxEl.value) * 10000 : 0;
-    validate();
-  }));
-  if (minMan) minEl.value = comma(minMan);
-  if (maxMan) maxEl.value = comma(maxMan);
-  $$("#price-presets button").forEach((btn) => btn.addEventListener("click", () => {
-    const [, lo, hi] = PRICE_PRESETS[+btn.dataset.preset];
-    state.draft.priceMin = lo; state.draft.priceMax = hi;
-    minEl.value = lo ? comma(lo / 10000) : "";
-    maxEl.value = hi ? comma(hi / 10000) : "";
-    $$("#price-presets button").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-    validate();
-  }));
-
-  /* 체크 */
-  const ckA = $("#ck-attest"), ckO = $("#ck-one");
-  ckO.checked = !!d.oneAccount;
-  ckA.addEventListener("change", () => {
-    state.draft.attest = ckA.checked;
-    $("#ck-attest-wrap").classList.toggle("on", ckA.checked);
-    validate();
-  });
-  ckO.addEventListener("change", () => {
-    state.draft.oneAccount = ckO.checked;
-    $("#ck-one-wrap").classList.toggle("on", ckO.checked);
-    validate();
-  });
-
   function validate() {
-    const d2 = state.draft;
-    const ok = digits(d2.bizNo).length === 10 && d2.company && digits(d2.phone).length >= 10
-      && d2.permitNo && d2.permitOffice && d2.attest && d2.oneAccount
-      && (!d2.priceMin || !d2.priceMax || d2.priceMin <= d2.priceMax);
+    const ok = digits(state.draft.bizNo).length === 10 && !!state.draft.company;
     const btn = $("#btn-apply");
     if (btn) btn.disabled = !ok;
-    const pm = $("#f-price-msg");
-    if (pm) {
-      pm.className = "cu-msg";
-      pm.textContent = d2.priceMin && d2.priceMax && d2.priceMin > d2.priceMax
-        ? "최소 금액이 최대 금액보다 큽니다." : "";
-      if (pm.textContent && d2.priceMin > d2.priceMax) pm.classList.add("err");
-    }
     return ok;
   }
-  ["f-company", "f-permit", "f-permit-office"].forEach((id) => {
-    const el = $("#" + id);
-    if (el) el.addEventListener("input", validate);
-  });
-  validate();
-  checkHistory();
 
+  /* 상호는 자동으로 채운 경우 그대로 보여 주고, 못 채운 경우에만 입력칸을 연다 */
+  function renderCompanyField(autoName) {
+    const box = $("#company-field");
+    if (!box) return;
+    if (autoName) {
+      state.draft.company = autoName;
+      state.draft.companyAuto = autoName;
+      box.innerHTML = `<div class="cu-field" style="margin:-4px 0 18px">
+        <label>상호</label>
+        <p class="cu-static">${esc(autoName)}</p>
+        <p class="cu-note">나라장터에 기록된 업체명입니다. 사업자등록증과 다르면 관리자가 확인합니다.</p>
+      </div>`;
+      validate();
+      return;
+    }
+    state.draft.companyAuto = "";
+    box.innerHTML = `<div class="cu-field" style="margin:-4px 0 18px">
+      <label for="f-company">상호<span class="req">필수</span></label>
+      <p class="hint">낙찰 이력에서 상호를 찾지 못했습니다. 사업자등록증에 적힌 상호를 넣어 주세요.</p>
+      <input class="cu-in" id="f-company" value="${esc(state.draft.company || "")}" placeholder="예) 의림실업" autocomplete="off">
+    </div>`;
+    const inp = $("#f-company");
+    if (inp) inp.addEventListener("input", () => { state.draft.company = inp.value.trim(); validate(); });
+    validate();
+  }
+
+  let seq = 0;
   async function checkHistory() {
-    const box = $("#hist-box");
+    const box = $("#hist-box"), cbox = $("#company-field");
     if (!box) return;
     const b = digits(state.draft.bizNo);
-    if (b.length !== 10) { box.innerHTML = ""; return; }
-    const hit = await historyOf(b);
-    if (digits(state.draft.bizNo) !== b) return;
-    if (hit) {
-      state.draft.history = { name: hit.name, bids: hit.bids, checkedAt: new Date().toISOString() };
-      box.innerHTML = `<p class="cu-msg ok" style="margin:-8px 0 18px">나라장터 투찰 이력 확인됨 — 낙찰 <b>${hit.bids}건</b>${hit.name ? ` (${esc(hit.name)})` : ""}</p>`;
-    } else {
-      state.draft.history = { bids: 0, name: "", checkedAt: new Date().toISOString() };
-      box.innerHTML = `<p class="cu-msg warn" style="margin:-8px 0 18px">나라장터 낙찰 이력이 없습니다 — 관리자 확인이 필요합니다(신규 업체는 신청할 수 있습니다).</p>`;
+    if (b.length !== 10) {
+      box.innerHTML = `<p class="cu-msg" style="margin:-6px 0 16px">번호 10자리를 끝까지 넣으면 상호와 낙찰 이력을 확인합니다.</p>`;
+      if (cbox) cbox.innerHTML = "";
+      state.draft.history = null;
+      state.draft.companyAuto = "";
+      validate();
+      return;
     }
+    const my = ++seq;
+    box.innerHTML = `<p class="cu-msg" style="margin:-6px 0 16px">확인 중…</p>`;
+    const hit = await historyOf(b);
+    if (my !== seq || digits(state.draft.bizNo) !== b) return;
+    const bids = hit?.bids || 0;
+    state.draft.history = { name: hit?.name || "", bids, checkedAt: new Date().toISOString() };
+    box.innerHTML = bids
+      ? `<p class="cu-msg ok" style="margin:-6px 0 10px">나라장터 낙찰 이력 <b>${bids}건</b>${hit.name ? ` (${esc(hit.name)})` : ""}</p>`
+      : `<p class="cu-msg warn" style="margin:-6px 0 10px">낙찰 이력 없음 — 관리자 확인이 필요합니다. 신청은 그대로 하실 수 있습니다.</p>`;
+    renderCompanyField(bids ? (hit.name || "") : "");
+  }
+
+  function showStored() {
+    const box = $("#hist-box");
+    const hb = state.draft.history?.bids || 0;
+    if (box) box.innerHTML = hb
+      ? `<p class="cu-msg ok" style="margin:-6px 0 10px">나라장터 낙찰 이력 <b>${hb}건</b>${state.draft.history?.name ? ` (${esc(state.draft.history.name)})` : ""}</p>`
+      : `<p class="cu-msg warn" style="margin:-6px 0 10px">낙찰 이력 없음 — 관리자 확인이 필요합니다.</p>`;
+    renderCompanyField(state.draft.companyAuto || "");
+  }
+
+  const biz = $("#f-biz");
+  if (biz && !locked) {
+    biz.addEventListener("input", () => {
+      const raw = digits(biz.value).slice(0, 10);
+      biz.value = raw.length > 5 ? raw.replace(/^(\d{3})(\d{2})(\d+)$/, "$1-$2-$3")
+        : raw.length > 3 ? raw.replace(/^(\d{3})(\d+)$/, "$1-$2") : raw;
+      state.draft.bizNo = raw;
+      if (state.draft.company === state.draft.companyAuto) state.draft.company = "";
+      checkHistory();
+    });
   }
 
   $("#btn-apply")?.addEventListener("click", () => submitForm(isEdit));
   $("#btn-cancel-edit")?.addEventListener("click", () => route());
+  if (locked) showStored(); else checkHistory();
   show("form");
   window.scrollTo({ top: 0, behavior: "instant" });
 }
@@ -774,7 +571,7 @@ async function submitForm(isEdit) {
   msg.className = "cu-msg";
   const setErr = (t) => { msg.textContent = t; msg.className = "cu-msg err"; };
   if (digits(d.bizNo).length !== 10) return setErr("사업자등록번호 10자리를 확인해 주세요.");
-  if (!d.attest || !d.oneAccount) return setErr("확인 항목 두 개를 체크해 주세요.");
+  if (!d.company) return setErr("상호를 확인해 주세요.");
   btn.disabled = true;
   btn.textContent = "저장 중…";
   const profile = {
@@ -782,27 +579,21 @@ async function submitForm(isEdit) {
     displayName: state.user.displayName || "",
     photoURL: state.user.photoURL || "",
     bizNo: digits(d.bizNo),
-    company: d.company, phone: digits(d.phone),
-    permitNo: d.permitNo, permitOffice: d.permitOffice, g2bName: d.g2bName || "",
-    fields: d.fields, mainRegions: d.mainRegions,
-    managerName: d.managerName || "", managerTitle: d.managerTitle || "",
-    conditions: {
-      types: d.types, regions: d.regions, sggs: d.sggs,
-      priceMin: d.priceMin || 0, priceMax: d.priceMax || 0,
-    },
+    company: d.company,
     history: d.history || null,
-    attest: true, oneAccount: true,
   };
+  const st = state.customer?.status;
   try {
-    if (isEdit && state.customer?.status !== "rejected") {
-      await state.store.updateCustomer(state.user.uid, { ...profile, status: "pending" });
+    if (st === "pending" || st === "approved") {
+      /* 이미 신청한 계정 — 상태·조건은 그대로 두고 적은 값만 고친다 */
+      await state.store.updateCustomer(state.user.uid, profile);
     } else {
       /* 처음 신청이거나 거절 뒤 다시 신청 — 사업자번호 색인을 다시 잡는 트랜잭션 */
       if (await state.store.bizTaken(profile.bizNo, state.user.uid)) throw Object.assign(new Error("biz_taken"), { code: "biz_taken" });
       await state.store.createCustomer(state.user.uid, profile);
     }
     state.customer = await state.store.getCustomer(state.user.uid);
-    toast(isEdit ? "다시 신청했습니다. 관리자 확인을 기다려 주세요." : "신청했습니다. 관리자 확인을 기다려 주세요.");
+    toast(st === "pending" || st === "approved" ? "저장했습니다." : "신청했습니다. 관리자 확인을 기다려 주세요.");
     route();
   } catch (e) {
     console.error(e);
@@ -812,27 +603,19 @@ async function submitForm(isEdit) {
     else if (code === "already_registered") setErr("이미 신청된 계정입니다. 화면을 새로 열어 주세요.");
     else setErr("저장하지 못했습니다 — 다시 시도해 주세요.");
     btn.disabled = false;
-    btn.textContent = isEdit ? "수정해서 다시 신청" : "가입 신청하기";
+    btn.textContent = isEdit ? "저장" : "가입 신청";
   }
 }
 
 /* ---------------- 승인 대기 · 거절 ---------------- */
 function summaryHTML(c) {
-  const cond = c.conditions || {};
-  const regs = (cond.regions || []).map((r) => (REGIONS.find((x) => x[0] === r) || [r, r])[1]);
+  const hb = c.history?.bids || 0;
+  const hname = c.history?.name || "";
   return `<div class="cu-sum">
     <div><dt>상호</dt><dd>${esc(c.company || "—")}</dd></div>
-    <div><dt>사업자등록번호</dt><dd class="mono">${esc(String(c.bizNo || "").replace(/(\d{3})(\d{2})(\d{5})/, "$1-$2-$3"))}</dd></div>
-    <div><dt>허가·등록번호</dt><dd>${esc(c.permitNo || "—")}</dd></div>
-    <div><dt>허가 관청</dt><dd>${esc(c.permitOffice || "—")}</dd></div>
-    <div><dt>연락처</dt><dd class="mono">${esc(String(c.phone || "").replace(/(\d{3})(\d{3,4})(\d{4})/, "$1-$2-$3"))}</dd></div>
-    <div><dt>나라장터 낙찰 이력</dt><dd>${c.history?.bids ? c.history.bids + "건" : "이력 없음"}</dd></div>
-  </div>
-  <div class="cu-condline">
-    <span>업종 ${cond.types?.length ? esc(cond.types.join(" · ")) : "전체"}</span>
-    <span>지역 ${regs.length ? esc(regs.join(" · ")) : "전체"}</span>
-    <span>추정가격 ${cond.priceMin || cond.priceMax ? fmtWon(cond.priceMin) + " ~ " + fmtWon(cond.priceMax) : "전체"}</span>
-    ${c.fields?.length ? `<span>투찰 분야 ${esc(c.fields.join(" · "))}</span>` : ""}
+    <div><dt>사업자등록번호</dt><dd class="mono">${esc(fmtBizNo(c.bizNo) || "—")}</dd></div>
+    <div><dt>나라장터 낙찰 이력</dt><dd>${hb ? `${hb}건${hname ? ` (${esc(hname)})` : ""}` : "없음"}</dd></div>
+    <div><dt>로그인 계정</dt><dd>${esc(c.email || "—")}</dd></div>
   </div>`;
 }
 
@@ -1031,6 +814,7 @@ function renderApp() {
   const closedRows = nt.closed.filter((n) => matchNotice(n, c)).slice(0, 10);
   state.byNo = new Map([...openRows, ...closedRows].map((n) => [n.no, n]));
   const regs = (cond.regions || []).map((r) => (REGIONS.find((x) => x[0] === r) || [r, r])[1]);
+  const hasCond = !!(cond.types?.length || cond.regions?.length || cond.priceMin || cond.priceMax || c.fields?.length);
   const bCnt = state.bids.size;
   const urgent = openRows.filter((n) => {
     const t = parseDT(n.close)?.getTime() || 0;
@@ -1057,23 +841,22 @@ function renderApp() {
   $("#view-app").innerHTML = `
     <div class="cu-rule">
       <i aria-hidden="true">✓</i>
-      <p>기간 <b>${esc(c.company || "")}</b> 님 — 관리자 승인 완료.
+      <p><b>${esc(c.company || "")}</b> — 관리자 승인 완료.
         <small>${c.adminChecks?.userRegAt ? "나라장터 이용자 등록·사업자등록증 확인됨." : "조건에 맞는 공고가 계속 모입니다."}</small></p>
     </div>
 
     <div class="cu-card" style="padding-bottom:20px">
       <div class="cu-head">
         <h2>내공고</h2>
-        <button type="button" class="cu-btn sm" id="btn-cond">조건 바꾸기</button>
       </div>
       ${kpiHTML(openRows, urgent, bCnt, lastInfo)}
       <p class="cu-count" style="margin-top:16px">조건에 맞는 마감 전 공고 <b>${openRows.length}건</b> · 최근 개찰 공고 ${closedRows.length}건 · 넣어 둔 투찰가 ${bCnt}건</p>
-      <div class="cu-condline">
+      ${hasCond ? `<div class="cu-condline">
         <span>업종 ${cond.types?.length ? esc(cond.types.join(" · ")) : "전체"}</span>
         <span>지역 ${regs.length ? esc(regs.join(" · ")) : "전체"}</span>
         <span>추정가격 ${cond.priceMin || cond.priceMax ? fmtWon(cond.priceMin) + " ~ " + fmtWon(cond.priceMax) : "전체"}</span>
         ${c.fields?.length ? `<span>투찰 분야 ${esc(c.fields.join(" · "))}</span>` : ""}
-      </div>
+      </div>` : `<p class="cu-note">희망 조건이 아직 없어 <b>전국 전체 공고</b>를 보여 드립니다. 조건은 관리자가 승인할 때 맞춰 드립니다.</p>`}
       ${ff.note ? `<p class="cu-note" style="color:var(--amber);font-weight:700">${esc(ff.note)}</p>` : ""}
     </div>
 
@@ -1090,7 +873,6 @@ function renderApp() {
       실제 투찰은 <b>나라장터</b>에서 본인 인증서로 합니다. 여기 적은 투찰가는 본인 기록용으로만 저장됩니다.
     </p>`;
 
-  $("#btn-cond").addEventListener("click", () => openForm("edit"));
   bindBidUI();
   paintAllGraphs();
 }
@@ -1163,8 +945,7 @@ function bindBidUI() {
         const notice = state.byNo.get(noticeNo);
         const box = cell.querySelector("[data-graph]");
         if (box && notice) { box.innerHTML = rateGraphHTML(notice, b.amount); box.hidden = false; }
-        const cntEl = $("#btn-cond");
-        if (cntEl) refreshKpi();
+        refreshKpi();
       } catch (err) {
         console.error(err);
         msg.className = "nb-msg err";
@@ -1187,18 +968,7 @@ function bindBidUI() {
 /* ---------------- 시작 ---------------- */
 function bindAuthUI() {
   $("#btn-google")?.addEventListener("click", doGoogle);
-  $("#btn-login")?.addEventListener("click", doEmailLogin);
-  $("#btn-signup")?.addEventListener("click", doEmailSignup);
-  $("#btn-reset")?.addEventListener("click", doReset);
   $("#cu-logout")?.addEventListener("click", doSignOut);
-  $("#pw-pass")?.addEventListener("keydown", (e) => { if (e.key === "Enter") doEmailLogin(); });
-  $$(".cu-tabs button").forEach((b) => b.addEventListener("click", () => {
-    $$(".cu-tabs button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
-    $("#tab-pw").hidden = b.dataset.tab !== "pw";
-    $("#tab-google").hidden = b.dataset.tab !== "google";
-  }));
-  const params = new URLSearchParams(location.search);
-  if (params.get("tab") === "google") $("#tabbtn-google")?.click();
 }
 
 async function bootDemo(demo) {
@@ -1212,8 +982,6 @@ async function bootDemo(demo) {
     paintAuth(); show("auth"); return;
   }
   if (demo === "form") {
-    const reset = { ...cust };
-    delete reset.status;
     state.customer = null;
     paintAuth(); openForm("new"); return;
   }
@@ -1233,7 +1001,7 @@ async function boot() {
   paintAuth();
   if (!isFirebaseConfigured()) {
     show("auth");
-    const m = $("#pw-msg");
+    const m = $("#google-msg");
     if (m) { m.textContent = "로그인 설정이 아직 연결되지 않았습니다."; m.className = "cu-msg err"; }
     return;
   }

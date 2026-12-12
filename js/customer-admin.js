@@ -2,7 +2,8 @@
    관리자 화면 — "고객 승인" 탭 (admin.html)
    ------------------------------------------------------------
    · 잠금은 기존 방식 그대로: ADMIN_EMAILS(화면) + firestore.rules isAdmin()(서버)
-   · 보는 것: 가입 신청의 회사 정보(상호·사업자번호·허가·투찰분야·주력지역·낙찰 이력)
+   · 보는 것: 가입 신청의 회사 정보(상호·사업자번호·낙찰 이력) — 가입서가 사업자번호 한 칸으로 줄어
+     허가번호·허가관청·담당자·투찰분야·주력지역은 새 신청에는 없습니다(값이 있으면 그대로 보입니다).
    · 하는 것: 조건 수정 · 승인(확인 체크 2개 필요) · 거절(사유 메모)
    · 승인한 고객이 넣은 투찰가는 **읽기 전용**으로만 봅니다.
    · demo 모드(?demo=customers)는 localhost 에서만 동작합니다.
@@ -62,11 +63,9 @@ function demoRows() {
   return [
     {
       uid: "demo-uid", email: "demo@example.com", displayName: "김데모",
-      company: "데모환경 주식회사", bizNo: "1234567890", phone: "01012345678",
-      permitNo: "제2019-12호", permitOffice: "전북 군산시", g2bName: "데모환경",
-      fields: ["수집·운반"], mainRegions: ["전북"], managerName: "김데모", managerTitle: "대표",
-      attest: true, oneAccount: true, status: "approved",
-      history: { bids: 7, name: "데모환경 주식회사" },
+      company: "(명)의림실업", bizNo: "2228102233",
+      status: "approved",
+      history: { bids: 1, name: "(명)의림실업" },
       conditions: { types: ["건설폐기물"], regions: ["전북"], sggs: [], priceMin: 0, priceMax: 0 },
       adminChecks: { userRegAt: new Date().toISOString(), bizCertAt: new Date().toISOString(), by: "leelees83@naver.com" },
       approvedAt: new Date(Date.now() - 86400000).toISOString(),
@@ -78,10 +77,8 @@ function demoRows() {
     },
     {
       uid: "demo-uid-2", email: "newbiz@example.com", displayName: "이신규",
-      company: "신규산업(주)", bizNo: "9876543210", phone: "01099998888",
-      permitNo: "제2021-7호", permitOffice: "충남 천안시", g2bName: "",
-      fields: ["중간처리"], mainRegions: ["충남"], managerName: "이신규", managerTitle: "이사",
-      attest: true, oneAccount: true, status: "pending",
+      company: "신규산업(주)", bizNo: "9876543210",
+      status: "pending",
       history: { bids: 0, name: "" },
       conditions: { types: [], regions: ["충남"], sggs: [], priceMin: 50000000, priceMax: 0 },
       createdAt: new Date(Date.now() - 3600000 * 5).toISOString(),
@@ -162,22 +159,17 @@ function customerHTML(r) {
       <h5>회사 정보</h5>
       <div class="cust-grid">
         <div class="kv"><dt>상호</dt><dd>${esc(r.company || "—")}</dd></div>
-        <div class="kv"><dt>사업자등록번호</dt><dd class="mono">${esc(fmtBiz(r.bizNo))}</dd></div>
-        <div class="kv"><dt>연락처</dt><dd class="mono">${esc(fmtPhone(r.phone))}</dd></div>
-        <div class="kv"><dt>허가·등록번호</dt><dd>${esc(r.permitNo || "—")}</dd></div>
-        <div class="kv"><dt>허가 관청</dt><dd>${esc(r.permitOffice || "—")}</dd></div>
-        <div class="kv"><dt>나라장터 업체명</dt><dd>${esc(r.g2bName || "—")}</dd></div>
-        <div class="kv"><dt>담당자</dt><dd>${esc([r.managerName, r.managerTitle].filter(Boolean).join(" · ") || "—")}</dd></div>
-        <div class="kv"><dt>투찰 분야</dt><dd>${esc((r.fields || []).join(" · ") || "—")}</dd></div>
-        <div class="kv"><dt>주력 지역</dt><dd>${esc((r.mainRegions || []).join(" · ") || "—")}</dd></div>
+        <div class="kv"><dt>사업자등록번호</dt><dd class="mono">${esc(fmtBiz(r.bizNo) || "—")}</dd></div>
+        <div class="kv"><dt>연락처</dt><dd class="mono">${esc(r.phone ? fmtPhone(r.phone) : "—")}</dd></div>
+        <div class="kv"><dt>나라장터 낙찰 이력</dt><dd>${histN ? `${histN}건${r.history?.name ? ` (${esc(r.history.name)})` : ""}` : "없음"}</dd></div>
         <div class="kv"><dt>신청 시각</dt><dd>${esc(fmtDT(r.createdAt))}</dd></div>
       </div>
 
       <h5>확인 표시</h5>
       <div>
         ${flag(histN > 0, histN > 0 ? `나라장터 투찰·낙찰 이력 ${histN}건` : "낙찰 이력 없음 — 서류로 직접 확인")}
-        ${flag(!!r.attest, r.attest ? "직접 투찰 사업자 체크" : "직접 투찰 체크 없음")}
-        ${flag(!!r.oneAccount, r.oneAccount ? "회사당 1인 동의" : "1인 동의 없음")}
+        ${r.attest ? flag(true, "직접 투찰 사업자 체크") : ""}
+        ${r.oneAccount ? flag(true, "회사당 1인 동의") : ""}
         ${flag(!!r.adminChecks?.userRegAt, r.adminChecks?.userRegAt ? "이용자 등록 화면 확인" : "이용자 등록 미확인")}
         ${flag(!!r.adminChecks?.bizCertAt, r.adminChecks?.bizCertAt ? "사업자등록증 확인" : "사업자등록증 미확인")}
       </div>

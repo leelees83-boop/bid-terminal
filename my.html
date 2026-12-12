@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="css/style.css?v=20261212-2">
-<link rel="stylesheet" href="css/customer.css?v=20261212-1">
+<link rel="stylesheet" href="css/customer.css?v=20261212-2">
 </head>
 <body>
 
@@ -53,51 +53,34 @@
     </div>
   </div>
 
-  <!-- ① 로그인 전 -->
+  <!-- ① 로그인 전 — 구글 계정 하나 -->
   <section id="view-auth" hidden>
     <div class="cu-rule">
       <i aria-hidden="true">1</i>
-      <p>나라장터에서 직접 투찰하는 사업자만 가입할 수 있습니다.
-        <small>관리자가 사업자등록증과 나라장터 이용자 등록을 확인한 뒤 이용이 열립니다.</small></p>
+      <p>구글 계정으로 로그인하면 가입 화면이 바로 열립니다.
+        <small>사업자등록번호 한 칸만 넣으면 신청이 끝납니다. 관리자가 사업자등록증과 나라장터 이용자 등록을 확인한 뒤 내공고가 열립니다.</small></p>
     </div>
 
     <div class="cu-card">
-      <h1>고객 로그인</h1>
-      <p class="lead">로그인하고 조건을 적어 두면, 조건에 맞는 공고가 <b>내공고</b>에 모입니다.</p>
+      <h1>구글 계정으로 시작</h1>
+      <p class="lead">로그인 → 사업자번호 → 신청. 세 단계면 끝납니다.</p>
 
-      <div class="cu-tabs" role="tablist" aria-label="로그인 방식">
-        <button type="button" role="tab" data-tab="pw" aria-selected="true" id="tabbtn-pw">이메일로 로그인</button>
-        <button type="button" role="tab" data-tab="google" aria-selected="false" id="tabbtn-google">구글 계정</button>
-      </div>
+      <button type="button" class="cu-btn primary big wide" id="btn-google">
+        <svg class="g" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.1 17.6 9.5 24 9.5Z"/>
+          <path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-2.8-.4-4.1H24v8.1h12.6c-.3 2.1-1.6 5.2-4.6 7.3l7.6 5.9c4.5-4.2 6.5-10.3 6.5-17.2Z"/>
+          <path fill="#FBBC05" d="M10.4 28.7A14.6 14.6 0 0 1 9.6 24c0-1.6.3-3.2.8-4.7l-7.8-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.8-6.1Z"/>
+          <path fill="#34A853" d="M24 48c6.2 0 11.5-2 15.6-5.6l-7.6-5.9c-2 1.4-4.8 2.4-8 2.4-6.4 0-11.7-3.6-13.6-8.7l-7.8 6.1C6.5 42.6 14.6 48 24 48Z"/>
+        </svg>
+        구글 계정으로 로그인
+      </button>
 
-      <div id="tab-pw">
-        <div class="cu-field">
-          <label for="pw-email">이메일</label>
-          <input class="cu-in" id="pw-email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com">
-        </div>
-        <div class="cu-field" style="margin-bottom:10px">
-          <label for="pw-pass">비밀번호</label>
-          <input class="cu-in" id="pw-pass" type="password" autocomplete="current-password" placeholder="비밀번호">
-        </div>
-        <button type="button" class="cu-btn primary big wide" id="btn-login">로그인</button>
-        <p class="cu-msg" id="pw-msg"></p>
-        <div class="cu-split">처음이신가요?</div>
-        <button type="button" class="cu-btn wide" id="btn-signup">이메일로 가입하기</button>
-        <p style="text-align:center;margin:10px 0 0"><button type="button" class="cu-link" id="btn-reset">비밀번호를 잊으셨나요?</button></p>
-      </div>
-
-      <div id="tab-google" hidden>
-        <button type="button" class="cu-btn primary big wide" id="btn-google">
-          <svg class="g" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 12h15" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.2c3.2 2.3 3.2 15.3 0 17.6-3.2-2.3-3.2-15.3 0-17.6Z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
-          구글 계정으로 시작
-        </button>
-        <p class="cu-note" style="margin-top:14px">구글 계정의 이름과 이메일로 신청서가 열립니다. 사업자번호·허가번호는 본인과 관리자만 봅니다.</p>
-        <p class="cu-msg" id="google-msg"></p>
-      </div>
+      <p class="cu-note" style="margin-top:14px">구글 계정의 이름과 이메일로 신청서가 열립니다. 사업자번호는 본인과 관리자만 봅니다.</p>
+      <p class="cu-msg" id="google-msg"></p>
     </div>
   </section>
 
-  <!-- ② 가입·조건 신청 / 수정 -->
+  <!-- ② 가입 신청 — 사업자등록번호 한 칸 -->
   <section id="view-form" hidden></section>
 
   <!-- ③ 승인 대기 -->
@@ -112,6 +95,6 @@
 
 <div class="cu-toast" id="toast" role="status" aria-live="polite"></div>
 
-<script type="module" src="js/mypage.js?v=20261212-1"></script>
+<script type="module" src="js/mypage.js?v=20261212-2"></script>
 </body>
 </html>
