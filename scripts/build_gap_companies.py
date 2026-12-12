@@ -14,19 +14,17 @@ for b in bids:
             byamt[p.get('a')].append(p)
     row=[]
     for q in b['p']:
-        amt,t=q[1],q[2]
+        # analysis.json v3 p = [순위, 금액, 판정] — 투찰률(bdrt)은 원본 detail에서 함께 읽는다.
+        amt=q[1]
         cand=byamt.get(amt) or []
-        p=None
-        for c in cand:
-            if c.get('t') is not None and abs(c['t']-t)<0.05:
-                p=c; break
-        if p is None and cand: p=cand[0]
+        p=cand.pop(0) if cand else None
         if p is None:
             nomatch+=1; continue
+        t=p.get('t')
         key=(p.get('n') or '', p.get('b') or '')
         if key not in idx:
             idx[key]=len(comps); comps.append([key[0],key[1]])
-        row.append(idx[key]); row.append(int(round(t*100)))
+        row.append(idx[key]); row.append(int(round((t or 0)*100)))
     if not d: miss+=1
     rows.append(row)
 print('bids',len(bids),'nobase',miss,'unmatched_rows',nomatch,'companies',len(comps))

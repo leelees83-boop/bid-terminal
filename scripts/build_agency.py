@@ -9,9 +9,11 @@ agg=collections.defaultdict(lambda:{'bids':0,'p':0,'dev':[],'win':[],'fav':colle
 for b in bids:
     a=agg[b['ag']]
     a['bids']+=1
-    for p in b['p']:
-        t=p[2]
-        if t is None: continue
+    d0=det.get((b['no'],b['ord']))
+    # 투찰률(bdrt)은 analysis.json v3 p[]에 없다(경량화). 원본 detail에서 읽는다.
+    for p in (d0['p'] if d0 else []):
+        t=p.get('t')
+        if t is None or not (40<=t<=130): continue
         d=round(t-C,2); a['p']+=1; a['dev'].append(d); a['fav'][round(d*100)]+=1
     d0=det.get((b['no'],b['ord']))
     if d0:

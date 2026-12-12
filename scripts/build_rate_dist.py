@@ -3,7 +3,7 @@
 """투찰률(사정률) 분포 색인 — data/rate-dist.json
 
 고객이 적은 투찰가를 **과거 낙찰률 분포 위의 한 점**으로 보여 주기 위한 자료.
-원본: data/analysis.json (나라장터 개찰결과 상세 공개분, 낙찰자 투찰률 = 낙찰금액 ÷ 기초금액 × 100)
+원본: data/analysis.json(공고 목록) + artifacts/g2b-openg/detail.jsonl(낙찰자 투찰률 bdrt)
 
 키
   "<업종>|<지역>"  같은 업종·지역의 과거 낙찰률
@@ -38,14 +38,17 @@ def main():
         keys.setdefault(k, []).append(int(round(rate * 10)))
 
     n_used = 0
+    det = {}
+    for line in open(os.path.join(ROOT, "..", "artifacts", "g2b-openg", "detail.jsonl"), encoding="utf-8"):
+        r = json.loads(line)
+        det[(r["no"], r.get("ord"))] = r
+
     for b in d.get("bids", []):
-        p = b.get("p") or []
-        if not p:
-            continue
-        row = p[0]
+        # analysis.json v3의 p[]에는 투찰률이 없다(경량화) — 낙찰자 투찰률(bdrt)은 원본 detail에서 읽는다.
+        d0 = det.get((b.get("no"), b.get("ord")))
         try:
-            rate = float(row[2])
-        except (TypeError, ValueError, IndexError):
+            rate = float((d0["p"][0] or {}).get("t"))
+        except (TypeError, ValueError, IndexError, KeyError):
             continue
         if not (70 <= rate <= 130):      # 단가계약·이상치 제외(사이트 낙찰률 평균과 같은 기준)
             continue
