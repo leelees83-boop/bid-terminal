@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>사정률 분포 분석 · 개찰결과 분석 · 입찰터미널</title>
-<meta name="description" content="나라장터 개찰결과 11,851건·투찰 234,437건(2026.1~12)으로 예정가격 사정률 분포와 낙찰하한 미달 위치를 겹쳐 보는 분석 도구.">
+<meta name="description" content="나라장터 개찰결과 21,899건·투찰 414,904건(2025.5~2026.12)으로 예정가격 사정률 분포와 낙찰하한 미달 위치를 겹쳐 보는 분석 도구. 같은 사정률 폭 구간 공고만 골라 비교하는 토글 포함.">
 <meta name="theme-color" content="#0b2239">
 <link rel="icon" type="image/svg+xml" href="assets/brand.svg">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -339,6 +339,27 @@ details.notes p{margin:8px 0 0}
   button.b{font-size:12px;padding:6px 8px}
   .wrap{padding:0 10px 64px}
 }
+/* ── 같은 사정률 폭 구간 비교 · 로딩 표시 ── */
+.cohbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:10px 14px 0;padding:9px 12px;
+  border:1px solid #2a3342;border-radius:9px;background:#141a22}
+.cohbar[hidden]{display:none}
+.cohtog{display:inline-flex;align-items:center;gap:7px;font:inherit;font-size:12.5px;font-weight:800;color:#c8d3df;
+  background:#1b222c;border:1px solid #333e4e;border-radius:999px;padding:6px 12px;cursor:pointer}
+.cohtog i{width:9px;height:9px;border-radius:50%;background:#4a5566;box-shadow:inset 0 0 0 1px #6b7788}
+.cohtog[aria-pressed="true"]{color:#062a24;background:#22e6c5;border-color:#22e6c5}
+.cohtog[aria-pressed="true"] i{background:#062a24;box-shadow:none}
+.cohtog[disabled]{opacity:.5;cursor:default}
+.cohinfo{font-size:12px;color:#8b9aab}
+.cohinfo b{color:#dbe5ef}
+.cohinfo.warn b{color:#f0b04b}
+.loadov{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;
+  gap:10px;padding:11px 16px;border-radius:999px;background:#0e141b;border:1px solid #2d3848;
+  color:#dbe5ef;font-size:12.5px;font-weight:700;box-shadow:0 8px 26px rgba(0,0,0,.45)}
+.loadov[hidden]{display:none}
+.loadov .spin{width:15px;height:15px;border-radius:50%;border:2px solid #2f6b60;border-top-color:#22e6c5;
+  animation:lspin .8s linear infinite}
+@keyframes lspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.loadov .spin{animation:none}}
 </style>
 <link rel="stylesheet" href="css/policy.css?v=20261212-1">
 </head>
@@ -397,6 +418,10 @@ details.notes p{margin:8px 0 0}
         <span id="lgTarget" hidden><i class="ln dash" style="border-color:#22e6c5"></i>분석 대상 공고 사정률</span>
         <span class="ax">x축: 사정률-100 (%p, 0=기초금액)</span>
       </div>
+    </div>
+    <div class="cohbar" id="cohBar" hidden>
+      <button type="button" class="cohtog" id="cohTog" aria-pressed="true" title="분석 대상 공고와 사정률 폭이 같은 공고만 비교군으로 씁니다"><i></i>같은 사정률 폭 구간만 비교</button>
+      <span class="cohinfo" id="cohInfo"></span>
     </div>
     <svg class="chart" id="chart" viewBox="0 0 1000 400" role="img" aria-label="사정률 분포 — 실예가(공고 예정가격)와 입찰참여업체 실투찰가 분포, 예가수 이론분포"></svg>
     <div class="noticelist" id="noticelist"></div>
@@ -570,66 +595,124 @@ function bandOf(est){
   if(est<3e9) return "10~30억";
   return "30억 이상";
 }
-const PERIODS=[["1","최근 1개월"],["3","3개월"],["6","6개월"],["12","1년"]];
+const PERIODS=[["1","최근 1개월"],["3","3개월"],["6","6개월"],["12","1년"],["all","전체"]];
+const WDL={"2":"±2","3":"±3","4":"±4","4+":"±4 초과"};
 const RECENTS=[["0","전체"],["5","5"],["10","10"],["20","20"],["30","30"],["50","50"],["100","100"]];
 
 let DATA=null, BIDS=[], META=null, PNPR={}, AG_R={}, AGL={};
-let BARC=null;    // 업체명·사업자번호 (bids[no|ord] = analysis.json p[] 순서의 업체 index)
+let BARC=null;    // (v4에서 미사용 · 호환용) 업체명 색인은 data/companies.json 이 담당
 const F={ind:new Set(), reg:new Set(), sgg:new Set(), ag:new Set(), band:new Set(), period:"12", recent:"0"};
 const VIEW=2;
 let AGMORE=false, AGQ="", GAPSEL=null, BINSEL=null;
 let TARGET=null, TMODE="ir", NOTICES=[], T_WIDE="";   // 분석 대상 공고·차트 조건 맞춤 방식
 const esc = s => String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-/* ── 데이터 ── */
+/* ── 데이터 ──
+   ① 첫 화면: analysis-summary.json(집계 요약)만 받아 차트·지표·필터를 바로 그린다.
+   ② 원본 투찰행: 막대 클릭·업체 동향·구간 공고·업종/지역 필터처럼 행이 필요할 때만
+      data/detail/YYYY-MM.json 월 샤드를 그때 필요한 기간만 받는다(브라우저 캐시).
+   ③ 공고 검색·색인은 data/bid-index.json 을 검색을 시작할 때만 받는다. */
+let SUM=null, ROWS=false, RLOAD=null, COMP=null, NOTICES_FULL=null, COHORT=true;
+const SHA={}, SHD={};
 async function load(){
-  const v = "?v=" + Date.now();
-  const r = await fetch("data/analysis.json" + v, {cache:"no-store"});
-  DATA = await r.json();
-  BIDS = DATA.bids || []; META = DATA.meta;
-  (DATA.agencies || []).forEach(a=>{ AGL[a.k] = a.l || a.k; });   // 발주처 약칭 색인(v3에 agl 없음)
-  // 공고별 예정가격(사정률 계산용) · 발주처 유형별 예가범위(±2/±3)
-  try{
-    const g = await fetch("data/analysis-sajeong.json" + v, {cache:"no-store"});
-    if(g.ok){ const j = await g.json(); PNPR = j.pnpr || {}; }
-  }catch(e){ PNPR = {}; }
-  try{
-    const g = await fetch("data/yeoga-groups.json" + v, {cache:"no-store"});
-    if(g.ok){ const j = await g.json();
-      (j.agencies||[]).forEach(a=>{ AG_R[a.name] = (a.scope==="2") ? 2 : 3; });
-    }
-  }catch(e){ AG_R = {}; }
-  try{
-    const g = await fetch("data/bar-companies.json" + v, {cache:"no-store"});
-    if(g.ok){ const j = await g.json(); BARC = {companies:j.companies||[], bids:j.bids||{}}; }
-  }catch(e){ BARC = null; }
-  BIDS.forEach(b=>{
-    const pn = PNPR[b.no + "|" + b.ord];
-    b.s = (pn && b.base) ? (pn/b.base - 1)*100 : null;   // 예정가격 사정률-100 (%p)
-    b.r = AG_R[b.ag] || 3;                              // 그 공고의 예가범위
-    // 데이터 v3는 est·band·agl을 담지 않는다(경량화) — 여기서 만든다.
-    b.est = b.base ? Math.round(b.base/1.1/1000)*1000 : 0;
-    b.band = bandOf(b.est);
-    b.agl = AGL[b.ag] || b.ag;
-    const arr = BARC && BARC.bids[b.no + "|" + b.ord];
-    b.cn = arr ? arr.map(i=> (BARC.companies[i] ? BARC.companies[i][0] : "")) : null;
-  });
-  buildNotices();
-  buildCompanyHistory();
-  readTargetFromURL();
-  const p=META.persons;
+  const r = await fetch("data/analysis-summary.json", {cache:"no-cache"});
+  SUM = await r.json();
+  META = SUM.meta;
+  DATA = {
+    inds: (SUM.industries||[]).map(k=>({k})),
+    regions: (SUM.regions||[]).map(x=>({k:x.k, full:x.full,
+      n:(((SUM.counts||{}).all||{}).reg||{})[x.k]||0})),
+    agencies: SUM.agencies||[]
+  };
+  (SUM.agencies||[]).forEach(a=>{ AGL[a.k]=a.l||a.k; });
+  META.bidsWithP = META.bidsWithP || META.bids;
+  NOTICES = (SUM.recent||[]).map(n=>({...n}));
+  await readTargetFromURL();
   $("#scopeLine").innerHTML =
-    `표본 <b>${fmt(META.bids)}건</b> · 참여 <b>${fmt(p)}명</b> · 개찰일 <b>${META.dateFrom} ~ ${META.dateTo}</b>` +
-    ` · ${META.builtAt.slice(0,16).replace("T"," ")} 갱신`;
+    `표본 <b>${fmt(META.bids)}건</b> · 참여 <b>${fmt(META.persons)}명</b> · 개찰일 <b>${META.dateFrom} ~ ${META.dateTo}</b>` +
+    ` · ${META.builtAt.slice(0,16).replace("T"," ")} 갱신 · 첫 화면은 요약만 받아 바로 그립니다`;
   renderAll(); renderNotes();
+  if(TARGET && TMODE!=="none" && TARGET.wd) ensureRows().then(()=>{ applyTargetFilters(); renderAll(); });
+}
+/* 월 샤드 · 업체 색인 — 필요할 때만 */
+function loadShard(m){
+  if(!SHA[m]) SHA[m]=fetch("data/detail/"+m+".json").then(r=>{
+    if(!r.ok) throw new Error("샤드 "+m+" "+r.status);
+    return r.json();
+  }).then(j=>{ SHD[m]=j; return j; });
+  return SHA[m];
+}
+function monthsNeeded(){
+  const ms=META.months||[], c=cutoff();
+  if(!c) return ms.slice();
+  return ms.filter(m=>m>=c.slice(0,7));
+}
+function showLoad(on, txt){
+  let el=$("#loadov");
+  if(!el){ el=document.createElement("div"); el.id="loadov"; el.className="loadov"; document.body.appendChild(el); }
+  el.hidden=!on;
+  if(on) el.innerHTML=`<div class="spin" aria-hidden="true"></div><span>${esc(txt||"불러오는 중")}</span>`;
+}
+async function ensureIndex(){
+  if(NOTICES_FULL) return NOTICES_FULL;
+  const j = await (await fetch("data/bid-index.json")).json();
+  NOTICES_FULL = (j.bids||[]).map(x=>({no:x.no, nm:x.n, org:x.g, ag:x.ag, agl:x.agl, ind:x.i,
+    reg:x.rg, sgg:x.sg, band:x.bd, base:x.b, est:x.b?Math.round(x.b/1.1/1000)*1000:0,
+    openg:x.d, r:x.r, lwr:x.l, s:x.s, cnt:x.c, wd:x.wd}));
+  NOTICES = NOTICES_FULL;
+  return NOTICES_FULL;
+}
+function toBid(x){
+  const est = x.b ? Math.round(x.b/1.1/1000)*1000 : 0;
+  return {no:x.no, ord:x.o||"", nm:x.n, org:x.g||"", ag:x.ag, agl:(AGL[x.ag]||x.ag), reg:x.rg||"",
+    sgg:x.sg||"", ind:x.i, base:x.b||0, est, band:bandOf(est), openg:x.d||"", cnt:x.c||0,
+    lwr:x.l, s:x.s, r:x.r||3, p:(x.p||[]), cn:(x.ci||[]).map(i=>(i>=0&&COMP)?(COMP[i][0]||""):""), wd:x.wd||null};
+}
+function wdOf(b){
+  let mx=0;
+  b.p.forEach(p=>{ const x=bx(b,p); if(x!=null && !Number.isNaN(x)) mx=Math.max(mx,Math.abs(x)); });
+  return mx<=2.000001?"2":mx<=3.000001?"3":mx<=4.000001?"4":"4+";
+}
+async function ensureRows(){
+  if(ROWS && !monthsNeeded().some(m=>!SHD[m])) return true;
+  if(RLOAD) return RLOAD;
+  RLOAD=(async()=>{
+    const need=monthsNeeded();
+    showLoad(true, "원본 투찰내역 준비 중");
+    if(!COMP){ try{ COMP=await (await fetch("data/companies.json")).json(); }catch(e){ COMP=[]; } }
+    for(let i=0;i<need.length;i++){
+      await loadShard(need[i]);
+      showLoad(true, `원본 투찰내역 ${i+1}/${need.length}개월`);
+    }
+    const bids=[];
+    Object.keys(SHD).forEach(m=>{ SHD[m].forEach(x=>bids.push(toBid(x))); });
+    bids.forEach(b=>{ if(!b.wd) b.wd=wdOf(b); });
+    bids.sort((a,b)=>(b.openg||"").localeCompare(a.openg||"") || (b.no||"").localeCompare(a.no||""));
+    BIDS=bids; ROWS=true;
+    buildCompanyHistory();
+    showLoad(false);
+    return true;
+  })().catch(e=>{ showLoad(false); RLOAD=null; console.error(e); });
+  return RLOAD;
+}
+/* 기간 필터가 바뀌어 더 넓은 기간이 필요하면 그때 추가로 받는다 */
+function ensureRowsForRender(){
+  if(!ROWS) return;
+  const miss=monthsNeeded().filter(m=>!SHD[m]);
+  if(miss.length){ RLOAD=null; ensureRows().then(()=>renderAll()); }
 }
 function cutoff(){
-  const m=+F.period; if(m>=12) return "";
+  if(F.period==="all") return "";
+  const m=+F.period; if(!m) return "";
   const d=new Date(META.dateTo+"T00:00:00");
   d.setMonth(d.getMonth()-m);
   return d.toISOString().slice(0,10);
 }
+/* 같은 사정률 폭 구간 비교 — 대상 공고의 폭(±2/±3/±4/±4+)과 같은 공고만 비교군으로 */
+function targetWd(){ return (TARGET && TARGET.wd) || null; }
+function cohortOn(){ return !!(ROWS && TARGET && TARGET.wd && COHORT); }
 function pass(b, skip){
+  if(skip!=="cohort" && cohortOn() && b.wd!==TARGET.wd) return false;
   if(skip!=="ind" && F.ind.size && !F.ind.has(b.ind)) return false;
   if(skip!=="reg" && F.reg.size && !F.reg.has(b.reg)) return false;
   if(skip!=="sgg" && F.sgg.size && !F.sgg.has(b.reg+"|"+b.sgg)) return false;
@@ -645,7 +728,36 @@ function current(){
   if(+F.recent) a=a.slice(0,+F.recent);
   return a;
 }
-const nBids = skip => BIDS.filter(b=>pass(b,skip)).length;
+function nBids(skip){ if(!ROWS) return 0; return BIDS.filter(b=>pass(b,skip)).length; }
+/* 요약 모드 집계 */
+function aggKey(){
+  const wd=(TARGET && TARGET.wd && COHORT) ? TARGET.wd : "0";
+  return (SUM.aggs[F.period+"|"+wd]) ? F.period+"|"+wd : F.period+"|0";
+}
+function agg(){ return SUM.aggs[aggKey()] || SUM.aggs["all|0"]; }
+function sajeongSum(ag){
+  const k=ag.kpi, h2=comboCurve(2,ag.Rmax,ag.nB,ag.binW), h3=comboCurve(3,ag.Rmax,ag.nB,ag.binW);
+  const curve=new Array(ag.nB);
+  for(let i=0;i<ag.nB;i++) curve[i]=h2[i]*ag.n2+h3[i]*ag.n3;
+  return {bids:[], bidsN:k.bids, persons:k.persons, Rmax:ag.Rmax, nB:ag.nB, binW:ag.binW,
+    gray:ag.gray, green:ag.green, binOk:ag.binOk, binMiss:ag.binMiss, curve,
+    total:k.total, okAll:k.okAll, missN:k.missN, drawn:k.drawn, clip:k.clip, nox:k.nox,
+    noS:k.noS, noSP:k.noSP, outS:k.outS, outSP:k.outSP, n2:ag.n2, n3:ag.n3, nNot:k.nNot,
+    lines:[], meds:k.meds, gAvg:k.gAvg, binCos:null, summary:true};
+}
+function analyzeSum(ag, P){
+  const an=ag.an, bins=an.bins, R=ag.Rmax, bw=ag.binW, BW=2*VIEW/NB;
+  const c02=new Array(NB).fill(0);
+  for(let i=0;i<ag.nB;i++){
+    const j=Math.floor((-R + i*bw + VIEW)/BW);
+    if(j>=0 && j<NB) c02[j]+=P.curve[i];
+  }
+  const zc=c02.reduce((a,b)=>a+b,0)||1;
+  const exp=c02.map(v=> an.inN*v/zc);
+  const short=exp.map((e,i)=>Math.max(0, e-bins[i]));
+  return {bids:[], bins, exp, short, BW, inN:an.inN, lo:an.lo, hi:an.hi, segs:an.segs,
+    total:bins.reduce((a,b)=>a+b,0)+an.lo+an.hi};
+}
 
 /* ── 필터 렌더 ── */
 function btn(k,label,n,{all=false,pressed=false,title=""}={}){
@@ -654,25 +766,25 @@ function btn(k,label,n,{all=false,pressed=false,title=""}={}){
 function rebuildRows(){
   // ① 업종
   {
-    const els=[]; const tot=nBids("ind");
+    const els=[]; const tot=ROWS?nBids("ind"):agg().kpi.bids;
     els.push(btn("__all","전체",tot,{all:true,pressed:F.ind.size===0}));
     DATA.inds.forEach(x=>{
-      const n=BIDS.filter(b=>b.ind===x.k && pass(b,"ind")).length;
+      const n=ROWS?BIDS.filter(b=>b.ind===x.k && pass(b,"ind")).length:cntOf("ind",x.k);
       els.push(btn(x.k,x.k,n,{pressed:F.ind.has(x.k)}));
     });
     $("#fbInd").innerHTML=els.join("");
   }
   // ② 지역(도)
   {
-    const els=[]; const tot=nBids("reg");
+    const els=[]; const tot=ROWS?nBids("reg"):agg().kpi.bids;
     els.push(btn("__all","전체",tot,{all:true,pressed:F.reg.size===0}));
     DATA.regions.filter(r=>r.k!=="전국").sort((a,b)=>DO_ORDER.indexOf(a.k)-DO_ORDER.indexOf(b.k))
       .forEach(r=>{
-        const n=BIDS.filter(b=>b.reg===r.k && pass(b,"reg")).length;
+        const n=ROWS?BIDS.filter(b=>b.reg===r.k && pass(b,"reg")).length:cntOf("reg",r.k);
         els.push(btn(r.k,r.k,n,{pressed:F.reg.has(r.k),title:DO_FULL[r.k]||r.k}));
       });
     if(DATA.regions.some(r=>r.k==="전국")){
-      const n=BIDS.filter(b=>b.reg==="전국" && pass(b,"reg")).length;
+      const n=ROWS?BIDS.filter(b=>b.reg==="전국" && pass(b,"reg")).length:cntOf("reg","전국");
       els.push(btn("전국","전국",n,{pressed:F.reg.has("전국"),title:"중앙부처·전국 단위 기관"}));
     }
     $("#fbReg").innerHTML=els.join("");
@@ -705,7 +817,7 @@ function rebuildRows(){
   {
     const box=$("#fbAg");
     if($("#agq").value!==AGQ) $("#agq").value=AGQ;
-    let list=DATA.agencies.map(a=>({...a, n:BIDS.filter(b=>b.ag===a.k && pass(b,"ag")).length}));
+    let list=DATA.agencies.map(a=>({...a, n:ROWS?BIDS.filter(b=>b.ag===a.k && pass(b,"ag")).length:cntOf("ag",a.k)}));
     list=list.filter(a=>a.n>0);
     if(AGQ) list=list.filter(a=>(a.k+" "+a.l).toLowerCase().includes(AGQ.toLowerCase()));
     list.sort((a,b)=>b.n-a.n);
@@ -722,10 +834,10 @@ function rebuildRows(){
   }
   // ⑤ 추정가격
   {
-    const els=[]; const tot=nBids("band");
+    const els=[]; const tot=ROWS?nBids("band"):agg().kpi.bids;
     els.push(btn("__all","전체",tot,{all:true,pressed:F.band.size===0}));
     BANDS.forEach(k=>{
-      const n=BIDS.filter(b=>b.band===k && pass(b,"band")).length;
+      const n=ROWS?BIDS.filter(b=>b.band===k && pass(b,"band")).length:cntOf("band",k);
       els.push(btn(k,k,n,{pressed:F.band.has(k),title:"추정가격(기초금액÷1.1) "+k}));
     });
     $("#fbBand").innerHTML=els.join("");
@@ -733,9 +845,9 @@ function rebuildRows(){
   // ⑥ 기간
   {
     const els=PERIODS.map(([m,l])=>{
-      const keep=F.period; F.period=m;
-      const n=BIDS.filter(b=>pass(b)).length;
-      F.period=keep;
+      let n;
+      if(ROWS){ const keep=F.period; F.period=m; n=BIDS.filter(b=>pass(b)).length; F.period=keep; }
+      else n=((SUM.periods||{})[m]||{}).bids||0;
       return btn(m,l,n,{pressed:F.period===m});
     });
     $("#fbPeriod").innerHTML=els.join("");
@@ -743,16 +855,24 @@ function rebuildRows(){
   // ⑦ 최근 건수
   {
     const els=RECENTS.map(([k,l])=>{
-      const n = k==="0" ? BIDS.filter(b=>pass(b)).length : Math.min(+k, BIDS.filter(b=>pass(b)).length);
+      const all = ROWS ? BIDS.filter(b=>pass(b)).length : agg().kpi.bids;
+      const n = k==="0" ? all : Math.min(+k, all);
       return btn(k,l,n,{pressed:F.recent===k});
     });
     $("#fbRecent").innerHTML=els.join("");
   }
   renderSum();
 }
+function cntOf(dim,key){
+  if(ROWS) return 0;
+  const c=(((SUM.counts||{})[F.period])||{})[dim]||{};
+  return c[key]||0;
+}
 function renderSum(){
-  const cur=current();
-  const persons=cur.reduce((s,b)=>s+b.p.length,0);
+  const ag=ROWS?null:agg();
+  const cur=ROWS?current():null;
+  const persons=ROWS?cur.reduce((s,b)=>s+b.p.length,0):ag.kpi.persons;
+  const nb=ROWS?cur.length:ag.kpi.bids;
   const picks=[];
   const j=a=>a.join("·");
   picks.push("업종 "+(F.ind.size?j([...F.ind]):"전체"));
@@ -764,16 +884,17 @@ function renderSum(){
   picks.push("최근 "+(F.recent==="0"?"전체":F.recent+"건"));
   $("#fsum").innerHTML=`<span class="pick">${picks.join(" · ")}</span>
     <button id="reset">초기화</button>
-    <span class="cnt">${fmt(cur.length)}건 · ${fmt(persons)}명</span>`;
+    <span class="cnt">${fmt(nb)}건 · ${fmt(persons)}명</span>`;
   $("#reset").onclick=()=>{ F.ind.clear();F.reg.clear();F.sgg.clear();F.ag.clear();F.band.clear();
     F.period="12"; F.recent="0"; AGMORE=false; AGQ=""; GAPSEL=null; renderAll(); };
 }
 
 /* ── 필터 클릭 ── */
-$("#filters").addEventListener("click", e=>{
+$("#filters").addEventListener("click", async e=>{
   const b=e.target.closest("button.b"); if(!b) return;
   const row=e.target.closest(".fr").dataset.row;
   const k=b.dataset.k;
+  if(!ROWS && row!=="period"){ await ensureRows(); }
   if(k==="__more"){ AGMORE=true; rebuildRows(); return; }
   if(k==="__clear"){
     if(row==="sgg") F.sgg.clear();
@@ -939,7 +1060,7 @@ function renderKPI(P){
   const sgn = v => v==null ? "-" : (v>=0?"+":"−")+Math.abs(v).toFixed(3);
   const avg = sgn(P.gAvg), med = sgn(P.meds);
   $("#kpis").innerHTML=`
-    <div class="kpi card n"><b>${fmt(P.bids.length)}</b><span>공고</span><small>실예가 확인 ${fmt(P.nNot)}건</small></div>
+    <div class="kpi card n"><b>${fmt(P.bidsN!=null?P.bidsN:P.bids.length)}</b><span>공고</span><small>실예가 확인 ${fmt(P.nNot)}건</small></div>
     <div class="kpi card w"><b>${fmt(P.total)}</b><span>투찰 업체</span><small>막대에 그린 ${fmt(P.drawn)}명</small></div>
     <div class="kpi card go"><b>${avg}</b><span>실예가 평균</span><small>중앙 ${med} · ${fmt(P.nNot)}건</small></div>
     <div class="kpi card hot"><b>${f1(rate)}%</b><span>낙찰하한 미달</span><small>${fmt(P.missN)}명 / 정상 ${fmt(P.okAll)}명</small></div>`;
@@ -1149,6 +1270,18 @@ function showBinTip(i, e){
   if(!g && !eg){ hideBinTip(); return; }
   const cos=binCosList(i).slice(0,8);
   const el=binTipEl();
+  if(!cos.length && P.summary){
+    el.innerHTML=`<div class="bt-h"><b>사정률 ${sgv(a)} ~ ${sgv(b)}%p</b></div>
+      <div class="bt-r"><span class="g">실예가 ${fmt(eg)}건</span><span>실투찰 ${fmt(g)}명</span>${g?`<span>정상 ${fmt(ok)} · 하한미달 ${fmt(miss)}</span>`:``}</div>
+      <div class="bt-m">이 칸 업체 목록은 누르면 원본 투찰내역에서 불러옵니다.</div>`;
+    el.hidden=false;
+    const w0=el.offsetWidth, h0=el.offsetHeight;
+    let x0=e.clientX+14, y0=e.clientY+14;
+    if(x0+w0>window.innerWidth-8) x0=e.clientX-w0-14;
+    if(y0+h0>window.innerHeight-8) y0=Math.max(8, e.clientY-h0-14);
+    el.style.left=Math.max(8,x0)+"px"; el.style.top=y0+"px";
+    return;
+  }
   el.innerHTML=`<div class="bt-h"><b>사정률 ${sgv(a)} ~ ${sgv(b)}%p</b></div>
     <div class="bt-r"><span class="g">실예가 ${fmt(eg)}건</span><span>실투찰 ${fmt(g)}명</span>${g?`<span>정상 ${fmt(ok)} · 하한미달 ${fmt(miss)}</span>`:``}</div>
     ${cos.length?`<div class="bt-l">${cos.map(([n,c])=>`<div data-co="${esc(n)}"><span>${esc(n)}</span><b>${c}회</b></div>`).join("")}</div>
@@ -1164,7 +1297,9 @@ function showBinTip(i, e){
 function hideBinTip(){ if(BTIP) BTIP.hidden=true; }
 
 function m2Open(i){
-  const P=window.__P; if(!P) return;
+  if(!window.__P) return;
+  if(!ROWS){ ensureRows().then(()=>{ renderAll(); m2Open(i); }); return; }
+  const P=window.__P;
   const a=-P.Rmax+i*P.binW, b=a+P.binW;
   M2={i,a,b};
   BINSEL=i;
@@ -1341,6 +1476,14 @@ function renderGaps(A){
 function renderSegList(){
   const card=$("#segCard");
   if(!GAPSEL){ card.hidden=true; return; }
+  if(!ROWS){
+    card.hidden=false;
+    $("#segTitle").textContent="구간 공고";
+    $("#segHint").textContent="이 구간 공고를 보려면 원본 투찰내역을 불러옵니다…";
+    $("#blist").innerHTML="";
+    ensureRows().then(()=>renderSegList());
+    return;
+  }
   const g=GAPSEL, a=g.d0, b=g.d1;
   const bids=current();
   const rows=[];
@@ -1399,7 +1542,7 @@ function initRecent(){
 }
 
 /* ── 업체 투찰 동향 — 호버·2차 분석의 업체 이름을 누르면 열린다 ── */
-// 자료: analysis.json의 투찰 행 + bar-companies.json의 업체명(같은 순서). 새로 받지 않고 이미 받은 것만 쓴다.
+// 자료: 월 샤드(data/detail/YYYY-MM.json)의 투찰 행 + data/companies.json 업체명. 이미 받은 것만 쓴다.
 // 사정률(x) = 투찰금액 ÷ (기초금액 × 낙찰하한율) − 1 — 차트 가로축과 같은 값. 낙찰 = 그 공고 유효 투찰 중 최저가.
 let COH=null, CPCO=null, CPR="all";
 function buildCompanyHistory(){
@@ -1432,10 +1575,12 @@ function cpRows(){
   return c ? all.filter(e=>(e.openg||"")>=c) : all;
 }
 function cpOpen(name){
-  if(!COH || !name) return;
+  if(!name) return;
+  if(!ROWS){ ensureRows().then(()=>{ buildCompanyHistory(); cpOpen(name); }); return; }
+  if(!COH) return;
   CPCO=name; CPR="all";
   const all=COH.get(name)||[];
-  const biz=((BARC&&BARC.companies)||[]).find(c=>c[0]===name);
+  const biz=(COMP||[]).find(c=>c[0]===name);
   $("#cpTitle").textContent=name;
   $("#cpSub").innerHTML=`${biz&&biz[1]?`사업자번호 ${esc(biz[1])} · `:""}표본 개찰 ${fmt(META.bids)}건 중 이 업체 투찰 <b>${fmt(all.length)}건</b>`;
   $("#cp").hidden=false;
@@ -1464,7 +1609,7 @@ function cpRender(){
       ? `수집 자료가 <b>${META.dateFrom.replace(/-/g,".")}~${META.dateTo.replace(/-/g,".")}</b>(약 ${spanMonths()}개월)라 ${CPR}개월 토글도 이 표본 전체와 같습니다 — 그 앞 기간(${cut.replace(/-/g,".")}~${META.dateFrom.replace(/-/g,".")}) 자료는 없습니다.`
       : `수집 자료 범위는 ${META.dateFrom.replace(/-/g,".")}~${META.dateTo.replace(/-/g,".")}입니다.`) +
     (outN?` 차트 가로축(±${R}%p) 밖 투찰 <b>${fmt(outN)}건</b>은 사정률 비교에서 뺐습니다.`:``);
-  $("#cpSrc").innerHTML=`사정률 = 투찰금액 ÷ (기초금액 × 낙찰하한율) − 1 — 차트 가로축과 같은 값. 낙찰 = 그 공고 유효 투찰 중 최저가. 출처: <code>data/analysis.json</code> 투찰내역 + <code>data/bar-companies.json</code> 업체명.`;
+  $("#cpSrc").innerHTML=`사정률 = 투찰금액 ÷ (기초금액 × 낙찰하한율) − 1 — 차트 가로축과 같은 값. 낙찰 = 그 공고 유효 투찰 중 최저가. 출처: <code>data/detail/YYYY-MM.json</code> 투찰내역 + <code>data/companies.json</code> 업체명(필요할 때만 받는 월 샤드).`;
   if(!rows.length){
     $("#cpKpi").innerHTML=""; $("#cpDist").innerHTML=""; $("#cpTrend").innerHTML="";
     $("#cpListN").textContent="0건";
@@ -1573,12 +1718,35 @@ function noticeFromURL(){
     est:null, openg:p.get("date")||"", r:agRangeOf(org), lwr:null, s:null, cnt:null};
 }
 function readTargetFromURL(){
-  const n=noticeFromURL();
-  if(!n) return;
-  TARGET=n;
-  const tm=new URLSearchParams(location.search).get("tm");
-  TMODE=(tm==="ar"||tm==="none")?tm:"ir";
-  applyTargetFilters();
+  return (async()=>{
+    const p=new URLSearchParams(location.search);
+    const no=p.get("no");
+    if(!no) return;
+    let hit=NOTICES.find(n=>n.no===no);
+    if(!hit){
+      const dt=p.get("date")||"";
+      if(/^\d{4}-\d{2}/.test(dt)){
+        try{
+          const j=await loadShard(dt.slice(0,7));
+          const b=j.find(x=>x.no===no);
+          if(b){ const o=toBid(b);
+            hit={no:o.no, nm:o.nm, org:o.org, ag:o.ag, agl:o.agl, ind:o.ind, reg:o.reg, sgg:o.sgg,
+              band:o.band, base:o.base, est:o.est, openg:o.openg, r:o.r, lwr:o.lwr, s:o.s, cnt:o.cnt, wd:o.wd}; }
+        }catch(e){}
+      }
+    }
+    if(hit) TARGET={...hit, inSample:true};
+    else{
+      const org=p.get("org")||"";
+      TARGET={no, inSample:false, nm:p.get("nm")||"(공고명 없음)", org, ag:agKeyOf(org), agl:"",
+        ind:matchInd(p.get("ind")||"")||p.get("ind")||"", reg:p.get("reg")||"", sgg:"", band:"",
+        base:(+p.get("base")||0)||null, est:null, openg:p.get("date")||"", r:agRangeOf(org),
+        lwr:null, s:null, cnt:null, wd:null};
+    }
+    const tm=p.get("tm");
+    TMODE=(tm==="ar"||tm==="none")?tm:"ir";
+    applyTargetFilters();
+  })();
 }
 function matchInd(ind){
   if(!ind) return null;
@@ -1599,6 +1767,7 @@ function applyTargetFilters(){
   F.ind.clear(); F.reg.clear(); F.sgg.clear(); F.ag.clear(); F.band.clear();
   T_WIDE="";
   if(!TARGET || TMODE==="none") return;
+  if(!ROWS) return;   // 원본 투찰내역이 오면 다시 맞춘다
   const ind=matchInd(TARGET.ind);
   const regs=targetRegs();
   const ags=(TARGET.ag && DATA.agencies.some(a=>a.k===TARGET.ag)) ? [TARGET.ag] : [];
@@ -1631,6 +1800,7 @@ function selectTarget(n, mode){
   applyTargetFilters();
   syncTargetURL();
   renderAll();
+  if(!ROWS && TARGET.wd && TMODE!=="none") ensureRows().then(()=>{ applyTargetFilters(); renderAll(); });
   const q=$("#tgq"); if(q){ q.value=""; q.blur(); }
   hideTgPop();
 }
@@ -1645,6 +1815,7 @@ function setTargetMode(m){
   if(!TARGET) return;
   TMODE=m; GAPSEL=null;
   applyTargetFilters(); syncTargetURL(); renderAll();
+  if(!ROWS && TMODE!=="none" && TARGET.wd) ensureRows().then(()=>{ applyTargetFilters(); renderAll(); });
 }
 const sgTxt=v=> v==null ? "—" : (v>=0?"+":"−")+Math.abs(v).toFixed(2);
 function renderTarget(P){
@@ -1683,7 +1854,7 @@ function renderTarget(P){
       <button type="button" data-tm="ir" aria-pressed="${TMODE==="ir"}">업종+지역</button>
       <button type="button" data-tm="ar" aria-pressed="${TMODE==="ar"}">발주처+업종</button>
       <button type="button" data-tm="none" aria-pressed="${TMODE==="none"}">전체 공고</button>
-      <span class="cnt">${P?`같은 조건 ${fmt(P.bids.length)}건 · ${fmt(P.total)}명`:``}</span>
+      <span class="cnt">${P?`같은 조건 ${fmt(P.bidsN!=null?P.bidsN:P.bids.length)}건 · ${fmt(P.total)}명`:``}</span>
     </div>
     ${T_WIDE?`<p class="tg-note">${T_WIDE} — 지금 차트는 <b>업종 ${F.ind.size?[...F.ind].join("·"):"전체"} · 지역 ${F.reg.size?[...F.reg].join("·"):"전체"}${F.ag.size?" · 발주처 "+[...F.ag].join("·"):""}</b> 기준입니다.</p>`:``}
     ${t.inSample?``:`<p class="tg-note">이 공고는 개찰결과 상세 공개분(${fmt(META.bids)}건)에 없어 예정가격·참여 내역을 모릅니다. 같은 업종·지역 공고로 분포만 봅니다.</p>`}`;
@@ -1697,13 +1868,46 @@ initCompany();
 function renderAll(){
   BINSEL=null;
   rebuildRows();
-  const P=sajeong();
-  const A=analyze(P);
+  let P, A;
+  if(ROWS){ P=sajeong(); A=analyze(P); }
+  else { const ag=agg(); P=sajeongSum(ag); A=analyzeSum(ag, P); }
   if(GAPSEL && !A.segs.some(g=>Math.abs(g.d0-GAPSEL.d0)<1e-6)) GAPSEL=null;
-  renderKPI(P); renderChart(P, A); renderGaps(A); renderRecent(); renderSegList(); renderTarget(P);
+  renderKPI(P); renderChart(P, A); renderGaps(A); renderRecent(); renderSegList(); renderTarget(P); renderCohort();
   window.__A=A; window.__P=P;
+  ensureRowsForRender();
   if(!$("#cp").hidden && CPCO) cpRender();
 }
+/* 같은 사정률 폭 구간 비교 표시 */
+function widthCount(wd){
+  const c=((SUM.countsWidth||{})[F.period])||null;
+  return c ? (c[wd]||0) : ((SUM.bands||{})[wd]||0);
+}
+function widthCountNow(){
+  if(ROWS && TARGET && TARGET.wd) return BIDS.filter(b=>b.wd===TARGET.wd && pass(b,"cohort")).length;
+  return widthCount(TARGET.wd);
+}
+function renderCohort(){
+  const bar=$("#cohBar"), tog=$("#cohTog"), info=$("#cohInfo");
+  if(!bar) return;
+  if(!TARGET){ bar.hidden=true; return; }
+  bar.hidden=false;
+  if(!TARGET.wd){
+    tog.disabled=true; tog.setAttribute("aria-pressed","false");
+    info.className="cohinfo";
+    info.innerHTML = TARGET.inSample
+      ? "이 공고는 투찰 기록이 없어 사정률 폭을 알 수 없습니다 — 전체 과거 공고와 비교합니다."
+      : "이 공고는 개찰 상세 표본에 없어 사정률 폭을 모릅니다 — 전체 과거 공고와 비교합니다.";
+    return;
+  }
+  tog.disabled=false; tog.setAttribute("aria-pressed", String(COHORT));
+  const n=widthCountNow();
+  info.className="cohinfo"+(n<30?" warn":"");
+  info.innerHTML = COHORT
+    ? `같은 사정률 폭 구간(<b>${WDL[TARGET.wd]||TARGET.wd}</b>) 공고 <b>${fmt(n)}건</b>만 비교 중`+(n<30?" — 표본이 적어 순위는 참고만 하세요":"")
+    : `전체 과거 공고와 비교 중 · 같은 구간(<b>${WDL[TARGET.wd]||TARGET.wd}</b>) 공고는 <b>${fmt(n)}건</b>`;
+}
+function setCohort(on){ COHORT=!!on; GAPSEL=null; renderAll(); }
+if($("#cohTog")) $("#cohTog").addEventListener("click", ()=>{ if(!TARGET || !TARGET.wd) return; setCohort(!COHORT); });
 $("#agq").addEventListener("input", e=>{ AGQ=e.target.value.trim(); rebuildRows(); renderSum(); });
 
 /* ── 분석 대상 공고 칸 — 검색·고르기 ── */
@@ -1727,8 +1931,9 @@ function hideTgPop(){
   if(inp) inp.setAttribute("aria-expanded","false");
 }
 if($("#tgq")){
-  $("#tgq").addEventListener("input", e=>tgRenderPop(e.target.value));
-  $("#tgq").addEventListener("focus", e=>{ if(e.target.value.trim()) tgRenderPop(e.target.value); });
+  const popIdx=async q=>{ if(!NOTICES_FULL){ try{ await ensureIndex(); }catch(e){} } tgRenderPop(q); };
+  $("#tgq").addEventListener("input", e=>popIdx(e.target.value));
+  $("#tgq").addEventListener("focus", e=>{ if(e.target.value.trim()) popIdx(e.target.value); });
   $("#tgq").addEventListener("keydown", e=>{
     if(e.key==="Enter"){ e.preventDefault(); const b=$("#tgPop button[data-no]"); if(b) b.click(); }
     else if(e.key==="Escape"){ hideTgPop(); }
@@ -1751,7 +1956,7 @@ function spanMonths(){
   const a=new Date(META.dateFrom+"T00:00:00"), b=new Date(META.dateTo+"T00:00:00");
   return Math.max(1, Math.round((b-a)/86400000/30.44));
 }
-// x < 사정률 ⇔ 낙찰하한선 미달 — 표본 1년치에서 매번 다시 센다
+// x < 사정률 ⇔ 낙찰하한선 미달 — 원본 투찰행을 불러왔을 때 표본 전체에서 다시 센다
 function vchk(){
   let n=0, m=0;
   BIDS.forEach(b=>{
@@ -1762,20 +1967,25 @@ function vchk(){
       n++; if((x < b.s) !== (p[2]===1)) m++;
     });
   });
-  const txt = m
-    ? `${fmt(n)}행 중 ${fmt(m)}행만 소수점 아래 경계(사정률과 같은 값으로 갈리는 자리)에서 어긋나고 나머지는 일치했습니다`
-    : `${fmt(n)}행 전부 일치했습니다(불일치 0건)`;
-  return {n, m, txt};
+  return {n, m};
+}
+function vchkTxt(){
+  if(!ROWS) return "원본 투찰내역을 불러올 때 표본 전체에서 다시 셉니다";
+  const v=vchk();
+  return v.m
+    ? `${fmt(v.n)}행 중 ${fmt(v.m)}행만 소수점 아래 경계(사정률과 같은 값으로 갈리는 자리)에서 어긋나고 나머지는 일치했습니다`
+    : `${fmt(v.n)}행 전부 일치했습니다(불일치 0건)`;
 }
 function renderNotes(){
-  const zeroBids=BIDS.filter(b=>b.s!=null && Math.abs(b.s)<=0.05);
-  const zeroOneBid=zeroBids.filter(b=>b.cnt<=1).length;
+  const zeroBids = ROWS ? BIDS.filter(b=>b.s!=null && Math.abs(b.s)<=0.05) : null;
+  const zeroOneBid = zeroBids ? zeroBids.filter(b=>b.cnt<=1).length : 0;
+  const regN = (((SUM.counts||{}).all||{}).reg||{})["전국"]||0;
   $("#notesBody").innerHTML=`
   <p><b>표본</b> — 나라장터 개찰결과 상세 공개분 ${fmt(META.bids)}건(개찰일 ${META.dateFrom}~${META.dateTo}), 참여 기록 ${fmt(META.persons)}건.
   상세 투찰내역이 공개된 ${fmt(META.bidsWithP)}건만 참여업체가 들어 있습니다. 수집을 멈춘 시점의 표본이라 새 개찰은 반영되지 않습니다.</p>
   <p><b>가로축(사정률-100)</b> — 업체마다 <b>투찰금액 ÷ (기초금액 × 낙찰하한율/100) − 1</b>을 계산했습니다.
   예정가격 사정률이 이 값으로 나오면 그 투찰이 낙찰하한에 딱 걸린다는 뜻이라, 0은 예정가격이 기초금액 그대로일 때 하한에 닿는 투찰입니다.
-  검증: 이 값이 그 공고의 실제 사정률보다 작은 경우가 나라장터 판정 ‘낙찰하한선 미달’과 표본에서 ${vchk().txt}.</p>
+  검증: 이 값이 그 공고의 실제 사정률보다 작은 경우가 나라장터 판정 ‘낙찰하한선 미달’과 표본에서 ${vchkTxt()}.</p>
   <p><b>빨간 선(예가수)</b> — 15개 예비가격(±2% 또는 ±3% 범위에 균등 간격) 중 4개를 뽑는 C(15,4)=1,365 조합의 산술평균을 0.1%p 칸에 담고,
   사정률을 아는 공고 수만큼 더한 값입니다. 평균값 사이 간격(0.107%p)이 칸 폭보다 촘촘해 그냥 세면 칸마다 들쭉날쭉해지므로,
   칸 중심에 폭 0.05%p로 부드럽게 담았습니다(합계는 1,365×공고 수 그대로). 공고 하나가 1,365개를 보태므로 왼쪽 눈금은 공고가 늘면 같이 커집니다(공고 7건·±3이면 한 칸 최대 약 464개).</p>
@@ -1785,8 +1995,8 @@ function renderNotes(){
   그리고, 건수 차이가 커서(공고 ${fmt(META.bidsWithP)}건 대 투찰 ${fmt(META.persons)}명) 높이는 각자의 눈금으로 읽습니다 — 바깥 회색 눈금이 투찰 인원(명),
   안쪽 초록 눈금이 실예가 공고 수(건). 초록을 폭 54%로 좁게 앞에 겹쳐 두 값이 같이 보이게 했습니다. 막대를 누르면 그
   칸의 공고 이름과 투찰 인원(정상·하한미달)이 차트 아래에 나옵니다.</p>
-  <p><b>실예가 0 칸</b> — 표본 전체에서 0(±0.05%p) 칸의 공고 ${fmt(zeroBids.length)}건 중 ${fmt(zeroOneBid)}건은 참여가 1곳뿐인 견적(예정가격이 기초금액대로 잡히는 수의계약 포함)
-  공고라 이 칸이 높게 나옵니다. 업종·발주처·기간으로 좁혀 다른 분포도 같이 보세요.</p>
+  <p><b>실예가 0 칸</b> — ${zeroBids?`표본 전체에서 0(±0.05%p) 칸의 공고 ${fmt(zeroBids.length)}건 중 ${fmt(zeroOneBid)}건은 참여가 1곳뿐인 견적(예정가격이 기초금액대로 잡히는 수의계약 포함)
+  공고라 이 칸이 높게 나옵니다.`:`원본 투찰내역을 불러오면 0(±0.05%p) 칸 공고 수를 세어 보여 줍니다.`} 업종·발주처·기간으로 좁혀 다른 분포도 같이 보세요.</p>
   <p><b>범위</b> — 발주처 유형으로 ±2(국가기관·공기업·국립대)와 ±3(지자체·교육청·기타)을 자동 적용하고,
   범위 밖 투찰은 막대에서 뺀 뒤 화면에 몇 명인지 적습니다. 사정률을 모르는 공고는 예정가격이 공개되지 않았거나 단위가 깨진 경우입니다.</p>
   <p><b>유리 구간과 적분값</b> — 기준선은 <b>빨간 선(예가 조합 이론분포)</b>입니다. 빨간 선과 회색 기둥은 눈금이 달라(조합 수 vs 명)
@@ -1798,14 +2008,19 @@ function renderNotes(){
   (예전의 ‘주변 평활 평균의 72% 이하’ 기준과 노란 띠는 이 계산으로 대체해 없앴습니다.)</p>
   <p><b>기대선의 눈금</b> — 차트의 붉은 점선입니다. 빨간 선(왼쪽 눈금)을 오른쪽 회색 눈금으로 옮겨 그린 것이라, 회색 기둥이 이 점선보다 낮은 구간에 노란 면적이 깔립니다. 기대선은 참여 인원 합을 빨간 선 비율로 나눠 배분하므로 그 합은 회색 기둥 합과 같습니다 — 즉 ‘빨간 선 모양대로 사람이 골고루 썼다면’의 모습과 비교하는 셈입니다.</p>
   <p><b>최근 공고 보기</b> — 차트 아래 카드에 개찰일 최신순으로 공고를 놓았습니다. 누르면 맨 위 ‘분석 대상 공고’와 같은 상태가 되어 차트·적분값·순위가 그 공고의 업종·지역 조건으로 다시 계산됩니다(상태를 공유하므로 따로 중복 저장하지 않습니다).</p>
-  <p><b>업체 투찰 동향</b> — 막대에 마우스를 올린 목록에서 업체 이름을 누르면 그 업체의 투찰 이력이 열립니다(모바일은 막대를 눌러 <b>2차 분석</b> 창 업체 목록에서 이름을 누름). 표본은 이미 받은 개찰결과뿐이고, 기간 토글 전체/1년/6개월/3개월은 <b>표본 마지막 개찰일(${META.dateTo})</b>을 기준일로 잽니다.
-  수집 기간이 ${META.dateFrom}~${META.dateTo}(약 ${spanMonths()}개월)라 3개월·6개월 토글은 그만큼 잘라 보고, 1년 토글은 수집 시작보다 앞선 날짜가 없어 ‘전체’와 같습니다.
-  화면에도 그 사실을 적어 두니, 토글이 같은 값을 보여도 오류가 아닙니다(추이·순위는 이 표본 안에서만 말합니다).</p>
+  <p><b>업체 투찰 동향</b> — 막대에 마우스를 올린 목록에서 업체 이름을 누르면 그 업체의 투찰 이력이 열립니다(모바일은 막대를 눌러 <b>2차 분석</b> 창 업체 목록에서 이름을 누름). 기간 토글 전체/1년/6개월/3개월은 <b>표본 마지막 개찰일(${META.dateTo})</b>을 기준일로 잽니다.
+  2년치 자료라 1년 토글도 이제 전체와 다릅니다 — 전체 ${SUM.periods.all.bids.toLocaleString()}건 중 최근 1년 ${SUM.periods['12'].bids.toLocaleString()}건, 6개월 ${SUM.periods['6'].bids.toLocaleString()}건, 3개월 ${SUM.periods['3'].bids.toLocaleString()}건입니다.
+  화면 숫자는 모두 이 표본에서 실제로 센 값이고, 자료가 없는 기간은 토글에서 잘라 보여 줄 것이 없어 전체와 같게 나옵니다.</p>
+  <p><b>요약 먼저 · 원본은 필요할 때</b> — 첫 화면은 <code>data/analysis-summary.json</code>(기간·사정률 폭 구간별 집계)만 받아 차트·지표·필터를 바로 그립니다.
+  막대를 눌러 2차 분석을 열거나, 업체 이름을 누르거나, 업종·지역·발주처·가격대·최근 건수 필터를 고르면 그때 필요한 기간의 월별 원본 샤드(<code>data/detail/YYYY-MM.json</code>)만 받습니다(브라우저 캐시 사용).
+  공고 검색은 <code>data/bid-index.json</code>을 검색을 시작할 때만 받습니다.</p>
+  <p><b>같은 사정률 폭 구간 비교</b> — 분석 대상 공고를 올리면 그 공고 투찰들의 사정률-100(x) 중 <b>최대 절댓값을 올림한 1%p 구간</b>으로 공고를 나눕니다(최대 |x| ≤ 2 → <b>±2</b>, 2 초과~3 → <b>±3</b>, 3 초과~4 → <b>±4</b>, 그 이상 → <b>±4 초과</b>).
+  차트 위 토글이 켜져 있으면(기본값) 같은 구간 공고만 비교군으로 쓰고, 끄면 전체 과거 공고와 비교합니다. 토글 옆에 남는 표본 수를 항상 적고, 30건 미만이면 주의 색으로 표시합니다.</p>
   <p><b>분석 대상 공고</b> — 맨 위 칸에 공고를 하나 올리면 아래 필터가 그 공고와 같은 <b>업종+지역</b>(기본) 또는 <b>발주처+업종</b>으로 자동 맞춰집니다. 공고를 보낼 때는 주소의 <code>no</code>(공고번호)를 쓰고, 개찰 상세 표본에 없는 공고는 넘겨받은 발주처·업종·기초금액만 보여 주고 분포는 같은 업종·지역 공고로 봅니다.</p>
   <p><b>업종</b> — 공고명 키워드로 폐기물 유형을 나눕니다(건설폐기물 → 지정 → 임목 → 생활 → 음식물 → 하수·오니 → 의료 → 재활용·선별 → 폐기물 일반 순으로 먼저 맞는 것).
   모든 공고가 ‘폐기물처리용역’이라 업무유형(공사/용역/물품) 필터는 두지 않았습니다.</p>
   <p><b>지역</b> — 발주기관명에서 시·도를 찾고, 그 안의 시·군·구를 붙입니다. 2026년 기준 <code>전남광주통합특별시</code>는 시·군이면 전남, 구(동구·서구·남구·북구·광산구)면 광주로 나눕니다.
-  발주처가 중앙부처·전국 기관이면 <code>전국</code>으로 둡니다(전체 ${fmt((DATA.regions.find(r=>r.k==='전국')||{n:0}).n)}건).</p>
+  발주처가 중앙부처·전국 기관이면 <code>전국</code>으로 둡니다(전체 ${fmt(regN)}건).</p>
   <p><b>발주처</b> — 기관 단위로 묶었습니다. <code>한국농어촌공사 충북지역본부 진천지사</code> → <code>농어촌공사</code>, <code>경기도 파주시</code> → <code>경기</code>처럼 지사·본부·시·군은 지역 줄로 넘겼습니다.
   버튼 이름이 짧은 것은 자리 때문이고, 마우스를 올리면 전체 기관명이, 휴대폰에서는 고른 뒤 위 요약줄에 전체 이름이 나옵니다. 나머지는 검색칸으로 찾습니다.</p>
   <p><b>추정가격</b> — 기초금액÷1.1로 계산해 적격심사 구간으로 나눴습니다(1억 미만 / 1~2억 / 2~3억 / 3~5억 / 5~10억 / 10~30억 / 30억 이상).</p>
@@ -1814,7 +2029,7 @@ function renderNotes(){
   <code>예정가격 = 기초금액 × (1 + 편차/100)</code>, <code>투찰가 = 예정가격 × 낙찰하한율/100</code>(원 단위 반올림)을 바로 계산합니다.
   기초금액·낙찰하한율은 맨 위 분석 대상 공고에서 자동으로 들어가고, 팝업 안에서 직접 고쳐 볼 수도 있습니다.</p>
   <p><b>업체명</b> — 막대에 마우스를 올리면 그 0.1%p 칸에 든 업체를 칸 안 투찰 횟수 많은 순으로 보여 줍니다
-  (나라장터 개찰결과 상세의 업체명·사업자번호, <code>data/bar-companies.json</code>).</p>
+  (나라장터 개찰결과 상세의 업체명·사업자번호, <code>data/companies.json</code>). 요약만 받은 첫 화면에서는 칸 숫자만 보이고, 업체 목록은 막대를 누르면 원본 투찰내역에서 채워집니다.</p>
   <p><b>최근 건수</b> — 다른 필터를 통과한 공고를 개찰일 최신순으로 잘라 씁니다. 표본이 줄면 적분값·순위가 흔들리므로 ‘전체’로 보는 것을 권합니다.</p>`;
 }
 

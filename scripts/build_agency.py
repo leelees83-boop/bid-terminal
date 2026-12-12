@@ -1,9 +1,13 @@
 import json, collections, statistics as st, html
-A=json.load(open('data/analysis.json',encoding='utf-8'))
+A=json.load(open('../artifacts/g2b-openg/build/analysis-full.json',encoding='utf-8'))
 bids=A['bids']
 det={}
-for line in open('../artifacts/g2b-openg/detail.jsonl'.replace('jsonl','jsonl'),encoding='utf-8'):
-    d=json.loads(line); det[(d['no'],d['ord'])]=d
+import os as _os
+for _fn in ('detail.jsonl','detail_2025.jsonl'):
+    _p='../artifacts/g2b-openg/'+_fn
+    if not _os.path.exists(_p): continue
+    for line in open(_p,encoding='utf-8'):
+        d=json.loads(line); det[(d['no'],d['ord'])]=d
 C=88.0
 agg=collections.defaultdict(lambda:{'bids':0,'p':0,'dev':[],'win':[],'fav':collections.Counter()})
 for b in bids:

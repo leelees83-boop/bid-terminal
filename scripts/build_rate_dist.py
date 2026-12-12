@@ -23,7 +23,7 @@ from datetime import datetime, timedelta, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-SRC = os.path.join(ROOT, "data", "analysis.json")
+SRC = os.path.join(ROOT, "..", "artifacts", "g2b-openg", "build", "analysis-full.json")
 OUT = os.path.join(ROOT, "data", "rate-dist.json")
 KST = timezone(timedelta(hours=9))
 
@@ -39,9 +39,13 @@ def main():
 
     n_used = 0
     det = {}
-    for line in open(os.path.join(ROOT, "..", "artifacts", "g2b-openg", "detail.jsonl"), encoding="utf-8"):
-        r = json.loads(line)
-        det[(r["no"], r.get("ord"))] = r
+    for fn in ("detail.jsonl", "detail_2025.jsonl"):
+        path = os.path.join(ROOT, "..", "artifacts", "g2b-openg", fn)
+        if not os.path.exists(path):
+            continue
+        for line in open(path, encoding="utf-8"):
+            r = json.loads(line)
+            det[(r["no"], r.get("ord"))] = r
 
     for b in d.get("bids", []):
         # analysis.json v3의 p[]에는 투찰률이 없다(경량화) — 낙찰자 투찰률(bdrt)은 원본 detail에서 읽는다.
@@ -71,7 +75,7 @@ def main():
     doc = {
         "v": 1,
         "builtAt": datetime.now(KST).isoformat(timespec="seconds"),
-        "src": "data/analysis.json — 나라장터 개찰결과 상세 공개분의 낙찰자 투찰률",
+        "src": "analysis-summary.json·detail/YYYY-MM.json(요약·월 샤드) 원본 — 나라장터 개찰결과 상세 공개분의 낙찰자 투찰률",
         "basis": {"bids": n_used, "from": (d.get("meta") or {}).get("dateFrom"),
                   "to": (d.get("meta") or {}).get("dateTo")},
         "note": "과거 낙찰률 분포입니다. 지금 다른 업체의 투찰가는 알 수 없습니다.",
