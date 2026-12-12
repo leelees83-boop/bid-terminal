@@ -492,7 +492,8 @@ function fieldHTML(id, label, value, opts = {}) {
   </div>`;
 }
 
-function openForm(mode) {
+async function openForm(mode) {
+  try { await loadNotices(); } catch (e) { /* 시·군·구 목록만 비게 된다 */ }
   const c = state.customer || {};
   const cond = c.conditions || {};
   const draft = {
@@ -664,7 +665,13 @@ function renderForm(mode) {
     const box = $("#sgg-field");
     if (!box) return;
     const list = regs.length === 1 ? (state.sggMap[regs[0]] || []) : [];
-    if (!list.length) { box.hidden = true; return; }
+    if (!list.length) {
+      box.hidden = true;
+      const old = $("#sgg-chips");
+      if (old) old.innerHTML = "";
+      state.draft.sggs = [];
+      return;
+    }
     box.hidden = false;
     const cur = state.draft.sggs.filter((s) => list.includes(s));
     state.draft.sggs = cur;
@@ -787,9 +794,10 @@ async function submitForm(isEdit) {
     attest: true, oneAccount: true,
   };
   try {
-    if (isEdit) {
+    if (isEdit && state.customer?.status !== "rejected") {
       await state.store.updateCustomer(state.user.uid, { ...profile, status: "pending" });
     } else {
+      /* 처음 신청이거나 거절 뒤 다시 신청 — 사업자번호 색인을 다시 잡는 트랜잭션 */
       if (await state.store.bizTaken(profile.bizNo, state.user.uid)) throw Object.assign(new Error("biz_taken"), { code: "biz_taken" });
       await state.store.createCustomer(state.user.uid, profile);
     }
