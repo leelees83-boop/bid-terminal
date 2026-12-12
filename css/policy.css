@@ -23,13 +23,13 @@
 .pol .pol-lbl{
   margin-top:10px;
   font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  font-size:11px;
-  letter-spacing:.06em;
-  opacity:.65;
+  font-size:11.5px;
+  letter-spacing:.04em;
+  opacity:.8;
 }
 .pol .pol-lbl b{font-weight:700}
 @media (max-width:560px){
   .pol{font-size:12.5px;line-height:1.72;margin-top:14px;padding-top:11px}
   .pol .pol-en{font-size:12px}
-  .pol .pol-lbl{font-size:11px;letter-spacing:.04em}
+  .pol .pol-lbl{font-size:12px;letter-spacing:.03em}
 }
