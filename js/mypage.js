@@ -970,7 +970,7 @@ function kpiHTML(openRows, urgent, bCnt, lastInfo) {
     : `<div class="kpi wide">
          <div class="k">최근 입력 공고의 위치</div>
          <div class="v" style="color:var(--muted)">아직 없음</div>
-         <div class="gauge empty"><i></i></div>
+         <div class="gauge is-empty"><i></i></div>
          <div class="d">투찰가를 저장하면 과거 낙찰률 위의 위치로 보여 줍니다.</div>
        </div>`;
   return `<div class="kpis" id="kpis">
@@ -1056,8 +1056,9 @@ function renderApp() {
 
   $("#view-app").innerHTML = `
     <div class="cu-rule">
-      기간 <b>${esc(c.company || "")}</b> 님 — 관리자 승인 완료.
-      ${c.adminChecks?.userRegAt ? "나라장터 이용자 등록·사업자등록증 확인됨." : ""}
+      <i aria-hidden="true">✓</i>
+      <p>기간 <b>${esc(c.company || "")}</b> 님 — 관리자 승인 완료.
+        <small>${c.adminChecks?.userRegAt ? "나라장터 이용자 등록·사업자등록증 확인됨." : "조건에 맞는 공고가 계속 모입니다."}</small></p>
     </div>
 
     <div class="cu-card" style="padding-bottom:20px">

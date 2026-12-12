@@ -3,7 +3,7 @@
    기준: 본문 17px 이상, 버튼 높이 48px 이상, 한글 라벨 위주 (50대 이상 배려)
    ============================================================ */
 
-.cu-wrap{max-width:1040px;margin:0 auto;padding:22px 18px 80px}
+.cu-wrap{max-width:1040px;margin:0 auto;padding:22px 18px 80px;word-break:keep-all;overflow-wrap:break-word}
 @media (max-width:720px){.cu-wrap{padding:16px 14px 64px}}
 
 /* ---------------- 상단 안내 띠 ---------------- */
@@ -12,7 +12,7 @@
   border:1px solid color-mix(in srgb,var(--mint) 28%,var(--line));margin-bottom:18px}
 .cu-rule i{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:var(--mint);color:#fff;
   display:grid;place-items:center;font-weight:800;font-size:15px;font-style:normal;margin-top:2px}
-.cu-rule p{margin:0;font-size:16.5px;line-height:1.6;color:var(--ink-2);font-weight:600}
+.cu-rule p{margin:0;flex:1 1 auto;min-width:0;font-size:16.5px;line-height:1.6;color:var(--ink-2);font-weight:600}
 .cu-rule small{display:block;margin-top:4px;font-weight:500;color:var(--muted);font-size:14.5px}
 
 /* ---------------- 카드 · 제목 ---------------- */
@@ -217,13 +217,13 @@
 .kpi .d{font-size:13.5px;color:var(--muted-2);font-weight:600;margin-top:7px;line-height:1.45}
 .kbar{height:9px;border-radius:999px;background:var(--line-soft);overflow:hidden}
 .kbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--mint),var(--mint-bright))}
-.gauge{position:relative;height:12px;border-radius:999px;
+.gauge{position:relative;height:12px;min-height:12px;max-height:12px;border-radius:999px;
   background:linear-gradient(90deg,var(--hot-soft),var(--paper-2) 45%,var(--mint-soft))}
 .gauge::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--line)}
 .gauge i{position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:var(--mint-deep);
   border:3px solid var(--card);box-shadow:0 1px 4px rgba(0,0,0,.25);transform:translate(-50%,-50%)}
-.gauge.empty{background:var(--line-soft)}
-.gauge.empty i{display:none}
+.gauge.is-empty{background:var(--line-soft)}
+.gauge.is-empty i{display:none}
 
 .nbg{margin-top:12px;padding:13px 14px 11px;border-radius:12px;background:var(--card);
   border:1px solid var(--line)}
@@ -232,7 +232,7 @@
 .nbg-top span{font-size:13px;color:var(--muted);font-weight:700}
 .nbg-hist{display:block;width:100%;height:62px}
 .nbg-scale{display:flex;justify-content:space-between;font-size:12px;color:var(--muted-2);font-weight:700;margin:2px 0 9px}
-.nbg-gauge{position:relative;height:10px;border-radius:999px;margin:0 0 9px;
+.nbg-gauge{position:relative;height:10px;min-height:10px;max-height:10px;border-radius:999px;margin:0 0 9px;
   background:linear-gradient(90deg,var(--hot-soft),var(--paper-2) 45%,var(--mint-soft))}
 .nbg-gauge i{position:absolute;top:50%;width:16px;height:16px;border-radius:50%;background:var(--mint-deep);
   border:3px solid var(--card);box-shadow:0 1px 4px rgba(0,0,0,.25);transform:translate(-50%,-50%)}
