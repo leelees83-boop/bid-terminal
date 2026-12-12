@@ -314,6 +314,13 @@ tbody tr:hover td{background:#fbfcfb}
 .foot ul{margin:6px 0 0;padding-left:16px}
 .foot li{margin:3px 0;line-height:1.5}
 .foot .r{text-align:right}
+.foot-pol{max-width:1040px;margin:0 auto;padding:0 20px 30px}
+.foot .pol{border-top:1px solid rgba(255,255,255,.13);margin-top:0;padding-top:16px;max-width:860px;font-size:12.5px;line-height:1.75;color:var(--bar-muted);word-break:keep-all;overflow-wrap:break-word}
+.foot .pol p{margin:0 0 6px}
+.foot .pol p:last-child{margin-bottom:0}
+.foot .pol .pol-lead{color:#dfeeea;font-weight:700}
+.foot .pol .pol-en{font-size:12px;opacity:.85}
+.foot .pol .pol-lbl{margin-top:10px;font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.06em;opacity:.72}
 .rkt .rk{color:var(--muted);font-weight:800;width:3.2em}
 .rkt td{vertical-align:middle}
 .rkt .nm{font-weight:700;color:var(--ink);border-bottom:1px solid rgba(14,140,120,.3)}
@@ -351,7 +358,7 @@ tbody tr:hover td{background:#fbfcfb}
 }
 @media (max-width:600px){
 body{font-size:16px}
-.wrap,.bar-in,.foot-in{padding-left:16px;padding-right:16px}
+.wrap,.bar-in,.foot-in,.foot-pol{padding-left:16px;padding-right:16px}
 .bar-in{height:auto;min-height:56px;padding-top:8px;padding-bottom:8px;flex-wrap:wrap}
 .bar-nav{margin-left:0;width:100%;gap:2px}
 .bar-nav a{padding:6px 8px;font-size:13.5px}
@@ -435,7 +442,14 @@ FOOT = """<footer class="foot"><div class="foot-in">
 <li>허가 정보는 업체명 기준이며 사업자번호 대조는 하지 않았습니다.</li>
 </ul></div>
 <div class="r"><a href="{p}about.html#contact">상담 문의</a><br><a href="{p}./">낙찰판</a><br><span>업데이트 2026-12-11</span></div>
-</div></footer>
+</div>
+<div class="foot-pol"><div class="pol">
+<p class="pol-lead">이 페이지는 입찰 터미널이 나라장터 공공데이터를 가공·편집해 제공합니다.</p>
+<p>출처를 밝힌 인용과 검색엔진·AI 검색 서비스의 수집은 허용하며, 사전 허락 없는 자동화 대량 수집, 접근 차단의 우회, 재배포·재판매, AI 학습용 이용은 허용하지 않습니다.</p>
+<p class="pol-en" lang="en">Automated bulk collection, circumvention of access controls, redistribution, resale, or use for AI training without prior written permission is prohibited.</p>
+<p class="pol-lbl"><b>콘텐츠 이용 정책</b> · Content Policy</p>
+</div></div>
+</footer>
 </body></html>"""
 
 

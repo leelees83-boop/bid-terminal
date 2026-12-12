@@ -1,0 +1,35 @@
+/* ============================================================
+   콘텐츠 이용 정책 — 공개 페이지 하단 공통 블록(.pol)
+   페이지마다 바탕이 달라(밝은 종이 / 밝은 회색 / 짙은 네이비) 색은
+   상속(currentColor)으로 맞춘다. 토큰 이름이 페이지마다 달라서 쓰지 않는다.
+   ============================================================ */
+.pol{
+  max-width:860px;
+  margin-top:16px;
+  padding-top:12px;
+  border-top:1px solid rgba(128,128,128,.3);
+  border-top:1px solid color-mix(in srgb, currentColor 26%, transparent);
+  color:inherit;
+  font-size:12px;
+  line-height:1.75;
+  letter-spacing:.005em;
+  word-break:keep-all;
+  overflow-wrap:break-word;
+}
+.pol p{margin:0 0 6px}
+.pol p:last-child{margin-bottom:0}
+.pol .pol-lead{font-weight:700;opacity:.95}
+.pol .pol-en{font-size:11.5px;opacity:.8}
+.pol .pol-lbl{
+  margin-top:10px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:11px;
+  letter-spacing:.06em;
+  opacity:.65;
+}
+.pol .pol-lbl b{font-weight:700}
+@media (max-width:560px){
+  .pol{font-size:12.5px;line-height:1.72;margin-top:14px;padding-top:11px}
+  .pol .pol-en{font-size:12px}
+  .pol .pol-lbl{font-size:11px;letter-spacing:.04em}
+}
