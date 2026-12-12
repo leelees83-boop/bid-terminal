@@ -704,8 +704,9 @@ function ensureRowsForRender(){
 function cutoff(){
   if(F.period==="all") return "";
   const m=+F.period; if(!m) return "";
-  const d=new Date(META.dateTo+"T00:00:00");
-  d.setMonth(d.getMonth()-m);
+  // UTC로 계산해 시간대 때문에 하루 밀리는 일이 없게 한다(요약 집계와 같은 날짜)
+  const d=new Date(META.dateTo+"T00:00:00Z");
+  d.setUTCMonth(d.getUTCMonth()-m);
   return d.toISOString().slice(0,10);
 }
 /* 같은 사정률 폭 구간 비교 — 대상 공고의 폭(±2/±3/±4/±4+)과 같은 공고만 비교군으로 */
