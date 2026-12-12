@@ -555,6 +555,22 @@ function renderList() {
 
 /* 업체 분석(scope.html) — 전국 자료 기준. 회사는 사업자번호로 넘긴다. */
 const scopeHref = (c) => `scope.html?nat=${encodeURIComponent(c.biz || "")}&n=${encodeURIComponent(c.name || "")}`;
+
+/* 공고 분석(analysis.html) — 공고 하나를 맨 위 '분석 대상 공고' 칸에 넣고 열린다 */
+const anaBidHref = (b) => {
+  const p = new URLSearchParams();
+  p.set("no", b.notice || "");
+  if (b.name) p.set("nm", b.name);
+  if (b.org) p.set("org", b.org);
+  if (b.type) p.set("ind", b.type);
+  if (b.orgReg) p.set("reg", b.orgReg);
+  if (b.base) p.set("base", String(b.base));
+  if (b.date) p.set("date", b.date);
+  return "analysis.html?" + p.toString();
+};
+const anaBidBtn = (b) => b.notice
+  ? `<a class="anab" href="${escapeAttr(anaBidHref(b))}" title="이 공고의 사정률 분포 분석">분석</a>`
+  : "";
 /* 업체 페이지(company/{사업자번호}/)가 있으면 이름을 그 링크로 */
 const coPageHref = (c) => (COPAGES && c.biz && COPAGES[c.biz]) ? `company/${COPAGES[c.biz]}` : "";
 const coNameHtml = (c) => {
@@ -612,7 +628,7 @@ function openDetail(id, push = true) {
     const warn = b.rate != null && (b.rate < OUTLIER.min || b.rate > OUTLIER.max) ? " warn" : "";
     const unit = b.unit ? `<span class="pill">단가계약</span> ` : "";
     return `<tr>
-      <td class="bn">${unit}${escapeHtml(b.name || "(공고명 없음)")}
+      <td class="bn">${unit}${escapeHtml(b.name || "(공고명 없음)")}${anaBidBtn(b)}
         <span class="bo">${escapeHtml(b.org || "수요기관 미상")}${b.orgReg ? `<span class="tagreg">발주 ${escapeHtml(b.orgReg)}</span>` : ""}${b.type ? `<span class="tagreg">${escapeHtml(b.type)}</span>` : ""}${scopeTag(b)}</span></td>
       <td class="r" style="white-space:nowrap">${fmtDate(b.date)}</td>
       <td class="r">${b.unit ? "단가 " + fmtWon(b.amount) : fmtWon(b.amount)}</td>
@@ -626,7 +642,7 @@ function openDetail(id, push = true) {
     const unit = b.unit ? `<span class="pill">단가계약</span> ` : "";
     return `<li class="bitem">
       <div class="btop"><span>${fmtDate(b.date)}</span><span>${b.orgReg ? `<span class="tagreg">발주 ${escapeHtml(b.orgReg)}</span>` : ""}${b.type ? `<span class="tagreg">${escapeHtml(b.type)}</span>` : ""}${scopeTag(b)}</span></div>
-      <div class="bname">${unit}${escapeHtml(b.name || "(공고명 없음)")}</div>
+      <div class="bname">${unit}${escapeHtml(b.name || "(공고명 없음)")}${anaBidBtn(b)}</div>
       <div class="borg">${escapeHtml(b.org || "수요기관 미상")}</div>
       <div class="bnum">
         <span class="bamtbox">

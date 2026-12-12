@@ -482,6 +482,14 @@ td.c,th.c{text-align:center;font-variant-numeric:tabular-nums}
   outline:none;
 }
 .ana.wide{width:100%;justify-content:center;margin:8px 0 0;padding:7px 10px;font-size:12px}
+
+/* 공고별 분석(analysis.html) 진입 — 낙찰 내역 안 작은 단추 */
+.anab{display:inline-flex;align-items:center;margin-left:6px;padding:0 7px;border-radius:999px;
+  border:1px solid var(--mint);background:var(--mint-soft);color:var(--mint-deep);
+  font-size:10.5px;font-weight:800;line-height:1.75;letter-spacing:.01em;
+  text-decoration:none;white-space:nowrap;vertical-align:middle;flex:0 0 auto}
+.anab:hover,.anab:focus-visible{background:var(--mint);color:#fff;outline:none;border-color:var(--mint)}
+[data-theme="dark"] .anab{background:rgba(67,201,179,.14);color:#8ff0dd;border-color:rgba(67,201,179,.7)}
 [data-theme="dark"] .ana{color:#ffb3ef;border-color:rgba(255,79,216,.8);background:rgba(255,79,216,.14)}
 @media (max-width:640px){ .ana:not(.wide){display:none} }
 .ana-cell{width:1%;white-space:nowrap;text-align:right;padding-left:8px}
