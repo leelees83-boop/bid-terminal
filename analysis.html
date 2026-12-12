@@ -1011,7 +1011,7 @@ function renderChart(P, A){
     for(let j=o.sg.a;j<=o.sg.b;j++){
       const xa=xv(-VIEW+j*A.BW)+0.4, xb=xv(-VIEW+(j+1)*A.BW)-0.4;
       const top=yEx(A.exp[j]||0);
-      s+=`<rect x="${xa.toFixed(1)}" y="${top.toFixed(1)}" width="${Math.max(1,xb-xa).toFixed(1)}" height="${(T+ih-top).toFixed(1)}" fill="#f0b04b" fill-opacity=".20"/>`;
+      s+=`<rect x="${xa.toFixed(1)}" y="${top.toFixed(1)}" width="${Math.max(1,xb-xa).toFixed(1)}" height="${(T+ih-top).toFixed(1)}" fill="#f0b04b" fill-opacity=".20" pointer-events="none"/>`;
     }
   });
   // 막대: 회색=입찰참여업체 실투찰가 전체(뒤·기저 0) → 초록=실예가(앞·기저 0)
