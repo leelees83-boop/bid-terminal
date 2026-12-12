@@ -154,10 +154,28 @@ svg.chart line,svg.chart path,svg.chart text,svg.chart circle{pointer-events:non
 .sec h2 span{font-size:10.5px;font-weight:800;color:var(--mint-d);background:var(--mint-soft);border-radius:999px;padding:2px 8px}
 .sec p.hint{font-size:11.5px;color:var(--muted);margin:0 0 10px;line-height:1.55}
 .gaps{display:grid;gap:7px}
-.gap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;
+.gap{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:10px;align-items:center;
   padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:#fff;cursor:pointer}
 .gap:hover{border-color:#c9d8e6;background:#fbfdff}
 .gap[aria-pressed="true"]{border-color:var(--orange);background:var(--orange-soft);box-shadow:inset 3px 0 0 var(--orange)}
+.gap .rk{width:27px;height:27px;border-radius:9px;display:grid;place-items:center;background:#f1f5fa;
+  color:#a6b5c5;font-size:12px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.gap.top{border-color:#efd3a4;background:linear-gradient(180deg,#fffdf8,#fff7ea)}
+.gap.top .rk{background:var(--orange);color:#fff}
+.gap.top .rng{color:#8a5210}
+/* ── 최근 개찰 공고 ── */
+.recent{display:grid;gap:5px}
+.rc{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:1px 9px;align-items:center;width:100%;
+  text-align:left;font:inherit;padding:7px 10px;border:1px solid var(--line2);border-radius:10px;
+  background:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rc:hover{border-color:#c9d8e6;background:#fbfdff}
+.rc[aria-pressed="true"]{border-color:var(--mint);background:var(--mint-soft)}
+.rc .d{grid-row:1;grid-column:1;font-size:10.5px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rc .t{grid-row:1;grid-column:2;font-size:12.5px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc .v{grid-row:1;grid-column:3;font-size:11.5px;font-weight:800;color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rc .s{grid-row:2;grid-column:1/-1;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc .s b{color:#b9711b;font-weight:800}
+.recentmore{margin-top:7px}
 .gap .rng{font-size:15.5px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .gap .rng small{display:block;font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:0}
 .gap .mid{min-width:0;font-size:11.5px;color:var(--ink2)}
@@ -187,15 +205,55 @@ details.notes p{margin:8px 0 0}
 /* ── 막대 툴팁 (칸 업체 누적투찰) ── */
 .btip{position:fixed;z-index:80;max-width:320px;background:#0f131a;border:1px solid #333d4c;
   border-radius:10px;box-shadow:0 14px 34px rgba(0,0,0,.45);padding:9px 11px;color:#dfe7f0;
-  font-size:11.5px;line-height:1.5;pointer-events:none}
+  font-size:11.5px;line-height:1.5;pointer-events:auto}
 .btip .bt-h b{font-size:12.5px;color:#fff;font-variant-numeric:tabular-nums}
 .btip .bt-r{display:flex;flex-wrap:wrap;gap:2px 10px;color:#a9b6c6;margin-top:2px}
 .btip .bt-r .g{color:#4ade80}
 .btip .bt-l{margin-top:6px;border-top:1px solid #262f3c;padding-top:5px}
-.btip .bt-l div{display:flex;justify-content:space-between;gap:12px}
+.btip .bt-l div{display:flex;justify-content:space-between;gap:12px;border-radius:6px;padding:1px 3px;
+  margin:0 -3px;cursor:pointer}
+.btip .bt-l div:hover{background:#1b222c}
 .btip .bt-l span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:235px}
 .btip .bt-l b{color:#f0b04b;font-variant-numeric:tabular-nums;flex:0 0 auto}
 .btip .bt-m{margin-top:5px;color:#8b9aab;font-size:10.5px}
+
+/* ── 업체 투찰 동향 팝업 ── */
+.cp-k{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.04em;color:#fff;background:#0a8f79;border-radius:7px;padding:2px 8px}
+.cp-sub{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.5}
+.cp-sub b{color:var(--ink2)}
+.cp-seg{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 7px}
+.cp-seg button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;font:inherit;
+  font-size:11.5px;font-weight:800;color:var(--ink2);cursor:pointer;font-variant-numeric:tabular-nums}
+.cp-seg button:hover{border-color:#c9d8e6}
+.cp-seg button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.cp-note{font-size:10.8px;color:var(--muted);line-height:1.55;margin:0 0 9px}
+.cp-note b{color:var(--ink2)}
+.cp-note em{font-style:normal;color:#b9711b;font-weight:700}
+.cp-kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:9px}
+.cp-kpi div{background:#f6fafd;border:1px solid var(--line2);border-radius:10px;padding:7px 8px;text-align:center}
+.cp-kpi b{display:block;font-size:15px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.cp-kpi b.sm{font-size:12.5px}
+.cp-kpi span{display:block;font-size:10px;color:var(--muted);font-weight:700;margin-top:2px}
+.cp-dist{background:#14171e;border-radius:11px;padding:7px 6px 2px;margin-bottom:8px}
+.cp-dist svg{display:block;width:100%;height:auto}
+.cp-trend{font-size:11.5px;line-height:1.6;margin:0 0 9px;color:var(--ink2)}
+.cp-trend b{color:var(--ink)}
+.cp-h{font-size:11px;font-weight:800;color:var(--ink2);margin:0 0 5px}
+.cp-h span{font-weight:700;color:var(--muted);font-size:10.5px}
+.cp-list{display:grid;gap:1px}
+.cp-row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:1px 8px;padding:6px 2px;
+  border-bottom:1px solid var(--line2);font-size:11.5px;align-items:center}
+.cp-row .d{grid-row:1;grid-column:1;color:var(--muted);font-variant-numeric:tabular-nums;font-size:10.5px}
+.cp-row .t{grid-row:1;grid-column:2;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cp-row .m{grid-row:2;grid-column:2;color:var(--muted);font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cp-row .v{grid-row:1;grid-column:3;text-align:right;font-variant-numeric:tabular-nums;font-weight:800;white-space:nowrap}
+.cp-row .v small{display:block;font-size:10px;font-weight:700;color:var(--muted)}
+.cp-row .v .won{color:#b9711b}
+.cp-empty{font-size:11.5px;color:var(--muted);padding:8px 2px;line-height:1.6}
+.m2-cos li button{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;background:transparent;
+  font:inherit;font-size:11.5px;padding:0;color:inherit;cursor:pointer;text-align:left}
+.m2-cos li button:hover span{color:var(--mint-d);text-decoration:underline}
+@media(max-width:560px){.cp-kpi{grid-template-columns:1fr 1fr}}
 
 /* ── 2차 분석 팝업 ── */
 .m2{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:16px}
@@ -268,9 +326,10 @@ details.notes p{margin:8px 0 0}
   .fl b{display:inline;margin-left:5px}
 }
 @media(max-width:520px){
-  .gap{grid-template-columns:minmax(0,1fr) auto;row-gap:7px;align-items:center}
-  .gap .rng{grid-column:1;grid-row:1}
-  .gap .n{grid-column:2;grid-row:1}
+  .gap{grid-template-columns:auto minmax(0,1fr) auto;row-gap:7px;align-items:center}
+  .gap .rk{grid-column:1;grid-row:1}
+  .gap .rng{grid-column:2;grid-row:1}
+  .gap .n{grid-column:3;grid-row:1}
   .gap .mid{grid-column:1 / -1;grid-row:2}
 }
 @media(max-width:420px){
@@ -332,7 +391,8 @@ details.notes p{margin:8px 0 0}
         <span><i style="background:#22c55e"></i>실예가(공고 예정가격, 건)</span>
         <span><i style="background:#6b7280"></i>입찰참여업체 실투찰가(명)</span>
         <span><i class="ln" style="border-color:#f2605a"></i>예가수(개)</span>
-        <span><i style="background:rgba(240,176,75,.28);border:1px dashed #f0b04b"></i>빈 구간 · 적분값(%p·명)</span>
+        <span><i class="ln dash" style="border-color:#f2605a;opacity:.6"></i>빨간 선을 인원 눈금으로 옮긴 기대선</span>
+        <span><i style="background:rgba(240,176,75,.42);border:1px dashed #f0b04b"></i>유리 구간(빨간 선 아래 빈 면적) · 적분 %p·명</span>
         <span id="lgTarget" hidden><i class="ln dash" style="border-color:#22e6c5"></i>분석 대상 공고 사정률</span>
         <span class="ax">x축: 사정률-100 (%p, 0=기초금액)</span>
       </div>
@@ -346,21 +406,31 @@ details.notes p{margin:8px 0 0}
       사정률(예정가격÷기초금액−1)을 같은 0.1%p 칸에 센 분포입니다. 회색을 뒤에, 초록을 앞에 0에서부터 겹쳐 그리고
       높이는 각자의 눈금으로 읽습니다(둘의 건수 차이가 커서 한 눈금에 담으면 초록이 바닥 띠로만 보이기 때문).
       빨간 선=<b>예가수</b>(왼쪽 눈금, 15개 예비가격 중 4개를 뽑는 1,365가지 조합 평균의 이론분포로, 사정률을 아는
-      공고 수만큼 더함). <b>노란 띠=참여가 비는 구간</b>이고, 띠 위 <b>적분</b> 숫자는 비어 있는 정도
-      <b>∫(주변 평균 인원 − 실제 인원)d(사정률)</b>입니다(0.2%p 칸 기준, 단위 %p·명) — 띠가 넓고 깊게 비었을수록 커집니다.
+      공고 수만큼 더함). <b>노란 칸=빨간 선 아래로 회색 기둥이 모자란 자리</b>이고, 그 위 <b>적분</b> 숫자는
+      <b>Σ(빨간 선을 인원 눈금으로 옮긴 기대 인원 − 실제 인원) × 0.2%p</b>(단위 %p·명)입니다 — 같은 자리에서 빨간 선은 높은데
+      경쟁 투찰이 드문 만큼 커지고, 값이 큰 구간을 <b>1·2·3위</b>로 매깁니다. 칸을 누르면 그 구간에 쓴 공고가 아래에 나옵니다.
+      막대에 마우스를 올리면 그 칸 업체가 누적투찰 순으로 뜨고, <b>업체 이름을 누르면 그 업체의 최근 투찰 동향</b>이 열립니다.
       가로축은 사정률-100(센터 0)이고 범위는 발주처 유형별로 자동 적용됩니다(국가기관·공기업·공공기관·국립대·학교 ±2,
       지자체·교육청·기타 ±3) — 범위 밖 값은 잘라냅니다. <b>0</b>은 예정가격이 기초금액 그대로일 때 낙찰하한에 딱 걸리는
       투찰 자리이고, 그 공고의 실제 사정률보다 왼쪽에 있는 투찰이 <b>낙찰하한 미달</b>입니다. 막대에 마우스를 올리면 그 칸
       업체의 누적투찰이 많은 순으로 뜨고, 막대를 누르면 그 칸을 0.01%p씩 10칸으로 넓힌 <b>2차 분석</b> 창에서 빈 자리를 골라
-      사정률로 투찰가를 바로 계산할 수 있습니다. 노란 띠를 누르면 그 구간에 쓴 공고가 아래에 나옵니다. 파일을 추가할수록
+      사정률로 투찰가를 바로 계산할 수 있습니다. 노란 칸을 누르면 그 구간에 쓴 공고가 아래에 나옵니다. 파일을 추가할수록
       누적됩니다.</p>
   </div>
 
-  <!-- 공백 구간 -->
+  <!-- 유리 구간 순위 -->
   <div class="sec card">
-    <h2>참여가 빈 구간 <span id="gapCount">0곳</span></h2>
-    <p class="hint" id="gapHint">주변보다 참여가 뚝 끊기는 구간입니다. 누르면 그 구간에 쓴 공고를 아래에 폅니다.</p>
+    <h2>낙찰에 유리한 구간 <span id="gapCount">0곳</span></h2>
+    <p class="hint" id="gapHint">빨간 선(예가 조합)은 높은데 회색 기둥(경쟁 투찰)이 그 아래로 모자란 구간입니다. 적분값이 큰 순서로 1·2·3위를 매깁니다.</p>
     <div class="gaps" id="gaps"></div>
+  </div>
+
+  <!-- 최근 개찰 공고 — 누르면 그 공고가 분석 대상이 된다 -->
+  <div class="sec card" id="recentCard">
+    <h2>최근 개찰 공고 <span id="recentCount">0건</span></h2>
+    <p class="hint">최신 개찰부터 차례로 눌러 보세요 — 위 그래프와 적분값이 그 공고 조건으로 바뀌어 경쟁사 투찰 패턴을 이어서 볼 수 있습니다.</p>
+    <div class="recent" id="recentList"></div>
+    <div class="recentmore"><button type="button" class="tg-clear" id="recentMore" hidden></button></div>
   </div>
 
   <!-- 구간 공고 -->
@@ -412,6 +482,36 @@ details.notes p{margin:8px 0 0}
         <small id="m2Form">투찰가 = 기초금액 × (1 + 사정률편차/100) × 낙찰하한율/100 (원 단위 반올림)</small>
       </div>
       <div class="m2-cos" id="m2Cos"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 업체 투찰 동향 팝업 — 호버·2차 분석의 업체 이름을 누르면 열린다 -->
+<div class="m2" id="cp" hidden>
+  <div class="m2-bg" data-close></div>
+  <div class="m2-card" role="dialog" aria-modal="true" aria-labelledby="cpTitle">
+    <div class="m2-head">
+      <div style="min-width:0">
+        <div class="cp-k">업체 투찰 동향</div>
+        <h3 id="cpTitle">—</h3>
+        <div class="cp-sub" id="cpSub">—</div>
+      </div>
+      <button type="button" class="m2-x" id="cpClose" aria-label="닫기">×</button>
+    </div>
+    <div class="m2-body">
+      <div class="cp-seg" id="cpSeg">
+        <button type="button" data-r="all" aria-pressed="true">전체</button>
+        <button type="button" data-r="12" aria-pressed="false">최근 1년</button>
+        <button type="button" data-r="6" aria-pressed="false">최근 6개월</button>
+        <button type="button" data-r="3" aria-pressed="false">최근 3개월</button>
+      </div>
+      <p class="cp-note" id="cpRange"></p>
+      <div class="cp-kpi" id="cpKpi"></div>
+      <div class="cp-dist" id="cpDist"></div>
+      <p class="cp-trend" id="cpTrend"></p>
+      <div class="cp-h">이 기간 참여 공고 <span id="cpListN"></span></div>
+      <div class="cp-list" id="cpList"></div>
+      <p class="cp-note" id="cpSrc" style="margin:8px 0 0"></p>
     </div>
   </div>
 </div>
@@ -491,6 +591,7 @@ async function load(){
     b.cn = arr ? arr.map(i=> (BARC.companies[i] ? BARC.companies[i][0] : "")) : null;
   });
   buildNotices();
+  buildCompanyHistory();
   readTargetFromURL();
   const p=META.persons;
   $("#scopeLine").innerHTML =
@@ -671,62 +772,64 @@ $("#filters").addEventListener("click", e=>{
   GAPSEL=null; renderAll();
 });
 
-/* ── 분석: 참여 공백(빈 구간)과 적분값 ── */
-// 칸 둑 0.2%p(±2%p 안에서 20칸). 기대선 = 앞뒤 ±0.8%p(4칸) 평균을 다시 ±0.4%p(2칸) 평균으로 평활한 값.
-// 실제 인원이 기대의 72% 이하인 칸을 이어 붙여 빈 구간으로 잡고,
-// 적분값 = Σ(기대 인원 − 실제 인원) × 0.2%p (단위 %p·명).
-const NB=20, GAP_THR=0.72, GAP_CORE=1.2;
+/* ── 분석: 빨간 선(예가 조합) 기준 적분값과 유리 구간 ── */
+// 칸 둑 0.2%p(±2%p 안에서 20칸).
+// 기존 기준선이던 '주변 평활 평균'(72% 이하=빈 구간)은 없앴다.
+// 기준선 = 빨간 선(예가 조합 이론분포)을 회색 기둥과 같은 '참여 인원' 눈금으로 옮긴 기대선:
+//   기대_i = (범위 안 참여 인원 합) × 빨간선_i / 빨간선 합
+//   → 빨간 선이 그 자리에서 차지하는 비율만큼 인원을 배분한 선. 빨간 선과 회색 기둥은 원래 눈금이
+//     달라(조합 수 vs 명) 그대로 빼면 의미가 없으므로 이렇게 공통 눈금으로 맞춰 비교한다.
+// 적분값 = Σ max(0, 기대 − 실제) × 0.2%p   (단위 %p·명). 빨간 선보다 회색이 높은 칸은 0(음수 적분 없음).
+// 방향: 값이 큰 구간 = 예정가격이 자주 떨어지는 자리인데 그 자리의 경쟁 투찰이 드물다 → 낙찰에 유리.
+//   (투찰이 유효하려면 x ≥ 그 공고 사정률이어야 하고 낙찰자는 그중 최저가이므로, 사정률 쪽에 투찰이
+//    비고 빨간 선만 높은 자리가 남보다 유리하다 — 사용자가 확인한 해석과 같다.)
+const NB=20;
 // 차트의 회색 막대와 같은 자리(사정률-100)에 놓는 함수 — 업체의 투찰을 그 공고 낙찰하한율로 나눈 값
 const bx = (b,p) => (!b.lwr || !b.base || p[1]==null) ? null : p[1]/(b.base*(b.lwr/100))*100 - 100;
-function analyze(){
+function analyze(P){
   const bids=current();
-  const vals=[];
-  bids.forEach(b=>b.p.forEach(p=>{ const x=bx(b,p); if(x!=null && !Number.isNaN(x)) vals.push(x); }));
   const BW=2*VIEW/NB;
   const bins=new Array(NB).fill(0);
   let lo=0, hi=0;
-  vals.forEach(t=>{
-    const d=t;
-    if(d<-VIEW){ lo++; return; }
-    if(d>=VIEW){ hi++; return; }
-    bins[Math.min(NB-1,Math.floor((d+VIEW)/BW))]++;
-  });
+  bids.forEach(b=>b.p.forEach(p=>{
+    const x=bx(b,p); if(x==null || Number.isNaN(x)) return;
+    if(x<-VIEW){ lo++; return; }
+    if(x>=VIEW){ hi++; return; }
+    bins[Math.min(NB-1,Math.floor((x+VIEW)/BW))]++;
+  }));
   const inN=bins.reduce((a,b)=>a+b,0);
-  // 표준 평균 곡선 = 자기 칸을 뺀 앞뒤 ±0.4%p(2칸) 평균. 계단을 없애기 위해 한 번 더 ±0.2%p 평활.
-  const raw=bins.map((v,i)=>{
-    let s=0,c=0;
-    for(let j=Math.max(0,i-2);j<=Math.min(NB-1,i+2);j++){ if(j===i) continue; s+=bins[j]; c++; }
-    return c? s/c : 0;
-  });
-  const exp=raw.map((v,i)=>{
-    let s=0,c=0;
-    for(let j=Math.max(0,i-1);j<=Math.min(NB-1,i+1);j++){ s+=raw[j]; c++; }
-    return s/c;
-  });
-  const minE=Math.max(1.6, inN*0.004);
-  // 분포 꼬리(바깥 가장자리)가 통째로 빈 구간으로 잡히지 않게, 예정가격이 잘 떨어지는 중심부(±1.2%p)만 본다.
-  const gap=bins.map((v,i)=>{
-    const dc=-VIEW+(i+0.5)*BW;
-    return Math.abs(dc)<=GAP_CORE+1e-9 && exp[i]>=minE && v<=exp[i]*GAP_THR;
-  });
+  // 빨간 선(P.curve: 0.1%p 칸, ±Rmax)을 0.2%p 칸으로 합쳐 같은 자리에서 비교한다
+  const c02=new Array(NB).fill(0);
+  if(P && P.curve){
+    for(let i=0;i<P.nB;i++){
+      const j=Math.floor((-P.Rmax + i*P.binW + VIEW)/BW);
+      if(j>=0 && j<NB) c02[j]+=P.curve[i];
+    }
+  }
+  const zc=c02.reduce((a,b)=>a+b,0)||1;
+  const exp=c02.map(v=> inN*v/zc);                       // 빨간 선을 인원 눈금으로 옮긴 기대선
+  const short=exp.map((e,i)=>Math.max(0, e-bins[i]));     // 빨간 선 아래로 모자란 인원
   const segs=[];
   for(let i=0;i<NB;i++){
-    if(!gap[i]) continue;
-    if(segs.length && i===segs[segs.length-1].b+1) segs[segs.length-1].b=i;
+    if(!(short[i]>1e-9)) continue;
+    const last=segs[segs.length-1];
+    if(last && i===last.b+1) last.b=i;
     else segs.push({a:i,b:i});
   }
   segs.forEach(s=>{
     s.d0=+(-VIEW+s.a*BW).toFixed(3);
     s.d1=+(-VIEW+(s.b+1)*BW).toFixed(3);
     s.n=bins.slice(s.a,s.b+1).reduce((x,y)=>x+y,0);
-    s.e=exp.slice(s.a,s.b+1).reduce((x,y)=>x+y,0);
+    s.e=+exp.slice(s.a,s.b+1).reduce((x,y)=>x+y,0).toFixed(1);
     s.w=s.b-s.a+1;
-    s.integ=+((s.e-s.n)*BW).toFixed(2);      // ∫(기대 − 실제) d(사정률)
+    s.short=short.slice(s.a,s.b+1).reduce((x,y)=>x+y,0);
+    s.integ=+(s.short*BW).toFixed(2);                     // Σ(빨간 선 기대 − 실제) × 0.2%p
   });
-  const real=segs
-    .filter(s=> s.w<=6 && s.e>=Math.max(6, inN*0.006) && (s.e-s.n)>=2)
-    .sort((a,b)=>(b.e-b.n)-(a.e-a.n));
-  return {bids, vals, bins, exp, BW, inN, lo, hi, segs:real, total:vals.length};
+  // 적분값 큰 순으로 1·2·3위 — 4위부터는 rank=0(번호 없이 뒤에 이어서 표시)
+  const shown=segs.filter(s=>s.integ>=0.05);       // 0.0으로 반올림되는 자잘한 칸은 목록·차트에서 뺀다
+  shown.sort((a,b)=> b.integ-a.integ || a.d0-b.d0);
+  shown.forEach((s,i)=>{ s.rank = i<3 ? i+1 : 0; });
+  return {bids, vals:null, bins, exp, short, BW, inN, lo, hi, segs:shown, total:bins.reduce((a,b)=>a+b,0)+lo+hi};
 }
 function cum(arr){ let s=0; return arr.map(v=>s+=v); }
 
@@ -860,7 +963,7 @@ function renderChart(P, A){
   const xv = v => L + ((v + R)/(2*R + bw))*iw;           // 좌표값 v의 자리
   const barW = xd(-R+bw/2) - xd(-R-bw/2);
 
-  /* ── 빈 구간 띠와 적분값 자리 — 위쪽 줄을 쌓아 라벨이 겹치지 않게 ── */
+  /* ── 유리 구간 표시와 적분값 자리 — 위쪽 줄을 쌓아 라벨이 겹치지 않게 ── */
   const segs=(A&&A.segs)||[];
   const lFS=cw<520?15:11, rowH=lFS*1.5;
   const rowsRight=[];
@@ -868,7 +971,7 @@ function renderChart(P, A){
   segs.map((sg,idx)=>({sg, idx, x0:xv(sg.d0), x1:xv(sg.d1)}))
     .sort((a,b)=>a.x0-b.x0)
     .forEach(o=>{
-      const txt=`적분 ${o.sg.integ.toFixed(1)}`;
+      const txt=(o.sg.rank? o.sg.rank+"위 " : "")+`적분 ${o.sg.integ.toFixed(1)}`;
       const w=txt.length*lFS*0.62+14;
       const xm=(o.x0+o.x1)/2;
       const left=clamp(xm-w/2, L+1, Math.max(L+1, W-Rm-w-1));
@@ -882,7 +985,7 @@ function renderChart(P, A){
   const Bm=cw<520?44:38;
   const ih=H-T-Bm;
   const yR=v=>T+ih-(v/maxR)*ih, yE=v=>T+ih-(v/maxEg)*ih, yL=v=>T+ih-(v/maxL)*ih;
-  svg.__geo={L, iw, R, bw, T, ih, H, nB};   // 호버·클릭에서 칸을 되찾는 데 쓴다
+  svg.__geo={L, iw, R, bw, T, ih, H, nB, maxR, maxEg, maxL};   // 호버·클릭·검증에서 칸을 되찾는 데 쓴다
 
   let s="";
   // 모눈 + 좌(예가수) · 우 바깥(실투찰 명) · 우 안쪽(실예가 건) 눈금
@@ -895,12 +998,21 @@ function renderChart(P, A){
       s+=`<text x="${W-Rm+5+G}" y="${(y+FS*.34).toFixed(1)}" font-size="${FS*.9}" fill="#7f8b9a">${axTxt(sR*k,sR)}</text>`;
     }
   }
-  // 빈 구간 띠 — 막대 뒤에 깔고, 띠 안 빈 자리를 누르면 그 구간 공고가 펼쳐진다
+  // 기대선·적분값용 높이 — 빨간 선을 회색 기둥과 같은 인원 눈금으로 본 높이
+  const yEx=v=>T+ih-(v/maxR)*ih;
+  // 유리 구간 — 빨간 선 아래로 회색 기둥이 모자란 면적을 칠하고, 구간 경계에 세로 점선을 둔다
   placed.forEach(o=>{
     const wid=Math.max(1.6, o.x1-o.x0);
-    s+=`<rect data-seg="${o.idx}" x="${o.x0.toFixed(1)}" y="${T}" width="${wid.toFixed(1)}" height="${ih}" fill="#f0b04b" fill-opacity=".15"><title>빈 구간 ${f1(C+o.sg.d0)}~${f1(C+o.sg.d1)}% · 적분 ${o.sg.integ.toFixed(1)} (%p·명) · 실제 ${fmt(o.sg.n)}명</title></rect>`;
-    s+=`<line x1="${o.x0.toFixed(1)}" y1="${T}" x2="${o.x0.toFixed(1)}" y2="${T+ih}" stroke="#f0b04b" stroke-opacity=".4" stroke-dasharray="3 3"/>`;
-    s+=`<line x1="${o.x1.toFixed(1)}" y1="${T}" x2="${o.x1.toFixed(1)}" y2="${T+ih}" stroke="#f0b04b" stroke-opacity=".4" stroke-dasharray="3 3"/>`;
+    s+=`<rect data-seg="${o.idx}" x="${o.x0.toFixed(1)}" y="${T}" width="${wid.toFixed(1)}" height="${ih}" fill="#f0b04b" fill-opacity=".06"><title>유리 구간 ${f1(C+o.sg.d0)}~${f1(C+o.sg.d1)}% · 적분 ${o.sg.integ.toFixed(1)} (%p·명) · 실제 ${fmt(o.sg.n)}명</title></rect>`;
+    s+=`<line x1="${o.x0.toFixed(1)}" y1="${T}" x2="${o.x0.toFixed(1)}" y2="${T+ih}" stroke="#f0b04b" stroke-opacity=".35" stroke-dasharray="3 3"/>`;
+    s+=`<line x1="${o.x1.toFixed(1)}" y1="${T}" x2="${o.x1.toFixed(1)}" y2="${T+ih}" stroke="#f0b04b" stroke-opacity=".35" stroke-dasharray="3 3"/>`;
+    // 빨간 선(인원 환산) 아래 면적을 칸 단위로 깔아 두고, 그 위에 회색 기둥을 그린다
+    // → 기둥이 덮지 않은 노란 부분이 그대로 '모자란 면적'이 되어 읽기 쉽다 (A.exp/A.bins는 ±VIEW 기준 0.2%p 칸)
+    for(let j=o.sg.a;j<=o.sg.b;j++){
+      const xa=xv(-VIEW+j*A.BW)+0.4, xb=xv(-VIEW+(j+1)*A.BW)-0.4;
+      const top=yEx(A.exp[j]||0);
+      s+=`<rect x="${xa.toFixed(1)}" y="${top.toFixed(1)}" width="${Math.max(1,xb-xa).toFixed(1)}" height="${(T+ih-top).toFixed(1)}" fill="#f0b04b" fill-opacity=".20"/>`;
+    }
   });
   // 막대: 회색=입찰참여업체 실투찰가 전체(뒤·기저 0) → 초록=실예가(앞·기저 0)
   const gap = barW>=4 ? 1.2 : 0.6, rw = Math.max(1, barW-gap);
@@ -923,6 +1035,16 @@ function renderChart(P, A){
     if(barW>=5.5) mk+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${cw<520?2.1:1.9}" fill="#f2605a"/>`;
   }
   s+=`<path d="${d}" fill="none" stroke="#f2605a" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>`+mk;
+  // 빨간 선을 인원 눈금으로 옮긴 기대선 — 회색 기둥이 이 선보다 모자란 면적이 적분값이다
+  // 빨간 선을 인원 눈금으로 옮긴 기대선 — 0.2%p 칸 단위 계단. 회색 기둥이 이 선보다 모자란 면적이 적분값이다
+  if(A && A.exp){
+    let de="";
+    for(let j=0;j<NB;j++){
+      const xa=xv(-VIEW+j*A.BW), xb=xv(-VIEW+(j+1)*A.BW), y=yEx(A.exp[j]);
+      de += (j?"L":"M")+xa.toFixed(1)+","+y.toFixed(1)+"L"+xb.toFixed(1)+","+y.toFixed(1);
+    }
+    s+=`<path d="${de}" fill="none" stroke="#f2605a" stroke-width="1.3" stroke-dasharray="4 3" stroke-opacity=".75"/>`;
+  }
   // 0선(센터)
   s+=`<line x1="${xd(0).toFixed(1)}" y1="${T}" x2="${xd(0).toFixed(1)}" y2="${T+ih}" stroke="#8fa0b3" stroke-width="1" opacity=".45"/>`;
   // 분석 대상 공고의 예정가격 사정률 (민트 점선)
@@ -943,12 +1065,12 @@ function renderChart(P, A){
     s+=`<text x="${xd(q).toFixed(1)}" y="${(T+ih+FS*1.5).toFixed(1)}" text-anchor="middle" font-size="${FS*.9}" fill="#7f8b9a">${lab}</text>`;
   }
   s+=`<text x="${xd(0).toFixed(1)}" y="${(T+ih+FS*1.5).toFixed(1)}" text-anchor="middle" font-size="${FS*.9}" font-weight="800" fill="#c8d3df">0</text>`;
-  // 적분값 칩 — 막대·선보다 위에 마지막으로 올린다
+  // 적분값 칩 — 막대·선보다 위에 마지막으로 올린다. 1·2·3위만 번호를 붙이고 나머지는 번호 없이
   placed.forEach(o=>{
     const yb=T-10-o.row*rowH;
     s+=`<line x1="${o.xm.toFixed(1)}" y1="${(yb+lFS*0.55).toFixed(1)}" x2="${o.xm.toFixed(1)}" y2="${T}" stroke="#f0b04b" stroke-opacity=".4"/>`;
-    s+=`<rect x="${o.left.toFixed(1)}" y="${(yb-lFS*0.95).toFixed(1)}" width="${o.w.toFixed(1)}" height="${(lFS*1.45).toFixed(1)}" rx="${(lFS*0.34).toFixed(1)}" fill="#241a08" opacity=".95"/>`;
-    s+=`<text x="${(o.left+o.w/2).toFixed(1)}" y="${(yb+0.4).toFixed(1)}" text-anchor="middle" font-size="${lFS}" font-weight="800" fill="#f6c268">${o.txt}</text>`;
+    s+=`<rect x="${o.left.toFixed(1)}" y="${(yb-lFS*0.95).toFixed(1)}" width="${o.w.toFixed(1)}" height="${(lFS*1.45).toFixed(1)}" rx="${(lFS*0.34).toFixed(1)}" fill="${o.sg.rank?"#3a2705":"#241a08"}" opacity=".96"/>`;
+    s+=`<text x="${(o.left+o.w/2).toFixed(1)}" y="${(yb+0.4).toFixed(1)}" text-anchor="middle" font-size="${lFS}" font-weight="800" fill="${o.sg.rank?"#ffd27a":"#f6c268"}">${o.txt}</text>`;
   });
   svg.innerHTML = s;
   renderNoticeList(P, A);
@@ -966,7 +1088,7 @@ function renderMeta(P){
 }
 /* ── 막대 클릭·호버 → 2차 분석 ── */
 let M2=null, M2DEV=0;            // 열린 칸(i)·범위(a,b)·고른 사정률 편차
-let BTIP=null;
+let BTIP=null, TIPHIDE=0;
 const sgv=v=>(v>=0?"+":"−")+Math.abs(v).toFixed(2);
 function binCosList(i){
   const P=window.__P;
@@ -984,11 +1106,20 @@ function svgBinFromEvent(e){
   return (i>=0 && i<g.nB) ? i : null;
 }
 function binTipEl(){
-  if(!BTIP){ BTIP=document.createElement("div"); BTIP.className="btip"; BTIP.hidden=true; document.body.appendChild(BTIP); }
+  if(!BTIP){
+    BTIP=document.createElement("div"); BTIP.className="btip"; BTIP.hidden=true; document.body.appendChild(BTIP);
+    BTIP.addEventListener("mouseenter", ()=>{ clearTimeout(TIPHIDE); });
+    BTIP.addEventListener("mouseleave", ()=>{ clearTimeout(TIPHIDE); TIPHIDE=setTimeout(hideBinTip,140); });
+    BTIP.addEventListener("click", e=>{
+      const b=e.target.closest("[data-co]"); if(!b) return;
+      hideBinTip(); cpOpen(b.dataset.co);
+    });
+  }
   return BTIP;
 }
 function showBinTip(i, e){
   const P=window.__P; if(!P) return;
+  clearTimeout(TIPHIDE);
   const a=-P.Rmax+i*P.binW, b=a+P.binW;
   const g=P.gray[i]||0, eg=P.green[i]||0, ok=P.binOk[i]||0, miss=P.binMiss[i]||0;
   if(!g && !eg){ hideBinTip(); return; }
@@ -996,8 +1127,8 @@ function showBinTip(i, e){
   const el=binTipEl();
   el.innerHTML=`<div class="bt-h"><b>사정률 ${sgv(a)} ~ ${sgv(b)}%p</b></div>
     <div class="bt-r"><span class="g">실예가 ${fmt(eg)}건</span><span>실투찰 ${fmt(g)}명</span>${g?`<span>정상 ${fmt(ok)} · 하한미달 ${fmt(miss)}</span>`:``}</div>
-    ${cos.length?`<div class="bt-l">${cos.map(([n,c])=>`<div><span>${esc(n)}</span><b>${c}회</b></div>`).join("")}</div>
-      <div class="bt-m">누적투찰 많은 순${cos.length>=8?" · 상위 8곳":""} · 누르면 2차 분석</div>`
+    ${cos.length?`<div class="bt-l">${cos.map(([n,c])=>`<div data-co="${esc(n)}"><span>${esc(n)}</span><b>${c}회</b></div>`).join("")}</div>
+      <div class="bt-m">누적투찰 많은 순${cos.length>=8?" · 상위 8곳":""} · 업체 이름을 누르면 최근 투찰 동향</div>`
       :`<div class="bt-m">업체명이 있는 투찰이 없습니다.</div>`}`;
   el.hidden=false;
   const w=el.offsetWidth, h=el.offsetHeight;
@@ -1024,8 +1155,8 @@ function m2Open(i){
   $("#m2Sub").innerHTML=`이 0.1%p 칸에는 실투찰 <b>${fmt(g)}명</b>${g?`(정상 ${fmt(ok)} · 하한미달 ${fmt(miss)})`:``} · 실예가 <b>${fmt(eg)}건</b>. 칸을 0.01%p씩 10칸으로 나눠 비어 있는 자리를 골랐습니다.`;
   const cos=binCosList(i);
   $("#m2Cos").innerHTML=cos.length
-    ? `<div class="h">이 칸의 업체 <span>누적투찰 많은 순 · ${cos.length}곳</span></div>
-       <ul>${cos.slice(0,14).map(([n,c])=>`<li><span>${esc(n)}</span><b>${c}회</b></li>`).join("")}</ul>`
+    ? `<div class="h">이 칸의 업체 <span>누적투찰 많은 순 · ${cos.length}곳 · 이름을 누르면 최근 동향</span></div>
+       <ul>${cos.slice(0,14).map(([n,c])=>`<li><button type="button" data-co="${esc(n)}"><span>${esc(n)}</span><b>${c}회</b></button></li>`).join("")}</ul>`
     : `<div class="h">이 칸의 업체 <span>업체명이 있는 투찰이 없습니다</span></div>`;
   $("#m2").hidden=false;
   document.body.style.overflow="hidden";
@@ -1105,7 +1236,7 @@ $("#chart").addEventListener("mousemove", e=>{
   if(i==null){ hideBinTip(); return; }
   showBinTip(i,e);
 });
-$("#chart").addEventListener("mouseleave", hideBinTip);
+$("#chart").addEventListener("mouseleave", ()=>{ clearTimeout(TIPHIDE); TIPHIDE=setTimeout(hideBinTip,220); });
 $("#chart").addEventListener("click", e=>{
   const sg=e.target.closest("rect[data-seg]");
   if(sg && window.__A){
@@ -1139,43 +1270,45 @@ function renderNoticeList(P, A){
   const el=$("#noticelist");
   const segs=(A&&A.segs)||[];
   if(!segs.length){
-    el.innerHTML=`<div class="n plain"><div class="t">지금 조건에서는 주변보다 뚝 끊기는 빈 구간이 잡히지 않았습니다 — 표본이 고르게 퍼져 있다는 뜻입니다. 업종·지역이나 최근 건수를 좁히면 노란 띠로 나오기도 합니다.</div></div>`;
+    el.innerHTML=`<div class="n plain"><div class="t">지금 조건에서는 <b>빨간 선 아래로 회색 기둥이 모자란 구간</b>이 잡히지 않았습니다 — 참여 투찰이 예가 조합 분포를 따라 고르게 퍼져 있다는 뜻입니다. 업종·지역이나 최근 건수를 좁히면 노란 칸이 나오기도 합니다.</div></div>`;
     return;
   }
   const tot=segs.reduce((x,s)=>x+s.integ,0);
-  el.innerHTML=`<div class="n plain"><div class="t">노란 띠 = <b style="color:#f0b04b">참여가 비는 구간</b> ${segs.length}곳 · 띠 위 <b>적분</b> 숫자 = ∫(주변 평균 인원 − 실제 인원)d(사정률), 단위 %p·명 (합 ${tot.toFixed(1)}).
-    띠를 누르면 그 구간에 쓴 공고가 아래에 펼쳐집니다.</div></div>`;
+  const top=segs.filter(s=>s.rank).map(s=>`${s.rank}위 ${f1(C+s.d0)}~${f1(C+s.d1)}%`).join(" · ");
+  el.innerHTML=`<div class="n plain"><div class="t">노란 칸 = <b style="color:#f0b04b">빨간 선 아래로 회색 기둥이 모자란 구간</b> ${segs.length}곳 · 칸 위 <b>적분</b> 숫자 = Σ(빨간 선 기대 인원 − 실제 인원) × 0.2%p, 단위 %p·명 (합 ${tot.toFixed(1)}).
+    ${top?`<b>${top}</b>. `:""}칸을 누르면 그 구간에 쓴 공고가 아래에 펼쳐집니다.</div></div>`;
 }
 
-/* ── 공백 목록 ── */
+/* ── 유리 구간 순위 목록 ── */
 function renderGaps(A){
   $("#gapCount").textContent=`${A.segs.length}곳`;
   const weak = A.inN>0 && A.inN<300;
   $("#gapHint").innerHTML = weak
-    ? `표본이 <b>${fmt(A.inN)}명</b>뿐이라 공백 판정은 참고용입니다. 지역·업종을 넓히거나 최근 건수를 ‘전체’로 두면 단단해집니다. 적분값은 <b>∫(주변 평균 − 실제 인원)d(사정률)</b>입니다. 누르면 그 구간 공고가 아래에 펼쳐집니다.`
-    : `주변보다 참여가 뚝 끊기는 구간입니다. 숫자는 <b>적분값</b> = ∫(주변 평균 인원 − 실제 인원)d(사정률)로, 구간이 넓고 비었을수록 커집니다(단위 %p·명). 누르면 그 구간 공고가 아래에 펼쳐집니다.`;
+    ? `표본이 <b>${fmt(A.inN)}명</b>뿐이라 순위는 참고용입니다. 지역·업종을 넓히거나 최근 건수를 ‘전체’로 두면 단단해집니다. 적분값 = <b>Σ(빨간 선 기대 인원 − 실제 인원) × 0.2%p</b>(단위 %p·명). 누르면 그 구간 공고가 아래에 펼쳐집니다.`
+    : `빨간 선(예가 조합)이 높은데 그 아래 회색 기둥이 모자란 0.2%p 칸을 이어 붛은 구간입니다. 적분값 = <b>Σ(빨간 선 기대 인원 − 실제 인원) × 0.2%p</b>(단위 %p·명) — 같은 자리에서 빨간 선만 높을수록 커집니다. 값이 큰 순서로 <b>1·2·3위</b>만 번호를 붙입니다. 누르면 그 구간 공고가 아래에 펼쳐집니다.`;
   const el=$("#gaps");
   if(!A.inN){ el.innerHTML=`<p class="empty">조건에 맞는 참여 기록이 없습니다. 필터를 넓혀 주세요.</p>`; return; }
   if(!A.segs.length){
-    el.innerHTML=`<p class="empty">이 조건에서는 주변보다 뚝 끊기는 구간이 잡히지 않았습니다.<br>
-      표본이 적을수록 공백은 잘 안 잡힙니다 — 지역·업종을 넓히거나 최근 건수를 ‘전체’로 두고 보세요.</p>`;
+    el.innerHTML=`<p class="empty">이 조건에서는 빨간 선 아래로 회색 기둥이 모자란 구간이 잡히지 않았습니다.<br>
+      참여 투찰이 예가 조합 분포를 따라 고르게 퍼져 있다는 뜻입니다 — 업종·지역이나 최근 건수를 좁히면 나오기도 합니다.</p>`;
     return;
   }
-  const top=A.segs.slice(0,6);
-  el.innerHTML=top.map((g,i)=>{
-    const rate0=C+g.d0, rate1=C+g.d1;
+  const list=A.segs;
+  el.innerHTML=list.map((g,i)=>{
     const ratio=Math.round(g.n/Math.max(1,g.e)*100);
-    const w=clamp(100-ratio,4,100);
+    const w=clamp(ratio,4,100);
     const sel=GAPSEL && Math.abs(GAPSEL.d0-g.d0)<1e-6;
-    return `<div class="gap" data-i="${i}" aria-pressed="${!!sel}">
-      <div class="rng">${g.d0>=0?"+":"−"}${f1(Math.abs(g.d0))} ~ ${g.d1>=0?"+":"−"}${f1(Math.abs(g.d1))}%p<small>예정가격 사정률이 이 구간</small></div>
-      <div class="mid">주변 평균 <b>${Math.round(g.e)}명</b> · 실제 <b>${g.n}명</b> · 기대의 ${ratio}%
+    const nm=(v)=>`${v>=0?"+":"−"}${f1(Math.abs(v))}`;
+    return `<div class="gap${g.rank?" top":""}" data-i="${i}" aria-pressed="${!!sel}">
+      <div class="rk">${g.rank?g.rank+"위":""}</div>
+      <div class="rng">${nm(g.d0)}~${nm(g.d1)}%p<small>예정가격 사정률이 이 구간</small></div>
+      <div class="mid">빨간 선 기대 <b>${Math.round(g.e)}명</b> · 실제 <b>${g.n}명</b> (기대의 ${ratio}%) · 폭 ${+(g.w*0.2).toFixed(1)}%p
         <div class="bar"><i style="width:${w}%"></i></div></div>
       <div class="n"><b>${g.integ.toFixed(1)}</b><span>적분 %p·명</span></div>
     </div>`;
   }).join("");
   el.querySelectorAll(".gap").forEach(d=>{
-    d.onclick=()=>{ const g=top[+d.dataset.i];
+    d.onclick=()=>{ const g=list[+d.dataset.i];
       GAPSEL = (GAPSEL && Math.abs(GAPSEL.d0-g.d0)<1e-6) ? null : g;
       renderGaps(A); renderSegList(); };
   });
@@ -1197,8 +1330,8 @@ function renderSegList(){
   const shown=rows.slice(0,CAP);
   const rest=rows.length-shown.length;
   const sumK=rows.reduce((s,r)=>s+r.k,0);
-  $("#segTitle").innerHTML=`사정률 ${g.d0>=0?"+":"−"}${f1(Math.abs(g.d0))}~${g.d1>=0?"+":"−"}${f1(Math.abs(g.d1))}%p 구간 공고 <span>${rows.length}건</span>`;
-  $("#segHint").innerHTML=`이 구간에 업체가 얼마나 썼는지 공고별로 봅니다. 이 구간 전체 <b>${g.n}명</b>이 ${rows.length}건에 나뉘었습니다 — 위에 큰 숫자가 많은 공고일수록 일부러 이 구간을 겨냥해 쓴 곳입니다.`;
+  $("#segTitle").innerHTML=`사정률 ${g.d0>=0?"+":"−"}${f1(Math.abs(g.d0))}~${g.d1>=0?"+":"−"}${f1(Math.abs(g.d1))}%p 구간 공고 <span>${rows.length}건</span>${g.rank?`<span>유리 구간 ${g.rank}위</span>`:""}`;
+  $("#segHint").innerHTML=`이 구간에 업체가 얼마나 썼는지 공고별로 봅니다. 이 구간 전체 <b>${g.n}명</b>이 ${rows.length}건에 나뉘었습니다 — 빨간 선 기대 <b>${Math.round(g.e)}명</b>에 모자라는 폭이 적분값 <b>${g.integ.toFixed(1)}</b>(%p·명)입니다. 위에 큰 숫자가 많은 공고일수록 일부러 이 구간을 겨냥해 쓴 곳입니다.`;
   $("#blist").innerHTML = shown.map(({x,k})=>`
     <div class="brow">
       <div><div class="t">${x.nm}</div>
@@ -1207,6 +1340,176 @@ function renderSegList(){
     </div>`).join("")
     + (rest>0?`<p class="fhint">외 ${fmt(rest)}건 더 있습니다 (이 구간 합계 ${fmt(g.n)}명 / 공고별 합 ${fmt(sumK)}명)</p>`:"")
     || `<p class="empty">이 구간에 쓴 공고가 없습니다.</p>`;
+}
+
+/* ── 최근 개찰 공고 — 분석 대상 공고와 같은 상태를 쓴다 ── */
+let RECENT_N=8;
+function renderRecent(){
+  const el=$("#recentList"); if(!el) return;
+  const all=NOTICES;
+  $("#recentCount").textContent=`${fmt(all.length)}건`;
+  const shown=all.slice(0,RECENT_N);
+  el.innerHTML = shown.length ? shown.map(n=>{
+    const on=TARGET && TARGET.no===n.no;
+    const s=n.s!=null?` · 사정률 <b>${sgTxt(n.s)}%p</b>`:``;
+    return `<button type="button" class="rc" data-no="${esc(n.no)}" aria-pressed="${!!on}">
+      <span class="d">${(n.openg||"—").replace(/-/g,".").slice(2)}</span>
+      <span class="t">${esc(n.nm)}</span>
+      <span class="v">${n.cnt!=null?fmt(n.cnt)+"명":""}</span>
+      <span class="s">${esc(n.org||"—")}${n.ind?" · "+esc(n.ind):""}${s}</span>
+    </button>`;
+  }).join("") : `<p class="empty">개찰 상세 표본에 공고가 없습니다.</p>`;
+  const more=$("#recentMore");
+  if(more){
+    more.hidden = all.length<=RECENT_N;
+    more.textContent = `최근 공고 더 보기 (+${Math.min(20, Math.max(0, all.length-RECENT_N))}건)`;
+  }
+}
+function initRecent(){
+  const el=$("#recentList"); if(!el) return;
+  el.addEventListener("click", e=>{
+    const b=e.target.closest("button[data-no]"); if(!b) return;
+    const n=NOTICES.find(x=>x.no===b.dataset.no); if(n) selectTarget(n);
+  });
+  $("#recentMore").addEventListener("click", ()=>{ RECENT_N+=20; renderRecent(); });
+}
+
+/* ── 업체 투찰 동향 — 호버·2차 분석의 업체 이름을 누르면 열린다 ── */
+// 자료: analysis.json의 투찰 행 + bar-companies.json의 업체명(같은 순서). 새로 받지 않고 이미 받은 것만 쓴다.
+// 사정률(x) = 투찰금액 ÷ (기초금액 × 낙찰하한율) − 1 — 차트 가로축과 같은 값. 낙찰 = 그 공고 유효 투찰 중 최저가.
+let COH=null, CPCO=null, CPR="all";
+function buildCompanyHistory(){
+  const m=new Map();
+  BIDS.forEach(b=>{
+    if(!b.cn || !b.cn.length) return;
+    let winIdx=-1;
+    for(let i=0;i<b.p.length;i++){ if(b.p[i][3]===0){ winIdx=i; break; } }
+    b.p.forEach((p,pi)=>{
+      const nm=b.cn[pi]; if(!nm) return;
+      const x=bx(b,p); if(x==null) return;
+      const a=m.get(nm) || [];
+      a.push({no:b.no, nm:b.nm, org:b.org, ind:b.ind, openg:b.openg, x:+x.toFixed(3), s:b.s,
+        ord:(p[0]!=null? p[0] : pi+1), tot:b.p.length, won:(pi===winIdx)});
+      m.set(nm,a);
+    });
+  });
+  m.forEach(a=>a.sort((p,q)=>(q.openg||"").localeCompare(p.openg||"") || (q.no||"").localeCompare(p.no||"")));
+  COH=m;
+}
+function cpCutoff(r){
+  if(r==="all") return null;
+  const d=new Date(META.dateTo+"T00:00:00Z");
+  d.setUTCMonth(d.getUTCMonth()-Number(r));
+  return d.toISOString().slice(0,10);
+}
+function cpRows(){
+  const all=(COH && CPCO && COH.get(CPCO)) || [];
+  const c=cpCutoff(CPR);
+  return c ? all.filter(e=>(e.openg||"")>=c) : all;
+}
+function cpOpen(name){
+  if(!COH || !name) return;
+  CPCO=name; CPR="all";
+  const all=COH.get(name)||[];
+  const biz=((BARC&&BARC.companies)||[]).find(c=>c[0]===name);
+  $("#cpTitle").textContent=name;
+  $("#cpSub").innerHTML=`${biz&&biz[1]?`사업자번호 ${esc(biz[1])} · `:""}표본 개찰 ${fmt(META.bids)}건 중 이 업체 투찰 <b>${fmt(all.length)}건</b>`;
+  $("#cp").hidden=false;
+  document.body.style.overflow="hidden";
+  cpRender();
+  $("#cpClose").focus({preventScroll:true});
+}
+function cpClose(){
+  $("#cp").hidden=true;
+  document.body.style.overflow="";
+  CPCO=null;
+}
+function cpRender(){
+  if(!COH || !CPCO) return;
+  const rowsAll=cpRows();
+  const R=(window.__P && window.__P.Rmax) || 3;
+  const rows=rowsAll.filter(e=>Math.abs(e.x)<=R+1e-9);      // 차트 가로축(±R%p) 안의 투찰만 사정률로 비교
+  const outN=rowsAll.length-rows.length;
+  document.querySelectorAll("#cpSeg button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.r===CPR)));
+  const cut=cpCutoff(CPR);
+  const label=CPR==="all"?"전체":`최근 ${CPR}개월`;
+  const miss = !!(cut && cut < META.dateFrom);
+  $("#cpRange").innerHTML =
+    `기간 <b>${label}</b>${cut?` (${cut.replace(/-/g,".")} 이후)`:``} · 이 기간 투찰 <b>${fmt(rowsAll.length)}건</b>. ` +
+    (miss
+      ? `수집 자료가 <b>${META.dateFrom.replace(/-/g,".")}~${META.dateTo.replace(/-/g,".")}</b>뿐이라 ${CPR}개월 토글도 이 표본만 나옵니다 — ${cut.replace(/-/g,".")}~${META.dateFrom.replace(/-/g,".")} 자료는 아직 없습니다.`
+      : `수집 자료 범위는 ${META.dateFrom.replace(/-/g,".")}~${META.dateTo.replace(/-/g,".")}입니다.`) +
+    (outN?` 차트 가로축(±${R}%p) 밖 투찰 <b>${fmt(outN)}건</b>은 사정률 비교에서 뺐습니다.`:``);
+  $("#cpSrc").innerHTML=`사정률 = 투찰금액 ÷ (기초금액 × 낙찰하한율) − 1 — 차트 가로축과 같은 값. 낙찰 = 그 공고 유효 투찰 중 최저가. 출처: <code>data/analysis.json</code> 투찰내역 + <code>data/bar-companies.json</code> 업체명.`;
+  if(!rows.length){
+    $("#cpKpi").innerHTML=""; $("#cpDist").innerHTML=""; $("#cpTrend").innerHTML="";
+    $("#cpListN").textContent="0건";
+    $("#cpList").innerHTML=`<p class="cp-empty">이 기간·차트 범위(±${R}%p) 안에 이 업체의 투찰 기록이 없습니다.</p>`;
+    return;
+  }
+  const xs=rows.map(e=>e.x);
+  const avg=xs.reduce((a,b)=>a+b,0)/xs.length;
+  const min=Math.min(...xs), max=Math.max(...xs);
+  const wins=rows.filter(e=>e.won).length;
+  const bidsN=new Set(rows.map(e=>e.no)).size;
+  $("#cpKpi").innerHTML=`
+    <div><b>${fmt(bidsN)}</b><span>참여 공고</span></div>
+    <div><b>${fmt(rows.length)}</b><span>투찰 건</span></div>
+    <div><b>${fmt(wins)}</b><span>낙찰</span></div>
+    <div><b class="sm">${sgTxt(min)}~${sgTxt(max)}</b><span>사정률 범위 · 평균 ${sgTxt(avg)}</span></div>`;
+  // 기간 안 사정률 분포 — 차트와 같은 ±Rmax, 0.2%p 칸
+  const n=Math.round(2*R/0.2)+1;
+  const cnt=new Array(n).fill(0);
+  rows.forEach(e=>{ const i=Math.round((e.x+R)/0.2); if(i>=0 && i<n) cnt[i]++; });
+  const W=560, H=108, L=6, Rm=6, T=16, B=18, iw=W-L-Rm, ih=H-T-B;
+  const mx=Math.max(1,...cnt);
+  const xv=v=>L+((v+R)/(2*R))*iw;
+  const xd=i=>L+((i+0.5)/n)*iw, bw0=Math.max(2.2, iw/n*0.66);
+  let sv=`<text x="${L}" y="10" font-size="9" fill="#93a3b5">이 기간 투찰 사정률-100 (%p) · 0.2%p 칸</text>`;
+  for(let i=0;i<n;i++){
+    if(!cnt[i]) continue;
+    const h=ih*cnt[i]/mx;
+    sv+=`<rect x="${(xd(i)-bw0/2).toFixed(1)}" y="${(T+ih-h).toFixed(1)}" width="${bw0.toFixed(1)}" height="${h.toFixed(1)}" rx="1" fill="#f0b04b"/>`;
+  }
+  sv+=`<line x1="${xv(0).toFixed(1)}" y1="${T}" x2="${xv(0).toFixed(1)}" y2="${T+ih}" stroke="#8fa0b3" stroke-width="1" stroke-dasharray="3 3" stroke-opacity=".6"/>`;
+  for(const v of [-2,0,2]) if(Math.abs(v)<=R)
+    sv+=`<text x="${xv(v).toFixed(1)}" y="${H-5}" text-anchor="middle" font-size="9" fill="#7f8b9a">${v>0?"+":""}${v}</text>`;
+  $("#cpDist").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="이 기간 투찰 사정률 분포">${sv}</svg>`;
+  // 추이 — 최근 3건과 그 이전을 나란히
+  const rec=rows.slice(0,3), prev=rows.slice(3,13);
+  const ma=a=>a.reduce((s,e)=>s+e.x,0)/a.length;
+  let trend;
+  if(prev.length>=2){
+    const a3=ma(rec), ap=ma(prev), d=a3-ap;
+    const word=Math.abs(d)<0.05?"거의 같은 자리":(d>0?"높아지는 중 (예가 쪽으로 올려 씀)":"낮아지는 중 (예가 아래로 내려 씀)");
+    trend=`최근 3건 평균 <b>${sgTxt(a3)}</b>%p · 그 이전 ${prev.length}건 평균 <b>${sgTxt(ap)}</b>%p → <b>${word}</b> (${d>=0?"+":""}${d.toFixed(2)}%p).`;
+  }else if(rows.length>=2){
+    trend=`기록이 ${rows.length}건뿐이라 추이는 참고만 하세요 — 평균 <b>${sgTxt(avg)}</b>%p.`;
+  }else{
+    trend=`기록이 1건뿐이라 추이를 말할 수 없습니다.`;
+  }
+  $("#cpTrend").innerHTML=trend;
+  $("#cpListN").textContent=`${fmt(rows.length)}건${rows.length>10?` 중 최근 10건`:``}`;
+  $("#cpList").innerHTML=rows.slice(0,10).map(e=>`
+    <div class="cp-row">
+      <span class="d">${(e.openg||"—").replace(/-/g,".").slice(2)}</span>
+      <span class="t">${esc(e.nm)}</span>
+      <span class="v">${sgTxt(e.x)}<small>%p</small></span>
+      <span class="m">${esc(e.org||"")}${e.tot?` · ${e.won?`<span class="won">낙찰(1위)</span>`:`${e.ord}위 / ${e.tot}명`}`:``}</span>
+    </div>`).join("");
+}
+function initCompany(){
+  $("#cpClose").addEventListener("click", cpClose);
+  $("#cp").addEventListener("click", e=>{ if(e.target.dataset.close!==undefined) cpClose(); });
+  document.addEventListener("keydown", e=>{ if(e.key==="Escape" && !$("#cp").hidden) cpClose(); });
+  $("#cpSeg").addEventListener("click", e=>{
+    const b=e.target.closest("button[data-r]"); if(!b) return;
+    CPR=b.dataset.r; cpRender();
+  });
+  $("#m2Cos").addEventListener("click", e=>{
+    const b=e.target.closest("[data-co]"); if(!b) return;
+    cpOpen(b.dataset.co);
+  });
 }
 
 /* ── 분석 대상 공고 (맨 위 네모칸) ── */
@@ -1326,7 +1629,7 @@ function renderTarget(P){
   cb.hidden=!TARGET;
   if(!TARGET){
     body.className="tg-body empty";
-    body.innerHTML=`분석할 공고를 하나 올리면 그 공고와 같은 업종·지역 공고를 모아 사정률 분포와 빈 구간을 바로 보여 줍니다.`;
+    body.innerHTML=`분석할 공고를 하나 올리면 그 공고와 같은 업종·지역 공고를 모아 사정률 분포와 낙찰에 유리한 구간을 바로 보여 줍니다.`;
     return;
   }
   const t=TARGET;
@@ -1363,13 +1666,19 @@ function renderTarget(P){
 }
 
 /* ── 렌더 묶음 ── */
+
+initRecent();
+initCompany();
+
 function renderAll(){
   BINSEL=null;
   rebuildRows();
-  const A=analyze(), P=sajeong();
+  const P=sajeong();
+  const A=analyze(P);
   if(GAPSEL && !A.segs.some(g=>Math.abs(g.d0-GAPSEL.d0)<1e-6)) GAPSEL=null;
-  renderKPI(P); renderChart(P, A); renderGaps(A); renderSegList(); renderTarget(P);
+  renderKPI(P); renderChart(P, A); renderGaps(A); renderRecent(); renderSegList(); renderTarget(P);
   window.__A=A; window.__P=P;
+  if(!$("#cp").hidden && CPCO) cpRender();
 }
 $("#agq").addEventListener("input", e=>{ AGQ=e.target.value.trim(); rebuildRows(); renderSum(); });
 
@@ -1434,8 +1743,17 @@ function renderNotes(){
   공고라 이 칸이 높게 나옵니다. 업종·발주처·기간으로 좁혀 다른 분포도 같이 보세요.</p>
   <p><b>범위</b> — 발주처 유형으로 ±2(국가기관·공기업·국립대)와 ±3(지자체·교육청·기타)을 자동 적용하고,
   범위 밖 투찰은 막대에서 뺀 뒤 화면에 몇 명인지 적습니다. 사정률을 모르는 공고는 예정가격이 공개되지 않았거나 단위가 깨진 경우입니다.</p>
-  <p><b>표준 평균 곡선</b> (참여 공백 카드) — 각 0.2%p 칸의 참여 인원을 자기 칸을 뺀 앞뒤 ±0.4%p(2칸) 평균으로 재고, 그 값을 다시 ±0.2%p(1칸) 평균으로 평활한 값입니다. 이 데이터는 복수예비가격 후보에 참여가 몰려 정규분포를 따르지 않아, 정규곡선 대신 <b>주변 평균</b>을 기준선으로 씁니다.</p>
-  <p><b>빈 구간(참여 공백)과 적분값</b> — 주변 평균의 <b>72% 이하</b>로 떨어지는 0.2%p 칸을 이어 붙인 구간입니다. 기준선이 표본의 0.4%보다 작은 칸과, 분포 꼬리인 바깥쪽(중심 ±1.2%p 밖)은 빈 구간으로 세지 않습니다. <b>적분값</b>은 그 구간에서 <code>Σ(주변 평균 인원 − 실제 인원) × 0.2%p</code>, 즉 <code>∫(기대 밀도 − 실제 밀도)d(사정률)</code>로 계산한 면적입니다(단위 <b>%p·명</b>) — 같은 부족이라도 구간이 넓을수록 커지고, 차트 띠 위 숫자와 아래 카드의 숫자가 같습니다.</p>
+  <p><b>유리 구간과 적분값</b> — 기준선은 <b>빨간 선(예가 조합 이론분포)</b>입니다. 빨간 선과 회색 기둥은 눈금이 달라(조합 수 vs 명)
+  그대로 빼면 의미가 없으므로, 빨간 선 모양을 회색 기둥과 같은 인원 눈금으로 옮긴 <b>기대선</b>을 씁니다:
+  <code>기대_i = (범위 안 참여 인원 합) × 빨간선_i / 빨간선 합</code>. 그 뒤 0.2%p 칸에서
+  <code>max(0, 기대 − 실제)</code>를 구해 <code>Σ × 0.2%p</code>로 적분합니다(단위 <b>%p·명</b>). 빨간 선보다 회색이 높은 칸은 0이라 음수 적분은 생기지 않습니다.
+  값이 큰 구간 = <b>예정가격이 자주 떨어지는 자리인데 경쟁 투찰이 드문 곳</b> → 낙찰에 유리. 투찰이 유효하려면 그 투찰의 사정률 좌표가 그 공고 사정률 이상이어야 하고
+  낙찰자는 그중 최저가이므로, 사정률 쪽이 비고 빨간 선만 높은 자리가 남보다 유리합니다. 적분값 큰 순서로 1·2·3위만 번호를 붙이고 나머지 구간은 번호 없이 뒤에 이어 붙입니다.
+  (예전의 ‘주변 평활 평균의 72% 이하’ 기준과 노란 띠는 이 계산으로 대체해 없앴습니다.)</p>
+  <p><b>기대선의 눈금</b> — 차트의 붉은 점선입니다. 빨간 선(왼쪽 눈금)을 오른쪽 회색 눈금으로 옮겨 그린 것이라, 회색 기둥이 이 점선보다 낮은 구간에 노란 면적이 깔립니다. 기대선은 참여 인원 합을 빨간 선 비율로 나눠 배분하므로 그 합은 회색 기둥 합과 같습니다 — 즉 ‘빨간 선 모양대로 사람이 골고루 썼다면’의 모습과 비교하는 셈입니다.</p>
+  <p><b>최근 공고 보기</b> — 차트 아래 카드에 개찰일 최신순으로 공고를 놓았습니다. 누르면 맨 위 ‘분석 대상 공고’와 같은 상태가 되어 차트·적분값·순위가 그 공고의 업종·지역 조건으로 다시 계산됩니다(상태를 공유하므로 따로 중복 저장하지 않습니다).</p>
+  <p><b>업체 투찰 동향</b> — 막대에 마우스를 올린 목록에서 업체 이름을 누르면 그 업체의 투찰 이력이 열립니다(모바일은 막대를 눌러 <b>2차 분석</b> 창 업체 목록에서 이름을 누름). 표본은 이미 받은 개찰결과뿐이고, 기간 토글 전체/1년/6개월/3개월은 <b>표본 마지막 개찰일(${META.dateTo})</b>을 기준일로 잽니다.
+  지금 수집된 기간이 ${META.dateFrom}~${META.dateTo}라 3개월·6개월·1년 모두 같은 표본이 나오며, 화면에도 그 사실을 적어 둡니다 — 그 이전 기간 자료는 아직 없습니다(추이·순위는 그 안에서만 말합니다).</p>
   <p><b>분석 대상 공고</b> — 맨 위 칸에 공고를 하나 올리면 아래 필터가 그 공고와 같은 <b>업종+지역</b>(기본) 또는 <b>발주처+업종</b>으로 자동 맞춰집니다. 공고를 보낼 때는 주소의 <code>no</code>(공고번호)를 쓰고, 개찰 상세 표본에 없는 공고는 넘겨받은 발주처·업종·기초금액만 보여 주고 분포는 같은 업종·지역 공고로 봅니다.</p>
   <p><b>업종</b> — 공고명 키워드로 폐기물 유형을 나눕니다(건설폐기물 → 지정 → 임목 → 생활 → 음식물 → 하수·오니 → 의료 → 재활용·선별 → 폐기물 일반 순으로 먼저 맞는 것).
   모든 공고가 ‘폐기물처리용역’이라 업무유형(공사/용역/물품) 필터는 두지 않았습니다.</p>
@@ -1450,7 +1768,7 @@ function renderNotes(){
   기초금액·낙찰하한율은 맨 위 분석 대상 공고에서 자동으로 들어가고, 팝업 안에서 직접 고쳐 볼 수도 있습니다.</p>
   <p><b>업체명</b> — 막대에 마우스를 올리면 그 0.1%p 칸에 든 업체를 칸 안 투찰 횟수 많은 순으로 보여 줍니다
   (나라장터 개찰결과 상세의 업체명·사업자번호, <code>data/bar-companies.json</code>).</p>
-  <p><b>최근 건수</b> — 다른 필터를 통과한 공고를 개찰일 최신순으로 잘라 씁니다. 표본이 줄면 공백 판정이 흔들리므로 ‘전체’로 보는 것을 권합니다.</p>`;
+  <p><b>최근 건수</b> — 다른 필터를 통과한 공고를 개찰일 최신순으로 잘라 씁니다. 표본이 줄면 적분값·순위가 흔들리므로 ‘전체’로 보는 것을 권합니다.</p>`;
 }
 
 load().catch(e=>{ $("#scopeLine").textContent="데이터를 불러오지 못했습니다: "+e.message; });
