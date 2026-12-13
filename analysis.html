@@ -339,6 +339,16 @@ details.notes p{margin:8px 0 0}
   button.b{font-size:12px;padding:6px 8px}
   .wrap{padding:0 10px 64px}
 }
+/* ── 표본 상한 · 로딩 표시 ── */
+.kpis[hidden],#chartCard[hidden],#gapSec[hidden]{display:none}
+.gate{margin-top:12px;padding:28px 16px;text-align:center}
+.gate[hidden]{display:none}
+.gate p{margin:0 0 14px;font-size:15.5px;font-weight:800;color:var(--ink);letter-spacing:-.015em;line-height:1.5}
+.gate button{border:0;border-radius:10px;padding:11px 26px;font:inherit;font-size:13.5px;font-weight:800;
+  color:#fff;background:var(--navy);cursor:pointer;min-width:140px;-webkit-tap-highlight-color:transparent}
+.gate button:hover{background:#12304e}
+.gate button[disabled]{opacity:.5;cursor:default}
+@media(max-width:420px){.gate p{font-size:14.5px}.gate button{width:100%;padding:12px 20px;font-size:14px}}
 /* ── 같은 사정률 폭 구간 비교 · 로딩 표시 ── */
 .cohbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:10px 14px 0;padding:9px 12px;
   border:1px solid #2a3342;border-radius:9px;background:#141a22}
@@ -406,8 +416,14 @@ details.notes p{margin:8px 0 0}
   <!-- KPI -->
   <div class="kpis" id="kpis"></div>
 
+  <!-- 표본 상한 — 고른 공고가 1,000건을 넘으면 그래프 대신 이 안내만 보여 준다 -->
+  <section class="card gate" id="gateCard" hidden aria-live="polite">
+    <p>1,000개 이상입니다. 그래도 출력하시겠습니까?</p>
+    <button type="button" id="gateBtn">출력</button>
+  </section>
+
   <!-- 사정률 분포 레이어드 차트 -->
-  <div class="card chartcard">
+  <div class="card chartcard" id="chartCard">
     <div class="charttop">
       <div class="legend" id="legend">
         <span><i style="background:#22c55e"></i>실예가(공고 예정가격, 건)</span>
@@ -445,7 +461,7 @@ details.notes p{margin:8px 0 0}
   </div>
 
   <!-- 유리 구간 순위 -->
-  <div class="sec card">
+  <div class="sec card" id="gapSec">
     <h2>낙찰에 유리한 구간 <span id="gapCount">0곳</span></h2>
     <p class="hint" id="gapHint">빨간 선(예가 조합)은 높은데 회색 기둥(경쟁 투찰)이 그 아래로 모자란 구간입니다. 적분값이 큰 순서로 1·2·3위를 매깁니다.</p>
     <div class="gaps" id="gaps"></div>
@@ -557,6 +573,9 @@ const f1 = n => n==null ? "-" : Number(n).toFixed(1);
 const f2 = n => n==null ? "-" : Number(n).toFixed(2);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const C = 88;                       // 축의 0 = 투찰률 88%
+// 표본 상한 — 고른 공고가 이 건수를 넘으면 그래프·적분을 그리지 않고 안내 문구와 출력 버튼만 보여 준다.
+// (이름 있는 상수 하나만 바꾸면 상한이 바뀐다. 판정은 요약 파일의 축별 건수로 하고 원본 샤드는 받지 않는다.)
+const CAP = 1000;
 
 /* 시·군·구 전체 목록 (버튼은 데이터에 없어도 다 보여 준다) */
 const SGG = {
@@ -613,6 +632,7 @@ const esc = s => String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"
       data/detail/YYYY-MM.json 월 샤드를 그때 필요한 기간만 받는다(브라우저 캐시).
    ③ 공고 검색·색인은 data/bid-index.json 을 검색을 시작할 때만 받는다. */
 let SUM=null, ROWS=false, RLOAD=null, COMP=null, NOTICES_FULL=null, COHORT=true;
+let GATE_SIG=null;   // '출력'을 눌러 표본 상한을 넘겨 보기로 한 선택(필터가 바뀌면 다시 잠긴다)
 const SHA={}, SHD={};
 async function load(){
   const r = await fetch("data/analysis-summary.json", {cache:"no-cache"});
@@ -630,7 +650,7 @@ async function load(){
   await readTargetFromURL();
   $("#scopeLine").innerHTML =
     `표본 <b>${fmt(META.bids)}건</b> · 참여 <b>${fmt(META.persons)}명</b> · 개찰일 <b>${META.dateFrom} ~ ${META.dateTo}</b>` +
-    ` · ${META.builtAt.slice(0,16).replace("T"," ")} 갱신 · 첫 화면은 요약만 받아 바로 그립니다`;
+    ` · ${META.builtAt.slice(0,16).replace("T"," ")} 갱신 · 첫 화면은 요약만 받고, 표본이 1,000건을 넘으면 ‘출력’을 눌러 그립니다`;
   renderAll(); renderNotes();
   if(TARGET && TMODE!=="none" && TARGET.wd) ensureRows().then(()=>{ applyTargetFilters(); renderAll(); });
 }
@@ -730,6 +750,62 @@ function current(){
   return a;
 }
 function nBids(skip){ if(!ROWS) return 0; return BIDS.filter(b=>pass(b,skip)).length; }
+
+/* ── 표본 상한 판정 ──
+   ① 원본 투찰행이 있으면 정확히 센다.
+   ② 없으면 요약 파일(analysis-summary.json)의 축별 건수로 센다. 축을 하나만 고르면 그 합이 곧 건수라
+      정확하고, 여러 축을 같이 고르면 축별 합계 중 가장 작은 값이 '넘을 수 없는 상한'이 된다.
+   ③ 판정 때문에 원본 샤드(data/detail/*.json)를 받는 일은 없다. */
+function filterAxes(){
+  let n=0;
+  if(F.ind.size) n++;
+  if(F.sgg.size || F.reg.size) n++;   // 시·군·구는 도 선택의 하위라 같은 축으로 센다
+  if(F.ag.size) n++;
+  if(F.band.size) n++;
+  return n;
+}
+function periodCount(m){
+  const c=(SUM.counts||{})[m]||{};
+  const picks=[];
+  if(F.ind.size) picks.push([c.ind,F.ind]);
+  if(F.sgg.size) picks.push([c.sgg,F.sgg]); else if(F.reg.size) picks.push([c.reg,F.reg]);
+  if(F.ag.size) picks.push([c.ag,F.ag]);
+  if(F.band.size) picks.push([c.band,F.band]);
+  const tot=((SUM.periods||{})[m]||{}).bids||0;
+  if(!picks.length) return tot;
+  let v=null;
+  picks.forEach(([mm,set])=>{ let s=0; set.forEach(k=>{ s+=(mm||{})[k]||0; }); v=v==null?s:Math.min(v,s); });
+  return Math.min(v==null?tot:v, tot);
+}
+function selCounts(){
+  if(ROWS) return {n:current().length, exact:true};
+  const ax=filterAxes(), cohort=!!(TARGET && TARGET.wd && COHORT);
+  let n=periodCount(F.period);
+  if(cohort) n=Math.min(n, widthCount(TARGET.wd)||n);
+  if(+F.recent) n=Math.min(n,+F.recent);
+  return {n, exact: ax===0 || (ax===1 && !cohort)};
+}
+/* 지금 고른 조건의 지문 — '출력'을 누른 뒤 조건이 바뀌면 다시 잠근다 */
+function selSig(){
+  const j=s=>[...s].sort().join(",");
+  return [F.period,F.recent,j(F.ind),j(F.reg),j(F.sgg),j(F.ag),j(F.band),
+    TARGET?TARGET.no:"",TARGET?(TARGET.wd||""):"",COHORT?1:0,TMODE].join("|");
+}
+function hideAnalysis(on){
+  ["#kpis","#chartCard","#gapSec"].forEach(s=>{ const e=$(s); if(e) e.hidden=on; });
+  if(on){ const e=$("#segCard"); if(e) e.hidden=true; }
+}
+function showGate(on){
+  hideAnalysis(on);
+  const g=$("#gateCard"); if(g) g.hidden=!on;
+}
+function gateView(sc, wait){
+  showGate(true);
+  renderSum(sc, !!wait);
+  renderRecent();
+  renderTarget(null);
+  const b=$("#gateBtn"); if(b) b.disabled=!!wait;
+}
 /* 요약 모드 집계 */
 function aggKey(){
   const wd=(TARGET && TARGET.wd && COHORT) ? TARGET.wd : "0";
@@ -798,7 +874,10 @@ function rebuildRows(){
       box.innerHTML=`<span class="fhint">${F.reg.has("전국")?"전국(중앙부처·전국 기관)은 시·군·구가 따로 없습니다.":"지역(도)을 고르면 그 도의 시·군·구가 여기 버튼으로 펼쳐집니다."}</span>`;
     }else{
       const cnt={};
-      BIDS.forEach(b=>{ if(b.sgg && dos.includes(b.reg) && pass(b,"sgg")) cnt[b.reg+"|"+b.sgg]=(cnt[b.reg+"|"+b.sgg]||0)+1; });
+      if(ROWS) BIDS.forEach(b=>{ if(b.sgg && dos.includes(b.reg) && pass(b,"sgg")) cnt[b.reg+"|"+b.sgg]=(cnt[b.reg+"|"+b.sgg]||0)+1; });
+      else Object.keys(((SUM.counts||{})[F.period]||{}).sgg||{}).forEach(k=>{
+        if(dos.includes(k.split("|")[0])) cnt[k]=cntOf("sgg",k);   // 요약만 있는 상태에서도 건수를 보여 준다
+      });
       const els=[];
       if(F.sgg.size) els.push(`<button class="b all" data-k="__clear" aria-pressed="true">선택 해제 <i>${F.sgg.size}</i></button>`);
       dos.forEach(d=>{
@@ -848,7 +927,7 @@ function rebuildRows(){
     const els=PERIODS.map(([m,l])=>{
       let n;
       if(ROWS){ const keep=F.period; F.period=m; n=BIDS.filter(b=>pass(b)).length; F.period=keep; }
-      else n=((SUM.periods||{})[m]||{}).bids||0;
+      else n=periodCount(m);   // 요약만 있는 상태에서도 고른 조건의 기간별 건수를 보여 준다
       return btn(m,l,n,{pressed:F.period===m});
     });
     $("#fbPeriod").innerHTML=els.join("");
@@ -856,24 +935,23 @@ function rebuildRows(){
   // ⑦ 최근 건수
   {
     const els=RECENTS.map(([k,l])=>{
-      const all = ROWS ? BIDS.filter(b=>pass(b)).length : agg().kpi.bids;
+      const all = ROWS ? BIDS.filter(b=>pass(b)).length : periodCount(F.period);
       const n = k==="0" ? all : Math.min(+k, all);
       return btn(k,l,n,{pressed:F.recent===k});
     });
     $("#fbRecent").innerHTML=els.join("");
   }
-  renderSum();
 }
 function cntOf(dim,key){
   if(ROWS) return 0;
   const c=(((SUM.counts||{})[F.period])||{})[dim]||{};
   return c[key]||0;
 }
-function renderSum(){
+function renderSum(sc, wait){
   const ag=ROWS?null:agg();
   const cur=ROWS?current():null;
-  const persons=ROWS?cur.reduce((s,b)=>s+b.p.length,0):ag.kpi.persons;
-  const nb=ROWS?cur.length:ag.kpi.bids;
+  const persons=ROWS?cur.reduce((s,b)=>s+b.p.length,0):(filterAxes()>0||+F.recent?null:ag.kpi.persons);
+  const nb=ROWS?cur.length:(sc&&sc.n!=null?sc.n:ag.kpi.bids);
   const picks=[];
   const j=a=>a.join("·");
   picks.push("업종 "+(F.ind.size?j([...F.ind]):"전체"));
@@ -885,7 +963,7 @@ function renderSum(){
   picks.push("최근 "+(F.recent==="0"?"전체":F.recent+"건"));
   $("#fsum").innerHTML=`<span class="pick">${picks.join(" · ")}</span>
     <button id="reset">초기화</button>
-    <span class="cnt">${fmt(nb)}건 · ${fmt(persons)}명</span>`;
+    <span class="cnt">${wait?"건수 확인 중…":fmt(nb)+"건"+(persons==null?"":" · "+fmt(persons)+"명")}</span>`;
   $("#reset").onclick=()=>{ F.ind.clear();F.reg.clear();F.sgg.clear();F.ag.clear();F.band.clear();
     F.period="12"; F.recent="0"; AGMORE=false; AGQ=""; GAPSEL=null; renderAll(); };
 }
@@ -895,7 +973,6 @@ $("#filters").addEventListener("click", async e=>{
   const b=e.target.closest("button.b"); if(!b) return;
   const row=e.target.closest(".fr").dataset.row;
   const k=b.dataset.k;
-  if(!ROWS && row!=="period"){ await ensureRows(); }
   if(k==="__more"){ AGMORE=true; rebuildRows(); return; }
   if(k==="__clear"){
     if(row==="sgg") F.sgg.clear();
@@ -1868,12 +1945,38 @@ initCompany();
 
 function renderAll(){
   BINSEL=null;
-  rebuildRows();
+  rebuildRows();                        // 필터 칩·건수는 요약만으로도 채운다
+  if(ROWS && monthsNeeded().some(m=>!SHD[m])){   // 기간을 넓혔는데 그 달 샤드가 없으면 먼저 받는다(건수를 반쪽으로 세지 않게)
+    RLOAD=null;                                  // 앞서 받은 약속은 끝나 있으니 새로 받는다
+    ensureRows().then(()=>{ if(ROWS && !monthsNeeded().some(m=>!SHD[m])) renderAll(); });
+    return;
+  }
+  const sc=selCounts();
+  const open=selSig()===GATE_SIG;       // 이 선택에서 '출력'을 눌렀는가
+  if(sc.n>CAP && !open){
+    // ① 표본 상한 초과 — 그래프·적분 순위·유리 구간을 그리지 않고 그 자리에 안내 문구만 보여 준다.
+    //    원본 샤드는 받지 않는다(요약만으로 건수를 아는 경우).
+    if(sc.exact || ROWS){ gateView(sc, false); return; }
+    // ② 여러 축을 함께 고르면 축별 합계만으로는 정확한 건수를 모른다 — 원본을 받아 세고 다시 판정한다.
+    //    (이때만 로딩이 앞서고, 1,000건 이하로 밝혀지면 바로 그래프로 바뀐다.)
+    gateView(sc, true);
+    ensureRows().then(()=>{ if(ROWS) renderAll(); });
+    return;
+  }
+  if(!ROWS && (filterAxes()>0 || +F.recent)){
+    // ③ 필터·최근 건수는 원본 투찰행이 있어야 그린다 — 1,000건 이하로 확정된 선택만 받는다.
+    hideAnalysis(true);
+    renderSum(sc);
+    ensureRows().then(()=>{ if(ROWS) renderAll(); });
+    return;
+  }
+  showGate(false);
   let P, A;
   if(ROWS){ P=sajeong(); A=analyze(P); }
   else { const ag=agg(); P=sajeongSum(ag); A=analyzeSum(ag, P); }
   if(GAPSEL && !A.segs.some(g=>Math.abs(g.d0-GAPSEL.d0)<1e-6)) GAPSEL=null;
   renderKPI(P); renderChart(P, A); renderGaps(A); renderRecent(); renderSegList(); renderTarget(P); renderCohort();
+  renderSum(sc);
   window.__A=A; window.__P=P;
   ensureRowsForRender();
   if(!$("#cp").hidden && CPCO) cpRender();
@@ -1909,7 +2012,9 @@ function renderCohort(){
 }
 function setCohort(on){ COHORT=!!on; GAPSEL=null; renderAll(); }
 if($("#cohTog")) $("#cohTog").addEventListener("click", ()=>{ if(!TARGET || !TARGET.wd) return; setCohort(!COHORT); });
-$("#agq").addEventListener("input", e=>{ AGQ=e.target.value.trim(); rebuildRows(); renderSum(); });
+/* 표본 상한 안내 — '출력'을 누른 그 선택에서만 상한을 넘겨 그린다(조건이 바뀌면 다시 잠근다) */
+if($("#gateBtn")) $("#gateBtn").addEventListener("click", ()=>{ GATE_SIG=selSig(); renderAll(); });
+$("#agq").addEventListener("input", e=>{ AGQ=e.target.value.trim(); rebuildRows(); renderSum(selCounts()); });
 
 /* ── 분석 대상 공고 칸 — 검색·고르기 ── */
 function tgRenderPop(q){
@@ -2015,6 +2120,9 @@ function renderNotes(){
   <p><b>요약 먼저 · 원본은 필요할 때</b> — 첫 화면은 <code>data/analysis-summary.json</code>(기간·사정률 폭 구간별 집계)만 받아 차트·지표·필터를 바로 그립니다.
   막대를 눌러 2차 분석을 열거나, 업체 이름을 누르거나, 업종·지역·발주처·가격대·최근 건수 필터를 고르면 그때 필요한 기간의 월별 원본 샤드(<code>data/detail/YYYY-MM.json</code>)만 받습니다(브라우저 캐시 사용).
   공고 검색은 <code>data/bid-index.json</code>을 검색을 시작할 때만 받습니다.</p>
+  <p><b>표본 상한 1,000건</b> — 고른 공고가 1,000건을 넘으면 그래프·적분 순위·유리 구간을 그리지 않고 그 자리에 <b>“1,000개 이상입니다. 그래도 출력하시겠습니까?”</b>와 출력 버튼만 보여 줍니다.
+  건수는 요약 파일의 축별 합계로 판정하고(판정 때문에 원본 투찰 샤드를 받지는 않습니다), 1,000건 이하로 확정되면 안내가 사라지고 그래프가 바로 그려집니다. 버튼을 누르면 그 선택에서만 상한을 넘겨 그리고,
+  필터·기간을 바꾸면 다시 잠깁니다. 첫 화면(최근 1년 13,473건)도 같은 규칙입니다. 상한 값은 코드의 <code>CAP</code> 상수 하나로 바꿉니다.</p>
   <p><b>같은 사정률 폭 구간 비교</b> — 분석 대상 공고를 올리면 그 공고 투찰들의 사정률-100(x) 중 <b>최대 절댓값을 올림한 1%p 구간</b>으로 공고를 나눕니다(최대 |x| ≤ 2 → <b>±2</b>, 2 초과~3 → <b>±3</b>, 3 초과~4 → <b>±4</b>, 그 이상 → <b>±4 초과</b>).
   차트 위 토글이 켜져 있으면(기본값) 같은 구간 공고만 비교군으로 쓰고, 끄면 전체 과거 공고와 비교합니다. 토글 옆에 남는 표본 수를 항상 적고, 30건 미만이면 주의 색으로 표시합니다.</p>
   <p><b>분석 대상 공고</b> — 맨 위 칸에 공고를 하나 올리면 아래 필터가 그 공고와 같은 <b>업종+지역</b>(기본) 또는 <b>발주처+업종</b>으로 자동 맞춰집니다. 공고를 보낼 때는 주소의 <code>no</code>(공고번호)를 쓰고, 개찰 상세 표본에 없는 공고는 넘겨받은 발주처·업종·기초금액만 보여 주고 분포는 같은 업종·지역 공고로 봅니다.</p>
