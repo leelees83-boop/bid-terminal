@@ -57,6 +57,9 @@
 .cu-btn.quiet{background:transparent;border-color:transparent;color:var(--mint-deep);text-decoration:underline}
 .cu-link{background:none;border:0;padding:6px 2px;color:var(--mint-deep);font:inherit;font-size:15.5px;
   font-weight:700;text-decoration:underline;cursor:pointer}
+/* 버튼 두 개를 세로로 (상태 화면 하단) */
+.cu-acts{display:grid;gap:10px;margin:22px 0 0;max-width:420px;margin-left:auto;margin-right:auto}
+.cu-acts .cu-btn.wide{margin-top:0}
 
 /* ---------------- 입력 ---------------- */
 .cu-field{margin:0 0 20px}

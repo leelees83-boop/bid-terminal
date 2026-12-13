@@ -21,6 +21,35 @@ const logoutBtn = $("#auth-logout");
 const whoEl = $("#auth-who");
 const mailEl = $("#auth-mail");
 const adminLink = $("#admin-link");
+const gateBar = $("#gate-bar");
+
+/* 승인 전 고객에게만 보이는 띠 — 승인된 고객·비로그인·관리자에게는 숨김 */
+function showGate(on) {
+  if (gateBar) gateBar.hidden = !on;
+}
+
+/* 로그인한 사람의 고객 문서 상태 — 없거나 승인 전이면 띠를 띄운다.
+   확인하지 못했을 때(null)는 잘못 띄우지 않도록 숨김으로 둔다. */
+async function loadCustomerStatus(uid) {
+  try {
+    const appMod = await import(`${SDK}firebase-app.js`);
+    const fsMod = await import(`${SDK}firebase-firestore.js`);
+    let app;
+    try { app = appMod.initializeApp(FIREBASE_CONFIG); }
+    catch (e) { app = appMod.getApp(); }
+    const db = fsMod.getFirestore(app);
+    const snap = await fsMod.getDoc(fsMod.doc(db, "customers", uid));
+    return snap.exists() ? (snap.data().status || "pending") : "none";
+  } catch (e) {
+    return null;
+  }
+}
+async function paintGate(user) {
+  if (!gateBar) return;
+  if (!user || isAdminEmail(user.email)) { showGate(false); return; }
+  const st = await loadCustomerStatus(user.uid);
+  showGate(st === "none" || st === "pending" || st === "rejected");
+}
 
 let ctxPromise = null;
 let signInBusy = false;
@@ -149,25 +178,38 @@ async function doSignOut() {
   } finally {
     logoutBtn.disabled = false;
     paint(null);
+    showGate(false);
   }
 }
 
 /* ---------------- 시작 ---------------- */
 async function boot() {
   const { auth, A } = await getAuthCtx();
-  A.onAuthStateChanged(auth, (u) => paint(u));
+  A.onAuthStateChanged(auth, (u) => { paint(u); paintGate(u); });
   /* 모바일 리다이렉트 로그인에서 돌아온 경우 결과를 마무리한다 */
   try {
     const res = await A.getRedirectResult(auth);
-    if (res && res.user) paint(res.user);
+    if (res && res.user) { paint(res.user); paintGate(res.user); }
   } catch (e) { /* 무시 — onAuthStateChanged가 상태를 맞춘다 */ }
   try { sessionStorage.removeItem(REDIRECT_FLAG); } catch (e) {}
 }
 
+/* 로컬 확인용( localhost 전용 ) — 승인 전/승인 후 모습을 Firebase 없이 본다 */
+const DEMO = ["localhost", "127.0.0.1"].includes(location.hostname)
+  ? new URLSearchParams(location.search).get("demo") : null;
+
 if (loginBtn) loginBtn.addEventListener("click", doSignIn);
 if (logoutBtn) logoutBtn.addEventListener("click", doSignOut);
 
-if (isFirebaseConfigured() && hasSessionHint()) {
+if (DEMO) {
+  if (DEMO === "auth") { paint(null); showGate(false); }
+  else {
+    const admin = DEMO === "admin";
+    paint({ uid: "demo-uid", email: admin ? "leelees83@naver.com" : "demo@example.com",
+      displayName: admin ? "관리자" : "김데모" });
+    showGate(DEMO !== "approved" && DEMO !== "admin");
+  }
+} else if (isFirebaseConfigured() && hasSessionHint()) {
   boot().catch(() => { /* SDK 차단·오프라인: '로그인' 버튼 상태로 둔다 */ });
 } else {
   /* 로그인 흔적이 없으면 SDK를 미리 받지 않는다 */

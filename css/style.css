@@ -115,6 +115,30 @@ button{font-family:inherit;font-size:inherit;color:inherit}
 .authbtn:disabled{opacity:.55;cursor:progress}
 .authbtn.ghost{border-color:rgba(255,255,255,.12);color:var(--bar-muted);font-size:11.5px;padding:6px 10px}
 .authbtn.ghost:hover{color:var(--mint-bright);border-color:rgba(46,230,197,.4)}
+
+/* 승인 전 안내 띠 (낙찰판 상단) — 승인 전 고객에게만 */
+.gatebar{background:var(--mint-soft);border-bottom:1px solid color-mix(in srgb,var(--mint) 26%,transparent)}
+.gatebar[hidden]{display:none !important}
+.gatebar .wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 16px;font-size:12.5px;
+  font-weight:600;color:var(--ink-2);line-height:1.5}
+.gatebar-k{flex:0 0 auto;font-size:10.5px;font-weight:900;letter-spacing:.02em;color:var(--mint-deep);
+  background:var(--card);border:1px solid color-mix(in srgb,var(--mint) 35%,transparent);
+  padding:2px 8px;border-radius:999px}
+.gatebar a{margin-left:auto;font-weight:800;color:var(--mint-deep);text-decoration:underline;white-space:nowrap}
+.gatebar a:hover{color:var(--ink)}
+@media (max-width:720px){
+  .gatebar .wrap{padding:8px 14px;font-size:12px;gap:6px}
+  .gatebar a{margin-left:0}
+}
+
+/* 낙찰판 히어로 — 무료로 시작하기 */
+.hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:15px}
+.btn-mint{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;
+  padding:0 22px;border-radius:11px;background:linear-gradient(120deg,var(--mint),#17b79d);
+  color:#fff;font-size:14.5px;font-weight:800;text-decoration:none;
+  box-shadow:0 10px 26px rgba(14,140,120,.22);transition:.15s}
+.btn-mint:hover{transform:translateY(-1px);filter:brightness(1.06);text-decoration:none;color:#fff}
+@media (max-width:720px){.hero-cta{margin-top:12px}.btn-mint{width:100%;min-height:52px;font-size:16px}}
 .conn.static i{background:#e2b64a;box-shadow:0 0 8px #e2b64a}
 .conn.none i{background:#8b969f;box-shadow:none}
 @media (max-width:900px){

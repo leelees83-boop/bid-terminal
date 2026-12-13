@@ -540,11 +540,11 @@ function renderForm(mode) {
     <div class="cu-steps" aria-label="가입 단계">
       <span class="done"><i aria-hidden="true">1</i>구글 로그인</span>
       <span class="on" aria-current="step"><i aria-hidden="true">2</i>사업자번호</span>
-      <span><i aria-hidden="true">3</i>신청 완료</span>
+      <span><i aria-hidden="true">3</i>승인 후 내공고</span>
     </div>
 
     <div class="cu-card">
-      <h1>${isEdit ? "신청 내용 고치기" : "가입 신청"}</h1>
+      <h1>${isEdit ? "신청 내용 고치기" : "사업자등록번호 넣고 시작하기"}</h1>
       <p class="lead"><b>사업자등록번호</b>만 넣으면 됩니다. 상호와 나라장터 낙찰 이력은 자동으로 맞춰 봅니다.</p>
       <p class="cu-note" style="margin:-4px 0 20px">로그인 계정 <b>${esc(email)}</b> · 회사당 1계정만 됩니다.</p>
 
@@ -555,10 +555,10 @@ function renderForm(mode) {
       <div id="hist-box"></div>
       <div id="company-field"></div>
 
-      <button type="button" class="cu-btn primary big wide" id="btn-apply" disabled>${isEdit ? "저장" : "가입 신청"}</button>
+      <button type="button" class="cu-btn primary big wide" id="btn-apply" disabled>${isEdit ? "저장" : "사업자등록번호 넣고 시작"}</button>
       <p class="cu-msg" id="apply-msg"></p>
       ${isEdit ? `<p style="text-align:center;margin:12px 0 0"><button type="button" class="cu-link" id="btn-cancel-edit">돌아가기</button></p>` : ""}
-      <p class="cu-note" style="margin-top:20px">관리자가 <b>사업자등록증</b>과 <b>나라장터 이용자(입찰담당자) 등록 화면</b>을 확인한 뒤 <b>내공고</b>가 열립니다. 사업자번호는 본인과 관리자만 봅니다.</p>
+      <p class="cu-note" style="margin-top:20px">관리자가 <b>사업자등록증</b>과 <b>나라장터 이용자(입찰담당자) 등록 화면</b>을 확인하고 <b>계약을 체결</b>한 뒤 <b>내공고</b>가 열립니다. 사업자번호는 본인과 관리자만 봅니다.</p>
     </div>`;
 
   function validate() {
@@ -686,7 +686,7 @@ async function submitForm(isEdit) {
     else if (code === "already_registered") setErr("이미 신청된 계정입니다. 화면을 새로 열어 주세요.");
     else setErr("저장하지 못했습니다 — 다시 시도해 주세요.");
     btn.disabled = false;
-    btn.textContent = isEdit ? "저장" : "가입 신청";
+    btn.textContent = isEdit ? "저장" : "사업자등록번호 넣고 시작";
   }
 }
 
@@ -707,11 +707,15 @@ function renderPending() {
   $("#view-pending").innerHTML = `
     <div class="cu-card cu-state wait">
       <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/></svg></div>
-      <h2>관리자 승인 대기 중</h2>
-      <p>신청이 접수되었습니다. 관리자가 <b>사업자등록증</b>과 <b>나라장터 이용자(입찰담당자) 등록 화면</b>을 확인한 뒤
-        <b>내공고</b>가 열립니다. 보통 하루 안에 확인합니다.</p>
+      <h2>승인 대기 중</h2>
+      <p>사업자등록번호가 접수되었습니다. <b>지금은 낙찰판까지 볼 수 있습니다.</b>
+        관리자가 <b>계약을 체결</b>하고 <b>권한을 주면</b> 내공고 상황판이 열립니다. 보통 하루 안에 
+        연락드립니다.</p>
       ${summaryHTML(c)}
-      <p style="margin-top:20px"><button type="button" class="cu-btn wide" id="btn-edit">적은 내용 고치기</button></p>
+      <div class="cu-acts">
+        <a class="cu-btn primary big wide" href="index.html">낙찰판 보기 →</a>
+        <button type="button" class="cu-btn wide" id="btn-edit">적은 내용 고치기</button>
+      </div>
     </div>`;
   $("#btn-edit").addEventListener("click", () => openForm("edit"));
   show("pending");
@@ -725,7 +729,10 @@ function renderRejected() {
       <h2>승인이 열리지 않았습니다</h2>
       <p>${esc(c.adminNote || "관리자가 신청 내용을 확인하지 못했습니다. 내용을 고쳐 다시 신청하거나 관리자에게 문의해 주세요.")}</p>
       ${summaryHTML(c)}
-      <p style="margin-top:20px"><button type="button" class="cu-btn primary wide" id="btn-reedit">내용 고쳐 다시 신청</button></p>
+      <div class="cu-acts">
+        <button type="button" class="cu-btn primary big wide" id="btn-reedit">내용 고쳐 다시 신청</button>
+        <a class="cu-btn wide" href="index.html">낙찰판 보기 →</a>
+      </div>
     </div>`;
   $("#btn-reedit").addEventListener("click", () => openForm("edit"));
   show("rejected");

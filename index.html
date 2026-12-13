@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Gasoek+One&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261212-1">
+<link rel="stylesheet" href="css/style.css?v=20261213-1">
 <link rel="stylesheet" href="css/policy.css?v=20261212-1">
 </head>
 <body class="home-bay">
@@ -19,7 +19,7 @@
 <!-- ───────── 상단 바 ───────── -->
 <header class="topbar">
   <div class="topbar-in">
-    <a class="brand" href="./" aria-label="입찰터미널">
+    <a class="brand" href="about.html" aria-label="입찰터미널 홈">
       <svg class="brand-mark" viewBox="0 0 564 416" role="img" aria-hidden="true">
         <g fill="none" stroke="#2EE6C5" stroke-linecap="round" stroke-linejoin="round">
           <rect x="17.5" y="17.5" width="529" height="381" rx="98.5" stroke-width="35"/>
@@ -48,6 +48,15 @@
   </div>
 </header>
 
+<!-- 승인 전 고객에게만 보이는 조용한 띠 -->
+<div class="gatebar" id="gate-bar" hidden>
+  <div class="wrap">
+    <span class="gatebar-k">승인 전</span>
+    <span>지금은 낙찰판까지 볼 수 있습니다. 계약·승인 후 내공고가 열립니다.</span>
+    <a href="my.html">사업자등록번호 등록 →</a>
+  </div>
+</div>
+
 <main>
  <div class="bay-band">
   <div class="wrap bay-deck">
@@ -65,6 +74,9 @@
       <span>업체 <b id="company-count">—</b></span>
       <span>낙찰 <b id="bid-count">—</b></span>
       <span id="updated">최근 갱신 <b>—</b></span>
+    </div>
+    <div class="hero-cta">
+      <a class="btn-mint" href="my.html">무료로 시작하기</a>
     </div>
     <div class="bay-scale" aria-hidden="true"></div>
   </section>
@@ -255,7 +267,8 @@
 <div class="toast" id="toast"></div>
 
 <script type="module" src="js/app.js?v=20261212-1"></script>
-<script type="module" src="js/auth.js?v=20261211-5"></script>
+<script type="module" src="js/auth.js?v=20261213-1"></script>
 <script src="js/view-mode.js?v=20261213-1" defer></script>
+<script src="js/quick-nav.js?v=20261213-1" defer></script>
 </body>
 </html>

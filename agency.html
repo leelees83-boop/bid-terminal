@@ -106,4 +106,5 @@ function render(){
 fetch("data/agency.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{R=j.rows;G=j.groups||{};render();});
 fetch("data/yeoga-groups.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{(j.agencies||[]).forEach(a=>{SG[a.name]=a;}); if(R.length) render();}).catch(()=>{});
 </script><script src="js/view-mode.js?v=20261213-1" defer></script>
+<script src="js/quick-nav.js?v=20261213-1" defer></script>
 </body></html>

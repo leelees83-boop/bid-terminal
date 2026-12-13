@@ -49,7 +49,8 @@ button{font-family:inherit}
 
 .topbar{position:sticky;top:0;z-index:30;background:var(--bar);padding-top:env(safe-area-inset-top);border-bottom:1px solid rgba(255,255,255,.06)}
 .topbar-in{max-width:1100px;margin:0 auto;padding:0 14px;height:54px;display:flex;align-items:center;gap:10px}
-.brand{display:flex;align-items:center;gap:9px;color:var(--bar-ink);min-width:0}
+.brand{display:flex;align-items:center;gap:9px;color:var(--bar-ink);min-width:0;text-decoration:none;cursor:pointer}
+.brand:hover{text-decoration:none}
 .brand svg{height:25px;width:auto;flex:0 0 auto}
 .brand-txt{display:flex;flex-direction:column;line-height:1;min-width:0}
 .brand-ko{font-size:18px;font-weight:800;color:#f2f8f7;white-space:nowrap}
@@ -375,10 +376,10 @@ html[data-public] #srcbar button[data-src="legacy"]{display:none !important}
 
 <header class="topbar">
   <div class="topbar-in">
-    <div class="brand">
+    <a class="brand" href="about.html" aria-label="입찰터미널 홈">
       <svg viewBox="0 0 564 416" aria-hidden="true"><g fill="none" stroke="#2EE6C5" stroke-linecap="round" stroke-linejoin="round"><rect x="17.5" y="17.5" width="529" height="381" rx="98.5" stroke-width="35"/><line x1="205" y1="187.5" x2="359" y2="187.5" stroke-width="40"/><line x1="282.5" y1="192" x2="282.5" y2="327" stroke-width="48"/></g></svg>
       <span class="brand-txt"><span class="brand-ko">입찰 터미널</span><span class="brand-sub">Bid Terminal · Scope</span></span>
-    </div>
+    </a>
     <span class="spacer"></span>
     <span class="admpill" id="adm-pill" hidden><b>관리자</b><em id="adm-email"></em></span>
     <a class="iconbtn" id="adm-back" href="admin.html" title="관리자 화면으로" aria-label="관리자 화면으로" hidden>⚙</a>
@@ -1688,5 +1689,6 @@ function decide(user) {
 })();
 </script>
 <script src="js/view-mode.js?v=20261213-1" defer></script>
+<script src="js/quick-nav.js?v=20261213-1" defer></script>
 </body>
 </html>
