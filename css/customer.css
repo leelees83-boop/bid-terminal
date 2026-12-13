@@ -388,6 +388,17 @@ html[data-demo="customers"] #pane-data{display:none!important}
 .mamt-msg{margin:5px 0 0;font-size:11.5px;font-weight:700;color:var(--muted)}
 .mamt-msg.err{color:var(--hot)}
 
+/* 지난 공고 펼침 버튼 */
+.mpast{display:flex;align-items:center;gap:8px;width:100%;margin:4px 0 0;min-height:52px;padding:0 14px;
+  border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;
+  cursor:pointer;text-align:left}
+.mpast b{font-size:13px;font-weight:800}
+.mpast span{font-size:12px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+.mpast em{margin-left:auto;font-style:normal;font-size:11.5px;font-weight:700;color:var(--muted-2)}
+.mpast:hover{border-color:var(--mint)}
+.mpast:hover em{color:var(--mint-deep)}
+.mpast.close{margin-top:10px;min-height:42px;justify-content:center;color:var(--muted);font-size:12px;font-weight:800}
+
 /* 더 보기 · 빈 칸 · 안내 */
 .mmore{display:block;width:100%;margin-top:8px;min-height:40px;border-radius:10px;border:1px dashed var(--line);
   background:transparent;color:var(--muted);font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}

@@ -60,6 +60,7 @@ const state = {
   tab: "list",
   show1: 20,
   show3: 12,
+  pastOpen: false,        // 지난 공고 펼침 여부
 };
 
 const DEMO = ["localhost", "127.0.0.1"].includes(location.hostname)
@@ -1110,7 +1111,7 @@ function headHTML(c, data, adminMode) {
     <div class="msum">
       <a href="#c1"><i>1</i><b>투찰 대상</b><em>${data.col1.length}</em><small>마감 전 · 마감 3일 안 ${urgent}</small></a>
       <a href="#c2"><i>2</i><b>관리 대상</b><em>${data.col2.length}</em><small>1순위 · 적격심사 · 차순위 · 낙찰</small></a>
-      <a href="#c3"><i>3</i><b>지난 공고</b><em>${data.col3.length}</em><small>미낙찰 · 미참여 · 지난 공고</small></a>
+      <a href="#c3" data-past="open"><i>3</i><b>지난 공고</b><em>${data.col3.length}</em><small>미낙찰 · 미참여 · 지난 공고</small></a>
     </div>
   </div>`;
 }
@@ -1313,10 +1314,18 @@ async function renderApp(opts = {}) {
   const c = state.customer;
   const adminMode = state.adminMode;
 
+  const pastCount = data.col3.length;
+  const pastHTML = state.pastOpen
+    ? `${colHTML(3, "지난 공고", "미낙찰 · 미참여 · 지난 공고", data.col3, data.note3, state.show3 || 12)}
+       <button type="button" class="mpast close" data-past="close">지난 공고 접기</button>`
+    : `<button type="button" class="mpast" data-past="open">
+         <b>지난 공고</b><span>${pastCount}건</span><em>눌러서 펼치기</em>
+       </button>`;
+
   const listHTML = `<div id="m-list" ${state.tab === "set" ? "hidden" : ""}>
     ${colHTML(1, "투찰 대상", "마감 전 · 개찰 전", data.col1, data.note1, state.show1 || 20)}
     ${colHTML(2, "관리 대상", "1순위 · 적격심사 · 차순위 · 낙찰", data.col2, "", 99)}
-    ${colHTML(3, "지난 공고", "미낙찰 · 미참여 · 지난 공고", data.col3, data.note3, state.show3 || 12)}
+    <div id="c3-wrap">${pastHTML}</div>
   </div>
   <div id="m-set" ${state.tab === "set" ? "" : "hidden"}>${state.tab === "set" ? settingsHTML(c) : ""}</div>`;
 
@@ -1394,6 +1403,16 @@ async function onAppClick(e) {
     }
     $$("#view-app .mtabs [data-tab]").forEach((b) =>
       b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
+    return;
+  }
+
+  /* 지난 공고 펼치기/접기 */
+  const past = e.target.closest("[data-past]");
+  if (past) {
+    e.preventDefault();
+    state.pastOpen = past.dataset.past === "open";
+    await renderApp({ keepScroll: true });
+    if (state.pastOpen) $("#c3")?.scrollIntoView({ block: "start", behavior: "smooth" });
     return;
   }
 
