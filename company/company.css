@@ -30,7 +30,7 @@ h1{font-family:var(--disp);font-weight:400;font-size:clamp(32px,8.4vw,40px);line
 .where{color:var(--ink2);margin:0 0 16px;font-size:16.5px}
 .where b{font-weight:700}
 .badges{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0;list-style:none}
-.badge{display:inline-block;font-size:14.5px;font-weight:700;padding:7px 13px;border-radius:999px;background:var(--card);color:var(--ink2);border:1px solid var(--line)}
+.badge{display:inline-block;font-size:19px;font-weight:800;padding:10px 17px;border-radius:999px;background:var(--card);color:var(--ink2);border:1px solid var(--line)}
 .badge.mid{background:var(--mint-soft);color:var(--mint-deep);border-color:#a9dccf}
 .badge.haul{background:var(--violet-soft);color:#4b3f9e;border-color:#d6cff5}
 .badge.recy{background:var(--amber-soft);color:var(--amber);border-color:#eddfb8}
@@ -48,7 +48,7 @@ h1{font-family:var(--disp);font-weight:400;font-size:clamp(32px,8.4vw,40px);line
 .b-cap b{color:#fff;font-weight:800}
 .b-cap .nw{white-space:nowrap}
 .b-rank{margin:14px 0 0;padding-top:12px;border-top:1px solid rgba(46,230,197,.22);font-size:16px;color:#dbeae6;line-height:1.55}
-.b-rank b{color:#2ee6c5;font-weight:800}
+.b-rank b{color:#2ee6c5;font-weight:800;font-size:2em;line-height:1.15;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .b-rank .sep{color:#4d6b67;margin:0 6px}
 .b-rank .nw{white-space:nowrap}
 .b-basis{font-size:12px;color:#7d9691;margin:7px 0 0;line-height:1.5}
