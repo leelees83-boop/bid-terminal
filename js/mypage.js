@@ -1109,10 +1109,12 @@ function headHTML(c, data, adminMode) {
     </div>
     ${infNote}
     <div class="msum">
-      <a href="#c1"><i>1</i><b>투찰 대상</b><em>${data.col1.length}</em><small>마감 전 · 마감 3일 안 ${urgent}</small></a>
+      <a href="#c1" class="w2"><i>1</i><b>투찰 대상</b><em>${data.col1.length}</em><small>마감 전 · 마감 3일 안 ${urgent}</small></a>
       <a href="#c2"><i>2</i><b>관리 대상</b><em>${data.col2.length}</em><small>1순위 · 적격심사 · 차순위 · 낙찰</small></a>
-      <button type="button" class="msum-btn" data-past="toggle" aria-expanded="${state.pastOpen ? "true" : "false"}"><i>3</i><b>지난 공고</b><em>${state.pastOpen ? "접기" : "펼치기"}</em><small>미낙찰 · 미참여 · 지난 공고</small></button>
     </div>
+    <button type="button" class="mpast" data-past="toggle" aria-expanded="${state.pastOpen ? "true" : "false"}">
+      <b>지난 공고</b><em>${state.pastOpen ? "접기" : "눌러서 펼치기"}</em>
+    </button>
   </div>`;
 }
 
