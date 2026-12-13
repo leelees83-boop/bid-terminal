@@ -38,14 +38,28 @@ const state = {
   customer: null,
   notices: null,          // { open:[], closed:[] }
   sggMap: {},             // 시·도 → 시·군·구 목록
-  bids: new Map(),        // 공고번호 → { amount, savedAt, updatedAt }
-  byNo: new Map(),        // 공고번호 → 공고 자료
+  bids: new Map(),        // 공고번호 → { amount, savedAt, updatedAt, analysisDone, bid, stage ... }
   rateDist: null,         // 과거 낙찰률 분포 (data/rate-dist.json)
   draft: null,
   store: null,
   demo: null,
   index: null,            // 사업자번호 색인
   busy: false,
+  /* 내공고 3칸 */
+  viewUid: null,          // 지금 보고 있는 고객(관리자는 다른 고객도)
+  viewNo: "",             // 고객 번호(가입 순번)
+  adminMode: false,
+  permits: null,          // data/permits.json
+  awards: null,           // data/company-awards.json
+  awardMap: new Map(),    // 내 업체 공고번호 → 개찰 결과
+  awardRows: [],
+  awardBy: null,
+  shards: new Map(),      // 월별 개찰 상세 샤드
+  companyBiz: null,       // companies.json 의 사업자번호 배열
+  data: null,             // { col1, col2, col3, prof }
+  tab: "list",
+  show1: 20,
+  show3: 12,
 };
 
 const DEMO = ["localhost", "127.0.0.1"].includes(location.hostname)
@@ -181,6 +195,39 @@ function firebaseStore() {
       const { db, F } = await getFirebase();
       await F.deleteDoc(F.doc(db, "customers", uid, "bids", noticeNo));
     },
+    /* 상태 플래그·단계 저장 — 있는 필드는 그대로 두고 적은 값만 merge */
+    async setBidFields(uid, noticeNo, base, patch) {
+      const { db, F } = await getFirebase();
+      const data = { ...base, ...patch, updatedAt: F.serverTimestamp() };
+      if (!("amount" in data)) data.amount = 0;   // 규칙이 금액 필드를 요구(현재 규칙은 >0)
+      await F.setDoc(F.doc(db, "customers", uid, "bids", noticeNo), data, { merge: true });
+    },
+  };
+}
+
+/* 데모( localhost 전용) — 3칸·단계가 한눈에 보이는 예시 자료.
+   개찰 결과는 data/company-awards.json 실자료에서 그대로 읽어 온다(우주환경 4018130894). */
+function demoBids() {
+  const now = Date.now();
+  const b = (no, name, org, close, amount, extra) => ({
+    noticeNo: no, noticeName: name, noticeOrg: org, noticeClose: close,
+    amount, savedAt: now - 86400000 * 3, updatedAt: now - 3600000, ...extra,
+  });
+  return {
+    "demo-uid": {
+      R26BK01890079: b("R26BK01890079", "국도19호선 오미(상) 과적검문소 개선공사 건설폐기물처리용역(폐아스콘)",
+        "익산지방국토관리청", "2026-12-14 10:00:00", 15500000, { bid: true, bidAt: now - 600000, analysisDone: true, analysisAt: now - 900000 }),
+      R26BK01830436: b("R26BK01830436", "대야초등학교 주변 보도정비공사 폐기물처리용역",
+        "전북특별자치도 군산시", "2026-11-19 10:00:00", 26045000, { bid: true, analysisDone: true, stage: "docs", stageAt: now - 7200000, manualStage: true }),
+      R26BK01860521: b("R26BK01860521", "요죽공원 재조성공사 건설폐기물처리용역(2차)",
+        "전북특별자치도 군산시", "2026-12-02 10:00:00", 26327000, { bid: true }),
+      R26BK01758803: b("R26BK01758803", "군산시 청소년문화의집 복합문화센터 기능보강공사 폐기물처리용역",
+        "전북특별자치도 군산시", "2026-10-13 10:00:00", 26038000, { bid: true, analysisDone: true, stage: "won", stageAt: now - 86400000 * 20, manualStage: true }),
+      R26BK01860329: b("R26BK01860329", "신치항 어촌정주어항 일원 어항구역 내 불법건축물 행정대집행 폐기물처리용역",
+        "전라남도 여수시", "2026-12-02 10:00:00", 25698000, { bid: true }),
+      R26BK01856706: b("R26BK01856706", "한국수산자원공단 서해본부 청사 증축공사 폐기물 처리 용역",
+        "한국수산자원공단 서해본부", "2026-12-02 10:00:00", 49501000, {}),
+    },
   };
 }
 
@@ -191,24 +238,30 @@ function demoStore() {
   const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const seeded = () => {
-    if (!read(BK, null)) write(BK, { "demo-uid": {}, "demo-uid-2": {} });
+    if (!read(BK, null)) write(BK, demoBids());
     return read(BK, {});
   };
   return {
     async getCustomer() {
       const c = read(CK, null);
-      if (c) return c;
+      if (c && c.v === 2) return c;
       const seed = {
+        v: 2,
         email: "demo@example.com", displayName: "김데모",
-        bizNo: "2228102233", company: "(명)의림실업",
-        conditions: { types: [], regions: ["전북"], sggs: [], priceMin: 0, priceMax: 0 },
-        history: { bids: 1, name: "(명)의림실업", checkedAt: new Date().toISOString() },
+        customerNo: 409,
+        bizNo: "4018130894", company: "(주)우주환경", phone: "063-000-0000",
+        permitNo: "", permitOffice: "",
+        fields: ["건설폐기물 수집·운반", "건설폐기물 처리(중간)"],
+        mainRegions: ["전북"],
+        conditions: { types: ["건설폐기물"], regions: ["전북"], sggs: [], priceMin: 0, priceMax: 0, permitEnd: "2027-04-16" },
+        history: { bids: 94, name: "(주)우주환경", checkedAt: new Date().toISOString() },
         status: "approved", adminNote: "",
         adminChecks: { userRegAt: new Date().toISOString(), bizCertAt: new Date().toISOString(), by: "demo" },
         createdAt: { seconds: Math.floor(Date.now() / 1000) },
         updatedAt: { seconds: Math.floor(Date.now() / 1000) },
       };
       write(CK, seed);
+      if (!read(BK, null)) write(BK, demoBids());
       return seed;
     },
     async bizTaken() { return false; },
@@ -238,6 +291,13 @@ function demoStore() {
     async deleteBid(uid, noticeNo) {
       const all = seeded();
       if (all[uid]) delete all[uid][noticeNo];
+      write(BK, all);
+    },
+    async setBidFields(uid, noticeNo, base, patch) {
+      const all = seeded();
+      all[uid] = all[uid] || {};
+      const prev = all[uid][noticeNo] || {};
+      all[uid][noticeNo] = { ...prev, ...base, ...patch, savedAt: prev.savedAt || Date.now(), updatedAt: Date.now() };
       write(BK, all);
     },
   };
@@ -401,6 +461,7 @@ async function doGoogle() {
 async function doSignOut() {
   try { const { auth, A } = await getFirebase(); await A.signOut(auth); } catch (e) { /* noop */ }
   state.user = null; state.customer = null; state.bids = new Map();
+  state.viewUid = null; state.adminMode = false; state.viewNo = "";
   paintAuth(); show("auth");
   if (state.demo) location.replace("my.html?demo=auth");
 }
@@ -410,16 +471,35 @@ async function route() {
   paintAuth();
   if (!state.user) { show("auth"); return; }
   state.isAdmin = isAdminEmail(state.user.email);
+
+  /* 관리자만 다른 고객의 내공고를 열 수 있다 (?uid=&no=) */
+  const q = new URLSearchParams(location.search);
+  const qUid = q.get("uid");
+  state.viewNo = q.get("no") || "";
+  const other = state.isAdmin && qUid && qUid !== state.user.uid ? qUid : null;
+  state.viewUid = other || state.user.uid;
+  state.adminMode = !!other;
+
   try {
-    state.customer = await state.store.getCustomer(state.user.uid);
+    state.customer = await state.store.getCustomer(state.viewUid);
   } catch (e) {
     console.error(e);
     toast("가입 정보를 불러오지 못했습니다 — 잠시 뒤 다시 열어 주세요.", true);
     state.customer = null;
   }
-  if (!state.customer) { openForm("new"); return; }
+  if (!state.customer) {
+    if (state.adminMode) {
+      show("app");
+      $("#view-app").innerHTML = `<div class="cu-card"><h2>고객을 찾지 못했습니다</h2>
+        <p class="lead">이 계정의 고객 문서가 없거나 아직 신청 전입니다.</p>
+        <p><a class="cu-btn" href="admin.html">고객 목록으로</a></p></div>`;
+      return;
+    }
+    openForm("new"); return;
+  }
+  state.viewNo = state.viewNo || (state.customer.customerNo ? String(state.customer.customerNo) : "");
   const st = state.customer.status;
-  if (st === "approved") { await openApp(); return; }
+  if (st === "approved" || state.adminMode) { await openApp(); return; }
   if (st === "rejected") { renderRejected(); return; }
   renderPending();
 }
@@ -648,321 +728,816 @@ function renderRejected() {
   show("rejected");
 }
 
-/* ---------------- 내공고 ---------------- */
-function matchNotice(n, c) {
+/* ============================================================
+   내공고 — 세 칸 (1 투찰 대상 · 2 챙길 것 · 3 과거)
+   ------------------------------------------------------------
+   · 1번: 마감 전이고 개찰 결과가 아직 없는 공고 (프로필로 자동 채움, D-day 순)
+   · 2번: 개찰 결과가 나왔고 희망이 남은 공고 — 1순위 · 서류/적격심사 · 차순위 · 낙찰
+   · 3번: 탈락·부적격·유찰·다른 업체 낙찰 + 이미 지난 공고
+   · 칸 이동은 '상태에서 파생'만 한다 (원본 기록은 지우지 않음)
+   · 줄 오른쪽 끝의 작은 버튼 두 개: [미분석↔분석 완료] [투찰하기↔투찰함]
+   · 2번 줄에는 그 위에 지금 단계 칩이 붙고, 누르면 단계를 바꾼다(수동 표시)
+   ============================================================ */
+
+/* 단계 정의 — 순서·이름을 바꾸려면 여기만 고치면 된다.
+   col: 결과가 확정됐을 때 어느 칸에 남는지 (2 = 챙길 것, 3 = 과거) */
+const STAGES = [
+  { key: "first",  label: "1순위",                short: "1순위",    col: 2, tone: "ok"   },
+  { key: "docs",   label: "서류·적격심사 제출 대기", short: "서류 준비", col: 2, tone: "wait" },
+  { key: "review", label: "적격심사 진행 중",       short: "심사 중",  col: 2, tone: "wait" },
+  { key: "second", label: "차순위 대기",           short: "차순위",   col: 2, tone: "hold" },
+  { key: "won",    label: "낙찰 확정",             short: "낙찰",     col: 2, tone: "win"  },
+  { key: "lost",   label: "탈락·유찰",             short: "탈락",     col: 3, tone: "off"  },
+];
+const STAGE_BY = Object.fromEntries(STAGES.map((s) => [s.key, s]));
+const stageIdx = (k) => STAGES.findIndex((s) => s.key === k);
+
+/* 관심 업종 — data/customer-notices.json 의 ind 값과 같은 이름 */
+const INDS = ["건설폐기물", "생활폐기물", "지정폐기물", "음식물류", "의료폐기물",
+  "가연성", "재활용", "사업장폐기물", "수집·운반", "기타(폐기물처리용역 등)"];
+
+/* 보유 면허(업종) — 설정 화면에서 고르는 이름. 화면 표시용이고 자동 대조에는 쓰지 않는다. */
+const FIELDS = ["건설폐기물 수집·운반", "건설폐기물 처리(중간)", "생활폐기물 수집·운반",
+  "지정폐기물", "음식물류", "재활용·선별", "기타(폐기물처리용역 등)"];
+
+const AWARD_WINDOW_DAYS = 21;   /* 내가 저장하지 않아도 1·2순위면 2번으로 자동 */
+const AUTO_COL2_LIMIT = 12;
+const PAST_LIMIT = 24;
+
+const normName = (s) => String(s || "")
+  .replace(/\(주\)|\(유\)|\(합\)|\(명\)|\(자\)|\(사\)|㈜|주식회사|유한회사|합자회사|합명회사|유한책임회사/g, "")
+  .replace(/\s+/g, "");
+
+/* ---------------- 자료 불러오기 ---------------- */
+async function loadPermits() {
+  if (state.permits) return state.permits;
+  try {
+    const res = await fetch("data/permits.json");
+    const d = res.ok ? await res.json() : null;
+    state.permits = d?.p || {};
+  } catch (e) {
+    state.permits = {};
+  }
+  return state.permits;
+}
+
+async function loadAwards() {
+  if (state.awards) return state.awards;
+  try {
+    const res = await fetch("data/company-awards.json");
+    state.awards = res.ok ? await res.json() : { map: {} };
+  } catch (e) {
+    state.awards = { map: {} };
+  }
+  return state.awards;
+}
+
+/** 사업자번호 → Map(공고번호 → {rank, d, nm, rg, ind, amt}) */
+async function awardsOf(bizNo) {
+  const biz = digits(bizNo);
+  if (state.awardBy === biz) return state.awardMap;
+  const d = await loadAwards();
+  const rows = (d.map && d.map[biz]) || [];
+  state.awardMap = new Map(rows.map((r) => [r[0], { rank: r[2], d: r[1], nm: r[3], rg: r[4], ind: r[5], amt: r[6] }]));
+  state.awardRows = rows;
+  state.awardBy = biz;
+  return state.awardMap;
+}
+
+/** 개찰 상세 샤드(월별) — 60일 색인에 없는 오래된 공고만 여기까지 온다 */
+async function loadShard(key) {
+  if (state.shards.has(key)) return state.shards.get(key);
+  let out = null;
+  try {
+    const res = await fetch(`data/detail/${key}.json`);
+    if (res.ok) out = await res.json();
+  } catch (e) { /* 없으면 null */ }
+  state.shards.set(key, out);
+  return out;
+}
+async function loadCompanyIndex() {
+  if (state.companyBiz) return state.companyBiz;
+  try {
+    const res = await fetch("data/companies.json");
+    const arr = res.ok ? await res.json() : [];
+    state.companyBiz = arr.map((x) => (Array.isArray(x) ? digits(x[1]) : ""));
+  } catch (e) {
+    state.companyBiz = [];
+  }
+  return state.companyBiz;
+}
+/** 상세 샤드에서 이 공고의 '내 순위' — 0 = 하한선 미달, -1 = 미참여 */
+async function detailResult(no, closeStr) {
+  const dt = parseDT(closeStr) || new Date();
+  const key = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`;
+  const shard = await loadShard(key);
+  if (!shard) return null;
+  const rec = shard.find((x) => x.no === no);
+  if (!rec) return null;
+  const bizArr = await loadCompanyIndex();
+  const biz = digits(state.customer?.bizNo);
+  const i = (rec.ci || []).findIndex((ci) => bizArr[ci] === biz);
+  const out = { d: rec.d, nm: rec.n, rg: rec.rg, ind: rec.i, amt: 0, rank: -1, src: "detail" };
+  if (i >= 0 && rec.p?.[i]) {
+    out.rank = rec.p[i][0] ?? 0;
+    out.amt = rec.p[i][1] || 0;
+  }
+  return out;
+}
+
+/* ---------------- 프로필 · 자동 매칭 ---------------- */
+async function profileOf(c) {
   const cond = c.conditions || {};
-  const types = cond.types || [];
-  const regs = (cond.regions && cond.regions.length) ? cond.regions : (c.mainRegions || []);
-  const sggs = cond.sggs || [];
-  if (types.length && !types.includes(n.ind)) return false;
-  if (regs.length && !regs.includes(n.reg)) return false;
-  if (sggs.length && n.sgg && !sggs.includes(n.sgg)) return false;
+  let regions = (cond.regions && cond.regions.length) ? [...cond.regions] : [...(c.mainRegions || [])];
+  let types = [...(cond.types || [])];
+  let inferred = null;
+  if (!regions.length && !types.length) {
+    const inf = await inferProfile(c.bizNo);
+    if (inf) { regions = inf.regions; types = inf.types; inferred = inf; }
+  }
+  return {
+    regions, types,
+    sggs: cond.sggs || [],
+    priceMin: cond.priceMin || 0,
+    priceMax: cond.priceMax || 0,
+    inferred,
+  };
+}
+
+/** 프로필이 비어 있을 때 — 최근 개찰 참여 기록으로 지역·업종을 추정한다(추측값임을 화면에 밝힘) */
+async function inferProfile(bizNo) {
+  await awardsOf(bizNo);
+  const rows = state.awardRows || [];
+  if (rows.length < 3) return null;
+  const share = (getter, min, max) => {
+    const cnt = new Map();
+    for (const r of rows) {
+      const v = getter(r);
+      if (!v || v === "전국") continue;
+      cnt.set(v, (cnt.get(v) || 0) + 1);
+    }
+    return [...cnt.entries()]
+      .filter(([, n]) => n / rows.length >= min)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, max)
+      .map(([v]) => v);
+  };
+  const regions = share((r) => r[4], 0.3, 2);
+  const types = share((r) => r[5], 0.25, 3);
+  if (!regions.length && !types.length) return null;
+  return { regions, types, n: rows.length };
+}
+
+function matchNotice(n, prof) {
+  if (prof.types.length && !prof.types.includes(n.ind)) return false;
+  if (prof.regions.length && !(prof.regions.includes(n.reg) || n.reg === "전국")) return false;
+  if (prof.sggs.length && n.sgg && !prof.sggs.includes(n.sgg)) return false;
   const p = n.est ?? n.bdgt ?? null;
   if (p != null) {
-    if (cond.priceMin && p < cond.priceMin) return false;
-    if (cond.priceMax && p > cond.priceMax) return false;
+    if (prof.priceMin && p < prof.priceMin) return false;
+    if (prof.priceMax && p > prof.priceMax) return false;
   }
   return true;
 }
-/** 투찰 분야는 공고 자료에 정확히 대응하는 값이 '수집·운반' 하나뿐이라
- *  그것만 조건에 쓰고, 0건이 되면 빼고 보여 준다. */
-function fieldFilter(rows, c) {
-  const f = c.fields || [];
-  if (!f.includes("수집·운반")) return { rows, note: "" };
-  const hit = rows.filter((n) => n.ind === "수집·운반");
-  if (!hit.length) return { rows, note: "투찰 분야(수집·운반)에 맞는 공고가 없어 이 조건은 빼고 보여 줍니다." };
-  return { rows: hit, note: "" };
+
+/** 조건을 그대로 걸면 0건일 때 — 가격 → 시·군·구 → 업종 순으로 하나씩 풀어 본다 */
+function pickMatched(rows, prof, limit) {
+  const steps = [
+    { drop: [], note: "" },
+    { drop: ["price"], note: "가격 조건을 빼고 보여 줍니다." },
+    { drop: ["price", "sggs"], note: "가격·시·군·구 조건을 빼고 보여 줍니다." },
+    { drop: ["price", "sggs", "types"], note: "업종 조건까지 빼고 지역만 맞춰 보여 줍니다." },
+    { drop: ["price", "sggs", "types", "regions"], note: "맞는 공고가 없어 전국 전체를 보여 줍니다." },
+  ];
+  for (const st of steps) {
+    const p = {
+      ...prof,
+      priceMin: st.drop.includes("price") ? 0 : prof.priceMin,
+      priceMax: st.drop.includes("price") ? 0 : prof.priceMax,
+      sggs: st.drop.includes("sggs") ? [] : prof.sggs,
+      types: st.drop.includes("types") ? [] : prof.types,
+      regions: st.drop.includes("regions") ? [] : prof.regions,
+    };
+    const hit = rows.filter((n) => matchNotice(n, p));
+    if (hit.length) return { rows: limit ? hit.slice(0, limit) : hit, note: st.note, prof: p };
+  }
+  return { rows: [], note: "", prof };
 }
 
-function bidCell(n, kind) {
-  const dday = kind === "open" ? ddayOf(n) : { done: true };
-  const locked = !!dday.done;
-  const b = state.bids.get(n.no);
-  const savedTxt = b ? `저장 ${fmtDT(new Date(b.updatedAt?.toDate ? b.updatedAt.toDate() : (b.updatedAt || b.savedAt)))}` : "아직 안 넣었습니다";
-  const val = b ? comma(b.amount) : "";
-  return `<div class="nb" data-no="${esc(n.no)}" data-locked="${locked ? 1 : 0}">
-    <div class="nb-head"><b>투찰가 입력</b><span class="saved" data-saved>${esc(savedTxt)}</span></div>
-    <div class="nb-row">
-      <input class="cu-in mono" data-amount inputmode="numeric" value="${esc(val)}"
-        placeholder="${locked ? "—" : "예: 1,100,000"}" ${locked ? "readonly" : ""} aria-label="투찰가(원)">
-      <span class="unit">원</span>
-      ${locked ? "" : `<button type="button" class="cu-btn sm primary" data-act="save">저장</button>
-      <button type="button" class="cu-btn sm" data-act="cancel">취소</button>`}
-    </div>
-    <div class="nb-confirm" data-confirm hidden>
-      <p data-confirm-text></p>
-      <div class="row"><button type="button" class="cu-btn sm primary" data-act="confirm">저장</button>
-      <button type="button" class="cu-btn sm" data-act="abort">취소</button></div>
-    </div>
-    ${b ? `<div data-graph></div>` : `<div data-graph hidden></div>`}
-    <p class="nb-msg${locked ? " lock" : ""}" data-msg>${locked ? "마감된 공고입니다 — 입력 잠금 (넣어 둔 금액은 그대로 남습니다)" : ""}</p>
+/* ---------------- 결과 → 단계 ---------------- */
+/** 자동 판정: 1순위 / 2순위(차순위) / 그 밖은 전부 탈락 */
+function autoStageOf(res) {
+  if (!res) return null;
+  if (res.rank === 1) return "first";
+  if (res.rank === 2) return "second";
+  if (res.rank >= 3) return "lost";
+  if (res.rank === 0) return "lost";    /* 하한선 미달 */
+  if (res.rank === -1) return "lost";   /* 미참여 = 다른 업체 낙찰 */
+  return null;
+}
+/** 지금 단계 — 손으로 바꾼 값(manualStage)이 자동 판정을 이긴다 */
+function stageOf(row) {
+  const d = row.doc || {};
+  if (d.manualStage && d.stage && STAGE_BY[d.stage]) return d.stage;
+  const auto = autoStageOf(row.res);
+  if (auto) return auto;
+  if (d.stage && STAGE_BY[d.stage]) return d.stage;
+  return null;
+}
+/** 어느 칸인지 — 마감 전이면 1번, 결과 단계가 2·3을 가른다 */
+function colOf(row, now) {
+  const close = parseDT(row.close)?.getTime() || 0;
+  if (close > now) return 1;
+  const st = stageOf(row);
+  if (st && STAGE_BY[st].col === 2) return 2;
+  return 3;
+}
+/** 3번 줄의 한눈 라벨 */
+function lostLabel(row) {
+  if (row.src === "past") return "개찰 완료";
+  if (!row.res) return "결과 미확인";
+  if (row.res.rank === 0) return "하한 미달";
+  if (row.res.rank === -1) return "미참여";
+  if (row.res.rank >= 3) return row.res.rank + "위";
+  if (stageOf(row) === "lost") return "탈락";
+  return STAGE_BY[stageOf(row)]?.short || "탈락";
+}
+
+/* ---------------- 세 칸 모으기 ---------------- */
+async function assemble() {
+  const c = state.customer;
+  const now = Date.now();
+  const nt = state.notices || { open: [], closed: [] };
+  const prof = await profileOf(c);
+
+  const openSrc = nt.open.filter((n) => (parseDT(n.close)?.getTime() || 0) > now);
+  const m1 = pickMatched(openSrc, prof);
+  const m3 = pickMatched(nt.closed, prof, PAST_LIMIT);
+
+  const rows = [];
+  const seen = new Set();
+  const push = (r) => { if (r.no && !seen.has(r.no)) { seen.add(r.no); rows.push(r); } };
+
+  /* ① 마감 전 · 조건에 맞는 공고 */
+  for (const n of m1.rows) {
+    push({ ...n, doc: state.bids.get(n.no) || null, res: null, src: "open" });
+  }
+  /* ② 내가 저장·투찰한 공고 가운데 마감 전인 것 (조건 밖이어도 내 것이면 보인다) */
+  for (const b of state.bids.values()) {
+    const close = parseDT(b.noticeClose)?.getTime() || 0;
+    if (close > now) {
+      push({ no: b.noticeNo || b.id, nm: b.noticeName || "", org: b.noticeOrg || "", close: b.noticeClose || "",
+        amount: b.amount || 0, ind: b.ind || "", reg: b.reg || "", doc: b, res: null, src: "doc" });
+    }
+  }
+  /* ③ 마감이 지난 내 공고 — 개찰 결과를 찾아 단계를 붙인다 */
+  for (const b of state.bids.values()) {
+    const close = parseDT(b.noticeClose)?.getTime() || 0;
+    if (close > now) continue;
+    const no = b.noticeNo || b.id;
+    const res = await resultOf(no, b.noticeClose);
+    push({ no, nm: b.noticeName || res?.nm || "", org: b.noticeOrg || "", close: b.noticeClose || "",
+      amount: b.amount || 0, ind: res?.ind || "", reg: res?.rg || "", doc: b, res, src: "doc" });
+  }
+  /* ④ 내 업체가 1·2순위인 최근 개찰 (내가 저장하지 않았어도 챙길 것) */
+  const am = await awardsOf(c.bizNo);
+  const since = Date.now() - AWARD_WINDOW_DAYS * 86400000;
+  const autoRows = [...am.entries()]
+    .filter(([no, r]) => !seen.has(no) && (r.rank === 1 || r.rank === 2) && (parseDT(r.d)?.getTime() || 0) >= since)
+    .sort((a, b) => String(b[1].d).localeCompare(String(a[1].d)))
+    .slice(0, AUTO_COL2_LIMIT);
+  for (const [no, r] of autoRows) {
+    push({ no, nm: r.nm, org: "", close: r.d, res: r, ind: r.ind, reg: r.rg, amount: r.amt,
+      doc: state.bids.get(no) || null, src: "auto" });
+  }
+  /* ⑤ 지난 참고 공고 (내 것이 아닌 것) */
+  for (const n of m3.rows) {
+    push({ ...n, openg: n.openg || "", doc: state.bids.get(n.no) || null, res: null, src: "past" });
+  }
+
+  const col1 = [], col2 = [], col3 = [];
+  for (const r of rows) {
+    const col = colOf(r, now);
+    (col === 1 ? col1 : col === 2 ? col2 : col3).push(r);
+  }
+  col1.sort((a, b) => (parseDT(a.close)?.getTime() || 0) - (parseDT(b.close)?.getTime() || 0));
+  const dkey = (r) => String(r.res?.d || r.openg || r.close || "").slice(0, 10);
+  col2.sort((a, b) => {
+    const d = stageIdx(stageOf(a)) - stageIdx(stageOf(b));
+    const m = (a.src === "doc" ? 0 : 1) - (b.src === "doc" ? 0 : 1);
+    return d || m || dkey(b).localeCompare(dkey(a));
+  });
+  col3.sort((a, b) => {
+    const m = (a.src === "doc" ? 0 : 1) - (b.src === "doc" ? 0 : 1);
+    return m || dkey(b).localeCompare(dkey(a));
+  });
+
+  return { col1, col2, col3, prof, note1: m1.note, note3: m3.note };
+}
+
+async function resultOf(no, closeStr) {
+  const am = await awardsOf(state.customer?.bizNo);
+  if (am.has(no)) return am.get(no);
+  return await detailResult(no, closeStr);
+}
+
+/* ---------------- 그리기 : 머리(면허·번호·세 칸 요약) ---------------- */
+function permitBlock(c) {
+  const hit = state.permits?.[normName(c.company || "")];
+  const kinds = hit ? String(hit[0] || "").split("|").filter(Boolean) : [];
+  const own = [];
+  if (c.permitNo) own.push("허가 " + esc(c.permitNo));
+  if (c.permitOffice) own.push(esc(c.permitOffice));
+  const end = c.conditions?.permitEnd;
+  if (end) own.push("유효 " + esc(String(end).replace(/-/g, ".")));
+
+  if (!kinds.length && !own.length) {
+    return `<div class="mlic">
+      <span class="mlk">보유 면허</span><span class="lchip none">미등록</span>
+      <span class="mln">면허 자료에서 상호를 찾지 못했습니다.
+        <button type="button" class="mlink" data-tab="set">설정에서 넣기</button></span>
+    </div>`;
+  }
+  const meta = hit
+    ? [hit[1], hit[2] ? "허가 " + String(hit[2]).replace(/-/g, ".") : "", hit[3] ? String(hit[3]).split("|")[0] : ""]
+      .filter(Boolean).join(" · ")
+    : "";
+  return `<div class="mlic">
+    <span class="mlk">보유 면허</span>
+    ${kinds.map((k) => `<span class="lchip">${esc(k)}</span>`).join("")}
+    ${own.map((k) => `<span class="lchip own">${k}</span>`).join("")}
+    <button type="button" class="mlink" data-tab="set">고치기</button>
+    ${meta ? `<span class="mln">${esc(meta)}</span>` : ""}
   </div>`;
 }
 
-function cardHTML(n, kind) {
-  const dday = kind === "open" ? ddayOf(n) : null;
-  const price = n.est ?? n.bdgt ?? null;
-  const region = (REGIONS.find((x) => x[0] === n.reg) || [n.reg, n.reg])[1];
-  const when = kind === "open"
-    ? `마감 <b>${esc(n.close ? fmtDT(parseDT(n.close) || new Date()) : "—")}</b>`
-    : `개찰 <b>${esc((n.openg || "").replace(/-/g, "."))}</b>`;
-  const adminLink = state.isAdmin && n.no
-    ? `<a class="cu-btn sm" href="analysis.html?no=${encodeURIComponent(n.no)}" target="_blank" rel="noopener">분석</a>` : "";
-  const action = kind === "open" && n.url
-    ? `<a class="cu-btn primary" href="${esc(n.url)}" target="_blank" rel="noopener">투찰하기</a>`
-    : `<span class="cu-badge nc-badge done">마감</span>`;
-  return `<article class="nc">
-    <div class="nc-top">
-      ${dday && !dday.done ? `<span class="nc-badge ${dday.urgent ? "dday" : "soon"}">${esc(dday.label)}</span>` : ""}
-      <span class="nc-badge ind">${esc(n.ind || "업종 미상")}</span>
-      <span class="nc-badge">${esc(region)}${n.sgg ? " · " + esc(n.sgg) : ""}</span>
-      ${kind === "closed" ? `<span class="nc-badge done">개찰 완료</span>` : ""}
+function headHTML(c, data, adminMode) {
+  const no = c.customerNo || state.viewNo || "";
+  const prof = data.prof;
+  const condLine = [];
+  if (prof.regions.length) condLine.push("지역 " + prof.regions.join("·"));
+  if (prof.types.length) condLine.push("업종 " + prof.types.join("·"));
+  if (prof.priceMin || prof.priceMax) {
+    condLine.push("가격 " + (prof.priceMin ? fmtWon(prof.priceMin) : "0") + "~" + (prof.priceMax ? fmtWon(prof.priceMax) : "∞"));
+  }
+  const infNote = prof.inferred
+    ? `<p class="mnote">프로필이 비어 있어 최근 개찰 참여 ${nf.format(prof.inferred.n)}건으로 지역·업종을 추정했습니다 — 설정에서 고칠 수 있습니다.</p>`
+    : "";
+  const urgent = data.col1.filter((r) => {
+    const t = parseDT(r.close)?.getTime() || 0;
+    return t - Date.now() < 3 * 86400000;
+  }).length;
+
+  return `<div class="mtop">
+    ${adminMode ? `<div class="madm">관리자 보기 · <b>${esc(c.company || c.email || "")}</b> 고객의 내공고입니다.
+      <a href="my.html">내 내공고로</a> · <a href="admin.html">고객 목록</a></div>` : ""}
+    ${permitBlock(c)}
+    <div class="mtitle">
+      <div>
+        <h2>내공고 ${no ? `<span class="mno">${esc(no)}번</span>`
+          : (c.createdAt ? `<span class="mno join">가입 ${esc(fmtDT(new Date((c.createdAt.seconds || 0) * 1000 || c.createdAt)))}</span>` : "")}</h2>
+        <p class="msub">${esc(c.company || "")}${c.adminChecks?.userRegAt ? " · 나라장터 이용자 등록 확인됨" : ""}
+          ${condLine.length ? " · " + esc(condLine.join(" / ")) : ""}</p>
+      </div>
+      <div class="mtabs" role="tablist">
+        <button type="button" role="tab" aria-selected="true" data-tab="list">내공고</button>
+        <button type="button" role="tab" aria-selected="false" data-tab="set">설정</button>
+      </div>
     </div>
-    <h4>${esc(n.nm)}</h4>
-    <p class="nc-meta">${esc(n.org || "발주기관 미상")}<br>
-      추정가격 <b>${fmtWon(price)}</b> · ${when}${n.cnt ? ` · 참여 ${n.cnt}곳` : ""}</p>
-    <div class="nc-actions">${action}${adminLink}</div>
-    ${bidCell(n, kind)}
+    ${infNote}
+    <div class="msum">
+      <a href="#c1"><i>1</i><b>투찰 대상</b><em>${data.col1.length}</em><small>마감 전 · 마감 3일 안 ${urgent}</small></a>
+      <a href="#c2"><i>2</i><b>챙길 것</b><em>${data.col2.length}</em><small>1순위 · 적격심사 · 차순위 · 낙찰</small></a>
+      <a href="#c3"><i>3</i><b>과거</b><em>${data.col3.length}</em><small>탈락 · 미참여 · 지난 공고</small></a>
+    </div>
+  </div>`;
+}
+
+/* ---------------- 그리기 : 줄 ---------------- */
+function rowHTML(r, col) {
+  const doc = r.doc || {};
+  const st = stageOf(r);
+  const S = st ? STAGE_BY[st] : null;
+  const stale = !!(S && S.tone !== "off" && autoStageOf(r.res) === "lost");
+  const off = col === 3 || (S && S.tone === "off") || stale;
+  const win = st === "won" || (S && S.tone === "ok");
+  const dday = col === 1 ? ddayOf({ close: r.close }) : null;
+  const price = r.est ?? r.bdgt ?? null;
+  const SHORT_REG = { "전국": "전국" };
+  const region = r.reg ? (SHORT_REG[r.reg] || ((REGIONS.find((x) => x[0] === r.reg) || [r.reg, r.reg])[1])) : "";
+  const loc = [region, r.sgg].filter(Boolean).join(" ");
+  const dstr = r.res?.d || r.openg || r.close || "";
+  const when = col === 1
+    ? `마감 <b>${esc(r.close ? fmtDT(parseDT(r.close) || new Date()) : "—")}</b>`
+    : (dstr ? `개찰 <b>${esc(String(dstr).slice(0, 10).replace(/-/g, "."))}</b>` : "");
+  const myAmt = r.amount || r.doc?.amount || r.res?.amt || 0;
+  const label = col === 3 ? lostLabel(r) : "";
+  const titleLink = r.url
+    ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.nm)}</a>`
+    : esc(r.nm);
+
+  return `<article class="mr${off ? " off" : ""}${win ? " win" : ""}" data-no="${esc(r.no)}" data-col="${col}">
+    <div class="mr-main">
+      <div class="mr-b">
+        ${dday && !dday.done ? `<span class="bd ${dday.urgent ? "dday" : "soon"}">${esc(dday.label)}</span>` : ""}
+        ${label ? `<span class="bd lab${label === "탈락" || label === "하한 미달" ? " bad" : ""}">${esc(label)}</span>` : ""}
+        ${r.ind ? `<span class="bd ind">${esc(r.ind)}</span>` : ""}
+        ${loc ? `<span class="bd">${esc(loc)}</span>` : ""}
+        ${r.src === "auto" ? `<span class="bd">자동 수집</span>` : ""}
+        ${stale ? `<span class="bd lab bad">낙찰 무산</span>` : ""}
+      </div>
+      <h4>${titleLink}</h4>
+      <p class="mr-m">${[esc(r.org || (r.src === "auto" ? "내 업체 1·2순위" : "")), price != null ? "<b>" + fmtWon(price) + "</b>" : "", when,
+        myAmt ? "내 투찰 " + nf.format(myAmt) + "원" : ""].filter(Boolean).join(" · ")}</p>
+      ${col === 1 ? `<p class="mr-a"><button type="button" class="mlink" data-act="amt">${myAmt ? "투찰가 " + nf.format(myAmt) + "원" : "투찰가 적기"}</button>
+        ${myAmt ? `<button type="button" class="mlink" data-act="graph">낙찰률 위치</button>` : ""}</p>
+        <div class="mamt" hidden>
+          <div class="mamt-row">
+            <input class="cu-in mono" data-amount inputmode="numeric" value="${myAmt ? nf.format(myAmt) : ""}" placeholder="예: 1,100,000" aria-label="투찰가(원)">
+            <span class="unit">원</span>
+            <button type="button" class="cu-btn sm primary" data-act="amt-save">저장</button>
+            <button type="button" class="cu-btn sm" data-act="amt-cancel">취소</button>
+          </div>
+          <p class="mamt-msg" data-msg></p>
+          <div data-graph hidden></div>
+        </div>` : (myAmt && col !== 1 ? `<div class="mr-g"><button type="button" class="mlink" data-act="graph">낙찰률 위치</button><div data-graph hidden></div></div>` : "")}
+    </div>
+    <div class="mr-act">
+      ${S ? `<button type="button" class="mst ${S.tone}" data-act="stage" aria-expanded="false" title="${esc(S.label)}">${esc(S.short)}</button>` : ""}
+      <button type="button" class="mb${doc.analysisDone ? " on" : ""}" data-act="analysis">${doc.analysisDone ? "분석 완료" : "미분석"}</button>
+      <button type="button" class="mb${doc.bid ? " on bid" : ""}" data-act="bid">${doc.bid ? "투찰함" : "투찰하기"}</button>
+    </div>
+    ${S ? `<div class="mstp" hidden>
+      ${STAGES.map((s) => `<button type="button" class="mss ${s.tone}${s.key === st ? " on" : ""}" data-set="${s.key}">${esc(s.short)}</button>`).join("")}
+      <button type="button" class="mss auto" data-set="auto">자동</button>
+      <span class="mss-n">${doc.manualStage ? "손으로 정함" : "자동 판정"}</span>
+    </div>` : ""}
   </article>`;
 }
 
-async function openApp() {
-  const c = state.customer;
-  show("app");
-  $("#view-app").innerHTML = `<div class="cu-card"><div class="cu-skel" style="width:38%;height:24px"></div><div class="cu-skel"></div><div class="cu-skel" style="width:70%"></div></div>`;
-  try {
-    await loadNotices();
-    await loadRateDist();
-    const bids = await state.store.listBids(state.user.uid);
-    state.bids = new Map(bids.map((b) => [b.id, b]));
-  } catch (e) {
-    console.error(e);
-  }
-  await renderApp();
+function colHTML(num, title, sub, rows, note, shown) {
+  const cap = Math.min(rows.length, shown);
+  const body = rows.slice(0, cap).map((r) => rowHTML(r, num)).join("");
+  return `<section class="mcol c${num}" id="c${num}">
+    <header class="mcol-h">
+      <span class="mcol-n">${num}</span>
+      <div><h3>${title}</h3><p>${sub}</p></div>
+      <span class="mcol-c">${rows.length}건</span>
+    </header>
+    ${note ? `<p class="mnote amber">${esc(note)}</p>` : ""}
+    ${rows.length ? `<div class="mlist">${body}</div>` : `<p class="mempty">${emptyText(num)}</p>`}
+    ${rows.length > cap ? `<button type="button" class="mmore" data-more="${num}">${rows.length - cap}건 더 보기</button>` : ""}
+  </section>`;
 }
 
-function kpiHTML(openRows, urgent, bCnt, lastInfo) {
-  const pctOf = (a, b) => (b ? Math.max(2, Math.min(100, Math.round((a / b) * 100))) : 0);
-  const last = lastInfo
-    ? `<div class="kpi wide">
-         <div class="k">최근 입력 공고의 위치</div>
-         <div class="v">낮은 쪽 ${lastInfo.rank}번째</div>
-         <div class="gauge" role="img" aria-label="과거 낙찰 ${lastInfo.n}건 중 낮은 쪽에서 ${lastInfo.rank}번째"><i style="left:${lastInfo.pos}%"></i></div>
-         <div class="d">${esc(lastInfo.name)} · 과거 낙찰 ${nf.format(lastInfo.n)}건 중 낮은 순서</div>
-       </div>`
-    : `<div class="kpi wide">
-         <div class="k">최근 입력 공고의 위치</div>
-         <div class="v" style="color:var(--muted)">아직 없음</div>
-         <div class="gauge is-empty"><i></i></div>
-         <div class="d">투찰가를 저장하면 과거 낙찰률 위의 위치로 보여 줍니다.</div>
-       </div>`;
-  return `<div class="kpis" id="kpis">
-    <div class="kpi">
-      <div class="k">마감 3일 안</div><div class="v">${urgent}건</div>
-      <div class="kbar"><i style="width:${pctOf(urgent, openRows.length)}%"></i></div>
-      <div class="d">마감 전 공고 ${openRows.length}건 중</div>
+function emptyText(n) {
+  if (n === 1) return "지금 마감 전인 투찰 대상 공고가 없습니다. 설정에서 지역·업종을 넓히면 더 채워집니다.";
+  if (n === 2) return "개찰 결과로 챙길 공고가 아직 없습니다. 투찰한 공고의 개찰 결과가 나오면 여기로 올라옵니다.";
+  return "지난 공고가 없습니다.";
+}
+
+/* ---------------- 그리기 : 설정 ---------------- */
+function settingsHTML(c) {
+  const cond = c.conditions || {};
+  const regions = (cond.regions && cond.regions.length) ? cond.regions : (c.mainRegions || []);
+  const types = cond.types || [];
+  const fields = c.fields || [];
+  const chip = (list, sel) => `<div class="cu-chips">` + list.map((v) =>
+    `<button type="button" class="cu-chip sm" data-cval="${esc(v)}" aria-pressed="${sel.includes(v)}">${esc(v)}</button>`).join("") + `</div>`;
+  return `<div class="cu-card mset">
+    <h2>설정</h2>
+    <p class="lead">여기 적은 <b>주력지역·업종</b>이 1번 칸 투찰 대상 공고를 자동으로 채우는 기준이 됩니다.</p>
+
+    <h4>회사</h4>
+    <div class="cu-row">
+      <div class="cu-field"><label for="s-company">상호</label>
+        <input class="cu-in" id="s-company" value="${esc(c.company || "")}" placeholder="예) (주)우주환경"></div>
+      <div class="cu-field"><label for="s-phone">연락처</label>
+        <input class="cu-in mono" id="s-phone" value="${esc(c.phone || "")}" inputmode="tel" placeholder="010-0000-0000"></div>
     </div>
-    <div class="kpi">
-      <div class="k">투찰가 넣은 공고</div><div class="v">${bCnt}건</div>
-      <div class="kbar"><i style="width:${pctOf(bCnt, openRows.length || bCnt)}%"></i></div>
-      <div class="d">마감 전 공고 ${openRows.length}건 중</div>
+
+    <h4>보유 면허</h4>
+    <div class="cu-field"><label>업종</label>${chip(FIELDS, fields)}</div>
+    <div class="cu-row">
+      <div class="cu-field"><label for="s-permit">허가번호</label>
+        <input class="cu-in mono" id="s-permit" value="${esc(c.permitNo || "")}" placeholder="예) 2012-0001"></div>
+      <div class="cu-field"><label for="s-office">허가관청</label>
+        <input class="cu-in" id="s-office" value="${esc(c.permitOffice || "")}" placeholder="예) 군산시청"></div>
     </div>
-    ${last}
+    <div class="cu-field"><label for="s-end">유효기간</label>
+      <input class="cu-in" id="s-end" type="date" value="${esc(cond.permitEnd || "")}"></div>
+
+    <h4>주력지역</h4>
+    <div class="cu-field"><label>시·도</label>${chip(REGIONS.map((r) => r[0]), regions)}</div>
+
+    <h4>관심 업종</h4>
+    <div class="cu-field"><label>공고 업종</label>${chip(INDS, types)}</div>
+
+    <h4>가격 범위 <span class="opt">비우면 전체</span></h4>
+    <div class="cu-row">
+      <div class="cu-field"><label for="s-min">최소 (만원)</label>
+        <input class="cu-in mono" id="s-min" data-price value="${cond.priceMin ? comma(cond.priceMin / 10000) : ""}" inputmode="numeric"></div>
+      <div class="cu-field"><label for="s-max">최대 (만원)</label>
+        <input class="cu-in mono" id="s-max" data-price value="${cond.priceMax ? comma(cond.priceMax / 10000) : ""}" inputmode="numeric"></div>
+    </div>
+
+    <button type="button" class="cu-btn primary wide" id="s-save">저장</button>
+    <p class="cu-msg" id="s-msg"></p>
+    <p class="cu-note">저장하면 다음에 이 화면을 열 때부터 새 기준으로 공고가 채워집니다.
+      나라장터에 등록된 면허는 위쪽 '보유 면허'에 자동으로 나오고, 여기 적은 값은 그 옆에 함께 보입니다.</p>
   </div>`;
 }
 
-function currentRows() {
-  const c = state.customer;
-  const now = Date.now();
-  let rows = (state.notices?.open || []).filter((n) => matchNotice(n, c) && (parseDT(n.close)?.getTime() || 0) > now);
-  const ff = fieldFilter(rows, c);
-  return { rows: ff.rows.sort((a, b) => (parseDT(a.close)?.getTime() || 0) - (parseDT(b.close)?.getTime() || 0)), note: ff.note };
-}
-
-function latestBidInfo(rows) {
-  if (!state.bids.size) return null;
-  const arr = [...state.bids.values()].map((b) => ({
-    b, t: (b.updatedAt?.toDate ? b.updatedAt.toDate().getTime() : (b.updatedAt || b.savedAt || 0)),
-  })).sort((x, y) => y.t - x.t);
-  const latest = arr[0]?.b;
-  const n = latest && (state.byNo.get(latest.noticeNo) || rows.find((x) => x.no === latest.noticeNo));
-  const peer = n && peerOf(n);
-  const base = n && baseOf(n);
-  if (!n || !peer || !base) return null;
-  const my = Math.round((latest.amount / base) * 1000);
-  const below = peer.r.filter((v) => v < my).length;
-  return { rank: below + 1, pos: Math.round((below / peer.r.length) * 100), n: peer.n, name: n.nm };
-}
-
-function refreshKpi() {
-  const box = $("#kpis");
-  if (!box) return;
-  const { rows } = currentRows();
-  const now = Date.now();
-  const urgent = rows.filter((n) => { const t = parseDT(n.close)?.getTime() || 0; return t > now && t - now < 3 * 86400000; }).length;
-  box.outerHTML = kpiHTML(rows, urgent, state.bids.size, latestBidInfo(rows));
-}
-
-function renderApp() {
+async function saveSettings() {
+  const root = $("#view-app");
+  const msg = $("#s-msg");
+  const btn = $("#s-save");
   const c = state.customer;
   const cond = c.conditions || {};
-  const nt = state.notices || { open: [], closed: [] };
-  const now = Date.now();
-  let openRows = nt.open.filter((n) => matchNotice(n, c) && (parseDT(n.close)?.getTime() || 0) > now);
-  const ff = fieldFilter(openRows, c);
-  openRows = ff.rows.sort((a, b) => (parseDT(a.close)?.getTime() || 0) - (parseDT(b.close)?.getTime() || 0));
-  const closedRows = nt.closed.filter((n) => matchNotice(n, c)).slice(0, 10);
-  state.byNo = new Map([...openRows, ...closedRows].map((n) => [n.no, n]));
-  const regs = (cond.regions || []).map((r) => (REGIONS.find((x) => x[0] === r) || [r, r])[1]);
-  const hasCond = !!(cond.types?.length || cond.regions?.length || cond.priceMin || cond.priceMax || c.fields?.length);
-  const bCnt = state.bids.size;
-  const urgent = openRows.filter((n) => {
-    const t = parseDT(n.close)?.getTime() || 0;
-    return t > now && t - now < 3 * 86400000;
-  }).length;
+  const get = (sel) => root.querySelector(sel);
+  const chosen = (key) => $$(`[data-cval][aria-pressed="true"]`, get(".mset"))
+    .map((b) => b.dataset.cval);
+  const types = chosen("types").filter((v) => INDS.includes(v));
+  const regions = chosen("regions").filter((v) => REGIONS.some((r) => r[0] === v));
+  const fields = chosen("fields").filter((v) => FIELDS.includes(v));
+  const patch = {
+    company: get("#s-company")?.value.trim() || c.company || "",
+    phone: get("#s-phone")?.value.trim() || "",
+    permitNo: get("#s-permit")?.value.trim() || "",
+    permitOffice: get("#s-office")?.value.trim() || "",
+    fields,
+    mainRegions: regions,
+    conditions: {
+      ...cond,
+      types,
+      regions,
+      sggs: cond.sggs || [],
+      priceMin: digits(get("#s-min")?.value) * 10000 || 0,
+      priceMax: digits(get("#s-max")?.value) * 10000 || 0,
+      permitEnd: get("#s-end")?.value || "",
+    },
+  };
+  btn.disabled = true;
+  if (msg) { msg.className = "cu-msg"; msg.textContent = "저장 중…"; }
+  try {
+    await state.store.updateCustomer(state.viewUid, patch);
+    state.customer = { ...c, ...patch };
+    if (msg) { msg.className = "cu-msg ok"; msg.textContent = "저장했습니다."; }
+    toast("설정을 저장했습니다.");
+    await renderApp({ tab: "set" });
+    const m = $("#s-msg");
+    if (m) { m.className = "cu-msg ok"; m.textContent = "저장했습니다."; }
+  } catch (e) {
+    console.error(e);
+    const code = e?.code || "";
+    const text = code === "permission-denied"
+      ? "저장 권한이 없습니다 — 관리자에게 문의해 주세요."
+      : "저장하지 못했습니다 — 잠시 뒤 다시 시도해 주세요.";
+    if (msg) { msg.className = "cu-msg err"; msg.textContent = text; }
+    toast(text, true);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
 
-  /* 가장 최근에 저장한 투찰가의 백분위 */
-  let lastInfo = null;
-  if (bCnt) {
-    const arr = [...state.bids.values()].map((b) => ({
-      b, t: (b.updatedAt?.toDate ? b.updatedAt.toDate().getTime() : (b.updatedAt || b.savedAt || 0)),
-    })).sort((x, y) => y.t - x.t);
-    const latest = arr[0]?.b;
-    const n = latest && state.byNo.get(latest.noticeNo);
-    const peer = n && peerOf(n);
-    const base = n && baseOf(n);
-    if (n && peer && base) {
-      const my = Math.round((latest.amount / base) * 1000);
-      const below = peer.r.filter((v) => v < my).length;
-      lastInfo = { rank: below + 1, pos: Math.round((below / peer.r.length) * 100), n: peer.n, name: n.nm };
+/* ---------------- 그리기 : 전체 ---------------- */
+async function renderApp(opts = {}) {
+  const y = window.scrollY;
+  const data = await assemble();
+  state.data = data;
+  state.tab = opts.tab || state.tab || "list";
+  const c = state.customer;
+  const adminMode = state.adminMode;
+
+  const listHTML = `<div id="m-list" ${state.tab === "set" ? "hidden" : ""}>
+    ${colHTML(1, "투찰 대상", "마감 전 · 개찰 전", data.col1, data.note1, state.show1 || 20)}
+    ${colHTML(2, "챙길 것", "1순위 · 적격심사 · 차순위 · 낙찰", data.col2, "", 99)}
+    ${colHTML(3, "과거", "탈락 · 미참여 · 지난 공고", data.col3, data.note3, state.show3 || 12)}
+  </div>
+  <div id="m-set" ${state.tab === "set" ? "" : "hidden"}>${state.tab === "set" ? settingsHTML(c) : ""}</div>`;
+
+  $("#view-app").innerHTML = headHTML(c, data, adminMode) + listHTML;
+  bindApp();
+  paintGraphs();
+  if (opts.keepScroll !== false) window.scrollTo(0, y);
+  else window.scrollTo(0, 0);
+}
+
+
+/* ---------------- 줄 동작 ---------------- */
+function rowOf(no) {
+  if (!state.data) return null;
+  if (!state.data.byNo) {
+    state.data.byNo = new Map();
+    for (const r of [...state.data.col1, ...state.data.col2, ...state.data.col3]) state.data.byNo.set(r.no, r);
+  }
+  return state.data.byNo.get(no) || null;
+}
+
+async function patchBid(r, patch) {
+  const uid = state.viewUid;
+  const base = {
+    noticeNo: r.no,
+    noticeName: r.nm || "",
+    noticeOrg: r.org || "",
+    noticeClose: r.close || "",
+    savedAt: r.doc?.savedAt || Date.now(),
+  };
+  if (r.amount) base.amount = r.amount;
+  await state.store.setBidFields(uid, r.no, base, patch);
+  const prev = state.bids.get(r.no) || {};
+  const next = { ...prev, ...base, ...patch, updatedAt: Date.now() };
+  state.bids.set(r.no, next);
+  r.doc = next;
+}
+
+const RULE_HINT = "저장하지 못했습니다 — 보안 규칙에 새 필드가 필요합니다(관리자 확인).";
+
+function bindApp() {
+  const root = $("#view-app");
+  if (root.dataset.bound) return;
+  root.dataset.bound = "1";
+  root.addEventListener("click", onAppClick);
+  root.addEventListener("input", onAppInput);
+}
+
+function onAppInput(e) {
+  const el = e.target.closest("[data-amount], [data-price]");
+  if (!el) return;
+  const pos = el.value.length - el.selectionStart;
+  const raw = digits(el.value).slice(0, 13);
+  el.value = comma(raw);
+  try { el.setSelectionRange(el.value.length - pos, el.value.length - pos); } catch (er) { /* noop */ }
+}
+
+async function onAppClick(e) {
+  /* 탭 전환 (내공고 ↔ 설정) */
+  const tabBtn = e.target.closest("[data-tab]");
+  if (tabBtn) {
+    const tab = tabBtn.dataset.tab;
+    state.tab = tab;
+    const listBox = $("#m-list"), setBox = $("#m-set");
+    if (tab === "set") {
+      setBox.innerHTML = settingsHTML(state.customer);
+      setBox.hidden = false;
+      listBox.hidden = true;
+      window.scrollTo(0, 0);
+    } else {
+      listBox.hidden = false;
+      setBox.hidden = true;
+      setBox.innerHTML = "";
+      paintGraphs();
     }
+    $$("#view-app .mtabs [data-tab]").forEach((b) =>
+      b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
+    return;
   }
 
-  $("#view-app").innerHTML = `
-    <div class="cu-rule">
-      <i aria-hidden="true">✓</i>
-      <p><b>${esc(c.company || "")}</b> — 관리자 승인 완료.
-        <small>${c.adminChecks?.userRegAt ? "나라장터 이용자 등록·사업자등록증 확인됨." : "조건에 맞는 공고가 계속 모입니다."}</small></p>
-    </div>
+  /* 더 보기 */
+  const more = e.target.closest("[data-more]");
+  if (more) {
+    const col = more.dataset.more;
+    if (col === "1") state.show1 = (state.show1 || 20) + 20;
+    else state.show3 = (state.show3 || 12) + 12;
+    await renderApp({ keepScroll: true });
+    return;
+  }
 
-    <div class="cu-card" style="padding-bottom:20px">
-      <div class="cu-head">
-        <h2>내공고</h2>
-      </div>
-      ${kpiHTML(openRows, urgent, bCnt, lastInfo)}
-      <p class="cu-count" style="margin-top:16px">조건에 맞는 마감 전 공고 <b>${openRows.length}건</b> · 최근 개찰 공고 ${closedRows.length}건 · 넣어 둔 투찰가 ${bCnt}건</p>
-      ${hasCond ? `<div class="cu-condline">
-        <span>업종 ${cond.types?.length ? esc(cond.types.join(" · ")) : "전체"}</span>
-        <span>지역 ${regs.length ? esc(regs.join(" · ")) : "전체"}</span>
-        <span>추정가격 ${cond.priceMin || cond.priceMax ? fmtWon(cond.priceMin) + " ~ " + fmtWon(cond.priceMax) : "전체"}</span>
-        ${c.fields?.length ? `<span>투찰 분야 ${esc(c.fields.join(" · "))}</span>` : ""}
-      </div>` : `<p class="cu-note">희망 조건이 아직 없어 <b>전국 전체 공고</b>를 보여 드립니다. 조건은 관리자가 승인할 때 맞춰 드립니다.</p>`}
-      ${ff.note ? `<p class="cu-note" style="color:var(--amber);font-weight:700">${esc(ff.note)}</p>` : ""}
-    </div>
+  /* 저장(설정) */
+  if (e.target.closest("#s-save")) { await saveSettings(); return; }
 
-    <div class="cu-sec"><h3>마감 전 공고</h3><span>마감 임박순 · 자료 ${esc((nt.builtAt || "").slice(0, 16).replace("T", " "))} 기준</span></div>
-    ${openRows.length ? openRows.map((n) => cardHTML(n, "open")).join("")
-      : `<div class="cu-card"><p class="lead" style="margin:0">지금 조건에 맞는 <b>마감 전 공고가 없습니다.</b>
-         새 공고는 하루 한 번 새로 받아 옵니다. 조건을 넓히면 더 많이 보입니다.</p></div>`}
+  /* 단계 고르기 */
+  const setBtn = e.target.closest("[data-set]");
+  if (setBtn) {
+    const art = setBtn.closest(".mr");
+    const r = art && rowOf(art.dataset.no);
+    if (!r) return;
+    const key = setBtn.dataset.set;
+    const patch = key === "auto"
+      ? { stage: "", stageAt: Date.now(), manualStage: false }
+      : { stage: key, stageAt: Date.now(), manualStage: true };
+    try {
+      await patchBid(r, patch);
+      toast(key === "auto" ? "자동 판정으로 되돌렸습니다." : "단계를 바꿨습니다 — " + STAGE_BY[key].label);
+      await renderApp({ keepScroll: true });
+    } catch (err) {
+      console.error(err);
+      toast(RULE_HINT, true);
+    }
+    return;
+  }
 
-    <div class="cu-sec"><h3>최근 개찰 공고</h3><span>참고용 · 이미 마감된 공고</span></div>
-    ${closedRows.length ? closedRows.map((n) => cardHTML(n, "closed")).join("")
-      : `<div class="cu-card"><p class="lead" style="margin:0">조건에 맞는 최근 개찰 공고가 없습니다.</p></div>`}
+  /* 줄 안의 버튼 */
+  const btn = e.target.closest("[data-act]");
+  if (!btn) return;
+  const art = btn.closest(".mr");
+  if (!art) return;
+  const r = rowOf(art.dataset.no);
+  if (!r) return;
+  const act = btn.dataset.act;
 
-    <p class="cu-note" style="margin:26px 0 0;text-align:center">
-      실제 투찰은 <b>나라장터</b>에서 본인 인증서로 합니다. 여기 적은 투찰가는 본인 기록용으로만 저장됩니다.
-    </p>`;
-
-  bindBidUI();
-  paintAllGraphs();
+  if (act === "stage") {
+    const panel = art.querySelector(".mstp");
+    if (panel) {
+      panel.hidden = !panel.hidden;
+      btn.setAttribute("aria-expanded", String(!panel.hidden));
+    }
+    return;
+  }
+  if (act === "amt" || act === "amt-cancel") {
+    const box = art.querySelector(".mamt");
+    if (box) box.hidden = true;
+    if (act === "amt-cancel") return;
+    if (box) { box.hidden = false; art.querySelector("[data-amount]")?.focus(); }
+    return;
+  }
+  if (act === "amt-save") {
+    const input = art.querySelector("[data-amount]");
+    const msg = art.querySelector("[data-msg]");
+    const amt = digits(input?.value || "");
+    if (!amt || +amt <= 0) {
+      if (msg) { msg.className = "mamt-msg err"; msg.textContent = "금액을 숫자로 적어 주세요."; }
+      return;
+    }
+    btn.disabled = true;
+    try {
+      await patchBid(r, { amount: +amt });
+      toast("투찰가를 저장했습니다.");
+      await renderApp({ keepScroll: true });
+    } catch (err) {
+      console.error(err);
+      if (msg) { msg.className = "mamt-msg err"; msg.textContent = "저장하지 못했습니다 — 보안 규칙을 확인해 주세요."; }
+      btn.disabled = false;
+    }
+    return;
+  }
+  if (act === "graph") {
+    const box = art.querySelector("[data-graph]");
+    if (box) {
+      box.hidden = !box.hidden;
+      if (!box.hidden) paintGraphs();
+    }
+    return;
+  }
+  if (act === "analysis") {
+    const on = !r.doc?.analysisDone;
+    btn.disabled = true;
+    try {
+      await patchBid(r, { analysisDone: on, analysisAt: Date.now() });
+      btn.classList.toggle("on", on);
+      btn.textContent = on ? "분석 완료" : "미분석";
+      toast(on ? "분석 완료로 표시했습니다." : "미분석으로 되돌렸습니다.");
+    } catch (err) {
+      console.error(err);
+      toast(RULE_HINT, true);
+    } finally { btn.disabled = false; }
+    return;
+  }
+  if (act === "bid") {
+    const on = !r.doc?.bid;
+    btn.disabled = true;
+    try {
+      await patchBid(r, { bid: on, bidAt: Date.now() });
+      btn.classList.toggle("on", on);
+      btn.classList.toggle("bid", on);
+      btn.textContent = on ? "투찰함" : "투찰하기";
+      toast(on ? "투찰함으로 표시했습니다." : "투찰하기로 되돌렸습니다.");
+    } catch (err) {
+      console.error(err);
+      toast(RULE_HINT, true);
+    } finally { btn.disabled = false; }
+  }
 }
 
-/* 이미 넣어 둔 투찰가의 위치 그래프를 그려 둔다 */
-function paintAllGraphs() {
-  $$("#view-app .nb").forEach((cell) => {
-    const n = state.byNo.get(cell.dataset.no);
-    const b = state.bids.get(cell.dataset.no);
-    const box = cell.querySelector("[data-graph]");
+/* 넣어 둔 투찰가의 과거 낙찰률 위치 그래프 */
+function paintGraphs() {
+  $$("#view-app .mr").forEach((art) => {
+    const box = art.querySelector("[data-graph]");
     if (!box) return;
-    if (n && b) { box.innerHTML = rateGraphHTML(n, b.amount); box.hidden = false; }
-    else { box.innerHTML = ""; box.hidden = true; }
+    const r = rowOf(art.dataset.no);
+    if (!r) return;
+    const amt = r.amount || r.res?.amt;
+    if (!amt) { box.innerHTML = ""; return; }
+    box.innerHTML = rateGraphHTML({ ind: r.ind, reg: r.reg, est: r.est, bdgt: r.bdgt }, amt);
   });
 }
 
-/* ---------------- 투찰가 입력 ---------------- */
-function bindBidUI() {
-  const root = $("#view-app");
-  if (!root) return;
-  root.addEventListener("click", async (e) => {
-    const btn = e.target.closest("[data-act]");
-    if (!btn) return;
-    const cell = btn.closest(".nb");
-    if (!cell) return;
-    const noticeNo = cell.dataset.no;
-    const kind = btn.dataset.act;
-    const input = cell.querySelector("[data-amount]");
-    const msg = cell.querySelector("[data-msg]");
-    const confirm = cell.querySelector("[data-confirm]");
-
-    if (kind === "save") {
-      const amt = digits(input.value);
-      msg.className = "nb-msg";
-      if (!amt || +amt <= 0) { msg.textContent = "금액을 숫자로 적어 주세요."; msg.classList.add("err"); return; }
-      cell.querySelector("[data-confirm-text]").textContent = `${nf.format(+amt)}원으로 저장할까요?`;
-      confirm.hidden = false;
-      return;
-    }
-    if (kind === "abort") { confirm.hidden = true; return; }
-    if (kind === "cancel") {
-      const b = state.bids.get(noticeNo);
-      input.value = b ? comma(b.amount) : "";
-      msg.className = "nb-msg"; msg.textContent = "";
-      confirm.hidden = true;
-      return;
-    }
-    if (kind === "confirm") {
-      const amt = digits(input.value);
-      const card = cell.closest(".nc");
-      const n = card?.querySelector("h4")?.textContent || "";
-      const meta = card?.querySelector(".nc-meta")?.textContent || "";
-      btn.disabled = true;
-      try {
-        await state.store.saveBid(state.user.uid, {
-          noticeNo, noticeName: n,
-          noticeOrg: meta.split("\n")[0] || "",
-          amount: +amt,
-          savedAt: state.bids.get(noticeNo)?.savedAt || Date.now(),
-        });
-        const rows = await state.store.listBids(state.user.uid);
-        state.bids = new Map(rows.map((b) => [b.id, b]));
-        const b = state.bids.get(noticeNo);
-        cell.querySelector("[data-saved]").textContent = "저장 " + fmtDT(new Date(b.updatedAt?.toDate ? b.updatedAt.toDate() : Date.now()));
-        input.value = comma(b.amount);
-        confirm.hidden = true;
-        msg.className = "nb-msg ok";
-        msg.textContent = "저장했습니다.";
-        toast("투찰가를 저장했습니다.");
-        const notice = state.byNo.get(noticeNo);
-        const box = cell.querySelector("[data-graph]");
-        if (box && notice) { box.innerHTML = rateGraphHTML(notice, b.amount); box.hidden = false; }
-        refreshKpi();
-      } catch (err) {
-        console.error(err);
-        msg.className = "nb-msg err";
-        msg.textContent = "저장 안 됐습니다 — 다시 시도해 주세요.";
-      } finally {
-        btn.disabled = false;
-      }
-    }
-  });
-  root.addEventListener("input", (e) => {
-    const input = e.target.closest("[data-amount]");
-    if (!input) return;
-    const pos = input.value.length - input.selectionStart;
-    const raw = digits(input.value).slice(0, 12);
-    input.value = comma(raw);
-    try { input.setSelectionRange(input.value.length - pos, input.value.length - pos); } catch (er) {}
-  });
+/* ---------------- 내공고 열기 ---------------- */
+async function openApp() {
+  show("app");
+  $("#view-app").innerHTML = `<div class="cu-card">
+    <div class="cu-skel" style="width:38%;height:24px"></div>
+    <div class="cu-skel"></div><div class="cu-skel" style="width:70%"></div></div>`;
+  try {
+    await loadNotices();
+    await loadRateDist();
+    await loadPermits();
+    const bids = await state.store.listBids(state.viewUid);
+    state.bids = new Map(bids.map((b) => [b.id || b.noticeNo, b]));
+  } catch (e) {
+    console.error(e);
+  }
+  await renderApp({ keepScroll: false });
 }
 
 /* ---------------- 시작 ---------------- */
@@ -976,7 +1551,12 @@ async function bootDemo(demo) {
   state.store = demoStore();
   const cust = await state.store.getCustomer("demo-uid");
   state.user = { uid: "demo-uid", email: "demo@example.com", displayName: "김데모" };
-  if (demo === "admin") { state.user.email = "leelees83@naver.com"; state.user.displayName = "관리자"; state.isAdmin = true; }
+  state.viewUid = "demo-uid";
+  if (demo === "admin") {
+    state.user.email = "leelees83@naver.com"; state.user.displayName = "관리자"; state.isAdmin = true;
+    const q = new URLSearchParams(location.search);
+    if (q.get("uid") && q.get("uid") !== "demo-uid") { state.adminMode = true; state.viewNo = q.get("no") || "409"; }
+  }
   if (demo === "auth") {
     state.user = null;
     paintAuth(); show("auth"); return;

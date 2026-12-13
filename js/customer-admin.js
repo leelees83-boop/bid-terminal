@@ -33,7 +33,7 @@ const TYPES = ["건설폐기물", "생활폐기물", "지정폐기물", "음식�
 const REGIONS = ["전북", "전남", "경기", "서울", "부산", "대구", "인천", "대전",
   "울산", "세종", "강원", "충북", "충남", "경북", "경남", "제주", "전국"];
 
-const state = { rows: [], open: new Set(), bids: new Map(), adminEmail: "" };
+const state = { rows: [], open: new Set(), bids: new Map(), adminEmail: "", seq: new Map() };
 
 /* ---------------- 탭 ---------------- */
 function initTabs() {
@@ -122,6 +122,21 @@ async function load() {
   render();
 }
 
+/** 가입 순번 — createdAt 이른 순으로 1번부터. 문서에 customerNo 가 있으면 그 값을 쓴다. */
+function tsOf(v) {
+  if (!v) return 0;
+  if (typeof v === "number") return v;
+  if (v.seconds) return v.seconds * 1000;
+  const t = new Date(v).getTime();
+  return Number.isNaN(t) ? 0 : t;
+}
+function seqMap() {
+  const sorted = [...state.rows].sort((a, b) => tsOf(a.createdAt) - tsOf(b.createdAt) || String(a.uid).localeCompare(String(b.uid)));
+  const m = new Map();
+  sorted.forEach((r, i) => m.set(r.uid, r.customerNo || i + 1));
+  return m;
+}
+
 function summaryHTML() {
   const n = { pending: 0, approved: 0, rejected: 0 };
   state.rows.forEach((r) => { n[r.status] = (n[r.status] || 0) + 1; });
@@ -151,11 +166,15 @@ function customerHTML(r) {
   const maxHist = Math.max(10, ...state.rows.map((x) => x.history?.bids || 0));
   return `<article class="cust" data-uid="${esc(r.uid)}">
     <div class="cust-head" data-toggle>
-      <span class="nm">${esc(r.company || "(상호 없음)")}</span>
+      <span class="nm"><b class="cno">#${esc(String(state.seq.get(r.uid) || "—"))}</b> ${esc(r.company || "(상호 없음)")}</span>
       <span class="em">${esc(r.email || "")}</span>
       <span class="st ${esc(st)}">${stName}</span>
     </div>
     ${open ? `<div class="cust-body">
+      <h5>이 고객 내공고</h5>
+      <p style="margin:0 0 6px"><a class="cu-btn sm primary" href="my.html?uid=${encodeURIComponent(r.uid)}&no=${esc(String(state.seq.get(r.uid) || ""))}">3칸 내공고 열기 · 분석</a></p>
+      <p class="cu-note">관리자만 열립니다. 고객 화면과 같지만 위에 '관리자 보기' 띠가 붙습니다.</p>
+
       <h5>회사 정보</h5>
       <div class="cust-grid">
         <div class="kv"><dt>상호</dt><dd>${esc(r.company || "—")}</dd></div>
@@ -239,12 +258,14 @@ async function renderBids(uid) {
 }
 
 function render() {
+  state.seq = seqMap();
   $("#cust-pending").textContent = state.rows.filter((r) => r.status === "pending").length || "";
   $("#cust-summary").innerHTML = summaryHTML();
   $("#cust-list").innerHTML = state.rows.length
     ? [...state.rows].sort((a, b) => {
       const order = { pending: 0, approved: 1, rejected: 2 };
-      return (order[a.status] ?? 3) - (order[b.status] ?? 3);
+      return (order[a.status] ?? 3) - (order[b.status] ?? 3)
+        || (state.seq.get(a.uid) || 0) - (state.seq.get(b.uid) || 0);
     }).map(customerHTML).join("")
     : `<div class="cu-card"><p class="lead" style="margin:0">아직 가입 신청이 없습니다.</p></div>`;
   const c = $("#customers");
