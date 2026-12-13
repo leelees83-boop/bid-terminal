@@ -1111,7 +1111,7 @@ function headHTML(c, data, adminMode) {
     <div class="msum">
       <a href="#c1"><i>1</i><b>투찰 대상</b><em>${data.col1.length}</em><small>마감 전 · 마감 3일 안 ${urgent}</small></a>
       <a href="#c2"><i>2</i><b>관리 대상</b><em>${data.col2.length}</em><small>1순위 · 적격심사 · 차순위 · 낙찰</small></a>
-      <a href="#c3" data-past="open"><i>3</i><b>지난 공고</b><em>${data.col3.length}</em><small>미낙찰 · 미참여 · 지난 공고</small></a>
+      <button type="button" class="msum-btn" data-past="toggle" aria-expanded="${state.pastOpen ? "true" : "false"}"><i>3</i><b>지난 공고</b><em>${state.pastOpen ? "접기" : "펼치기"}</em><small>미낙찰 · 미참여 · 지난 공고</small></button>
     </div>
   </div>`;
 }
@@ -1315,11 +1315,9 @@ async function renderApp(opts = {}) {
   const adminMode = state.adminMode;
 
   const pastHTML = state.pastOpen
-    ? `${colHTML(3, "지난 공고", "미낙찰 · 미참여 · 지난 공고", data.col3, data.note3, state.show3 || 12)}
-       <button type="button" class="mpast close" data-past="close">지난 공고 접기</button>`
-    : `<button type="button" class="mpast" data-past="open">
-         <b>지난 공고</b><em>눌러서 펼치기</em>
-       </button>`;
+    ? `${colHTML(3, "지난 공고", "미낙찰 · 미참여 · 지난 공고", data.col3, data.note3, data.col3.length)}
+       <button type="button" class="mpast close" data-past="toggle">지난 공고 접기</button>`
+    : "";
 
   const listHTML = `<div id="m-list" ${state.tab === "set" ? "hidden" : ""}>
     ${colHTML(1, "투찰 대상", "마감 전 · 개찰 전", data.col1, data.note1, state.show1 || 20)}
@@ -1409,7 +1407,7 @@ async function onAppClick(e) {
   const past = e.target.closest("[data-past]");
   if (past) {
     e.preventDefault();
-    state.pastOpen = past.dataset.past === "open";
+    state.pastOpen = (past.dataset.past === "toggle") ? !state.pastOpen : past.dataset.past === "open";
     await renderApp({ keepScroll: true });
     if (state.pastOpen) $("#c3")?.scrollIntoView({ block: "start", behavior: "smooth" });
     return;
