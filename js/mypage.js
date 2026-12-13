@@ -83,15 +83,17 @@ function show(view) {
   });
 }
 function paintAuth() {
-  const who = $("#cu-who"), mail = $("#cu-mail"), out = $("#cu-logout");
+  const who = $("#cu-who"), mail = $("#cu-mail"), out = $("#cu-logout"), login = $("#cu-login");
   if (!who) return;
   if (state.user) {
     who.hidden = false;
     mail.textContent = state.user.email || (state.isAdmin ? "관리자" : "로그인됨");
     out.hidden = false;
+    if (login) login.hidden = true;
   } else {
     who.hidden = true;
     out.hidden = true;
+    if (login) login.hidden = false;
   }
 }
 
@@ -1107,8 +1109,8 @@ function headHTML(c, data, adminMode) {
     ${infNote}
     <div class="msum">
       <a href="#c1"><i>1</i><b>투찰 대상</b><em>${data.col1.length}</em><small>마감 전 · 마감 3일 안 ${urgent}</small></a>
-      <a href="#c2"><i>2</i><b>챙길 것</b><em>${data.col2.length}</em><small>1순위 · 적격심사 · 차순위 · 낙찰</small></a>
-      <a href="#c3"><i>3</i><b>과거</b><em>${data.col3.length}</em><small>탈락 · 미참여 · 지난 공고</small></a>
+      <a href="#c2"><i>2</i><b>관리 대상</b><em>${data.col2.length}</em><small>1순위 · 적격심사 · 차순위 · 낙찰</small></a>
+      <a href="#c3"><i>3</i><b>지난 공고</b><em>${data.col3.length}</em><small>탈락 · 미참여 · 지난 공고</small></a>
     </div>
   </div>`;
 }
@@ -1313,8 +1315,8 @@ async function renderApp(opts = {}) {
 
   const listHTML = `<div id="m-list" ${state.tab === "set" ? "hidden" : ""}>
     ${colHTML(1, "투찰 대상", "마감 전 · 개찰 전", data.col1, data.note1, state.show1 || 20)}
-    ${colHTML(2, "챙길 것", "1순위 · 적격심사 · 차순위 · 낙찰", data.col2, "", 99)}
-    ${colHTML(3, "과거", "탈락 · 미참여 · 지난 공고", data.col3, data.note3, state.show3 || 12)}
+    ${colHTML(2, "관리 대상", "1순위 · 적격심사 · 차순위 · 낙찰", data.col2, "", 99)}
+    ${colHTML(3, "지난 공고", "탈락 · 미참여 · 지난 공고", data.col3, data.note3, state.show3 || 12)}
   </div>
   <div id="m-set" ${state.tab === "set" ? "" : "hidden"}>${state.tab === "set" ? settingsHTML(c) : ""}</div>`;
 
@@ -1545,6 +1547,11 @@ async function openApp() {
 /* ---------------- 시작 ---------------- */
 function bindAuthUI() {
   $("#btn-google")?.addEventListener("click", doGoogle);
+  $("#cu-login")?.addEventListener("click", async () => {
+    const msg = $("#google-msg");
+    if (msg && !msg.offsetParent) show("auth");
+    await doGoogle();
+  });
   $("#cu-logout")?.addEventListener("click", doSignOut);
 }
 
