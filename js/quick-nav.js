@@ -9,7 +9,14 @@
 (function () {
   if (document.getElementById("bt-qnav")) return;   /* 두 번 불러도 하나만 */
 
-  var HERE = location.pathname.split("/").pop() || "index.html";
+  /* 이 스크립트가 놓인 js/ 의 한 단계 위 = 사이트 루트. 어느 폴더에서 불러도 링크가 맞는다. */
+  var BASE = (function () {
+    var s = document.currentScript || document.querySelector('script[src*="quick-nav.js"]');
+    return s ? s.src.replace(/js\/quick-nav\.js.*$/, "") : "./";
+  })();
+  var ROOTPATH = (function () { try { return new URL(BASE).pathname; } catch (e) { return "/"; } })();
+  var REL = location.pathname.indexOf(ROOTPATH) === 0
+    ? location.pathname.slice(ROOTPATH.length) : location.pathname.replace(/^\/+/, "");
 
   var ICON = {
     home: '<path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.6V20h12V9.6"/>',
@@ -24,16 +31,21 @@
   }
 
   var ITEMS = [
-    { href: "about.html", label: "홈", icon: "home" },
-    { href: "index.html", label: "낙찰판", icon: "chart" },
-    { href: "analysis.html", label: "분석", icon: "analysis" },
-    { href: "my.html", label: "내공고", icon: "doc" },
-    { href: "scope.html", label: "업체 이력", icon: "building" }
+    { path: "about.html", label: "홈", icon: "home" },
+    { path: "index.html", label: "낙찰판", icon: "chart", also: [""] },
+    { path: "analysis.html", label: "분석", icon: "analysis" },
+    { path: "my.html", label: "내공고", icon: "doc" },
+    { path: "company/", label: "업체 이력", icon: "building", also: ["company/index.html"] }
   ];
   var SUB = [
-    { href: "waste.html", label: "폐기물" },
-    { href: "yeoga.html", label: "여가" }
+    { path: "waste.html", label: "폐기물" },
+    { path: "yeoga.html", label: "여가" }
   ];
+  function isHere(it) {
+    if (REL === it.path) return true;
+    if (it.path.slice(-1) === "/" && REL.indexOf(it.path) === 0) return true;
+    return !!(it.also && it.also.indexOf(REL) !== -1);
+  }
 
   var css = document.createElement("style");
   css.textContent =
@@ -72,15 +84,15 @@
   wrap.id = "bt-qnav";
 
   var itemsHTML = ITEMS.map(function (it) {
-    var cur = it.href === HERE;
-    return '<a class="bt-qnav-item" href="' + it.href + '"' +
+    var cur = isHere(it);
+    return '<a class="bt-qnav-item" href="' + BASE + it.path + '"' +
       (cur ? ' aria-current="page" tabindex="-1"' : "") + ">" +
       svg(it.icon) + "<span>" + it.label + "</span></a>";
   }).join("");
 
   var subHTML = SUB.map(function (it) {
-    var cur = it.href === HERE;
-    return '<a href="' + it.href + '"' + (cur ? ' aria-current="page" tabindex="-1"' : "") + ">" +
+    var cur = isHere(it);
+    return '<a href="' + BASE + it.path + '"' + (cur ? ' aria-current="page" tabindex="-1"' : "") + ">" +
       it.label + "</a>";
   }).join("");
 

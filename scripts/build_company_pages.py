@@ -419,7 +419,7 @@ def head(title, desc, canonical, prefix, og_title=None, og_desc=None):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{prefix}company/company.css?v=20261211-1">
+<link rel="stylesheet" href="{prefix}company/company.css?v=20261213-2">
 </head>"""
 
 
@@ -450,6 +450,7 @@ FOOT = """<footer class="foot"><div class="foot-in">
 <p class="pol-lbl"><b>콘텐츠 이용 정책</b> · Content Policy</p>
 </div></div>
 </footer>
+<script src="{p}js/quick-nav.js" defer></script>
 </body></html>"""
 
 
