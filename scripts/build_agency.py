@@ -3,7 +3,7 @@ A=json.load(open('../artifacts/g2b-openg/build/analysis-full.json',encoding='utf
 bids=A['bids']
 det={}
 import os as _os
-for _fn in ('detail.jsonl','detail_2025.jsonl'):
+for _fn in ('detail.jsonl','detail_2025.jsonl','detail_2024.jsonl'):
     _p='../artifacts/g2b-openg/'+_fn
     if not _os.path.exists(_p): continue
     for line in open(_p,encoding='utf-8'):
