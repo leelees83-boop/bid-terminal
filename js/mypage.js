@@ -1314,12 +1314,11 @@ async function renderApp(opts = {}) {
   const c = state.customer;
   const adminMode = state.adminMode;
 
-  const pastCount = data.col3.length;
   const pastHTML = state.pastOpen
     ? `${colHTML(3, "지난 공고", "미낙찰 · 미참여 · 지난 공고", data.col3, data.note3, state.show3 || 12)}
        <button type="button" class="mpast close" data-past="close">지난 공고 접기</button>`
     : `<button type="button" class="mpast" data-past="open">
-         <b>지난 공고</b><span>${pastCount}건</span><em>눌러서 펼치기</em>
+         <b>지난 공고</b><em>눌러서 펼치기</em>
        </button>`;
 
   const listHTML = `<div id="m-list" ${state.tab === "set" ? "hidden" : ""}>
