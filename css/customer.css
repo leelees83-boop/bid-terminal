@@ -290,7 +290,7 @@ html[data-demo="customers"] #pane-data{display:none!important}
 .mtabs button[aria-selected="true"]{background:var(--card);color:var(--ink);box-shadow:var(--shadow-sm)}
 
 /* 세 칸 요약 */
-.msum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 0}
+.msum{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin:12px 0 0}
 .msum a,.msum .msum-btn{display:grid;grid-template-columns:16px 1fr;grid-template-rows:auto auto;gap:0 6px;
   padding:9px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line);
   text-decoration:none;color:inherit;min-width:0}
@@ -304,7 +304,8 @@ html[data-demo="customers"] #pane-data{display:none!important}
 .msum a em,.msum .msum-btn em{font-size:18px;font-weight:900;font-style:normal;font-variant-numeric:tabular-nums;line-height:1.15}
 .msum a small,.msum .msum-btn small{grid-column:1 / -1;font-size:10px;color:var(--muted-2);font-weight:600;line-height:1.35;margin-top:2px;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-@media (max-width:360px){.msum a small,.msum .msum-btn small{display:none}}
+@media (max-width:360px){.msum a small,.msum .msum-btn small{display:none}
+  .msum{grid-template-columns:1.6fr 1fr 1fr;gap:6px}}
 
 /* 칸 */
 .mcol{scroll-margin-top:calc(var(--topbar-h) + 10px);margin:24px 0 0}
