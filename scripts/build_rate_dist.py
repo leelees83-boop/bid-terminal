@@ -39,7 +39,7 @@ def main():
 
     n_used = 0
     det = {}
-    for fn in ("detail.jsonl", "detail_2025.jsonl", "detail_2024.jsonl"):
+    for fn in ("detail.jsonl", "detail_2025.jsonl", "detail_2024.jsonl", "detail_2023.jsonl"):
         path = os.path.join(ROOT, "..", "artifacts", "g2b-openg", fn)
         if not os.path.exists(path):
             continue
