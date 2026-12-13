@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/*PC판 보기 — 휴대폰에서 PC판을 고른 상태면 viewport 를 1280px 판 + 화면에 맞춘 배율로
+바꿔 페이지가 화면 밖으로 잘리지 않게 한다(이 배율은 페이지가 그려지기 전에 정해져야 해서 head 에서 바로 처리).*/
+try{var t=Math.min(screen.width||0,screen.height||0),ph=t<=900||(navigator.maxTouchPoints>1&&Math.min(innerWidth,innerHeight)<=900);
+if(ph&&localStorage.getItem("bt.view.v2")==="pc"){var v=Math.min(1,Math.max(.25,(Math.min(screen.width,screen.height)||360)/1280));v=Math.round(v*1000)/1000;
+document.querySelector('meta[name="viewport"]').setAttribute("content","width=1280, initial-scale="+v+", minimum-scale="+v);}}catch(e){}</script>
+<script src="js/view-mode.js?v=20261214-1"></script>
 <title>폐기물 입찰 | 입찰 터미널</title>
 <meta name="description" content="건설폐기물·생활폐기물·지정폐기물·음식물류·재활용·해양폐기물 6분류로 보는 폐기물 입찰. 필요한 허가, 공고문에서 갈리는 지점, 전북에서 확인된 최근 개찰 낙찰률, 지금 열린 공고.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -510,7 +516,7 @@
 })();
 </script>
 
-<script src="js/view-mode.js?v=20261213-1" defer></script>
+
 <script src="js/quick-nav.js?v=20261213-1" defer></script>
 </body>
 </html>

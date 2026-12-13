@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/*PC판 보기 — 휴대폰에서 PC판을 고른 상태면 viewport 를 1280px 판 + 화면에 맞춘 배율로
+바꿔 페이지가 화면 밖으로 잘리지 않게 한다(이 배율은 페이지가 그려지기 전에 정해져야 해서 head 에서 바로 처리).*/
+try{var t=Math.min(screen.width||0,screen.height||0),ph=t<=900||(navigator.maxTouchPoints>1&&Math.min(innerWidth,innerHeight)<=900);
+if(ph&&localStorage.getItem("bt.view.v2")==="pc"){var v=Math.min(1,Math.max(.25,(Math.min(screen.width,screen.height)||360)/1280));v=Math.round(v*1000)/1000;
+document.querySelector('meta[name="viewport"]').setAttribute("content","width=1280, initial-scale="+v+", minimum-scale="+v);}}catch(e){}</script>
+<script src="js/view-mode.js?v=20261214-1"></script>
 <title>전국 폐기물 낙찰판 · 입찰터미널</title>
 <meta name="description" content="2026년 나라장터에 등록된 전국 폐기물 용역 낙찰 11,437건을 입찰 범위(전국·도·광역)·지역·업체·기관·기간으로 찾아보는 입찰터미널 낙찰 데이터 포털.">
 <meta name="theme-color" content="#08131b">
@@ -268,7 +274,7 @@
 
 <script type="module" src="js/app.js?v=20261212-1"></script>
 <script type="module" src="js/auth.js?v=20261213-1"></script>
-<script src="js/view-mode.js?v=20261213-1" defer></script>
+
 <script src="js/quick-nav.js?v=20261213-1" defer></script>
 </body>
 </html>

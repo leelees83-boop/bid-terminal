@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/*PC판 보기 — 휴대폰에서 PC판을 고른 상태면 viewport 를 1280px 판 + 화면에 맞춘 배율로
+바꿔 페이지가 화면 밖으로 잘리지 않게 한다(이 배율은 페이지가 그려지기 전에 정해져야 해서 head 에서 바로 처리).*/
+try{var t=Math.min(screen.width||0,screen.height||0),ph=t<=900||(navigator.maxTouchPoints>1&&Math.min(innerWidth,innerHeight)<=900);
+if(ph&&localStorage.getItem("bt.view.v2")==="pc"){var v=Math.min(1,Math.max(.25,(Math.min(screen.width,screen.height)||360)/1280));v=Math.round(v*1000)/1000;
+document.querySelector('meta[name="viewport"]').setAttribute("content","width=1280, initial-scale="+v+", minimum-scale="+v);}}catch(e){}</script>
+<script src="js/view-mode.js?v=20261214-1"></script>
 <title>사정률 분포 분석 · 개찰결과 분석 · 입찰터미널</title>
 <meta name="description" content="나라장터 개찰결과 61,601건·투찰 1,096,204건(2023.1~2026.12)으로 예정가격 사정률 분포와 낙찰하한 미달 위치를 겹쳐 보는 분석 도구. 같은 사정률 폭 구간 공고만 골라 비교하는 토글 포함.">
 <meta name="theme-color" content="#0b2239">
@@ -102,6 +108,27 @@ svg.chart{display:block;width:100%;height:auto;touch-action:pan-y;background:#14
 .dkmeta{font-size:11.5px;color:#8b9aab;padding:2px 14px 0;line-height:1.6}
 .dkcap{font-size:11.5px;color:#93a3b5;line-height:1.72;margin:0;padding:10px 14px 14px}
 .dkcap b{color:#dfe7f0;font-weight:700}
+/* ── 차트 설명 접기 — 기본은 접힌 채로 두고, 눌렀을 때만 펼친다 ── */
+.dkhelp{border-top:1px solid #232a35;background:#14171e}
+.dkhelp>summary{display:flex;align-items:center;gap:8px;flex-wrap:wrap;cursor:pointer;list-style:none;
+  padding:10px 14px;font-size:12px;font-weight:800;color:#c8d3df;line-height:1.4;
+  -webkit-tap-highlight-color:transparent}
+.dkhelp>summary::-webkit-details-marker{display:none}
+.dkhelp>summary::after{content:"▾";margin-left:auto;font-size:11px;color:#8b9aab;transition:transform .15s}
+.dkhelp[open]>summary::after{transform:rotate(180deg)}
+.dkhelp>summary:hover{color:#eef3f9}
+.dkhelp>summary:focus-visible{outline:2px solid #2f6b60;outline-offset:-2px}
+.dkhelp .dkhelp-c{font-size:11px;font-weight:800;color:#f0b04b}
+.dkhelp .dkhelp-c:empty{display:none}
+.dkhelp .noticelist{border-top:0;padding-top:0}
+.dkhelp .dkcap{padding-bottom:12px}
+@media(max-width:520px){
+  .dkhelp>summary{font-size:12.5px;padding:11px 12px}
+  .dkhelp .noticelist,.dkhelp .dkcap,.dkhelp .dkmeta{font-size:12px}
+  .dkhelp .noticelist{padding-left:12px;padding-right:12px}
+  .dkhelp .dkcap{padding:6px 12px 12px}
+  .dkhelp .dkmeta{padding-left:12px;padding-right:12px}
+}
 svg.chart rect[data-i],svg.chart rect[data-seg]{cursor:pointer}
 svg.chart line,svg.chart path,svg.chart text,svg.chart circle{pointer-events:none}
 
@@ -487,6 +514,8 @@ details.notes p{margin:8px 0 0}
       <span class="cohinfo" id="cohInfo"></span>
     </div>
     <svg class="chart" id="chart" viewBox="0 0 1000 400" role="img" aria-label="사정률 분포 — 실예가(공고 예정가격)와 입찰참여업체 실투찰가 분포, 예가수 이론분포"></svg>
+    <details class="dkhelp" id="dkHelp">
+    <summary><span class="dkhelp-t">차트 읽는 법 · 설명 보기</span><span class="dkhelp-c" id="dkHelpCnt"></span></summary>
     <div class="noticelist" id="noticelist"></div>
     <div class="dkmeta" id="chartmeta"></div>
     <p class="dkcap">회색 막대=<b>입찰참여업체 실투찰가</b>(바깥 회색 눈금, 명) — 업체가 실제로 쓴 금액을 그 공고의
@@ -505,6 +534,7 @@ details.notes p{margin:8px 0 0}
       업체의 누적투찰이 많은 순으로 뜨고, 막대를 누르면 그 칸을 0.01%p씩 10칸으로 넓힌 <b>2차 분석</b> 창에서 빈 자리를 골라
       사정률로 투찰가를 바로 계산할 수 있습니다. 노란 칸을 누르면 그 구간에 쓴 공고가 아래에 나옵니다. 파일을 추가할수록
       누적됩니다.</p>
+    </details>
   </div>
 
   <!-- 유리 구간 순위 -->
@@ -517,7 +547,7 @@ details.notes p{margin:8px 0 0}
   <!-- 최근 개찰 공고 — 누르면 그 공고의 투찰 위치 창(업체별 자리)이 뜨고, 거기서 분석 대상으로 올린다 -->
   <div class="sec card" id="recentCard">
     <h2>최근 개찰 공고 <span id="recentCount">0건</span></h2>
-    <p class="hint">최신 개찰부터 차례로 눌러 보세요 — 그 공고에 업체들이 어디에 얼마로 썼는지 창이 뜨고, 그 창에서 분석 대상으로 올리면 위 그래프와 적분값이 그 공고 조건으로 바뀝니다.</p>
+    <p class="hint" id="recentHint">최신 개찰부터 차례로 눌러 보세요 — 그 공고에 업체들이 어디에 얼마로 썼는지 창이 뜨고, 그 창에서 분석 대상으로 올리면 위 그래프와 적분값이 그 공고 조건으로 바뀝니다.</p>
     <div class="recent" id="recentList"></div>
     <div class="recentmore"><button type="button" class="tg-clear" id="recentMore" hidden></button></div>
   </div>
@@ -1582,6 +1612,8 @@ if($("#m2")){
 function renderNoticeList(P, A){
   const el=$("#noticelist");
   const segs=(A&&A.segs)||[];
+  const cnt=$("#dkHelpCnt");
+  if(cnt) cnt.textContent = segs.length ? `노란 칸 ${segs.length}곳` : "노란 칸 없음";
   if(!segs.length){
     el.innerHTML=`<div class="n plain"><div class="t">지금 조건에서는 <b>빨간 선 아래로 회색 기둥이 모자란 구간</b>이 잡히지 않았습니다 — 참여 투찰이 예가 조합 분포를 따라 고르게 퍼져 있다는 뜻입니다. 업종·지역이나 최근 건수를 좁히면 노란 칸이 나오기도 합니다.</div></div>`;
     return;
@@ -1663,14 +1695,60 @@ function renderSegList(){
     || `<p class="empty">이 구간에 쓴 공고가 없습니다.</p>`;
 }
 
-/* ── 최근 개찰 공고 — 누르면 그 공고의 투찰 위치 창이 뜨고, 거기서 분석 대상으로 올린다 ── */
+/* ── 최근 개찰 공고 — 누르면 그 공고의 투찰 위치 창이 뜨고, 거기서 분석 대상으로 올린다 ──
+   목록은 지금 조건(업종·지역·시군구·발주처·추정가격·기간·최근 건수·대상 공고 비교군)의
+   표본에서 최신 개찰 순으로 만든다. 원본 투찰행이 없을 때(첫 화면 요약)·표본 1,000건 초과
+   안내 상태에서는 예전처럼 요약의 최근 120건을 그대로 보여 주고, 그 사실을 힌트에 적는다. */
 let RECENT_N=8;
 const ordLbl = o => { const n=+o||0; return n>0 ? (n+1)+"차" : ""; };
-const recentItems = () => (RECENT.length ? RECENT : NOTICES);
+const noticeFromBid = b => ({no:b.no, ord:b.ord||"", nm:b.nm, org:b.org, ag:b.ag, agl:b.agl,
+  ind:b.ind, openg:b.openg, cnt:(b.p&&b.p.length)||0, s:b.s, r:b.r, unbid:!((b.p&&b.p.length))});
+function recentNarrowed(){ return filterAxes()>0 || +F.recent>0; }
+/* 사용자가 조건을 하나라도 건드렸는가 — 요약만으로 그리는 표본과 구분해 힌트를 고른다 */
+function recentPicked(){ return recentNarrowed() || F.period!=="all" || !!TARGET; }
+function recentFromRows(){
+  const cur=current();                          // BIDS는 개찰일 내림차순
+  const seen=new Set(), out=[];
+  for(const b of cur){
+    const k=(b.no||"")+"|"+(b.ord||"");
+    if(seen.has(k)) continue;
+    seen.add(k); out.push(noticeFromBid(b));
+    if(out.length>=300) break;                  // 화면에 그릴 목록은 300건까지만 (건수는 따로 센다)
+  }
+  return {list:out, total:cur.length};
+}
+/* 지금 어느 목록을 보여 줄지 — filtered(조건 반영) / sample(원본 전체) / all(요약 120건) /
+   wait(조건 반영 준비 중) / gated(표본 1,000건 초과) */
+function recentState(){
+  const gated = !$("#gateCard").hidden && recentPicked();
+  if(gated) return {mode:"gated", list:RECENT, total:RECENT.length};
+  if(ROWS){
+    if(recentPicked() || cohortOn()){ const r=recentFromRows(); return {mode:"filtered", list:r.list, total:r.total}; }
+    return {mode:"sample", list:RECENT, total:RECENT.length};
+  }
+  if(recentNarrowed()) return {mode:"wait", list:[], total:0};
+  return {mode:"all", list:RECENT, total:RECENT.length};
+}
+const recentItems = () => recentState().list;
 function renderRecent(){
   const el=$("#recentList"); if(!el) return;
-  const all=recentItems();
-  $("#recentCount").textContent=`${fmt(all.length)}건`;
+  const st=recentState(), all=st.list;
+  const hint=$("#recentHint");
+  $("#recentCount").textContent = st.mode==="wait" ? "—" : `${fmt(st.total)}건`;
+  if(hint){
+    hint.innerHTML = st.mode==="filtered"
+      ? `지금 고른 조건의 공고 <b>${fmt(st.total)}건</b> 중 최신 개찰부터 차례로 눌러 보세요 — 그 공고에 업체들이 어디에 얼마로 썼는지 창이 뜨고, 그 창에서 분석 대상으로 올리면 위 그래프와 적분값이 그 공고 조건으로 바뀝니다.`
+      : st.mode==="gated"
+      ? "표본이 1,000건을 넘어 지금 조건의 공고는 세지 않았습니다 — 아래는 조건과 상관없는 전체 최신 개찰입니다. 조건을 좁히면 그 조건의 최근 공고로 바뀝니다."
+      : st.mode==="wait"
+      ? "지금 조건의 최근 공고를 불러오는 중입니다…"
+      : "최신 개찰부터 차례로 눌러 보세요 — 그 공고에 업체들이 어디에 얼마로 썼는지 창이 뜨고, 그 창에서 분석 대상으로 올리면 위 그래프와 적분값이 그 공고 조건으로 바뀝니다.";
+  }
+  if(st.mode==="wait"){
+    el.innerHTML=`<p class="empty">지금 조건의 최근 공고를 불러오는 중…</p>`;
+    const m=$("#recentMore"); if(m) m.hidden=true;
+    return;
+  }
   const shown=all.slice(0,RECENT_N);
   el.innerHTML = shown.length ? shown.map(n=>{
     const ord=ordLbl(n.ord);                       // 재공고 차수는 있을 때만
@@ -2217,6 +2295,7 @@ function renderAll(){
     // ③ 필터·최근 건수는 원본 투찰행이 있어야 그린다 — 1,000건 이하로 확정된 선택만 받는다.
     hideAnalysis(true);
     renderSum(sc);
+    renderRecent();                      // 조건 반영 전 — 목록도 ‘불러오는 중’으로 바꿔 둔다
     ensureRows().then(()=>{ if(ROWS) renderAll(); });
     return;
   }
@@ -2397,7 +2476,7 @@ function renderNotes(){
 
 load().catch(e=>{ $("#scopeLine").textContent="데이터를 불러오지 못했습니다: "+e.message; });
 </script>
-<script src="js/view-mode.js?v=20261213-1" defer></script>
+
 <script src="js/quick-nav.js?v=20261213-1" defer></script>
 </body>
 </html>

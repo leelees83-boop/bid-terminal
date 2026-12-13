@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/*PC판 보기 — 휴대폰에서 PC판을 고른 상태면 viewport 를 1280px 판 + 화면에 맞춘 배율로
+바꿔 페이지가 화면 밖으로 잘리지 않게 한다(이 배율은 페이지가 그려지기 전에 정해져야 해서 head 에서 바로 처리).*/
+try{var t=Math.min(screen.width||0,screen.height||0),ph=t<=900||(navigator.maxTouchPoints>1&&Math.min(innerWidth,innerHeight)<=900);
+if(ph&&localStorage.getItem("bt.view.v2")==="pc"){var v=Math.min(1,Math.max(.25,(Math.min(screen.width,screen.height)||360)/1280));v=Math.round(v*1000)/1000;
+document.querySelector('meta[name="viewport"]').setAttribute("content","width=1280, initial-scale="+v+", minimum-scale="+v);}}catch(e){}</script>
+<script src="js/view-mode.js?v=20261214-1"></script>
 <title>업체 낙찰 이력 · 관리자 | 입찰 터미널</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -1688,7 +1694,7 @@ function decide(user) {
   }
 })();
 </script>
-<script src="js/view-mode.js?v=20261213-1" defer></script>
+
 <script src="js/quick-nav.js?v=20261213-1" defer></script>
 </body>
 </html>
