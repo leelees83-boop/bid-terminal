@@ -134,7 +134,7 @@ button{font-family:inherit;font-size:inherit;color:inherit}
 /* 낙찰판 히어로 — 무료로 시작하기 */
 .hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:15px}
 .btn-mint{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;
-  padding:0 22px;border-radius:11px;background:linear-gradient(120deg,var(--mint),#17b79d);
+  padding:0 22px;border-radius:11px;background:linear-gradient(120deg,var(--mint-deep),var(--mint));
   color:#fff;font-size:14.5px;font-weight:800;text-decoration:none;
   box-shadow:0 10px 26px rgba(14,140,120,.22);transition:.15s}
 .btn-mint:hover{transform:translateY(-1px);filter:brightness(1.06);text-decoration:none;color:#fff}
