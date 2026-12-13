@@ -136,6 +136,7 @@ svg.chart line,svg.chart path,svg.chart text,svg.chart circle{pointer-events:non
 .tg-tags span.r2{background:#e8eefc;color:#2f6df6}
 .tg-tags span.r3{background:var(--orange-soft);color:#b9711b}
 .tg-tags span.warn{background:#fdeaea;color:#b53a3a}
+.tg-tags span.u{background:#f1f3f6;color:#6b7280}
 .tg-dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:7px 16px;margin:0}
 .tg-dl dt{font-size:10.5px;color:var(--muted);font-weight:700}
 .tg-dl dd{margin:1px 0 0;font-size:12.5px;font-weight:700;color:var(--ink);word-break:break-all}
@@ -176,6 +177,14 @@ svg.chart line,svg.chart path,svg.chart text,svg.chart circle{pointer-events:non
 .rc .s{grid-row:2;grid-column:1/-1;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rc .s b{color:#b9711b;font-weight:800}
 .recentmore{margin-top:7px}
+/* 유찰·재공고 차수 — 조용한 회색 칩 하나 (눈에 띄게 강조하지 않는다) */
+.chip{display:inline-block;font-size:9.5px;font-weight:800;line-height:1.5;border-radius:5px;
+  padding:0 4px;margin-right:4px;vertical-align:1px;letter-spacing:0;white-space:nowrap}
+.chip.u{color:#6b7280;background:#f1f3f6;border:1px solid #e1e5eb}
+.chip.o{color:#4a6580;background:#f5f9fc;border:1px solid #dde8f1}
+.chip.win{color:#0b6b58;background:#e8f9f4;border:1px solid #c3ebdf}
+.chip.miss{color:#8a5210;background:#fff6e8;border:1px solid #f1dcbb}
+.chip.over{color:#7d3f3f;background:#fbefef;border:1px solid #efd3d3}
 .gap .rng{font-size:15.5px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .gap .rng small{display:block;font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:0}
 .gap .mid{min-width:0;font-size:11.5px;color:var(--ink2)}
@@ -302,6 +311,44 @@ details.notes p{margin:8px 0 0}
 .m2-cos li{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;padding:3px 0;border-bottom:1px solid var(--line2)}
 .m2-cos li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .m2-cos li b{color:var(--orange);font-variant-numeric:tabular-nums;flex:0 0 auto}
+/* ── 최근 공고 — 투찰 위치 팝업 ── */
+.nd-note{margin:0 0 8px;font-size:11.5px;color:var(--ink2);line-height:1.65}
+.nd-note b{color:var(--ink)}
+.nd-empty{margin:6px 0 0;padding:15px;border:1px dashed var(--line);border-radius:10px;
+  font-size:12.5px;color:var(--muted);text-align:center;line-height:1.6}
+.nd-hd,.nd-row{display:grid;grid-template-columns:26px minmax(0,1fr) 70px 98px 52px;
+  grid-template-areas:"rk nm x a f";gap:0 8px;align-items:center}
+.nd-hd{padding:0 8px 4px;font-size:10px;font-weight:800;color:var(--muted);letter-spacing:.02em}
+.nd-hd[hidden]{display:none}
+.nd-hd i{font-style:normal;text-align:right}
+.nd-hd i:first-child{text-align:center}
+.nd-hd i:nth-child(2){text-align:left}
+.nd-list{display:grid;gap:4px;margin-top:2px}
+.nd-row{padding:5px 8px;border:1px solid var(--line2);border-radius:8px;background:#fff;font-size:11.5px}
+.nd-row.win{border-color:#c3ebdf;background:#f7fdfb}
+.nd-row .rk{grid-area:rk;font-size:11px;font-weight:800;color:#a6b5c5;text-align:center;font-variant-numeric:tabular-nums}
+.nd-row.win .rk{color:#0b6b58}
+.nd-row .nm{grid-area:nm;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nd-row .x{grid-area:x;text-align:right;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink)}
+.nd-row .a{grid-area:a;display:flex;flex-direction:column;align-items:flex-end;line-height:1.3;
+  text-align:right;font-variant-numeric:tabular-nums;color:var(--ink2);font-size:11px;white-space:nowrap}
+.nd-row .a b{font-weight:700}
+.nd-row .a small{font-size:9.5px;color:var(--muted);font-weight:700}
+.nd-lg{display:block;margin-top:3px;font-size:10.5px;color:var(--muted)}
+.nd-row .f{grid-area:f;text-align:right;font-size:10px;font-weight:800;color:var(--muted);white-space:nowrap}
+.nd-act{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.nd-pick{border:0;border-radius:10px;padding:10px 16px;font:inherit;font-size:12.5px;font-weight:800;
+  color:#fff;background:var(--navy);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.nd-pick:hover{background:#12304e}
+.nd-x2{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 14px;font:inherit;
+  font-size:12.5px;font-weight:700;color:var(--ink2);cursor:pointer}
+@media(max-width:560px){
+  .nd-hd{display:none}
+  .nd-row{grid-template-columns:24px minmax(0,1fr) auto;grid-template-areas:"rk nm f" "rk x a";row-gap:2px;padding:6px 8px}
+  .nd-row .x{text-align:left;font-size:11px}
+  .nd-act .nd-pick{flex:1 1 100%}
+  .nd-act .nd-x2{flex:1 1 100%}
+}
 
 @media(max-width:560px){
   .m2{padding:0;align-items:flex-end}
@@ -467,10 +514,10 @@ details.notes p{margin:8px 0 0}
     <div class="gaps" id="gaps"></div>
   </div>
 
-  <!-- 최근 개찰 공고 — 누르면 그 공고가 분석 대상이 된다 -->
+  <!-- 최근 개찰 공고 — 누르면 그 공고의 투찰 위치 창(업체별 자리)이 뜨고, 거기서 분석 대상으로 올린다 -->
   <div class="sec card" id="recentCard">
     <h2>최근 개찰 공고 <span id="recentCount">0건</span></h2>
-    <p class="hint">최신 개찰부터 차례로 눌러 보세요 — 위 그래프와 적분값이 그 공고 조건으로 바뀌어 경쟁사 투찰 패턴을 이어서 볼 수 있습니다.</p>
+    <p class="hint">최신 개찰부터 차례로 눌러 보세요 — 그 공고에 업체들이 어디에 얼마로 썼는지 창이 뜨고, 그 창에서 분석 대상으로 올리면 위 그래프와 적분값이 그 공고 조건으로 바뀝니다.</p>
     <div class="recent" id="recentList"></div>
     <div class="recentmore"><button type="button" class="tg-clear" id="recentMore" hidden></button></div>
   </div>
@@ -565,6 +612,31 @@ details.notes p{margin:8px 0 0}
   </div>
 </div>
 
+<!-- 최근 공고 투찰 위치 팝업 — 누른 공고의 업체별 투찰 자리를 점으로 얹고 순위대로 줄 세운다 -->
+<div class="m2" id="nd" hidden>
+  <div class="m2-bg" data-close></div>
+  <div class="m2-card" role="dialog" aria-modal="true" aria-labelledby="ndTitle">
+    <div class="m2-head">
+      <div style="min-width:0">
+        <div class="m2-k">공고 투찰 위치</div>
+        <h3 id="ndTitle">—</h3>
+        <div class="cp-sub" id="ndSub">—</div>
+      </div>
+      <button type="button" class="m2-x" id="ndClose" aria-label="닫기">×</button>
+    </div>
+    <div class="m2-body">
+      <p class="nd-note" id="ndNote"></p>
+      <div class="m2-zoom" id="ndZoom" hidden></div>
+      <div class="nd-hd" id="ndHd" hidden><i>순위</i><i>업체</i><i>사정률</i><i>투찰금액</i><i>판정</i></div>
+      <div class="nd-list" id="ndList"></div>
+      <div class="nd-act">
+        <button type="button" class="nd-pick" id="ndPick">이 공고로 분석 대상 올리기</button>
+        <button type="button" class="nd-x2" id="ndClose2">닫기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
 "use strict";
 const $ = (s, r=document) => r.querySelector(s);
@@ -614,16 +686,19 @@ function bandOf(est){
   if(est<3e9) return "10~30억";
   return "30억 이상";
 }
-const PERIODS=[["1","최근 1개월"],["3","3개월"],["6","6개월"],["12","1년"],["all","전체"]];
+const PERIODS=[["all","전체"],["1","최근 1개월"],["3","3개월"],["6","6개월"],["12","1년"]];
 const WDL={"2":"±2","3":"±3","4":"±4","4+":"±4 초과"};
 const RECENTS=[["0","전체"],["5","5"],["10","10"],["20","20"],["30","30"],["50","50"],["100","100"]];
 
 let DATA=null, BIDS=[], META=null, PNPR={}, AG_R={}, AGL={};
 let BARC=null;    // (v4에서 미사용 · 호환용) 업체명 색인은 data/companies.json 이 담당
-const F={ind:new Set(), reg:new Set(), sgg:new Set(), ag:new Set(), band:new Set(), period:"12", recent:"0"};
+/* 첫 방문 기본 기간 = 전체. URL ?m=1|3|6|12|all 이 있으면 그 값이 우선한다. */
+const PM0=(()=>{ const m=new URLSearchParams(location.search).get("m");
+  return (m==="all"||["1","3","6","12"].includes(m)) ? m : "all"; })();
+const F={ind:new Set(), reg:new Set(), sgg:new Set(), ag:new Set(), band:new Set(), period:PM0, recent:"0"};
 const VIEW=2;
 let AGMORE=false, AGQ="", GAPSEL=null, BINSEL=null;
-let TARGET=null, TMODE="ir", NOTICES=[], T_WIDE="";   // 분석 대상 공고·차트 조건 맞춤 방식
+let TARGET=null, TMODE="ir", NOTICES=[], RECENT=[], T_WIDE="";   // 분석 대상 공고·차트 조건 맞춤 방식
 const esc = s => String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 /* ── 데이터 ──
@@ -646,7 +721,8 @@ async function load(){
   };
   (SUM.agencies||[]).forEach(a=>{ AGL[a.k]=a.l||a.k; });
   META.bidsWithP = META.bidsWithP || META.bids;
-  NOTICES = (SUM.recent||[]).map(n=>({...n}));
+  NOTICES = (SUM.recent||[]).map(n=>({...n, ord:n.o||n.ord||"", unbid:!!(n.u||n.unbid)}));
+  RECENT = NOTICES.slice();          // 최근 개찰 카드 — 검색 색인이 와도 이 120건 그대로
   await readTargetFromURL();
   $("#scopeLine").innerHTML =
     `표본 <b>${fmt(META.bids)}건</b> · 참여 <b>${fmt(META.persons)}명</b> · 개찰일 <b>${META.dateFrom} ~ ${META.dateTo}</b>` +
@@ -676,9 +752,9 @@ function showLoad(on, txt){
 async function ensureIndex(){
   if(NOTICES_FULL) return NOTICES_FULL;
   const j = await (await fetch("data/bid-index.json")).json();
-  NOTICES_FULL = (j.bids||[]).map(x=>({no:x.no, nm:x.n, org:x.g, ag:x.ag, agl:x.agl, ind:x.i,
+  NOTICES_FULL = (j.bids||[]).map(x=>({no:x.no, ord:x.o||"", nm:x.n, org:x.g, ag:x.ag, agl:x.agl, ind:x.i,
     reg:x.rg, sgg:x.sg, band:x.bd, base:x.b, est:x.b?Math.round(x.b/1.1/1000)*1000:0,
-    openg:x.d, r:x.r, lwr:x.l, s:x.s, cnt:x.c, wd:x.wd}));
+    openg:x.d, r:x.r, lwr:x.l, s:x.s, cnt:x.c, wd:x.wd, unbid:!!x.u}));
   NOTICES = NOTICES_FULL;
   return NOTICES_FULL;
 }
@@ -965,7 +1041,7 @@ function renderSum(sc, wait){
     <button id="reset">초기화</button>
     <span class="cnt">${wait?"건수 확인 중…":fmt(nb)+"건"+(persons==null?"":" · "+fmt(persons)+"명")}</span>`;
   $("#reset").onclick=()=>{ F.ind.clear();F.reg.clear();F.sgg.clear();F.ag.clear();F.band.clear();
-    F.period="12"; F.recent="0"; AGMORE=false; AGQ=""; GAPSEL=null; renderAll(); };
+    F.period="all"; F.recent="0"; AGMORE=false; AGQ=""; GAPSEL=null; renderAll(); };
 }
 
 /* ── 필터 클릭 ── */
@@ -1587,21 +1663,25 @@ function renderSegList(){
     || `<p class="empty">이 구간에 쓴 공고가 없습니다.</p>`;
 }
 
-/* ── 최근 개찰 공고 — 분석 대상 공고와 같은 상태를 쓴다 ── */
+/* ── 최근 개찰 공고 — 누르면 그 공고의 투찰 위치 창이 뜨고, 거기서 분석 대상으로 올린다 ── */
 let RECENT_N=8;
+const ordLbl = o => { const n=+o||0; return n>0 ? (n+1)+"차" : ""; };
+const recentItems = () => (RECENT.length ? RECENT : NOTICES);
 function renderRecent(){
   const el=$("#recentList"); if(!el) return;
-  const all=NOTICES;
+  const all=recentItems();
   $("#recentCount").textContent=`${fmt(all.length)}건`;
   const shown=all.slice(0,RECENT_N);
   el.innerHTML = shown.length ? shown.map(n=>{
-    const on=TARGET && TARGET.no===n.no;
+    const ord=ordLbl(n.ord);                       // 재공고 차수는 있을 때만
+    const un=!!(n.unbid || n.u || n.cnt===0);      // 유찰(참여 0)
+    const on=TARGET && TARGET.no===n.no && (TARGET.ord||"")===(n.ord||"");
     const s=n.s!=null?` · 사정률 <b>${sgTxt(n.s)}%p</b>`:``;
-    return `<button type="button" class="rc" data-no="${esc(n.no)}" aria-pressed="${!!on}">
+    return `<button type="button" class="rc" data-no="${esc(n.no)}" data-o="${esc(n.ord||"")}" aria-pressed="${!!on}">
       <span class="d">${(n.openg||"—").replace(/-/g,".").slice(2)}</span>
       <span class="t">${esc(n.nm)}</span>
-      <span class="v">${n.cnt!=null?fmt(n.cnt)+"명":""}</span>
-      <span class="s">${esc(n.org||"—")}${n.ind?" · "+esc(n.ind):""}${s}</span>
+      <span class="v">${un?'<span class="chip u">유찰</span>':(n.cnt!=null?fmt(n.cnt)+"명":"")}</span>
+      <span class="s">${ord?`<span class="chip o">${ord}</span>`:""}${esc(n.org||"—")}${n.ind?" · "+esc(n.ind):""}${s}</span>
     </button>`;
   }).join("") : `<p class="empty">개찰 상세 표본에 공고가 없습니다.</p>`;
   const more=$("#recentMore");
@@ -1614,9 +1694,171 @@ function initRecent(){
   const el=$("#recentList"); if(!el) return;
   el.addEventListener("click", e=>{
     const b=e.target.closest("button[data-no]"); if(!b) return;
-    const n=NOTICES.find(x=>x.no===b.dataset.no); if(n) selectTarget(n);
+    const n=recentItems().find(x=>x.no===b.dataset.no && (x.ord||"")===(b.dataset.o||""));
+    if(n) ndOpen(n);
   });
   $("#recentMore").addEventListener("click", ()=>{ RECENT_N+=20; renderRecent(); });
+}
+
+/* ── 공고 하나 — 누가 어디에 썼는지 (투찰 위치 창) ──
+   자료: 월 샤드(data/detail/YYYY-MM.json)의 그 공고 1건 + 업체명(data/companies.json).
+   x = 투찰금액 ÷ (기초금액 × 낙찰하한율) − 1 — 위 차트 가로축과 같은 값. */
+let ND=null, NDSEQ=0;
+function ndSub(n){
+  const p=[];
+  if(n.no) p.push(`<span class="mono">${esc(n.no)}</span>`);
+  const o=ordLbl(n.ord); if(o) p.push(o);
+  if(n.org) p.push(esc(n.org));
+  if(n.openg) p.push(n.openg.replace(/-/g,"."));
+  return p.join(" · ");
+}
+async function ndRow(n){
+  const m=(n.openg||"").slice(0,7);
+  if(!COMP){ try{ COMP=await (await fetch("data/companies.json")).json(); }catch(e){ COMP=[]; } }
+  if(m){
+    try{ if(!SHD[m]) await loadShard(m); }catch(e){}
+  }
+  const arr=SHD[m]||[], ord=n.ord||"";
+  const row=arr.find(x=>x.no===n.no && (x.o||"")===ord) || arr.find(x=>x.no===n.no);
+  return row ? toBid(row) : null;
+}
+async function ndOpen(n){
+  const seq=++NDSEQ;
+  ND={n, b:null, seq, un:false};
+  $("#nd").hidden=false; document.body.style.overflow="hidden";
+  $("#ndTitle").textContent=n.nm||"—";
+  $("#ndSub").innerHTML=ndSub(n);
+  $("#ndNote").innerHTML="";
+  $("#ndZoom").hidden=true; $("#ndZoom").innerHTML="";
+  $("#ndHd").hidden=true;
+  $("#ndList").innerHTML=`<p class="empty">투찰 내역을 불러오는 중…</p>`;
+  $("#ndClose").focus({preventScroll:true});
+  if(n.unbid || n.u || n.cnt===0){        // 유찰·참여 0 — 상세를 받을 필요가 없다
+    ND.un=true; ndRender(); return;
+  }
+  const b=await ndRow(n);
+  if(!ND || ND.seq!==seq) return;          // 그 사이 다른 공고를 눌렀으면 버린다
+  ND.b=b;
+  ndRender();
+}
+function ndClose(){
+  $("#nd").hidden=true; document.body.style.overflow=""; ND=null;
+}
+function ndRender(){
+  if(!ND) return;
+  const n=ND.n, b=ND.b, ord=ordLbl(n.ord||(b&&b.ord));
+  const rows=(b&&b.p)||[];
+  const note=$("#ndNote");
+  const un=ND.un || !!(b && !rows.length && !(b.cnt||0));
+  if(un){
+    $("#ndZoom").hidden=true; $("#ndZoom").innerHTML=""; $("#ndHd").hidden=true; $("#ndList").innerHTML="";
+    note.innerHTML=`<b>${ord?ord+" ":"이 차수는 "}참여 0건(유찰)입니다.</b> 투찰한 업체가 없어 투찰 위치를 그릴 수 없습니다.`+
+      (b&&b.base?`<br>기초금액 ${fmt(b.base)}원${b.ind?" · "+esc(b.ind):""}`:"");
+    return;
+  }
+  if(!b){
+    $("#ndZoom").hidden=true; $("#ndHd").hidden=true; $("#ndList").innerHTML="";
+    note.innerHTML=`이 공고의 상세 투찰 내역을 찾지 못했습니다 — 개찰 상세 공개분에 없습니다.`;
+    return;
+  }
+  if(!rows.length){
+    $("#ndZoom").hidden=true; $("#ndHd").hidden=true; $("#ndList").innerHTML="";
+    note.innerHTML=`참여 <b>${fmt(b.cnt||0)}명</b>으로 공개됐지만 업체별 투찰 내역은 공개되지 않았습니다.`;
+    return;
+  }
+  const base=b.base||0, lwr=b.lwr||0, useX=!!(base&&lwr);
+  const ps=rows.map((p,i)=>{
+    const rank=p[0]!=null?p[0]:null, a=p[1], f=(p[2]!=null?p[2]:3);   // 하한 미달 등은 순위가 없다(0)
+    const plaus = a!=null && base>0 && a/base>=0.05 && a/base<=3;     // 금액이 원 단위로 공개된 건만 자리를 잡는다
+    const x=(useX && plaus) ? a/(base*(lwr/100))*100-100 : null;
+    const t=plaus ? a/base*100 : null;
+    return {rank, name:(b.cn||[])[i]||"", a, f, x, t, v:(useX?x:t)};
+  });
+  const wi=ps.findIndex(r=>r.f===0);
+  ps.forEach((r,j)=>{ r.win=(j===wi); });
+  const sorted=ps.slice().sort((p,q)=>{
+    if(p.v==null && q.v==null) return (p.rank||999)-(q.rank||999);
+    if(p.v==null) return 1; if(q.v==null) return -1;
+    return (p.v-q.v) || ((p.rank||999)-(q.rank||999));
+  });
+  const head=[];
+  if(base) head.push(`기초금액 <b>${fmt(base)}원</b>`);
+  if(b.s!=null) head.push(`예가 사정률 <b>${sgTxt(b.s)}%p</b>`);
+  if(lwr) head.push(`낙찰하한율 <b>${lwr}%</b>`);
+  head.push(`참여 <b>${fmt(rows.length)}명</b>`);
+  const hasPos=sorted.some(r=>r.v!=null);
+  note.innerHTML=head.join(" · ")+`<span class="nd-lg">점 하나가 업체 투찰 하나 · 숫자는 순위 · `+
+    (useX?"세로 초록 점선 = 낙찰하한선(사정률 0)":"낙찰하한율이 공개되지 않아 투찰률(기초금액 대비 %)로 표시")+`</span>`+
+    (hasPos?"":`<span class="nd-lg">투찰금액이 원 단위로 공개되지 않아 위치를 그릴 수 없습니다.</span>`);
+  $("#ndHd").hidden=false;
+  $("#ndHd").children[2].textContent=useX?"사정률":"투찰률";
+  ndDraw(sorted, useX);
+  $("#ndList").innerHTML=sorted.map(r=>{
+    const xv = r.v==null ? "—" : (useX ? sgTxt(r.x)+" %p" : f2(r.t)+" %");
+    const fl = r.win ? `<span class="chip win">낙찰</span>`
+      : r.f===1 ? `<span class="chip miss" title="낙찰하한선 미달">미달</span>`
+      : r.f===2 ? `<span class="chip over" title="예가 초과">초과</span>`
+      : r.f===3 ? `<span title="기타">기타</span>` : "";
+    return `<div class="nd-row${r.win?" win":""}">
+      <span class="rk">${r.rank!=null?r.rank:"–"}</span>
+      <span class="nm" title="${esc(r.name)}">${esc(r.name||"(업체명 없음)")}</span>
+      <span class="x">${xv}</span>
+      <span class="a"><b>${r.a!=null?fmt(r.a)+(r.t!=null?"원":""):"—"}</b><small>${r.t!=null?"기초 "+f2(r.t)+"%":""}</small></span>
+      <span class="f">${fl}</span>
+    </div>`;
+  }).join("");
+}
+/* 투찰 자리 그림 — 점 하나가 업체 하나, 가로 위치가 곧 사정률 자리 */
+function ndDraw(pts, useX){
+  const el=$("#ndZoom");
+  const dot=pts.filter(r=>r.v!=null);
+  if(!dot.length){ el.hidden=true; el.innerHTML=""; return; }
+  const W=620,H=200,L=30,R=20,T=24,B=40;
+  let mn=Math.min(...dot.map(r=>r.v)), mx=Math.max(...dot.map(r=>r.v));
+  if(useX){ mn=Math.min(mn,0); mx=Math.max(mx,0); }
+  let span=mx-mn;
+  if(span<0.4){ mn-=0.1; mx+=0.1; span=mx-mn; }
+  const pad=span*0.1; mn-=pad; mx+=pad; span=mx-mn;
+  const X=v=>L+((v-mn)/span)*(W-L-R);
+  const AX=H-B;
+  const step= span<=0.8?0.1 : span<=2?0.25 : span<=4?0.5 : span<=8?1 : 2;
+  const lab=v=> Math.abs(v)<1e-9 ? "0" : (v>0?"+":"−")+Math.abs(v).toFixed(1);
+  let s="";
+  for(let v=Math.ceil(mn/step)*step; v<=mx+1e-9; v+=step){
+    const x=X(v).toFixed(1);
+    s+=`<line x1="${x}" y1="${T}" x2="${x}" y2="${AX}" stroke="#232a35"/>`+
+       `<text x="${x}" y="${AX+15}" text-anchor="middle" font-size="10" fill="#7f8b9a">${lab(v)}</text>`;
+  }
+  s+=`<line x1="${L}" y1="${AX}" x2="${W-R}" y2="${AX}" stroke="#4a5566"/>`;
+  if(useX && mn<=0 && 0<=mx){
+    const x=X(0).toFixed(1);
+    s+=`<line x1="${x}" y1="${T-8}" x2="${x}" y2="${AX}" stroke="#22e6c5" stroke-opacity=".5" stroke-dasharray="4 3"/>`+
+       `<text x="${x}" y="${T-11}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#22e6c5">낙찰하한선 0</text>`;
+  }
+  const lanes=5, gap=Math.min(17,(AX-T-16)/(lanes-1));
+  const labelAll=dot.length<=12;
+  dot.forEach((r,i)=>{
+    const x=X(r.v), y=AX-9-((i%lanes)*gap);
+    const col=r.win?"#22e6c5":r.f===1?"#f0b04b":r.f===2?"#e2706e":"#9fb0c3";
+    s+=`<line x1="${x.toFixed(1)}" y1="${AX}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${col}" stroke-opacity=".4"/>`+
+       `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.win?4.3:3.2}" fill="${col}"/>`;
+    if(r.rank!=null && (labelAll || r.rank<=6 || r.win))
+      s+=`<text x="${x.toFixed(1)}" y="${(y-7).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="800" fill="${r.win?"#22e6c5":"#c8d3df"}">${r.rank}</text>`;
+  });
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="업체별 투찰 자리 — 점 하나가 업체 하나">${s}</svg>`;
+  el.hidden=false;
+}
+if($("#nd")){
+  $("#ndClose").addEventListener("click", ndClose);
+  $("#ndClose2").addEventListener("click", ndClose);
+  $("#nd").addEventListener("click", e=>{ if(e.target.dataset && e.target.dataset.close!==undefined) ndClose(); });
+  document.addEventListener("keydown", e=>{ if(e.key==="Escape" && !$("#nd").hidden) ndClose(); });
+  $("#ndPick").addEventListener("click", ()=>{
+    if(!ND) return;
+    const n={...ND.n};
+    if(ND.b){ n.ord=ND.b.ord; if(n.cnt==null) n.cnt=ND.b.cnt; }
+    ndClose(); selectTarget(n);
+  });
 }
 
 /* ── 업체 투찰 동향 — 호버·2차 분석의 업체 이름을 누르면 열린다 ── */
@@ -1800,16 +2042,18 @@ function readTargetFromURL(){
     const p=new URLSearchParams(location.search);
     const no=p.get("no");
     if(!no) return;
-    let hit=NOTICES.find(n=>n.no===no);
+    const ord=p.get("ord")||"";
+    let hit=NOTICES.find(n=>n.no===no && (!ord || (n.ord||"")===ord)) || NOTICES.find(n=>n.no===no);
     if(!hit){
       const dt=p.get("date")||"";
       if(/^\d{4}-\d{2}/.test(dt)){
         try{
           const j=await loadShard(dt.slice(0,7));
-          const b=j.find(x=>x.no===no);
+          const b=j.find(x=>x.no===no && (!ord || (x.o||"")===ord)) || j.find(x=>x.no===no);
           if(b){ const o=toBid(b);
-            hit={no:o.no, nm:o.nm, org:o.org, ag:o.ag, agl:o.agl, ind:o.ind, reg:o.reg, sgg:o.sgg,
-              band:o.band, base:o.base, est:o.est, openg:o.openg, r:o.r, lwr:o.lwr, s:o.s, cnt:o.cnt, wd:o.wd}; }
+            hit={no:o.no, ord:o.ord, nm:o.nm, org:o.org, ag:o.ag, agl:o.agl, ind:o.ind, reg:o.reg, sgg:o.sgg,
+              band:o.band, base:o.base, est:o.est, openg:o.openg, r:o.r, lwr:o.lwr, s:o.s, cnt:o.cnt, wd:o.wd,
+              unbid:!(o.p||[]).length && !o.cnt}; }
         }catch(e){}
       }
     }
@@ -1867,12 +2111,13 @@ function applyTargetFilters(){
 }
 function syncTargetURL(){
   const u=new URL(location.href);
-  if(TARGET){ u.searchParams.set("no",TARGET.no); u.searchParams.set("tm",TMODE); }
-  else { u.searchParams.delete("no"); u.searchParams.delete("tm"); }
+  if(TARGET){ u.searchParams.set("no",TARGET.no); u.searchParams.set("tm",TMODE);
+    if(TARGET.ord) u.searchParams.set("ord",TARGET.ord); else u.searchParams.delete("ord"); }
+  else { u.searchParams.delete("no"); u.searchParams.delete("tm"); u.searchParams.delete("ord"); }
   try{ history.replaceState(null,"",u.pathname+u.search); }catch(e){}
 }
 function selectTarget(n, mode){
-  TARGET=n;
+  TARGET={...n, inSample:n.inSample!==false};   // 목록에서 고른 공고는 표본 안에 있다
   if(mode) TMODE=mode;
   GAPSEL=null; BINSEL=null;
   applyTargetFilters();
@@ -1906,12 +2151,16 @@ function renderTarget(P){
     return;
   }
   const t=TARGET;
+  const un=!!(t.unbid || (t.inSample && t.cnt===0));
+  const ord=ordLbl(t.ord);
   const tags=[];
   if(t.ind) tags.push(`<span class="ind">${esc(t.ind)}</span>`);
   const loc=[t.reg,t.sgg].filter(Boolean).join(" · ");
   if(loc) tags.push(`<span>${esc(loc)}</span>`);
+  if(ord) tags.push(`<span>${ord}</span>`);
   if(t.r) tags.push(`<span class="${t.r===2?"r2":"r3"}">예가 ±${t.r}</span>`);
-  if(t.cnt!=null) tags.push(`<span>참여 ${fmt(t.cnt)}명</span>`);
+  if(un) tags.push(`<span class="u">유찰(참여 0)</span>`);
+  else if(t.cnt!=null) tags.push(`<span>참여 ${fmt(t.cnt)}명</span>`);
   if(!t.inSample) tags.push(`<span class="warn">개찰 상세 표본에 없음</span>`);
   const est=t.est||(t.base?Math.round(t.base/1.1):null);
   const row=(k,v)=>`<div><dt>${k}</dt><dd>${v}</dd></div>`;
@@ -1921,7 +2170,7 @@ function renderTarget(P){
     <div class="tg-tags">${tags.join("")}</div>
     <dl class="tg-dl">
       ${row("발주처", t.org?esc(t.org):"—")}
-      ${row("공고번호", `<span class="mono">${esc(t.no)}</span>`)}
+      ${row("공고번호", `<span class="mono">${esc(t.no)}</span>${ord?` <span class="chip o">${ord}</span>`:""}`)}
       ${row("기초금액", t.base?fmt(t.base)+"원":"—")}
       ${row("추정가격", est?fmt(est)+"원":"—")}
       ${row("개찰일", t.openg?t.openg.replace(/-/g,"."):"—")}
@@ -1935,7 +2184,8 @@ function renderTarget(P){
       <span class="cnt">${P?`같은 조건 ${fmt(P.bidsN!=null?P.bidsN:P.bids.length)}건 · ${fmt(P.total)}명`:``}</span>
     </div>
     ${T_WIDE?`<p class="tg-note">${T_WIDE} — 지금 차트는 <b>업종 ${F.ind.size?[...F.ind].join("·"):"전체"} · 지역 ${F.reg.size?[...F.reg].join("·"):"전체"}${F.ag.size?" · 발주처 "+[...F.ag].join("·"):""}</b> 기준입니다.</p>`:``}
-    ${t.inSample?``:`<p class="tg-note">이 공고는 개찰결과 상세 공개분(${fmt(META.bids)}건)에 없어 예정가격·참여 내역을 모릅니다. 같은 업종·지역 공고로 분포만 봅니다.</p>`}`;
+    ${un?`<p class="tg-note">이 차수는 유찰(참여 0)입니다 — 사정률·투찰 내역이 없어 같은 업종·지역 공고 분포만 봅니다.</p>`
+      : t.inSample?``:`<p class="tg-note">이 공고는 개찰결과 상세 공개분(${fmt(META.bids)}건)에 없어 예정가격·참여 내역을 모릅니다. 같은 업종·지역 공고로 분포만 봅니다.</p>`}`;
 }
 
 /* ── 렌더 묶음 ── */
@@ -2025,10 +2275,13 @@ function tgRenderPop(q){
   if(!s){ pop.hidden=true; return; }
   const hits=NOTICES.filter(n=>((n.nm||"")+" "+(n.no||"")+" "+(n.org||"")).toLowerCase().includes(s)).slice(0,8);
   if(!hits.length){ pop.innerHTML=`<div class="pnone">맞는 공고가 없습니다 — 공고명·공고번호·발주처로 다시 찾아보세요.</div>`; pop.hidden=false; return; }
-  pop.innerHTML=hits.map(n=>`<button type="button" role="option" data-no="${esc(n.no)}">
-      <div class="pnm">${esc(n.nm)}</div>
-      <div class="por">${esc(n.org||"—")} · ${n.openg?n.openg.replace(/-/g,"."):"—"} · ${esc(n.no)} · 참여 ${fmt(n.cnt)}명</div>
-    </button>`).join("");
+  pop.innerHTML=hits.map(n=>{
+    const ord=ordLbl(n.ord), un=!!(n.unbid || n.u || n.cnt===0);
+    return `<button type="button" role="option" data-no="${esc(n.no)}" data-o="${esc(n.ord||"")}">
+      <div class="pnm">${un?'<span class="chip u">유찰</span>':""}${esc(n.nm)}</div>
+      <div class="por">${ord?`<span class="chip o">${ord}</span>`:""}${esc(n.org||"—")} · ${n.openg?n.openg.replace(/-/g,"."):"—"} · ${esc(n.no)} · ${un?"참여 0명":`참여 ${fmt(n.cnt)}명`}</div>
+    </button>`;
+  }).join("");
   pop.hidden=false;
 }
 function hideTgPop(){
@@ -2046,7 +2299,7 @@ if($("#tgq")){
   });
   $("#tgPop").addEventListener("click", e=>{
     const b=e.target.closest("button[data-no]"); if(!b) return;
-    const n=NOTICES.find(x=>x.no===b.dataset.no); if(n) selectTarget(n);
+    const n=NOTICES.find(x=>x.no===b.dataset.no && (x.ord||"")===(b.dataset.o||"")); if(n) selectTarget(n);
   });
   $("#tgClear").addEventListener("click", clearTarget);
   $("#tgBody").addEventListener("click", e=>{
