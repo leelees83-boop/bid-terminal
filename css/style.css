@@ -131,7 +131,7 @@ button{font-family:inherit;font-size:inherit;color:inherit}
   .gatebar a{margin-left:0}
 }
 
-/* 낙찰판 히어로 — 무료로 시작하기 */
+/* 낙찰판 히어로 — 구글로 시작하기 */
 .hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:15px}
 .btn-mint{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;
   padding:0 22px;border-radius:11px;background:linear-gradient(120deg,var(--mint-deep),var(--mint));
