@@ -735,7 +735,7 @@ function renderRejected() {
    ------------------------------------------------------------
    · 1번: 마감 전이고 개찰 결과가 아직 없는 공고 (프로필로 자동 채움, D-day 순)
    · 2번: 개찰 결과가 나왔고 희망이 남은 공고 — 1순위 · 서류/적격심사 · 차순위 · 낙찰
-   · 3번: 탈락·부적격·유찰·다른 업체 낙찰 + 이미 지난 공고
+   · 3번: 미낙찰·부적격·유찰·다른 업체 낙찰 + 이미 지난 공고
    · 칸 이동은 '상태에서 파생'만 한다 (원본 기록은 지우지 않음)
    · 줄 오른쪽 끝의 작은 버튼 두 개: [미분석↔분석 완료] [투찰하기↔투찰함]
    · 2번 줄에는 그 위에 지금 단계 칩이 붙고, 누르면 단계를 바꾼다(수동 표시)
@@ -749,7 +749,7 @@ const STAGES = [
   { key: "review", label: "적격심사 진행 중",       short: "심사 중",  col: 2, tone: "wait" },
   { key: "second", label: "차순위 대기",           short: "차순위",   col: 2, tone: "hold" },
   { key: "won",    label: "낙찰 확정",             short: "낙찰",     col: 2, tone: "win"  },
-  { key: "lost",   label: "탈락·유찰",             short: "탈락",     col: 3, tone: "off"  },
+  { key: "lost",   label: "미낙찰·유찰",           short: "미낙찰",     col: 3, tone: "off"  },
 ];
 const STAGE_BY = Object.fromEntries(STAGES.map((s) => [s.key, s]));
 const stageIdx = (k) => STAGES.findIndex((s) => s.key === k);
@@ -927,7 +927,7 @@ function pickMatched(rows, prof, limit) {
 }
 
 /* ---------------- 결과 → 단계 ---------------- */
-/** 자동 판정: 1순위 / 2순위(차순위) / 그 밖은 전부 탈락 */
+/** 자동 판정: 1순위 / 2순위(차순위) / 그 밖은 전부 미낙찰 */
 function autoStageOf(res) {
   if (!res) return null;
   if (res.rank === 1) return "first";
@@ -961,8 +961,8 @@ function lostLabel(row) {
   if (row.res.rank === 0) return "하한 미달";
   if (row.res.rank === -1) return "미참여";
   if (row.res.rank >= 3) return row.res.rank + "위";
-  if (stageOf(row) === "lost") return "탈락";
-  return STAGE_BY[stageOf(row)]?.short || "탈락";
+  if (stageOf(row) === "lost") return "미낙찰";
+  return STAGE_BY[stageOf(row)]?.short || "미낙찰";
 }
 
 /* ---------------- 세 칸 모으기 ---------------- */
@@ -1110,7 +1110,7 @@ function headHTML(c, data, adminMode) {
     <div class="msum">
       <a href="#c1"><i>1</i><b>투찰 대상</b><em>${data.col1.length}</em><small>마감 전 · 마감 3일 안 ${urgent}</small></a>
       <a href="#c2"><i>2</i><b>관리 대상</b><em>${data.col2.length}</em><small>1순위 · 적격심사 · 차순위 · 낙찰</small></a>
-      <a href="#c3"><i>3</i><b>지난 공고</b><em>${data.col3.length}</em><small>탈락 · 미참여 · 지난 공고</small></a>
+      <a href="#c3"><i>3</i><b>지난 공고</b><em>${data.col3.length}</em><small>미낙찰 · 미참여 · 지난 공고</small></a>
     </div>
   </div>`;
 }
@@ -1142,7 +1142,7 @@ function rowHTML(r, col) {
     <div class="mr-main">
       <div class="mr-b">
         ${dday && !dday.done ? `<span class="bd ${dday.urgent ? "dday" : "soon"}">${esc(dday.label)}</span>` : ""}
-        ${label ? `<span class="bd lab${label === "탈락" || label === "하한 미달" ? " bad" : ""}">${esc(label)}</span>` : ""}
+        ${label ? `<span class="bd lab${label === "미낙찰" || label === "하한 미달" ? " bad" : ""}">${esc(label)}</span>` : ""}
         ${r.ind ? `<span class="bd ind">${esc(r.ind)}</span>` : ""}
         ${loc ? `<span class="bd">${esc(loc)}</span>` : ""}
         ${r.src === "auto" ? `<span class="bd">자동 수집</span>` : ""}
@@ -1316,7 +1316,7 @@ async function renderApp(opts = {}) {
   const listHTML = `<div id="m-list" ${state.tab === "set" ? "hidden" : ""}>
     ${colHTML(1, "투찰 대상", "마감 전 · 개찰 전", data.col1, data.note1, state.show1 || 20)}
     ${colHTML(2, "관리 대상", "1순위 · 적격심사 · 차순위 · 낙찰", data.col2, "", 99)}
-    ${colHTML(3, "지난 공고", "탈락 · 미참여 · 지난 공고", data.col3, data.note3, state.show3 || 12)}
+    ${colHTML(3, "지난 공고", "미낙찰 · 미참여 · 지난 공고", data.col3, data.note3, state.show3 || 12)}
   </div>
   <div id="m-set" ${state.tab === "set" ? "" : "hidden"}>${state.tab === "set" ? settingsHTML(c) : ""}</div>`;
 
