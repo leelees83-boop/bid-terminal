@@ -1147,7 +1147,9 @@ function rowHTML(r, col) {
         ${stale ? `<span class="bd lab bad">낙찰 무산</span>` : ""}
       </div>
       <h4>${titleLink}</h4>
-      <p class="mr-m">${[esc(r.org || (r.src === "auto" ? "내 업체 1·2순위" : "")), price != null ? "<b>" + fmtWon(price) + "</b>" : "", when,
+      <p class="mr-m">${[esc(r.org || (r.src === "auto" ? "내 업체 1·2순위" : "")),
+        price != null ? (r.win ? "추정 " : "") + "<b>" + fmtWon(price) + "</b>" : "",
+        r.win ? "낙찰 <b>" + fmtWon(r.win) + "</b>" : "", when,
         myAmt ? "내 투찰 " + nf.format(myAmt) + "원" : ""].filter(Boolean).join(" · ")}</p>
       ${col === 1 ? `<p class="mr-a"><button type="button" class="mlink" data-act="amt">${myAmt ? "투찰가 " + nf.format(myAmt) + "원" : "투찰가 적기"}</button>
         ${myAmt ? `<button type="button" class="mlink" data-act="graph">낙찰률 위치</button>` : ""}</p>
