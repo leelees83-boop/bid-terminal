@@ -38,6 +38,7 @@
     { path: "company/", label: "업체 이력", icon: "building", also: ["company/index.html"] }
   ];
   var SUB = [
+    { path: "guide/", label: "가이드" },
     { path: "waste.html", label: "폐기물" },
     { path: "yeoga.html", label: "여가" },
     { path: "admin.html", label: "관리자" }

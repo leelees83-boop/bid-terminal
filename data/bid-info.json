@@ -4,6 +4,14 @@
   "howto": "about.html 입찰정보 박스가 이 파일을 읽는다. 새 글은 items 배열 맨 앞에 넣으면 최신순으로 노출된다. 필수 필드: id, badge, title, summary, href, date. 상세 팝업을 쓰려면 sections[{h,p,ul[]}]를 넣고, 없으면 카드를 누를 때 href로 바로 이동한다.",
   "items": [
     {
+      "id": "waste-disposal-cost",
+      "badge": "비용·견적",
+      "title": "건설폐기물 처리 비용, 실제로 얼마나 나올까?",
+      "summary": "폐기물 종류별 처리 단가와 운반비가 나뉘는 기준, 추가 비용 없이 정식 허가 업체 견적을 비교하는 핵심 요령을 정리했습니다.",
+      "date": "2026-12-14",
+      "href": "guide/waste-disposal-cost/"
+    },
+    {
       "id": "permits-6types",
       "badge": "면허·허가",
       "title": "폐기물 입찰, 면허 하나로 안 되는 이유",
