@@ -1337,7 +1337,7 @@ document.querySelector('meta[name="viewport"]').setAttribute("content","width=12
     <div class="bi-chips">
       <div class="bi-chip">
         <b id="bi-chip-open">–</b>
-        <span>지금 마감 전 공고<small id="bi-chip-stamp">기준 시각 확인 중</small></span>
+        <span>지금 마감 전 공고<small id="bi-chip-stamp">14일 내 · 불러오는 중</small></span>
       </div>
       <div class="bi-chip">
         <b>61,601</b>
@@ -1912,7 +1912,7 @@ document.querySelector('meta[name="viewport"]').setAttribute("content","width=12
     if(chipEl) chipEl.textContent = (data.count || live.length || 0).toLocaleString('ko-KR');
     var bt = parseKst(data.builtAt);
     var stampTxt = bt ? (md(bt) + ' ' + hm(bt) + ' 기준') : '기준 시각 미확인';
-    if(stampEl) stampEl.textContent = stampTxt;
+    if(stampEl) stampEl.textContent = (data.windowDays ? data.windowDays + '일 내 · ' : '') + stampTxt;
     if(stamp2El) stamp2El.textContent = bt ? (md(bt) + ' ' + hm(bt)) : '–';
 
     var rows = live.slice(0, 4);
