@@ -296,6 +296,15 @@ def main():
     print("wrote %s — open %d · closed %d (%.0f KB)" % (
         os.path.relpath(OUT, ROOT), len(open_rows), len(closed_rows), os.path.getsize(OUT) / 1024))
 
+    # 소개 페이지(about.html) 입찰정보 박스용 경량 사본도 같이 갱신
+    try:
+        sys.path.insert(0, HERE)
+        from build_open_notices import write_slim
+        slim = write_slim()
+        print("wrote data/open-notices.json — %d/%d건" % (len(slim["open"]), slim["count"]))
+    except Exception as e:  # 사본이 실패해도 본 파일은 이미 저장됐다
+        print("[warn] open-notices.json 갱신 실패: %s" % e, file=sys.stderr)
+
 
 if __name__ == "__main__":
     main()

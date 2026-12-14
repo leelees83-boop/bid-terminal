@@ -498,13 +498,6 @@ document.querySelector('meta[name="viewport"]').setAttribute("content","width=12
   .strip .st{display:inline-flex;align-items:center;gap:7px}
   .strip .led{width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 9px var(--cyan);animation:pulse 2.2s ease-in-out infinite}
 
-  /* HUD over band */
-  .band-hud{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:30px}
-  .hud{border:1px solid rgba(60,224,200,.28);background:rgba(6,12,22,.72);backdrop-filter:blur(8px);
-    border-radius:12px;padding:12px 18px;text-align:left;min-width:150px}
-  .hud b{display:block;font-size:10.5px;letter-spacing:.16em;color:#7f8aa3;text-transform:uppercase;font-weight:700}
-  .hud span{font-family:ui-monospace,Menlo,monospace;font-size:15px;color:var(--cyan);margin-top:4px;display:block}
-  .hud span span{display:inline;font-size:inherit;color:inherit;margin-top:0}
 
   /* docking list */
   .dock{border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:22px;
@@ -707,7 +700,6 @@ document.querySelector('meta[name="viewport"]').setAttribute("content","width=12
   html.sb .ticker{background:rgba(14,22,38,.96)}
   html.sb .svc{background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03))}
   html.sb .strip{background:rgba(14,22,38,.96)}
-  html.sb .hud{background:rgba(16,26,44,.96)}
   html.sb .veil{background:rgba(6,12,24,.95)}
   html.sb h1 .grad,html.sb .brand-ko{animation:none}
   html.sb .brand-glyph,html.sb .brand-ko{filter:none}
@@ -768,9 +760,6 @@ document.querySelector('meta[name="viewport"]').setAttribute("content","width=12
   .svc-wrap{background:#111b2e}
   .svc-bg{opacity:.1}
   .svc-wrap::after{background:linear-gradient(180deg,rgba(17,27,46,.97),rgba(17,27,46,.9) 45%,rgba(17,27,46,.99))}
-  .band-mid{background:#141f34}
-  .band-mid .band-media{opacity:.2}
-  .band-mid::after{background:radial-gradient(85% 100% at 50% 50%,rgba(20,31,52,.5),rgba(20,31,52,.94))}
   #how{background:#1a2740}
 
   /* ---------- 3) 글자 크기·줄간 (본문 17px 이상) ---------- */
@@ -888,8 +877,6 @@ document.querySelector('meta[name="viewport"]').setAttribute("content","width=12
   /* 밝은 구간에서 원래 규칙(id·클래스 우선순위)에 밀리지 않게 */
   .lt #sim .lead2{color:#333b46;font-size:17px}
   .lt #sim .sub{color:#333b46}
-  .hud b{font-size:12px}
-  .hud span{font-size:17px}
   .lt .copy{font-size:14px}
   .copy{font-size:14px}
 
@@ -898,20 +885,12 @@ document.querySelector('meta[name="viewport"]').setAttribute("content","width=12
 
   /* ---------- 5) 밝은 구간 안으로 들어온 섹션(중간 띠·#how 관제 로그) ---------- */
   .lt #how{background:transparent}
-  .lt .band-mid{background:transparent}
-  .lt .band-mid .band-media{display:none}
-  .lt .band-mid::after{display:none}
 
   /* 진행 띠 */
   .lt .strip{background:#eef1ee;border-top-color:rgba(17,17,17,.14);border-bottom-color:rgba(17,17,17,.14)}
   .lt .strip .in{color:#3c4650}
   .lt .strip b{color:#0a7365}
   .lt .strip .led{background:#0a7365;box-shadow:none}
-
-  /* 중간 띠 HUD */
-  .lt .hud{border-color:rgba(10,115,101,.30);background:#fff;box-shadow:0 14px 34px -28px rgba(17,17,17,.55)}
-  .lt .hud b{color:#5a6570}
-  .lt .hud span{color:#0a7365;white-space:nowrap}
 
   /* 관제 로그 콘솔 (#how) */
   .lt .console{background:#fff;border-color:rgba(17,17,17,.14);
@@ -968,7 +947,6 @@ document.querySelector('meta[name="viewport"]').setAttribute("content","width=12
 
   /* 삼성 인터넷(블러 대체 배경)에서도 밝은 구간은 밝게 */
   html.sb .lt .strip{background:#eef1ee}
-  html.sb .lt .hud{background:#fff}
   html.sb .lt .svc,html.sb .lt .who-card,html.sb .lt .fact{background:#fff}
 
   @media (max-width:1080px){
@@ -1045,6 +1023,111 @@ document.querySelector('meta[name="viewport"]').setAttribute("content","width=12
   #sim .wrap > .lead2,
   .contact-band .wrap > .lead2,
   .contact-band .wrap > .cta{margin-left:auto;margin-right:auto}
+
+  /* ============================================================
+     입찰정보 박스 (about.html · #bidinfo) — 종이 바탕 위 흰 카드
+     기존 더미 HUD 자리를 대신한다. 50대 이상 가독성: 본문 16.5~17px
+     ============================================================ */
+  .binfo{padding:6px 0 40px;color:#131519}
+  .binfo .bi-lead{color:#333b46;font-size:17px;line-height:1.75;margin-top:12px;max-width:56ch;word-break:keep-all;overflow-wrap:break-word}
+  .binfo .wrap{max-width:1000px}
+
+  /* 상단 요약 칩 */
+  .bi-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:28px}
+  .bi-chip{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid rgba(17,17,17,.13);
+    border-radius:14px;padding:16px 18px;box-shadow:0 16px 40px -38px rgba(17,17,17,.5)}
+  .bi-chip b{font-size:26px;font-weight:800;letter-spacing:-.03em;color:#0a7365;line-height:1.1;white-space:nowrap;
+    font-variant-numeric:tabular-nums}
+  .bi-chip b em{font-style:normal;font-size:17px;margin-left:1px}
+  .bi-chip span{display:block;font-size:15.5px;font-weight:700;color:#2b333d;line-height:1.35;word-break:keep-all}
+  .bi-chip small{display:block;font-size:13px;font-weight:500;color:#5a6570;margin-top:3px;word-break:keep-all}
+
+  /* 박스 공통 */
+  .bi-box{background:#fff;border:1px solid rgba(17,17,17,.13);border-radius:18px;padding:24px 24px 20px;
+    margin-top:16px;box-shadow:0 22px 56px -48px rgba(17,17,17,.5)}
+  .bi-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+  .bi-head h3{font-size:20px;font-weight:800;letter-spacing:-.02em;color:#131519;display:flex;align-items:center;gap:9px}
+  .bi-head h3::before{content:"";width:5px;height:18px;border-radius:3px;background:#0a7365;display:block;flex:0 0 auto}
+  .bi-links{display:flex;gap:8px;flex-wrap:wrap}
+  .bi-links a{display:inline-flex;align-items:center;gap:5px;font-size:14.5px;font-weight:700;color:#0a5e54;text-decoration:none;
+    border:1px solid rgba(10,115,101,.32);background:#f2f9f7;border-radius:999px;padding:7px 13px;min-height:36px}
+  .bi-links a:hover{background:#e6f4f0;border-color:rgba(10,115,101,.5)}
+  .bi-src{font-size:13px;color:#5a6570;margin-top:12px;line-height:1.6}
+
+  /* 지금 열린 공고 */
+  .bi-open{list-style:none;margin:6px 0 0;padding:0}
+  .bi-row{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:4px 14px;align-items:center;
+    padding:14px 2px;border-top:1px solid rgba(17,17,17,.1)}
+  .bi-row:first-child{border-top:0}
+  .bi-row .dday{grid-row:1 / span 2;justify-self:start;font-size:14px;font-weight:800;color:#0a5e54;background:#e9f5f1;
+    border:1px solid rgba(10,115,101,.24);border-radius:9px;padding:5px 9px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .bi-row.hot .dday{color:#8a3b12;background:#fdf0e6;border-color:rgba(180,80,20,.28)}
+  .bi-row .nm{grid-column:2;font-size:17px;font-weight:700;color:#131519;text-decoration:none;line-height:1.45;
+    display:block;word-break:keep-all;overflow-wrap:anywhere}
+  .bi-row .nm:hover{color:#0a5e54;text-decoration:underline;text-underline-offset:3px}
+  .bi-row .mt{grid-column:2;font-size:14px;color:#4c5560;line-height:1.55;word-break:keep-all;overflow-wrap:break-word}
+  .bi-row .mt em{font-style:normal;color:#0a5e54;font-weight:700}
+  .bi-row .due{grid-column:3;grid-row:1 / span 2;justify-self:end;text-align:right;font-size:14px;font-weight:700;color:#3c4650;
+    white-space:nowrap;font-variant-numeric:tabular-nums}
+  .bi-empty{padding:18px 2px;font-size:15.5px;color:#4c5560}
+  .bi-empty a{color:#0a5e54;font-weight:700}
+
+  /* 실무 정보 카드 */
+  .bi-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:10px}
+  .bi-card{display:flex;flex-direction:column;gap:9px;text-align:left;width:100%;font:inherit;cursor:pointer;
+    background:#fbfcfb;border:1px solid rgba(17,17,17,.13);border-radius:15px;padding:18px 18px 16px;
+    transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+  .bi-card:hover{transform:translateY(-3px);border-color:rgba(10,115,101,.42);box-shadow:0 18px 40px -34px rgba(10,115,101,.55)}
+  .bi-card:focus-visible{outline:3px solid rgba(10,115,101,.45);outline-offset:2px}
+  .bi-badge{align-self:flex-start;font-size:12.5px;font-weight:800;letter-spacing:.02em;color:#0a5e54;
+    background:#e9f5f1;border:1px solid rgba(10,115,101,.24);border-radius:999px;padding:4px 10px}
+  .bi-card .bi-title{display:block;font-size:18.5px;font-weight:800;letter-spacing:-.02em;color:#131519;line-height:1.4;word-break:keep-all}
+  .bi-card .bi-sum{display:block;font-size:16.5px;color:#3c4650;line-height:1.65;word-break:keep-all;overflow-wrap:break-word}
+  .bi-card .bi-more{display:block;margin-top:auto;padding-top:4px;font-size:14.5px;font-weight:700;color:#0a5e54}
+  .bi-card .bi-more i{font-style:normal}
+
+  /* 상세 팝업 */
+  .bi-modal{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:20px}
+  .bi-modal[hidden]{display:none}
+  .bi-modal-bd{position:absolute;inset:0;background:rgba(9,14,14,.52);backdrop-filter:blur(2px)}
+  .bi-modal-panel{position:relative;z-index:1;width:min(760px,100%);max-height:86vh;overflow:auto;background:#fff;
+    border-radius:18px;padding:26px 26px 22px;box-shadow:0 40px 120px -40px rgba(0,0,0,.6);color:#131519}
+  .bi-modal-x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(17,17,17,.14);
+    background:#f4f6f5;font-size:19px;line-height:1;color:#2b333d;cursor:pointer;font-family:inherit}
+  .bi-modal-x:hover{background:#e9eeec}
+  .bi-modal-panel h3{font-size:clamp(21px,3.4vw,26px);font-weight:800;letter-spacing:-.025em;line-height:1.35;
+    margin:12px 46px 6px 0;color:#131519}
+  .bi-modal-panel .bi-badge{margin-top:2px}
+  .bi-modal-body{margin-top:8px}
+  .bi-modal-body h4{font-size:17.5px;font-weight:800;color:#0a5e54;margin:20px 0 6px;letter-spacing:-.01em}
+  .bi-modal-body p{font-size:17px;line-height:1.8;color:#2b333d;word-break:keep-all;overflow-wrap:break-word}
+  .bi-modal-body ul{margin:8px 0 0;padding-left:0;list-style:none}
+  .bi-modal-body li{position:relative;font-size:17px;line-height:1.8;color:#2b333d;padding-left:15px;margin-top:7px;word-break:keep-all;overflow-wrap:break-word}
+  .bi-modal-body li::before{content:"";position:absolute;left:2px;top:13px;width:5px;height:5px;border-radius:50%;background:#0a7365}
+  .bi-modal-go{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:22px;min-height:50px;
+    padding:13px 22px;border-radius:12px;background:#0a7365;color:#fff;font-size:16.5px;font-weight:800;text-decoration:none}
+  .bi-modal-go:hover{background:#08594e}
+  body.bi-lock{overflow:hidden}
+
+  @media (max-width:860px){
+    .bi-chips{grid-template-columns:1fr;gap:10px}
+    .bi-chip{padding:14px 16px}
+    .bi-chip b{font-size:24px}
+    .bi-box{padding:20px 18px 16px;border-radius:16px}
+    .bi-card .bi-sum{font-size:16.5px}
+  }
+  @media (max-width:640px){
+    .binfo{padding:2px 0 30px}
+    .bi-row{grid-template-columns:56px minmax(0,1fr);gap:2px 12px;align-items:start;padding:15px 0}
+    .bi-row .dday{grid-row:1 / span 2;align-self:center}
+    .bi-row .nm,.bi-row .mt{grid-column:2}
+    .bi-row .due{grid-column:2;grid-row:auto;justify-self:start;text-align:left;margin-top:4px;font-size:14px;color:#5a6570}
+    .bi-head h3{font-size:18.5px}
+    .bi-card .bi-title{font-size:17.5px}
+    .bi-modal{padding:12px}
+    .bi-modal-panel{padding:20px 16px 18px;max-height:90vh}
+    .bi-modal-body p,.bi-modal-body li{font-size:16.5px}
+  }
 </style>
 <script>if(/SamsungBrowser/i.test(navigator.userAgent)){document.documentElement.className+=" sb";}</script>
 <link rel="stylesheet" href="css/policy.css?v=20261212-1">
@@ -1245,17 +1328,70 @@ document.querySelector('meta[name="viewport"]').setAttribute("content","width=12
   </div>
 </section>
 
-<div class="band band-mid">
-  <div class="band-media"><img loading="lazy" decoding="async" src="assets/service.jpg" alt=""></div>
+<section id="bidinfo" class="binfo">
   <div class="wrap">
-    <h2>남들이 보는 공고가 아니라<br>우리가 이길 수 있는 공고</h2>
-    <p>조건을 걸어두면, 화면은 늘 우리 편에 맞춰져 있습니다.</p>
-    <div class="band-hud mono">
-      <div class="hud"><b>Open</b><span><span data-live="open-count">–</span> 공고</span></div>
-      <div class="hud"><b>Field</b><span>폐기물</span></div>
-      <div class="hud"><b>Next</b><span data-live="next-dday">–</span></div>
-      <div class="hud"><b>Status</b><span>LIVE</span></div>
+    <div class="eyebrow">Bid Info</div>
+    <h2 class="sec">입찰 정보</h2>
+    <p class="bi-lead">나라장터 폐기물 용역 실무에 바로 쓰는 기준과 최신 공고·분석 자료를 모았습니다.</p>
+
+    <div class="bi-chips">
+      <div class="bi-chip">
+        <b id="bi-chip-open">–</b>
+        <span>지금 마감 전 공고<small id="bi-chip-stamp">기준 시각 확인 중</small></span>
+      </div>
+      <div class="bi-chip">
+        <b>61,601</b>
+        <span>4개년 개찰 공고<small>2023.1 ~ 2026.12 나라장터</small></span>
+      </div>
+      <div class="bi-chip">
+        <b>88.12<em>%</em></b>
+        <span>낙찰률 중앙값<small>낙찰 52,541건 기준</small></span>
+      </div>
     </div>
+
+    <div class="bi-box">
+      <div class="bi-head">
+        <h3>지금 열린 주요 공고</h3>
+        <div class="bi-links">
+          <a href="index.html">전체 낙찰판 보기</a>
+          <a href="my.html">내공고</a>
+        </div>
+      </div>
+      <ul class="bi-open" id="bi-open" aria-live="polite">
+        <li class="bi-empty">공고를 불러오는 중입니다…</li>
+      </ul>
+      <p class="bi-src">출처 나라장터 공개 공고 · <span id="bi-stamp">–</span> 기준 · 투찰 전에 공고문에서 참가자격과 마감을 다시 확인하세요.</p>
+    </div>
+
+    <div class="bi-box">
+      <div class="bi-head">
+        <h3>입찰 실무 정보</h3>
+        <div class="bi-links">
+          <a href="waste.html">폐기물 6분류</a>
+          <a href="yeoga.html">예가범위</a>
+          <a href="agency.html">발주처 편차</a>
+        </div>
+      </div>
+      <div class="bi-cards" id="bi-cards">
+        <noscript>
+          <a class="bi-card" href="waste.html" style="text-decoration:none"><span class="bi-title">폐기물 입찰, 면허 하나로 안 되는 이유</span><span class="bi-sum">분류별 필수 허가와 공동도급 체크포인트.</span></a>
+          <a class="bi-card" href="yeoga.html" style="text-decoration:none"><span class="bi-title">예가 범위 ±2%와 ±3%, 발주처마다 다른 기준</span><span class="bi-sum">국가·공기업 ±2%, 지자체·교육청 ±3%.</span></a>
+          <a class="bi-card" href="analysis.html" style="text-decoration:none"><span class="bi-title">61,601건 개찰로 본 낙찰하한선 함정</span><span class="bi-sum">하한선 미달 43.3%, 낙찰자 76.1%는 하한 +0.5%p 이내.</span></a>
+          <a class="bi-card" href="agency.html" style="text-decoration:none"><span class="bi-title">발주처 유형·지역에 따라 투찰률이 갈립니다</span><span class="bi-sum">발주처 유형별 분포와 적격심사 점수 확인 순서.</span></a>
+        </noscript>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="bi-modal" id="bi-modal" hidden>
+  <div class="bi-modal-bd" data-bi-close></div>
+  <div class="bi-modal-panel" role="dialog" aria-modal="true" aria-labelledby="bi-modal-title">
+    <button type="button" class="bi-modal-x" data-bi-close aria-label="닫기">✕</button>
+    <span class="bi-badge" id="bi-modal-badge"></span>
+    <h3 id="bi-modal-title"></h3>
+    <div class="bi-modal-body" id="bi-modal-body"></div>
+    <a class="bi-modal-go" id="bi-modal-go" href="#">자세히 보기 →</a>
   </div>
 </div>
 
@@ -1738,6 +1874,167 @@ document.querySelector('meta[name="viewport"]').setAttribute("content","width=12
 })();
 </script>
 
+
+<script>
+/* 입찰정보 박스(#bidinfo) — data/open-notices.json · data/bid-info.json */
+(function(){
+  var KST = 9*3600*1000;
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function p2(n){ return n<10 ? '0'+n : ''+n; }
+  function won(n){
+    if(!n) return '';
+    if(n >= 100000000) return (Math.round(n/10000000)/10).toString().replace(/\.0$/, '') + '억';
+    if(n >= 10000) return Math.round(n/10000).toLocaleString('ko-KR') + '만';
+    return Number(n).toLocaleString('ko-KR') + '원';
+  }
+  function parseKst(s){
+    if(!s) return null;
+    s = String(s);
+    var t = /[+Z]/.test(s.slice(10)) ? new Date(s).getTime() : new Date(s.replace(' ', 'T') + '+09:00').getTime();
+    return isNaN(t) ? null : t;
+  }
+  function kstDay(ms){ var d = new Date(ms + KST); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); }
+  function md(ms){ var d = new Date(ms + KST); return (d.getUTCMonth()+1) + '.' + p2(d.getUTCDate()); }
+  function hm(ms){ var d = new Date(ms + KST); return p2(d.getUTCHours()) + ':' + p2(d.getUTCMinutes()); }
+
+  /* ---------- 1) 지금 열린 주요 공고 ---------- */
+  var listEl = document.getElementById('bi-open');
+  var chipEl = document.getElementById('bi-chip-open');
+  var stampEl = document.getElementById('bi-chip-stamp');
+  var stamp2El = document.getElementById('bi-stamp');
+
+  function paintOpen(data){
+    var all = (data.open || []).slice();
+    var now = Date.now();
+    var live = all.filter(function(x){ var t = parseKst(x.close); return t !== null && t >= now; });
+    live.sort(function(a, b){ return parseKst(a.close) - parseKst(b.close); });
+
+    if(chipEl) chipEl.textContent = (data.count || live.length || 0).toLocaleString('ko-KR');
+    var bt = parseKst(data.builtAt);
+    var stampTxt = bt ? (md(bt) + ' ' + hm(bt) + ' 기준') : '기준 시각 미확인';
+    if(stampEl) stampEl.textContent = stampTxt;
+    if(stamp2El) stamp2El.textContent = bt ? (md(bt) + ' ' + hm(bt)) : '–';
+
+    var rows = live.slice(0, 4);
+    if(!rows.length){
+      listEl.innerHTML = '<li class="bi-empty">마감 전 공고 목록을 갱신 중입니다. <a href="index.html">전체 낙찰판에서 보기 →</a></li>';
+      return;
+    }
+    var today = kstDay(now);
+    var html = '';
+    rows.forEach(function(x){
+      var t = parseKst(x.close);
+      var diff = Math.round((kstDay(t) - today) / 86400000);
+      var dd = diff <= 0 ? 'D-DAY' : 'D-' + diff;
+      html += '<li class="bi-row' + (diff <= 1 ? ' hot' : '') + '">' +
+        '<span class="dday">' + dd + '</span>' +
+        '<a class="nm" href="' + esc(x.url || '#') + '" target="_blank" rel="noopener noreferrer">' + esc(x.nm) + '</a>' +
+        '<span class="mt">' + esc(x.org || '') +
+          (x.ind ? ' · <em>' + esc(x.ind) + '</em>' : '') +
+          (x.est ? ' · 추정가격 ' + esc(won(x.est)) : '') + '</span>' +
+        '<span class="due">' + md(t) + ' ' + hm(t) + ' 마감</span>' +
+        '</li>';
+    });
+    listEl.innerHTML = html;
+  }
+  function failOpen(){
+    listEl.innerHTML = '<li class="bi-empty">공고 목록을 불러오지 못했습니다. <a href="index.html">전체 낙찰판에서 보기 →</a></li>';
+    if(stampEl) stampEl.textContent = '불러오기 실패';
+  }
+  if(listEl){
+    fetch('data/open-notices.json', {cache:'no-cache'})
+      .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+      .then(paintOpen)
+      .catch(function(){
+        /* 경량 사본이 없으면 원본에서 읽는다 */
+        fetch('data/customer-notices.json', {cache:'no-cache'})
+          .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+          .then(paintOpen).catch(failOpen);
+      });
+  }
+
+  /* ---------- 2) 실무 정보 카드 + 상세 팝업 ---------- */
+  var cardsEl = document.getElementById('bi-cards');
+  var modal = document.getElementById('bi-modal');
+  var mBadge = document.getElementById('bi-modal-badge');
+  var mTitle = document.getElementById('bi-modal-title');
+  var mBody = document.getElementById('bi-modal-body');
+  var mGo = document.getElementById('bi-modal-go');
+  var lastFocus = null;
+
+  function closeModal(){
+    if(!modal || modal.hidden) return;
+    modal.hidden = true;
+    document.body.classList.remove('bi-lock');
+    if(lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  function openModal(it){
+    if(!it.sections || !it.sections.length){ if(it.href) location.href = it.href; return; }
+    mBadge.textContent = it.badge || '입찰 정보';
+    mTitle.textContent = it.title || '';
+    var b = '';
+    it.sections.forEach(function(s){
+      if(s.h) b += '<h4>' + esc(s.h) + '</h4>';
+      if(s.p) b += '<p>' + esc(s.p) + '</p>';
+      if(s.ul && s.ul.length) b += '<ul>' + s.ul.map(function(u){ return '<li>' + esc(u) + '</li>'; }).join('') + '</ul>';
+    });
+    mBody.innerHTML = b;
+    if(it.href){ mGo.href = it.href; mGo.textContent = (it.hrefLabel || '자세히 보기') + ' →'; mGo.hidden = false; }
+    else { mGo.hidden = true; }
+    lastFocus = document.activeElement;
+    modal.hidden = false;
+    document.body.classList.add('bi-lock');
+    mBody.scrollTop = 0;
+    var panel = modal.querySelector('.bi-modal-panel');
+    if(panel) panel.scrollTop = 0;
+    var x = modal.querySelector('.bi-modal-x');
+    if(x) x.focus();
+  }
+  function paintCards(data){
+    var items = (data.items || []).slice();
+    cardsEl.innerHTML = '';
+    if(!items.length){
+      cardsEl.innerHTML = '<a class="bi-card" href="waste.html" style="text-decoration:none"><span class="bi-title">입찰 정보를 준비 중입니다</span></a>';
+      return;
+    }
+    items.forEach(function(it){
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'bi-card';
+      btn.setAttribute('aria-haspopup', 'dialog');
+      btn.innerHTML =
+        '<span class="bi-badge">' + esc(it.badge || '입찰 정보') + '</span>' +
+        '<span class="bi-title">' + esc(it.title) + '</span>' +
+        '<span class="bi-sum">' + esc(it.summary) + '</span>' +
+        '<span class="bi-more">' + (it.sections && it.sections.length ? '자세히 보기' : '페이지로 이동') + ' <i>→</i></span>';
+      btn.addEventListener('click', function(){ openModal(it); });
+      cardsEl.appendChild(btn);
+    });
+  }
+  if(cardsEl){
+    fetch('data/bid-info.json', {cache:'no-cache'})
+      .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+      .then(paintCards)
+      .catch(function(){
+        cardsEl.innerHTML = '<div class="bi-empty" style="grid-column:1/-1">입찰 정보를 불러오지 못했습니다. ' +
+          '<a href="waste.html">폐기물 6분류</a> · <a href="yeoga.html">예가범위</a> · ' +
+          '<a href="analysis.html">분석 도구</a> · <a href="agency.html">발주처 편차</a>에서 볼 수 있습니다.</div>';
+      });
+  }
+  if(modal){
+    modal.addEventListener('click', function(e){
+      var t = e.target;
+      while(t && t !== modal){
+        if(t.hasAttribute && t.hasAttribute('data-bi-close')){ closeModal(); return; }
+        t = t.parentNode;
+      }
+    });
+    document.addEventListener('keydown', function(e){
+      if(e.key === 'Escape' && !modal.hidden) closeModal();
+    });
+  }
+})();
+</script>
 
 <script src="js/quick-nav.js?v=20261213-1" defer></script>
 <script src="js/counter.js" defer></script>
