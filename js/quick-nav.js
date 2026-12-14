@@ -39,7 +39,8 @@
   ];
   var SUB = [
     { path: "waste.html", label: "폐기물" },
-    { path: "yeoga.html", label: "여가" }
+    { path: "yeoga.html", label: "여가" },
+    { path: "report/", label: "리포트" }
   ];
   function isHere(it) {
     if (REL === it.path) return true;

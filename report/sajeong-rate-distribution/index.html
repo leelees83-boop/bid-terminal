@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/*PC판 보기 — 휴대폰에서 PC판을 고른 상태면 viewport 를 1280px 판 + 화면에 맞춘 배율로
+바꿔 페이지가 화면 밖으로 잘리지 않게 한다(이 배율은 페이지가 그려지기 전에 정해져야 해서 head 에서 바로 처리).*/
+try{var t=Math.min(screen.width||0,screen.height||0),ph=t<=900||(navigator.maxTouchPoints>1&&Math.min(innerWidth,innerHeight)<=900);
+if(ph&&localStorage.getItem("bt.view.v2")==="pc"){var v=Math.min(1,Math.max(.25,(Math.min(screen.width,screen.height)||360)/1280));v=Math.round(v*1000)/1000;
+document.querySelector('meta[name="viewport"]').setAttribute("content","width=1280, initial-scale="+v+", minimum-scale="+v);}}catch(e){}</script>
+<script src="../js/view-mode.js?v=20261214-1"></script>
+<title>61,601건 데이터로 본 건설폐기물 사정률 분포와 낙찰에 유리한 구간 — 입찰터미널 리포트</title>
+<meta name="description" content="2023~2026년 나라장터 폐기물 용역 개찰 61,601건·투찰 1,096,204건을 전수 집계했습니다. 예정가격 사정률은 ±0.5%p 안에 50%, 투찰의 43%는 낙찰하한선 미달, 낙찰자의 76%는 하한선 +0.5%p 이내에서 결정됩니다.">
+<link rel="canonical" href="https://leelees83-boop.github.io/bid-terminal/report/sajeong-rate-distribution/">
+<meta name="theme-color" content="#08131b">
+<link rel="icon" type="image/svg+xml" href="../assets/brand.svg">
+
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="입찰 터미널">
+<meta property="og:title" content="61,601건 데이터로 본 건설폐기물 사정률 분포와 낙찰에 유리한 구간">
+<meta property="og:description" content="4개년 개찰 61,601건·투찰 1,096,204건 전수 분석. 예정가격은 어디로 떨어지고, 낙찰은 하한선 어디에서 갈리는가.">
+<meta property="og:image" content="https://leelees83-boop.github.io/bid-terminal/report/sajeong-rate-distribution/thumb.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://leelees83-boop.github.io/bid-terminal/report/sajeong-rate-distribution/">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="61,601건 데이터로 본 건설폐기물 사정률 분포">
+<meta name="twitter:description" content="예정가격은 어디로 떨어지고, 낙찰은 하한선 어디에서 갈리는가 — 4개년 전수 분석">
+<meta name="twitter:image" content="https://leelees83-boop.github.io/bid-terminal/report/sajeong-rate-distribution/thumb.png">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "61,601건 데이터로 본 건설폐기물 사정률 분포와 낙찰에 유리한 구간",
+  "description": "2023~2026년 나라장터 폐기물 용역 개찰 61,601건·투찰 1,096,204건 전수 집계. 예정가격 사정률 분포와 낙찰하한선 위치, 낙찰자 낙찰률을 분석한 리포트.",
+  "image": [
+    "https://leelees83-boop.github.io/bid-terminal/report/sajeong-rate-distribution/thumb.png",
+    "https://leelees83-boop.github.io/bid-terminal/report/sajeong-rate-distribution/chart-sajeong-dist.png"
+  ],
+  "datePublished": "2026-12-14T13:20:00+09:00",
+  "dateModified": "2026-12-14T13:20:00+09:00",
+  "inLanguage": "ko",
+  "articleSection": "입찰 데이터 분석",
+  "author": {
+    "@type": "Organization",
+    "name": "입찰터미널",
+    "url": "https://leelees83-boop.github.io/bid-terminal/about.html"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "입찰터미널",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://leelees83-boop.github.io/bid-terminal/assets/brand.svg"
+    }
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://leelees83-boop.github.io/bid-terminal/report/sajeong-rate-distribution/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "입찰 터미널", "item": "https://leelees83-boop.github.io/bid-terminal/"},
+    {"@type": "ListItem", "position": 2, "name": "데이터 리포트", "item": "https://leelees83-boop.github.io/bid-terminal/report/"},
+    {"@type": "ListItem", "position": 3, "name": "사정률 분포와 낙찰 구간", "item": "https://leelees83-boop.github.io/bid-terminal/report/sajeong-rate-distribution/"}
+  ]
+}
+</script>
+
+<style>
+:root{
+  --ink:#0b1b26; --ink2:#33474f; --muted:#67797d; --line:#e3eae8; --paper:#f7f8f7;
+  --card:#ffffff; --navy:#08131b; --navy2:#0d2230; --mint:#0fb98a; --mint-d:#0a8a68;
+  --mint-soft:#e8f7f2; --amber:#c98a1c; --red:#c0433a; --mono:"SFMono-Regular",Consolas,monospace;
+  --shadow:0 1px 2px rgba(8,19,27,.05),0 10px 30px rgba(8,19,27,.07);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  font-size:18.5px;line-height:1.78;word-break:keep-all;overflow-wrap:break-word}
+a{color:var(--mint-d);text-decoration:none;border-bottom:1px solid rgba(15,185,138,.35)}
+a:hover{border-bottom-color:var(--mint-d)}
+
+/* ── 상단 바 ── */
+.topbar{position:sticky;top:0;z-index:50;background:rgba(8,19,27,.96);backdrop-filter:blur(10px);
+  border-bottom:1px solid rgba(46,230,197,.18)}
+.topbar-in{max-width:1080px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:11px;border:0}
+.brand-mark{width:38px;height:30px;flex:0 0 auto}
+.brand-txt{display:flex;flex-direction:column;line-height:1.15}
+.brand-ko{font-size:16px;font-weight:800;color:#eafffb;letter-spacing:.02em}
+.brand-sub{font-size:10px;font-weight:700;color:#5fb6a8;letter-spacing:.08em}
+.topbar .sp{flex:1 1 auto}
+.topnav{display:flex;gap:16px;align-items:center}
+.topnav a{color:#b9d8d1;font-size:14.5px;font-weight:700;border:0}
+.topnav a.on,.topnav a:hover{color:#2ee6c5}
+@media(max-width:560px){.topnav a.hide-sm{display:none}}
+
+/* ── 히어로 ── */
+.hero{background:
+  radial-gradient(900px 420px at 88% -10%,rgba(46,230,197,.16),transparent 60%),
+  linear-gradient(180deg,#08131b 0%,#0b1e2a 62%,#122e3a 100%);
+  color:#eaf6f2;padding:44px 20px 52px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(46,230,197,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(46,230,197,.05) 1px,transparent 1px);
+  background-size:44px 44px;mask-image:linear-gradient(180deg,rgba(0,0,0,.9),transparent 86%)}
+.hero-in{max-width:900px;margin:0 auto;position:relative;z-index:1}
+.crumb{font-size:13px;font-weight:700;color:#7fb2a8;letter-spacing:.02em;margin:0 0 18px}
+.crumb a{color:#9fd8cc;border:0}
+.crumb span{margin:0 6px;opacity:.6}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;letter-spacing:.14em;
+  color:#2ee6c5;border:1px solid rgba(46,230,197,.4);border-radius:99px;padding:6px 14px;margin-bottom:18px}
+.hero h1{margin:0 0 16px;font-size:33px;line-height:1.42;letter-spacing:-.02em;font-weight:900;color:#fff}
+.hero p.lead{margin:0;font-size:18px;line-height:1.75;color:#c3e0d9}
+.hero .meta{margin:24px 0 0;display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13.5px;color:#87afad;font-weight:600}
+.hero .meta b{color:#cdeae2;font-weight:800}
+@media(max-width:640px){.hero h1{font-size:26px}.hero p.lead{font-size:17px}.hero{padding:34px 16px 40px}}
+
+/* ── 본문 ── */
+.wrap{max-width:900px;margin:0 auto;padding:0 20px 40px}
+.paper{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);
+  padding:40px 44px;margin-top:-30px;position:relative}
+@media(max-width:720px){.paper{padding:26px 18px;border-radius:14px}.wrap{padding:0 12px 30px}}
+
+/* 핵심 숫자 */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 8px}
+.stat{border:1px solid var(--line);border-radius:13px;padding:14px 15px;background:#fbfcfb}
+.stat .v{font-size:27px;font-weight:900;letter-spacing:-.03em;color:var(--ink);line-height:1.15}
+.stat .v small{font-size:15px;font-weight:800;color:var(--muted);margin-left:2px}
+.stat .l{font-size:13px;font-weight:700;color:var(--muted);margin-top:5px;line-height:1.45}
+@media(max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}.stat .v{font-size:23px}}
+
+/* 목차 */
+.toc{border:1px solid var(--line);background:#f9fbfa;border-radius:14px;padding:20px 22px;margin:30px 0 34px}
+.toc h2{margin:0 0 10px;font-size:14px;letter-spacing:.12em;color:var(--muted);font-weight:800;border:0;padding:0}
+.toc ol{margin:0;padding-left:22px;font-size:16.5px;line-height:2}
+.toc a{border:0;color:var(--ink2);font-weight:700}
+.toc a:hover{color:var(--mint-d)}
+
+h2{font-size:25px;line-height:1.45;font-weight:900;letter-spacing:-.02em;margin:52px 0 16px;padding-top:6px;border-top:1px solid var(--line)}
+h2 .no{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--mint-soft);
+  color:var(--mint-d);font-size:16px;font-weight:900;margin-right:10px;vertical-align:3px}
+h3{font-size:19.5px;font-weight:800;margin:30px 0 10px;letter-spacing:-.01em}
+p{margin:0 0 18px}
+strong{font-weight:800;color:var(--ink)}
+em{font-style:normal;background:linear-gradient(transparent 62%,#c9f2e5 62%);font-weight:700}
+
+/* 표 */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:22px 0 8px;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:15.5px;min-width:560px;background:#fff}
+th,td{padding:12px 12px;text-align:right;border-bottom:1px solid #eef3f1;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+thead th{background:#f4f8f6;font-size:13.5px;color:var(--ink2);font-weight:800;white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+td b{font-weight:800}
+.hl{color:var(--mint-d);font-weight:800}
+
+/* 그림 */
+figure{margin:30px 0 26px}
+figure img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:12px;background:#fff}
+figcaption{margin-top:10px;font-size:14px;line-height:1.7;color:var(--muted)}
+figcaption b{color:var(--ink2)}
+
+/* 콜아웃 */
+.call{border-left:4px solid var(--mint);background:var(--mint-soft);border-radius:0 12px 12px 0;
+  padding:18px 20px;margin:24px 0;font-size:17.5px;line-height:1.75;color:#0d3c31}
+.call b{color:#08543f}
+.call.red{border-color:var(--red);background:#fdf0ef;color:#5c2320}
+.call.red b{color:#9b2f28}
+
+ul.ck{list-style:none;padding:0;margin:18px 0}
+ul.ck li{position:relative;padding:0 0 12px 34px;line-height:1.7}
+ul.ck li::before{content:"";position:absolute;left:0;top:6px;width:20px;height:20px;border-radius:6px;
+  background:var(--mint-soft);border:1.5px solid var(--mint)}
+ul.ck li::after{content:"";position:absolute;left:6px;top:11px;width:8px;height:5px;border-left:2px solid var(--mint-d);
+  border-bottom:2px solid var(--mint-d);transform:rotate(-45deg)}
+
+/* 방법론 */
+.method{margin:44px 0 0;border:1px dashed #cfdad6;border-radius:14px;padding:22px 24px;background:#fbfcfb;
+  font-size:15.5px;line-height:1.78;color:var(--ink2)}
+.method h2{border:0;padding:0;margin:0 0 12px;font-size:17px;letter-spacing:.02em}
+.method dt{font-weight:800;color:var(--ink);margin-top:12px;font-size:15px}
+.method dd{margin:2px 0 0;padding-left:0}
+
+/* CTA */
+.cta{margin:34px 0 0;border-radius:16px;padding:28px 30px;color:#eaf7f3;
+  background:linear-gradient(135deg,#08131b,#0f2c38 70%,#13414a)}
+.cta h2{border:0;margin:0 0 10px;padding:0;font-size:22px;color:#fff}
+.cta p{color:#bfe0d8;font-size:16.5px;margin:0 0 16px}
+.cta .btns{display:flex;flex-wrap:wrap;gap:10px}
+.cta a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 22px;
+  border-radius:12px;font-weight:800;font-size:16px;border:1px solid rgba(46,230,197,.55);color:#d8fff6;background:rgba(46,230,197,.08)}
+.cta a.btn.solid{background:#2ee6c5;color:#04211b;border-color:#2ee6c5}
+.cta a.btn:hover{background:rgba(46,230,197,.18);border-bottom-width:1px}
+.cta a.btn.solid:hover{background:#5cf0d6}
+
+.next{margin:34px 0 0;padding:20px 22px;border:1px solid var(--line);border-radius:14px;background:#f9fbfa;
+  display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.next .lb{font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--mint-d)}
+.next a{font-weight:800;font-size:17px;border:0;color:var(--ink)}
+
+/* 정책 푸터 */
+.pol{max-width:900px;margin:36px auto 0;padding:22px 22px 60px;border-top:1px solid var(--line);
+  font-size:13px;line-height:1.75;color:#7d8f8d}
+.pol-lead{font-weight:800;color:#4f625f;margin:0 0 6px;font-size:13.5px}
+.pol p{margin:0 0 6px}
+.pol .pol-en{color:#96a5a2;font-size:12px}
+.pol-lbl{margin-top:10px;font-size:11.5px;letter-spacing:.1em;color:#96a5a2}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="../about.html" aria-label="입찰 터미널 홈">
+      <svg class="brand-mark" viewBox="0 0 564 416" role="img" aria-hidden="true">
+        <g fill="none" stroke="#2EE6C5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="17.5" y="17.5" width="529" height="381" rx="98.5" stroke-width="35"/>
+          <line x1="205" y1="187.5" x2="359" y2="187.5" stroke-width="40"/>
+          <line x1="282.5" y1="192" x2="282.5" y2="327" stroke-width="48"/>
+        </g>
+      </svg>
+      <span class="brand-txt">
+        <span class="brand-ko">입찰 터미널</span>
+        <span class="brand-sub">BID TERMINAL · REPORT</span>
+      </span>
+    </a>
+    <span class="sp"></span>
+    <nav class="topnav" aria-label="주요 메뉴">
+      <a href="../index.html" class="hide-sm">낙찰판</a>
+      <a href="../analysis.html">분석</a>
+      <a href="../report/" class="on" aria-current="page">리포트</a>
+      <a href="../about.html">소개</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-in">
+      <p class="crumb"><a href="../about.html">입찰 터미널</a><span>›</span><a href="../report/">데이터 리포트</a><span>›</span>제1호</p>
+      <span class="kicker">DATA REPORT 01 · 사정률</span>
+      <h1>61,601건 데이터로 본 건설폐기물 사정률 분포와<br>낙찰에 유리한 구간</h1>
+      <p class="lead">2023년 1월부터 2026년 12월까지 나라장터에서 개찰된 폐기물 용역 61,601건과
+        그 안의 투찰내역 1,096,204건을 전부 모았습니다. 예정가격이 기초금액에서 얼마나 벗어나는지,
+        사람들이 낙찰하한선 위 어디에 쓰는지, 낙찰은 어디에서 갈리는지를 숫자로 확인했습니다.</p>
+      <p class="meta"><span>발행 <b>2026.12.14</b></span><span>데이터 기준 <b>2026-12-10 개찰분</b></span>
+        <span>출처 <b>나라장터 개찰결과 상세 공개분</b></span><span>분석 <b>입찰터미널</b></span></p>
+    </div>
+  </section>
+
+  <div class="wrap">
+  <article class="paper">
+
+    <div class="stats">
+      <div class="stat"><div class="v">61,601<small>건</small></div><div class="l">4개년 개찰 공고</div></div>
+      <div class="stat"><div class="v">1,096,204<small>건</small></div><div class="l">공고에 실린 투찰내역</div></div>
+      <div class="stat"><div class="v">43.3<small>%</small></div><div class="l">낙찰하한선에 못 미친 투찰</div></div>
+      <div class="stat"><div class="v">88.12<small>%</small></div><div class="l">낙찰자 낙찰률 중앙값</div></div>
+    </div>
+
+    <nav class="toc" aria-label="목차">
+      <h2>목차</h2>
+      <ol>
+        <li><a href="#s1">왜 건설폐기물 입찰에서 사정률 분석이 첫걸음인가</a></li>
+        <li><a href="#s2">61,601건이 보여주는 사정률의 실체 — ±2%와 ±3%, 정규분포의 함정</a></li>
+        <li><a href="#s3">낙찰하한선과 적격심사 — '이기는 투찰가'와 '승자의 저주'</a></li>
+        <li><a href="#s4">실무 체크포인트 — 감이 아니라 3년 평균과 기저율</a></li>
+        <li><a href="#s5">입찰터미널 분석 도구로 내 공고에 대입하기</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="s1"><span class="no">1</span>왜 건설폐기물 입찰에서 사정률 분석이 첫걸음인가</h2>
+
+    <p>건설폐기물 처리용역의 입찰은 <strong>가격을 한 번 쓰고 끝나는 게임이 아닙니다.</strong> 발주기관이 공고에 적어 낸
+      기초금액에서 예정가격이 결정되고, 그 예정가격의 몇 %를 쓸 수 있는지가 정해지고, 마지막에 적격심사가 남습니다.
+      이 세 단계 중 두 단계는 내가 결정할 수 없습니다.</p>
+
+    <p>나라장터 전자입찰에서 예정가격은 이렇게 만들어집니다. 발주기관이 기초금액의 <em>±2% 또는 ±3% 범위</em>에서
+      서로 다른 복수예비가격 15개를 만들어 봉인하고, 입찰 당일 입찰자들이 고른 번호 4개를 뽑아 그 평균을 예정가격으로 씁니다.
+      근거는 「예정가격 작성기준」(재정경제부계약예규 제171호) 제44조의3이고, 국가기관·공기업은 ±2%, 지방자치단체·교육청은 ±3%가
+      기본입니다. 같은 발주기관도 공고에 따라 ±2.5%나 다른 값을 쓰므로, <strong>결국 개별 공고문의 예가범위가 항상 최종</strong>입니다.</p>
+
+    <p>그래서 실무에서 '사정률'이라고 부르는 값은 <strong>예정가격이 기초금액에서 얼마나 떨어졌는가</strong>입니다.
+      계산은 단순합니다. 사정률 = (예정가격 ÷ 기초금액 − 1) × 100. 이 값이 −1.2%라면 예정가격이 기초금액보다 1.2% 낮게
+      결정됐다는 뜻이고, 같은 투찰가라도 예정가격이 낮게 떨어지면 낙찰하한선 아래로 내려가 실격합니다.</p>
+
+    <div class="call">
+      <b>사정률 분석이 첫걸음인 이유.</b> 투찰가는 두 개의 확률에 동시에 걸립니다. ① 예정가격이 어디에 떨어질지(내가 정할 수 없음),
+      ② 그 예정가격의 몇 %를 쓸지(내가 정함). 사정률 분포를 모르면 ②만 계산하는 셈이고, 이때 하한선 미달이 반복됩니다.
+      이 리포트는 ①의 분포를 4년치 실측으로 보여줍니다.
+    </div>
+
+    <p>분석 대상은 폐기물 처리업종 전반입니다. 이 가운데 업종명에 '건설폐기물'이 들어간 공고만 <strong>19,103건</strong>,
+      투찰은 <strong>499,351건</strong>입니다. 건설폐기물 용역은 공고 한 건에 평균 <strong>26.1개 업체</strong>가 붙어,
+      전체 평균(17.8개)보다 경쟁이 훨씬 치열합니다. 지역은 전국 18개 시·도, 발주기관은 기관명 기준 2,952곳,
+      참여업체는 12,020곳입니다.</p>
+
+    <h2 id="s2"><span class="no">2</span>61,601건이 보여주는 사정률의 실체 — ±2%와 ±3%, 정규분포의 함정</h2>
+
+    <p>먼저 예정가격이 실제로 어디에 떨어졌는지 봤습니다. 예정가격과 낙찰하한율이 함께 공개된 <strong>49,953건</strong>을
+      기준으로, 사정률을 0.1%p 칸으로 나눠 세었습니다.</p>
+
+    <figure>
+      <img src="chart-sajeong-dist.png" width="1600" height="1320"
+        alt="위쪽 두 그래프는 ±2% 예가범위 공고 9,626건과 ±3% 예가범위 공고 51,975건의 예정가격 사정률 히스토그램으로, 0을 중심으로 몰려 있고 ±2%는 ±1%p 안에 93.2%, ±3%는 79.9%가 들어 있다. 아래 그래프는 투찰 1,089,517건이 낙찰하한선에서 얼마나 위에 놓였는지 보여주며, 하한선 미달 43.3%, 하한선에서 0.5%p 위까지 22.9%가 몰려 있다.">
+      <figcaption><b>그림 1.</b> 예정가격 사정률 분포(위)와 낙찰하한선 대비 투찰 위치(아래).
+        점선은 복수예비가격 15개 중 4개를 뽑았을 때의 이론분포, 막대는 실제 개찰 결과입니다.
+        자료: 나라장터 개찰결과 상세 공개분 2023.1~2026.12, 입찰터미널 분석.</figcaption>
+    </figure>
+
+    <p>첫 번째 사실은 <strong>예정가격은 대부분 기초금액 근처에 떨어진다</strong>는 것입니다. 전체의 절반(50.3%)이 ±0.5%p 안,
+      81.5%가 ±1%p 안, 94.9%가 ±1.5%p 안에 있습니다. 기초금액에서 2%p 넘게 벗어난 경우는 1.2%뿐입니다.
+      발주기관이 예가를 만들 때 쓰는 복수예비가격이 기초금액을 중심으로 대칭으로 배치되기 때문에, 4개를 뽑아 평균 내면
+      가운데로 모이는 것은 수학적으로 당연한 결과입니다.</p>
+
+    <p>두 번째 사실은 <strong>±2%와 ±3%는 '폭'만 다르고 '모양'은 같다</strong>는 점입니다. 실측 표준편차를 보면
+      ±2% 그룹은 0.625, ±3% 그룹은 0.779로 폭이 넓은 쪽이 더 퍼져 있습니다. 이론값(±2% 0.547, ±3% 0.821)과 거의 일치합니다.
+      반면 사정률이 0에 몰리는 정도는 ±2%가 훨씬 강합니다. ±0.5%p 안에 드는 비율이 ±2%는 67.4%, ±3%는 47.9%입니다.</p>
+
+    <div class="tw">
+      <table>
+        <thead>
+          <tr><th>구분</th><th>공고</th><th>투찰내역</th><th>평균 참여업체</th><th>사정률 표준편차<br>(실측 / 이론)</th><th>±0.5%p 안</th><th>낙찰하한<br>미달률</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>±2% (국가기관·공기업·공공기관)</td><td>9,626</td><td>270,025</td><td>28.1곳</td><td>0.625 / 0.547</td><td class="hl">67.4%</td><td>43.8%</td></tr>
+          <tr><td>±3% (지자체·교육청·기타)</td><td>51,975</td><td>826,179</td><td>15.9곳</td><td>0.779 / 0.821</td><td class="hl">47.9%</td><td>42.7%</td></tr>
+          <tr><td>전체</td><td>61,601</td><td>1,096,204</td><td>17.8곳</td><td>—</td><td>50.3%</td><td>42.9%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>'정규분포의 함정'은 여기서 나옵니다.</strong> 흔히 사정률이 정규분포를 그린다고 생각하고 '평균 근처가 가장 안전하다'고
+      결론 내리는데, 실제 분포는 정규분포가 아닙니다. 15개 중 4개를 뽑는 유한한 조합의 평균이라 꼬리가 ±1.57%p(±2%)와
+      ±2.36%p(±3%)에서 <strong>뚝 끊깁니다.</strong> 이론상 그보다 바깥 값은 나올 수 없습니다. 실제 데이터에서도
+      ±2% 공고는 ±1.6%p, ±3% 공고는 ±2.4%p 바깥이 사실상 비어 있습니다.</p>
+
+    <p>더 중요한 함정은 따로 있습니다. <strong>예가범위가 넓다고 하한선 미달 위험이 커지는 것은 아닙니다.</strong>
+      ±2% 그룹의 미달률은 43.8%, ±3% 그룹은 42.7%로 거의 같습니다. 미달 여부는 예가가 얼마나 흔들리는지가 아니라,
+      <strong>업체들이 낙찰하한선을 기준으로 얼마나 낮게 쓰는지</strong>가 결정합니다. 폭이 넓으면 예가가 위로 뜰 때
+      하한선도 같이 올라가 실격이 늘고, 아래로 뜰 때는 여유가 생기는 식으로 상쇄됩니다.</p>
+
+    <p>한 가지 비대칭도 확인됩니다. 사정률 중앙값은 −0.10%p로 0보다 살짝 아래이고, 아래쪽 10%는 −1.09%p인데
+      위쪽 90%는 +0.82%p입니다. <strong>예가가 기초금액 아래로 떨어지는 쪽이 더 자주, 더 크게</strong> 나타납니다.
+      투찰가를 낙찰하한선에 딱 맞춰 놓았다면, 이 비대칭이 곧 실격 위험입니다.</p>
+
+    <h2 id="s3"><span class="no">3</span>낙찰하한선과 적격심사 — '이기는 투찰가'와 '승자의 저주'</h2>
+
+    <p>투찰가는 낙찰하한율 아래로 쓸 수 없습니다. 하한율은 발주기관과 계약방법, 추정가격 구간에 따라 다르고,
+      이번 데이터에서 실제로 확인된 값은 아래와 같습니다.</p>
+
+    <div class="tw">
+      <table>
+        <thead><tr><th>낙찰하한율</th><th>공고 수</th><th>비중</th><th>비고</th></tr></thead>
+        <tbody>
+          <tr><td><b>88.000%</b></td><td>36,511</td><td class="hl">59.3%</td><td>가장 흔한 값</td></tr>
+          <tr><td>87.745%</td><td>9,383</td><td>15.2%</td><td>88% 계열의 소수 표기</td></tr>
+          <tr><td>90.000%</td><td>4,051</td><td>6.6%</td><td>—</td></tr>
+          <tr><td>86.745%</td><td>3,731</td><td>6.1%</td><td>—</td></tr>
+          <tr><td>85.495% 이하</td><td>3,747</td><td>6.1%</td><td>85.495·84.245·82.995·80.495·77.995 등</td></tr>
+          <tr><td>그 밖의 값</td><td>598</td><td>1.0%</td><td>86.245·87.995·95.0 등</td></tr>
+          <tr><td>미공개 · 0</td><td>3,580</td><td>5.8%</td><td>개찰결과에 하한율이 없는 건</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>이 하한선이 실무에서 얼마나 무서운지가 <strong>43.3%</strong>라는 숫자입니다. 낙찰하한율이 확인된 투찰
+      1,089,517건 가운데 47만여 건이 <strong>하한선 아래로 써서 그 자리에서 탈락</strong>했습니다.
+      두 번 중 한 번은 가격을 잘못 쓴 게 아니라, 예가가 어디로 떨어질지를 놓친 것입니다.</p>
+
+    <p>반대로 하한선을 넘긴 투찰은 어디에 몰려 있을까요. <strong>하한선에서 0.5%p 위까지의 좁은 띠에 전체 투찰의 22.9%</strong>가
+      들어갑니다. 여기에 미달 구간(43.3%)까지 더하면, 투찰의 3분의 2가 낙찰하한선 ±0.5%p 안에서 결정됩니다.
+      그 위로는 빠르게 줄어들어 +1%p를 넘는 투찰은 17.3%뿐입니다.</p>
+
+    <div class="call">
+      <b>낙찰자도 같은 자리에 있습니다.</b> 낙찰자의 낙찰률(투찰가 ÷ 예정가격) 중앙값은 <b>88.12%</b>,
+      하한율 대비 여유는 중앙값 <b>+0.13%p</b>입니다. 낙찰자의 <b>76.1%</b>가 하한선 +0.5%p 이내에서 낙찰됐고,
+      1.5%p 넘게 여유를 두고 이긴 경우는 8.1%뿐입니다.
+    </div>
+
+    <figure>
+      <img src="thumb.png" width="1200" height="630"
+        alt="입찰터미널 데이터 리포트 1호 표지 이미지. 61,601건 사정률 전수 분석, 낙찰하한선 미달 43.3%, 낙찰률 중앙값 88.1%, 하한선 0.5%p 위에서 낙찰 76%를 표시한 다크 톤 카드.">
+      <figcaption><b>그림 2.</b> 리포트 요약 카드. 이 이미지는 검색·공유 미리보기(OG 이미지)로도 쓰입니다.</figcaption>
+    </figure>
+
+    <p>여기서 <strong>'승자의 저주'</strong>가 나옵니다. 하한선 0.5%p 위에서 이긴 낙찰은, 예가가 조금만 낮게 떨어졌다면
+      실격이었을 투찰입니다. 원가 계산에서 여유를 거의 남기지 않은 가격으로 이긴 셈이고, 처리 단가가 오르거나
+      현장 여건이 나빠지면 그대로 손실이 됩니다. 데이터로 보면 낙찰자의 8.1%만이 +1.5%p 이상 여유를 두고 이겼습니다.
+      <em>이기는 것과 남는 것은 다릅니다.</em></p>
+
+    <p>그리고 하한선을 넘겼다고 낙찰이 확정되는 것도 아닙니다. 적격심사에서는 가격 외 항목(수행실적·경영상태 등)이
+      함께 계산되고, 배점은 공고마다 다릅니다. 이 리포트가 다루는 것은 <strong>가격 축 하나</strong>입니다.
+      다만 가격 축에서 탈락하면 적격심사는 시작조차 하지 못한다는 점에서, 순서상 첫 관문인 것은 분명합니다.</p>
+
+    <h2 id="s4"><span class="no">4</span>실무 체크포인트 — 감이 아니라 3년 평균과 기저율</h2>
+
+    <p>연도별로 쪼개 보면 더 실용적인 숫자가 나옵니다. <strong>낙찰률 중앙값은 4년 내내 거의 움직이지 않았습니다.</strong>
+      2023년 88.14%, 2024년 88.13%, 2025년 88.10%, 2026년 88.10%. 0.04%p 차이입니다. 반면 경쟁은 계속 심해졌습니다.
+      공고당 평균 참여업체가 2023년 16.3곳에서 2026년 19.8곳으로 늘었습니다.</p>
+
+    <div class="tw">
+      <table>
+        <thead><tr><th>개찰 연도</th><th>공고</th><th>평균 참여업체</th><th>낙찰률 중앙값</th><th>낙찰하한 미달률</th></tr></thead>
+        <tbody>
+          <tr><td>2023</td><td>17,829</td><td>16.3곳</td><td>88.14%</td><td>42.5%</td></tr>
+          <tr><td>2024</td><td>16,323</td><td>17.3곳</td><td>88.13%</td><td>43.3%</td></tr>
+          <tr><td>2025</td><td>15,598</td><td>18.5곳</td><td>88.10%</td><td>43.5%</td></tr>
+          <tr><td>2026 (12.10까지)</td><td>11,851</td><td>19.8곳</td><td>88.10%</td><td>42.4%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p>이 표가 말하는 바는 두 가지입니다. 첫째, <strong>낙찰률 88% 근처는 3년 평균으로 삼을 만한 안정적인 기준선</strong>입니다.
+      감으로 '이 정도면 되겠지' 하는 값이 아니라, 매년 수만 건이 그 자리에서 결정됐다는 사실이 근거가 됩니다.
+      둘째, <strong>같은 가격 경쟁력으로는 점점 어려워집니다.</strong> 참여업체가 4년 새 21% 늘었는데 낙찰률은 그대로라면,
+      가격에서 더 내려갈 여지가 없어진 만큼 다른 축(지역·실적·적격심사 점수)에서 차이가 나야 합니다.</p>
+
+    <p>건설폐기물만 떼어 보면 더 빡빡합니다. 공고 19,103건, 투찰 499,351건, 평균 26.1곳이 붙었고,
+      낙찰자의 <strong>84.8%가 하한선 +0.5%p 이내</strong>에서 낙찰됐습니다. 전체(76.1%)보다 8.7%p 높습니다.
+      즉 건설폐기물 용역은 <em>가격이 하한선에 더 바짝 붙는 시장</em>입니다.</p>
+
+    <h3>투찰가를 잡을 때 확인할 네 가지</h3>
+    <ul class="ck">
+      <li><strong>내 공고의 예가범위를 먼저 확인합니다.</strong> 국가기관·공기업이면 ±2%, 지자체·교육청이면 ±3%가 기본이지만,
+        공고문에 적힌 값이 항상 최종입니다. 범위가 다르면 아래 분포의 퍼짐도 달라집니다.</li>
+      <li><strong>낙찰하한율을 확인합니다.</strong> 88%가 가장 흔하지만 87.745%·90%·86.745%도 흔합니다.
+        같은 투찰가도 하한율이 다르면 실격과 낙찰이 갈립니다.</li>
+      <li><strong>같은 업종·지역의 3년 분포에서 내 위치를 봅니다.</strong> 전체 중앙값 88.1%는 출발점일 뿐이고,
+        건설폐기물·전북처럼 조건이 다른 표본에서는 분포가 조금씩 달라집니다.</li>
+      <li><strong>하한선 아래로 떨어질 확률을 따로 계산합니다.</strong> 사정률이 아래로 치우쳐 있으므로(중앙값 −0.10%p),
+        낙찰률을 하한율에 딱 맞춰 놓으면 실격 위험이 남습니다.</li>
+    </ul>
+
+    <div class="call red">
+      <b>한계도 분명히 말씀드립니다.</b> 이 숫자는 <b>과거 개찰 결과</b>입니다. 지금 다른 업체가 얼마를 쓸지는 알 수 없고,
+      내일의 예정가격도 알 수 없습니다. 분포는 '어디가 얼마나 자주 나왔는가'를 보여줄 뿐, 특정 금액의 낙찰을 보장하지 않습니다.
+      계약·투찰 판단의 최종 책임은 사업자에게 있습니다.
+    </div>
+
+    <h2 id="s5"><span class="no">5</span>입찰터미널 분석 도구로 내 공고에 대입하기</h2>
+
+    <p>여기까지의 분포는 <a href="../analysis.html">사정률 분포 분석</a> 화면에서 <strong>내 공고 조건으로 바로 다시 계산</strong>할 수 있습니다.
+      업종·지역·발주처·추정가격·기간을 고르면 그 조건의 공고만 모아 같은 차트를 그려 줍니다.</p>
+
+    <ul class="ck">
+      <li>분석할 공고를 하나 올리면, 같은 조건의 과거 공고를 모아 사정률 분포를 바로 보여 줍니다.</li>
+      <li>회색 막대는 업체들이 실제로 쓴 금액(낙찰하한율로 나눠 기초금액 대비 사정률 자리로 옮긴 분포), 초록 막대는 실제 예정가격입니다.</li>
+      <li>빨간 선 아래로 회색 기둥이 모자란 구간(노란 칸)을 1·2·3위로 매깁니다. 경쟁이 상대적으로 빈 자리입니다.</li>
+      <li>막대를 누르면 0.01%p 단위 2차 분석 창이 열려, 그 사정률로 쓸 투찰가를 바로 계산할 수 있습니다.</li>
+    </ul>
+
+    <p>같은 데이터를 업체 단위로 보려면 <a href="../company/">업체 이력</a>에서 사업자번호나 상호로 찾을 수 있고,
+      지역·업종별 낙찰 흐름은 <a href="../index.html">전국 낙찰판</a>에서 확인할 수 있습니다.
+      발주처별 예가범위의 근거 조문은 <a href="../yeoga.html">발주처별 예가범위</a>에 정리해 두었습니다.</p>
+
+    <div class="cta">
+      <h2>이 분포를 내 공고에 대입해 보시겠습니까</h2>
+      <p>공고 한 건을 올리면 같은 조건의 과거 개찰 분포와 낙찰하한선 위치를 함께 계산해 드립니다.
+        투찰가 검토나 적격심사 점수 상담은 메일로 문의해 주세요.</p>
+      <div class="btns">
+        <a class="btn solid" href="../analysis.html">사정률 분포 분석 열기</a>
+        <a class="btn" href="mailto:leelees83@naver.com?subject=%EC%9E%85%EC%B0%B0%20%ED%84%B0%EB%AF%B8%EB%84%90%20%EB%A6%AC%ED%8F%AC%ED%8A%B8%20%EB%AC%B8%EC%9D%98">메일로 문의</a>
+      </div>
+    </div>
+
+    <div class="next">
+      <span class="lb">NEXT</span>
+      <a href="../report/">리포트 전체 보기 →</a>
+      <span style="color:var(--muted);font-size:15px">2호에서는 발주처별 투찰 편차를 다룹니다.</span>
+    </div>
+
+    <section class="method">
+      <h2>계산식 · 표본 · 한계</h2>
+      <dl>
+        <dt>원자료</dt>
+        <dd>나라장터 개찰결과 상세 공개화면(공공데이터포털 ScsbidInfoService 계열)에서 수집·가공한 입찰터미널 보유 데이터.</dd>
+        <dt>기간과 규모</dt>
+        <dd>2023-01-02 ~ 2026-12-10 개찰분, 48개월. 공고 61,601건, 투찰내역 1,096,204건, 참여업체 12,020곳, 발주기관명 2,952곳.</dd>
+        <dt>사정률</dt>
+        <dd>사정률 = (예정가격 ÷ 기초금액 − 1) × 100. 예정가격과 낙찰하한율이 함께 공개된 49,953건을 대상으로 했고,
+          ±4%를 벗어난 값(단위·표기 오류로 판단)과 하한율 미공개 건은 제외했습니다.</dd>
+        <dt>투찰 위치</dt>
+        <dd>투찰 위치 = (투찰가 ÷ (기초금액 × 낙찰하한율 ÷ 100) − 1) × 100. 0이면 그 공고의 예정가격이 기초금액과 같을 때
+          하한선에 딱 걸리는 금액입니다. 낙찰하한율이 확인된 1,089,517건을 대상으로 했습니다.</dd>
+        <dt>낙찰률</dt>
+        <dd>낙찰률 = 낙찰가 ÷ 예정가격 × 100. 순위 1위로 기록된 투찰 52,541건 기준이며, 단가계약·이상값은 제외했습니다.</dd>
+        <dt>이론분포</dt>
+        <dd>복수예비가격 15개를 기초금액 ±R% 안에 등간격으로 두고 4개를 뽑는 1,365가지 조합의 평균을 계산했습니다.
+          표준편차는 ±2% 0.547, ±2.5% 0.684, ±3% 0.821입니다.</dd>
+        <dt>한계</dt>
+        <dd>공개된 개찰결과 기준이라 실시간이 아니며, 낙찰자와 투찰금액·판정만 담깁니다. 발주처의 예가범위는 기관명으로 분류한 값이라
+          개별 공고문과 다를 수 있습니다. 과거 분포는 미래 낙찰을 보장하지 않습니다.</dd>
+      </dl>
+    </section>
+  </article>
+  </div>
+
+  <div class="pol">
+    <p class="pol-lead">이 페이지는 입찰 터미널이 나라장터 공공데이터를 가공·편집해 제공합니다.</p>
+    <p>출처를 밝힌 인용과 검색엔진·AI 검색 서비스의 수집은 허용하며, 사전 허락 없는 자동화 대량 수집, 접근 차단의 우회, 재배포·재판매, AI 학습용 이용은 허용하지 않습니다.</p>
+    <p class="pol-en" lang="en">Automated bulk collection, circumvention of access controls, redistribution, resale, or use for AI training without prior written permission is prohibited.</p>
+    <p class="pol-lbl"><b>콘텐츠 이용 정책</b> · Content Policy</p>
+  </div>
+</main>
+
+<script src="../js/quick-nav.js?v=20261213-1" defer></script>
+<script src="../js/counter.js" defer></script>
+</body>
+</html>
