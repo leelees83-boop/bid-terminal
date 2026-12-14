@@ -81,6 +81,30 @@ def split_addr(a):
     return sido, (m2.group(1) if m2 else "")
 
 
+def write_page(path, text):
+    """같은 내용이면 다시 쓰지 않는다(내용이 그대로면 sitemap lastmod 도 그대로 두려고).
+    바뀌었으면 True."""
+    path = pathlib.Path(path)
+    if path.exists():
+        try:
+            if path.read_text(encoding="utf-8") == text:
+                return False
+        except OSError:
+            pass
+    path.write_text(text, encoding="utf-8")
+    return True
+
+
+def old_lastmods():
+    """기존 sitemap.xml 의 URL → lastmod. 수정하지 않은 페이지의 날짜를 그대로 쓰려고."""
+    out = {}
+    if SITEMAP.exists():
+        for loc, lm in re.findall(r"<loc>([^<]+)</loc><lastmod>([^<]+)</lastmod>",
+                                  SITEMAP.read_text(encoding="utf-8")):
+            out[html.unescape(loc)] = lm
+    return out
+
+
 def short_region(sido):
     for k in ("서울", "부산", "대구", "인천", "광주", "전남", "대전", "울산", "세종",
               "경기", "강원", "충북", "충남", "전북", "경북", "경남", "제주"):
@@ -1014,6 +1038,7 @@ def main():
 
     OUT_DIR.mkdir(exist_ok=True)
     (OUT_DIR / "company.css").write_text(STYLE.strip(), encoding="utf-8")
+    changed = set()  # 이번에 내용이 바뀐 페이지 URL — sitemap lastmod 를 오늘로 올린다
     n = 0
     for it in items:
         sibs = sorted(by_place[(it["region"], it["sigungu"])], key=lambda x: (-x["count"], x["name"]))
@@ -1024,10 +1049,12 @@ def main():
         page = build_company(it["_t"], org_names, sibs, label, info_for(it))
         d = OUT_DIR / it["biz"]
         d.mkdir(exist_ok=True)
-        (d / "index.html").write_text(page, encoding="utf-8")
+        if write_page(d / "index.html", page):
+            changed.add(f"{BASE}company/{it['biz']}/")
         n += 1
 
-    (OUT_DIR / "index.html").write_text(build_hub(items), encoding="utf-8")
+    if write_page(OUT_DIR / "index.html", build_hub(items)):
+        changed.add(BASE + "company/")
 
     # 시·도 허브
     reg_dir = OUT_DIR / "region"
@@ -1038,23 +1065,37 @@ def main():
         slug = REGION_SLUG.get(region, "etc")
         d = reg_dir / slug
         d.mkdir(parents=True, exist_ok=True)
-        (d / "index.html").write_text(build_region(region, rows), encoding="utf-8")
+        if write_page(d / "index.html", build_region(region, rows)):
+            changed.add(f"{BASE}company/region/{slug}/")
         region_pages.append((region, slug, len(rows), sum(x["amount"] for x in rows)))
 
     today = datetime.date.today().isoformat()
+    prev_lastmod = old_lastmods()
     pages = sorted(items, key=lambda x: x["biz"])
-    urls = [(BASE, "1.0"), (BASE + "about.html", "0.8"), (BASE + "scope.html", "0.7"),
-            (BASE + "waste.html", "0.6"), (BASE + "company/", "0.9")]
+    # (URL, priority) — lastmod 는 내용이 실제로 바뀐 날만 올린다
+    urls = [(BASE, "1.0"),
+            (BASE + "about.html", "0.8"),
+            (BASE + "scope.html", "0.7"),
+            (BASE + "waste.html", "0.6"),
+            (BASE + "analysis.html", "0.6"),
+            (BASE + "agency.html", "0.6"),
+            (BASE + "yeoga.html", "0.5"),
+            (BASE + "company/", "0.9")]
     urls += [(f"{BASE}company/{x['biz']}/", "0.8") for x in pages]
     urls += [(f"{BASE}company/region/{slug}/", "0.85") for _r, slug, _n, _a in region_pages]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for u, pr in urls:
-        sm.append(f"<url><loc>{html.escape(u)}</loc><lastmod>{today}</lastmod><priority>{pr}</priority></url>")
+        if u in changed:
+            lm = today
+        else:
+            lm = prev_lastmod.get(u, today)
+        sm.append(f"<url><loc>{html.escape(u)}</loc><lastmod>{lm}</lastmod><priority>{pr}</priority></url>")
     sm.append("</urlset>")
     SITEMAP.write_text("\n".join(sm), encoding="utf-8")
 
-    ROBOTS.write_text("User-agent: *\nAllow: /\n\nSitemap: " + BASE + "sitemap.xml\n", encoding="utf-8")
+    # 개인·관리자 화면은 검색에 올리지 않는다
+    ROBOTS.write_text("User-agent: *\nAllow: /\nDisallow: /admin.html\nDisallow: /my.html\n\nSitemap: " + BASE + "sitemap.xml\n", encoding="utf-8")
 
     mp = {
         "v": 1,

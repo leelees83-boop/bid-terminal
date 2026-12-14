@@ -109,6 +109,8 @@ s3 = sm.get("3", {}); s2 = sm.get("2", {}); s25 = sm.get("2.5", {}); sn = sm.get
 HTML = f"""<!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>발주처별 예가범위·근거 — 입찰터미널</title>
+<meta name="description" content="복수예비가격(예가)을 기초금액의 ±2~±3% 중 어디서 만드는지 발주처 유형별로 정리했습니다. 행안부 예규·국가계약법 근거 조문과 유형별 분포, 군산시·전북특별자치도 발주처 사례까지.">
+<link rel="canonical" href="https://leelees83-boop.github.io/bid-terminal/yeoga.html">
 <style>
 :root{{--ink:#0b2239;--ink2:#3c4f63;--muted:#7d8fa3;--line:#e5ecf4;--blue:#2f6df6;--orange:#e08a1e;--mint:#0fb99b;--red:#c0392b;--bg:#f5f8fc}}
 *{{box-sizing:border-box}}

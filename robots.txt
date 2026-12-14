@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /admin.html
+Disallow: /my.html
 
 Sitemap: https://leelees83-boop.github.io/bid-terminal/sitemap.xml
