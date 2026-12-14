@@ -124,6 +124,8 @@ function go(id) {
 }
 
 function apply(id) {
+  const gate = $('#admin');
+  if (gate && gate.hidden) return;      // 잠금 화면에서는 아무것도 그리지 않습니다
   const key = validId(id) || 'dashboard';
   const pane = ADMIN_MENU.find((m) => m.id === key).pane;
   const dash = $('#pane-dash');
@@ -344,8 +346,14 @@ async function loadDash() {
 }
 
 /* ---------------- 시작 ---------------- */
-function boot() {
+let navReady = false;
+function ensureNav() {
+  if (navReady) return;
+  navReady = true;
   renderNav();
+}
+
+function boot() {
 
   const refresh = $('#dash-refresh');
   if (refresh) refresh.onclick = () => {
@@ -359,7 +367,7 @@ function boot() {
 
   const admin = $('#admin');
   if (admin) {
-    const paint = () => { if (!admin.hidden) apply(hashId()); };
+    const paint = () => { if (!admin.hidden) { ensureNav(); apply(hashId()); } };
     new MutationObserver(paint).observe(admin, { attributes: true, attributeFilter: ['hidden'] });
     if (!admin.hidden) paint();
   }
