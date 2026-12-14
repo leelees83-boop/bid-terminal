@@ -52,8 +52,17 @@
   </div>
 </main>
 
-<!-- ───────── 관리자 편집 화면 ───────── -->
+<!-- ───────── 관리자 창(허브) ───────── -->
 <section id="admin" hidden>
+  <!-- 관리자 전용 메뉴 바 — 항목은 js/admin-hub.js 의 ADMIN_MENU 한 곳에서 그립니다 -->
+  <nav class="adminh-nav" id="adminh-nav" aria-label="관리자 메뉴">
+    <div class="adminh-in">
+      <ul class="adminh-menu" id="adminh-menu"></ul>
+      <span class="adminh-sep" aria-hidden="true"></span>
+      <div class="adminh-jump" id="adminh-jump" aria-label="사이트 바로가기"></div>
+    </div>
+  </nav>
+
   <div class="adminbar">
     <div class="adminbar-in wrap" style="padding-left:20px;padding-right:20px">
       <span class="who-chip"><i></i><b id="who">—</b></span>
@@ -68,6 +77,21 @@
   <div class="atabs" id="atabs" role="tablist" aria-label="관리자 화면" hidden>
     <button type="button" data-atab="data" aria-selected="true">낙찰 데이터</button>
     <button type="button" data-atab="customers" aria-selected="false">고객 승인 <span class="n" id="cust-pending"></span></button>
+  </div>
+
+  <!-- ───────── 대시보드 (관리자 창 첫 화면) ───────── -->
+  <div class="wrap" id="pane-dash" hidden>
+    <section class="hero dash-head" style="padding-top:20px">
+      <div class="hero-kicker">관리자 창</div>
+      <div class="dash-headrow">
+        <h1>대시보드</h1>
+        <button type="button" class="btn sm" id="dash-refresh">다시 읽기</button>
+      </div>
+      <p>사이트에 이미 있는 자료만 모아 보여 줍니다. 카드의 링크를 누르면 해당 화면이 새 창으로 열립니다.
+        <span class="dash-stamp" id="dash-stamp"></span></p>
+    </section>
+    <div id="dash-grid" class="dash-grid"></div>
+    <p class="dash-note">자료는 이 화면을 열 때마다 <code>data/*.json</code>에서 다시 읽습니다. 새로 수집하거나 외부 API를 부르지 않습니다.</p>
   </div>
 
   <div class="wrap" id="pane-data">
@@ -188,5 +212,6 @@
 
 <script type="module" src="js/admin.js"></script>
 <script type="module" src="js/customer-admin.js?v=20261213-1"></script>
+<script type="module" src="js/admin-hub.js?v=20261214-1"></script>
 </body>
 </html>

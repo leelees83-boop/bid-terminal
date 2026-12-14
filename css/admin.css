@@ -177,3 +177,148 @@
   outline:none;
 }
 [data-theme="dark"] .ana{color:#ffb3ef;border-color:rgba(255,79,216,.8);background:rgba(255,79,216,.14)}
+
+/* ============================================================
+   관리자 창(허브) — 상단 메뉴 바 + 대시보드   (2026-12-14)
+   ============================================================ */
+
+/* ---------------- 관리자 메뉴 바 ---------------- */
+.adminh-nav{position:sticky;top:var(--topbar-h);z-index:39;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--mint-soft) 62%,var(--card)),var(--card));
+  border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(11,20,32,.03)}
+.adminh-in{max-width:1320px;margin:0 auto;padding:0 20px;height:48px;display:flex;align-items:center;gap:10px;
+  overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.adminh-in::-webkit-scrollbar{height:0;display:none}
+.adminh-menu{display:flex;align-items:center;gap:4px;margin:0;padding:0;list-style:none;flex:0 0 auto}
+.adminh-menu li{flex:0 0 auto}
+.adminh-menu a,.adminh-menu button{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;
+  border-radius:999px;border:1px solid transparent;background:transparent;color:var(--muted);
+  font-size:12.5px;font-weight:700;white-space:nowrap;cursor:pointer;text-decoration:none;transition:.15s}
+.adminh-menu a:hover,.adminh-menu button:hover{color:var(--ink);border-color:var(--line);background:var(--card)}
+.adminh-menu a[aria-current="page"]{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.adminh-menu a[aria-current="page"]:hover{color:var(--card)}
+.adminh-menu .ah-ico{display:inline-flex;flex:0 0 auto}
+.adminh-menu .ah-ico svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.adminh-menu button.soon{opacity:.68}
+.adminh-menu .ah-soon{font-size:10px;font-weight:800;letter-spacing:.02em;padding:2px 6px;border-radius:999px;
+  background:var(--amber-soft);color:var(--amber);border:1px solid color-mix(in srgb,var(--amber) 26%,transparent)}
+.adminh-sep{flex:0 0 auto;width:1px;height:20px;background:var(--line)}
+.adminh-jump{display:flex;align-items:center;gap:5px;flex:0 0 auto;margin-left:auto}
+.adminh-jump .lbl{flex:0 0 auto;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--muted-2);margin-right:2px}
+.adminh-jump a{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 10px;border-radius:8px;
+  border:1px solid var(--line);background:var(--card);color:var(--ink-2);font-size:11.5px;font-weight:600;
+  white-space:nowrap;text-decoration:none}
+.adminh-jump a:hover{border-color:color-mix(in srgb,var(--mint) 45%,var(--line));color:var(--mint-deep);background:var(--mint-soft)}
+.adminh-jump a svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
+.adminbar{top:calc(var(--topbar-h) + 48px)}
+
+/* 기존 탭 줄은 메뉴 바로 대체 — 화면에는 감추고 로직(고객 승인 불러오기)만 살려 둡니다 */
+#atabs{display:none!important}
+
+@media (max-width:720px){
+  .adminh-in{height:46px;padding:0 14px;gap:8px}
+  .adminbar{top:calc(var(--topbar-h) + 46px)}
+  .adminh-jump .lbl{display:none}
+  .adminh-menu a,.adminh-menu button{height:30px;padding:0 10px;font-size:12px;gap:5px}
+  .adminh-menu .ah-ico svg{width:14px;height:14px}
+  .adminh-jump a{height:26px;padding:0 8px;font-size:11px}
+}
+
+/* ---------------- 대시보드 ---------------- */
+.dash-headrow{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.dash-headrow h1{margin:8px 0 6px}
+.dash-stamp{margin-left:6px;font-family:var(--mono);font-size:11px;color:var(--muted-2)}
+.dash-stamp:empty{display:none}
+.dash-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0 8px;align-items:start}
+.dash-grid .span2{grid-column:1/-1}
+.dash-note{margin:6px 0 40px;font-size:11.5px;color:var(--muted-2)}
+.dash-note code{font-family:var(--mono);font-size:11px;background:var(--paper-2);padding:1px 5px;border-radius:4px}
+
+.dcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 16px 14px;
+  box-shadow:var(--shadow-sm);min-width:0}
+.dc-h{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.dc-h h2{margin:0;font-size:14px;letter-spacing:-.01em;font-weight:800}
+.dc-go{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--mint-deep);white-space:nowrap}
+.dc-sub{margin-left:auto;font-size:11px;color:var(--muted);font-family:var(--mono)}
+
+.dc-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.dc-kpis.tight{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kpi{background:var(--paper);border:1px solid var(--line-soft);border-radius:10px;padding:9px 10px;min-width:0}
+.kpi .k{font-size:10.5px;color:var(--muted);font-weight:700;letter-spacing:.01em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.kpi .v{margin-top:3px;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:19px;font-weight:800;
+  color:var(--ink);line-height:1.15;letter-spacing:-.02em;white-space:nowrap}
+.kpi .v small{font-family:var(--font);font-size:11px;font-weight:700;color:var(--muted);margin-left:2px}
+
+.dc-foot{margin:11px 0 0;font-size:11.5px;color:var(--muted);line-height:1.6}
+.age{display:inline-block;margin-left:5px;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:800;
+  border:1px solid transparent}
+.age.ok{color:var(--mint-deep);background:var(--mint-soft);border-color:color-mix(in srgb,var(--mint) 22%,transparent)}
+.age.warn{color:var(--amber);background:var(--amber-soft);border-color:color-mix(in srgb,var(--amber) 26%,transparent)}
+.age.hot{color:#fff;background:var(--hot);border-color:var(--hot)}
+.age.unknown{color:var(--muted);background:var(--paper-2);border-color:var(--line)}
+
+.dc-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.dc-links.col{flex-direction:column;gap:0}
+.dc-links a{font-size:12px;font-weight:600;padding:6px 10px;border-radius:8px;border:1px solid var(--line);
+  background:var(--paper);color:var(--ink-2)}
+.dc-links a:hover{border-color:color-mix(in srgb,var(--mint) 45%,var(--line));color:var(--mint-deep);background:var(--mint-soft);text-decoration:none}
+.dc-links.col a{border:0;background:none;padding:6px 0;border-bottom:1px dashed var(--line-soft);border-radius:0}
+.dc-links.col a:last-child{border-bottom:0}
+
+/* 사이트 상태 표 */
+.dstat{display:flex;flex-direction:column;border:1px solid var(--line-soft);border-radius:10px;overflow:hidden}
+.drow{display:grid;grid-template-columns:1fr auto auto 64px;align-items:center;gap:10px;padding:9px 11px;
+  border-bottom:1px solid var(--line-soft);color:var(--ink);font-size:12.5px}
+.drow:last-child{border-bottom:0}
+.drow:hover{background:color-mix(in srgb,var(--mint-soft) 45%,transparent);text-decoration:none}
+.drow .nm{font-weight:700}
+.drow .url{font-size:11px;color:var(--muted-2)}
+.drow .badge{font-family:var(--mono);font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.drow .badge.ok{background:var(--mint-soft);color:var(--mint-deep)}
+.drow .badge.hot{background:var(--hot);color:#fff}
+.drow .ms{text-align:right;font-size:11px;color:var(--muted)}
+
+/* 갱신 필요 목록 */
+.dtodo{margin:0;padding:0;list-style:none;font-size:12.5px}
+.dtodo li{padding:7px 0 7px 18px;position:relative;border-bottom:1px dashed var(--line-soft);line-height:1.5}
+.dtodo li:last-child{border-bottom:0}
+.dtodo li::before{content:"";position:absolute;left:0;top:13px;width:7px;height:7px;border-radius:50%}
+.dtodo .tone-hot::before{background:var(--hot)}
+.dtodo .tone-warn::before{background:var(--amber)}
+.dtodo .tone-ok::before{background:var(--mint)}
+.dtodo .tone-hot a{color:var(--hot);font-weight:700}
+.dtodo a{color:var(--ink-2)}
+.dnone{margin:0;font-size:12.5px;color:var(--muted)}
+.dc-err{margin:10px 0 0;font-size:11px;color:var(--hot)}
+
+/* 불러오는 중 */
+.dcard-loading{display:flex;flex-direction:column;gap:9px;min-height:96px;justify-content:center}
+.dcard-loading .sk{display:block;height:11px;border-radius:6px;background:var(--paper-2);
+  animation:pulse 1.2s ease-in-out infinite alternate}
+.dcard-loading .sk.w60{width:60%}
+.dcard-loading .sk.w40{width:40%}
+@keyframes pulse{from{opacity:.55}to{opacity:1}}
+
+@media (max-width:860px){
+  .dash-grid{grid-template-columns:1fr}
+  .dc-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .drow{grid-template-columns:1fr auto auto}
+  .drow .url{display:none}
+}
+@media (max-width:400px){
+  .kpi .v{font-size:17px}
+  .dcard{padding:13px 12px 12px}
+}
+
+/* 아주 좁은 화면(360px): 관리자 페이지 상단 줄이 옆으로 넘치지 않게 폭을 줄입니다 */
+@media (max-width:420px){
+  .topbar-in{padding:0 12px;gap:9px}
+  .brand{gap:8px}
+  .brand-ko{font-size:19px}
+  .brand-sub{letter-spacing:.24em}
+  .topnav{gap:3px}
+  .topnav a{padding:6px 8px;font-size:12px}
+  .conn{padding:4px 7px;font-size:9.5px;letter-spacing:.04em}
+}
