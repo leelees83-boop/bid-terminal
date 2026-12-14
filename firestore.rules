@@ -19,7 +19,8 @@ service cloud.firestore {
 
     function isAdmin() {
       let emails = [
-        "leelees83@naver.com"
+        "leelees83@naver.com",
+        "leelees8383@gmail.com"
       ];
       return request.auth != null
         && request.auth.token.email_verified == true

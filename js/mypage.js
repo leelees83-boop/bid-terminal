@@ -475,9 +475,14 @@ async function route() {
   if (!state.user) { show("auth"); return; }
   state.isAdmin = isAdminEmail(state.user.email);
 
-  /* 관리자만 다른 고객의 내공고를 열 수 있다 (?uid=&no=) */
+  /* 관리자 로그인 시 자동으로 관리자 페이지(admin.html)로 이동 (단, ?uid= 로 다른 고객 공고 조회 중인 경우는 제외) */
   const q = new URLSearchParams(location.search);
   const qUid = q.get("uid");
+  if (state.isAdmin && (!qUid || qUid === state.user.uid)) {
+    location.replace("admin.html");
+    return;
+  }
+
   state.viewNo = q.get("no") || "";
   const other = state.isAdmin && qUid && qUid !== state.user.uid ? qUid : null;
   state.viewUid = other || state.user.uid;

@@ -147,7 +147,11 @@ async function doSignIn() {
         await A.signInWithRedirect(auth, provider);
         return;
       }
-      await A.signInWithPopup(auth, provider);
+      const cred = await A.signInWithPopup(auth, provider);
+      if (cred && cred.user && isAdminEmail(cred.user.email)) {
+        location.href = "admin.html";
+        return;
+      }
     } catch (e) {
       const code = (e && e.code) || "";
       if (["auth/popup-blocked", "auth/operation-not-supported-in-this-environment", "auth/cancelled-popup-request"].includes(code)) {
@@ -184,12 +188,30 @@ async function doSignOut() {
 
 /* ---------------- 시작 ---------------- */
 async function boot() {
+  let hadRedirect = false;
+  try { hadRedirect = sessionStorage.getItem(REDIRECT_FLAG) === "1"; } catch (e) {}
   const { auth, A } = await getAuthCtx();
-  A.onAuthStateChanged(auth, (u) => { paint(u); paintGate(u); });
+  A.onAuthStateChanged(auth, (u) => {
+    if (hadRedirect && u && isAdminEmail(u.email)) {
+      hadRedirect = false;
+      try { sessionStorage.removeItem(REDIRECT_FLAG); } catch (e) {}
+      location.href = "admin.html";
+      return;
+    }
+    paint(u); paintGate(u);
+  });
   /* 모바일 리다이렉트 로그인에서 돌아온 경우 결과를 마무리한다 */
   try {
     const res = await A.getRedirectResult(auth);
-    if (res && res.user) { paint(res.user); paintGate(res.user); }
+    if (res && res.user) {
+      if (isAdminEmail(res.user.email)) {
+        try { sessionStorage.removeItem(REDIRECT_FLAG); } catch (e) {}
+        location.href = "admin.html";
+        return;
+      }
+      paint(res.user);
+      paintGate(res.user);
+    }
   } catch (e) { /* 무시 — onAuthStateChanged가 상태를 맞춘다 */ }
   try { sessionStorage.removeItem(REDIRECT_FLAG); } catch (e) {}
 }
