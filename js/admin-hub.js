@@ -26,11 +26,13 @@ const ICON = {
   notice: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h14v15H5z"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/></svg>',
   edit: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L18.5 9.5l-4-4L4 16v4Z"/><path d="m14 6 4 4"/></svg>',
   stats: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5h16"/><rect x="5.5" y="11" width="3.5" height="6.5" rx="1"/><rect x="10.5" y="7" width="3.5" height="10.5" rx="1"/><rect x="15.5" y="4" width="3.5" height="13.5" rx="1"/></svg>',
+  report: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8.5L19 8v12.5H6z"/><path d="M14 3.5V8h4.5"/><path d="M9 12h7M9 15.5h7M9 8.5h3"/></svg>',
 };
 
 const ADMIN_MENU = [
   { id: 'dashboard', label: '대시보드',   href: '#dashboard', pane: 'dash',      icon: ICON.dash,   ready: true },
   { id: 'stats',     label: '통계',      href: '#stats',     pane: 'stats',     icon: ICON.stats,  ready: true },
+  { id: 'reports',   label: '리포트',     href: '#reports',   pane: 'reports',   icon: ICON.report, ready: true },
   { id: 'data',      label: '업체·낙찰 데이터', href: '#data', pane: 'data',      icon: ICON.data,   ready: true },
   { id: 'customers', label: '고객 승인',   href: '#customers', pane: 'customers', icon: ICON.cust,   ready: true },
   { id: 'notices',   label: '공고함',     href: '#notices',  pane: null,        icon: ICON.notice, ready: false },
@@ -140,22 +142,33 @@ function apply(id) {
   const pd = $('#pane-data');
   const cu = $('#customers');
   const st = $('#pane-stats');
+  const rp = $('#pane-reports');
 
   if (pane === 'dash') {
     if (pd) pd.hidden = true;
     if (cu) cu.hidden = true;
     if (st) st.hidden = true;
+    if (rp) rp.hidden = true;
     if (dash) { dash.hidden = false; }
     loadDash();
   } else if (pane === 'stats') {
     if (pd) pd.hidden = true;
     if (cu) cu.hidden = true;
     if (dash) dash.hidden = true;
+    if (rp) rp.hidden = true;
     if (st) st.hidden = false;
     loadStats();
+  } else if (pane === 'reports') {
+    if (dash) dash.hidden = true;
+    if (st) st.hidden = true;
+    if (pd) pd.hidden = true;
+    if (cu) cu.hidden = true;
+    if (rp) rp.hidden = false;
+    loadReports();
   } else if (pane === 'data' || pane === 'customers') {
     if (dash) dash.hidden = true;
     if (st) st.hidden = true;
+    if (rp) rp.hidden = true;
     const tab = $(`#atabs [data-atab="${pane}"]`);
     if (tab) tab.click();            // 기존 탭 로직(고객 승인 불러오기 포함)을 그대로 태웁니다
     else { if (pd) pd.hidden = pane !== 'data'; if (cu) cu.hidden = pane !== 'customers'; }
@@ -758,6 +771,126 @@ function paintChart() {
   svg.addEventListener('pointercancel', () => tip.classList.remove('on'));
 }
 
+/* ============================================================
+   리포트 (관리자 전용) — 공개 사이트에서 내린 심층 분석
+   ------------------------------------------------------------
+   · 자료: js/admin-reports.js 의 window.ADMIN_REPORTS (배열)
+   · 그 파일은 이 화면이 처음 열릴 때(= 관리자 로그인 뒤) 내려받습니다.
+   · 그림은 base64 data URI 라 공개 저장소에 이미지 파일을 두지 않습니다.
+   · 2호가 생기면 admin-reports.js 배열에 항목만 추가하면 목록·상세가 자동으로 늘어납니다.
+   ============================================================ */
+const RPT_SRC = 'js/admin-reports.js?v=20261214-1';
+const rptState = { loaded: false, loading: null, list: null, openId: null };
+
+function loadReportScript() {
+  if (rptState.loaded) return Promise.resolve(rptState.list || []);
+  if (rptState.loading) return rptState.loading;
+  rptState.loading = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = RPT_SRC;
+    s.async = true;
+    s.onload = () => {
+      rptState.loaded = true;
+      rptState.list = Array.isArray(window.ADMIN_REPORTS) ? window.ADMIN_REPORTS.slice() : [];
+      rptState.list.sort((a, b) => String(b.published || '').localeCompare(String(a.published || '')));
+      resolve(rptState.list);
+    };
+    s.onerror = () => reject(new Error('리포트 자료를 불러오지 못했습니다.'));
+    document.head.appendChild(s);
+  }).catch((e) => { rptState.loading = null; throw e; });
+  return rptState.loading;
+}
+
+const rptDate = (d) => {
+  const s = String(d || '');
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) ? `${s.slice(0, 4)}.${s.slice(5, 7)}.${s.slice(8, 10)}` : (s || '—');
+};
+
+async function loadReports() {
+  const host = $('#rpt-body');
+  if (!host) return;
+  if (!rptState.loaded && !rptState.loading) host.innerHTML = '<div class="rpt-empty">리포트를 불러오는 중…</div>';
+  let list;
+  try {
+    list = await loadReportScript();
+  } catch (e) {
+    host.innerHTML = `<div class="rpt-empty">${esc(e.message)}</div>`;
+    return;
+  }
+  if (rptState.openId) {
+    const it = list.find((r) => r.id === rptState.openId);
+    if (it) { renderReport(it); return; }
+  }
+  rptState.openId = null;
+  renderReportList(list);
+}
+
+function renderReportList(list) {
+  const host = $('#rpt-body');
+  if (!host) return;
+  const back = $('#rpt-back');
+  if (back) back.hidden = true;
+  if (!list || !list.length) {
+    host.innerHTML = '<div class="rpt-empty">아직 보관한 리포트가 없습니다.</div>';
+    return;
+  }
+  host.innerHTML = `<div class="rpt-list">${list.map((r) => `
+    <button type="button" class="rpt-card" data-rpt="${esc(r.id)}">
+      <span class="rpt-no">${esc(r.no || '리포트')}</span>
+      <h2>${esc(r.title)}</h2>
+      <p>${esc(r.subtitle || '')}</p>
+      <span class="rpt-kv">
+        <span>발행 <b>${esc(rptDate(r.published))}</b></span>
+        ${(r.kpi || []).slice(0, 2).map((k) => `<span>${esc(k.label)} <b>${esc(k.value)}${esc(k.note || '')}</b></span>`).join('')}
+        ${(r.toc || []).length ? `<span>목차 <b>${(r.toc || []).length}장</b></span>` : ''}
+      </span>
+      <span class="rpt-more">읽기 →</span>
+    </button>`).join('')}</div>`;
+  host.querySelectorAll('[data-rpt]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const it = rptState.list.find((x) => x.id === b.dataset.rpt);
+      if (!it) return;
+      rptState.openId = it.id;
+      renderReport(it);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+}
+
+function renderReport(r) {
+  const host = $('#rpt-body');
+  if (!host) return;
+  const back = $('#rpt-back');
+  if (back) back.hidden = false;
+  const kpis = (r.kpi || []).map((k) => `<div class="rpt-kpi">`
+    + `<div class="v">${esc(k.value)}<small>${esc(k.note || '')}</small></div>`
+    + `<div class="l">${esc(k.label)}</div></div>`).join('');
+  const toc = (r.toc || []).map((t, i) => `<li><a href="#s${i + 1}" data-rpt-jump="s${i + 1}">${esc(t)}</a></li>`).join('');
+  host.innerHTML = `
+    <div class="rpt-head">
+      <span class="rpt-kick">${esc(r.kicker || r.no || 'REPORT')}</span>
+      <h2>${esc(r.title)}</h2>
+      <p class="rpt-sub">${esc(r.subtitle || '')}</p>
+      <p class="rpt-meta">
+        <span>발행 <b>${esc(rptDate(r.published))}</b></span>
+        ${r.updated && r.updated !== r.published ? `<span>수정 <b>${esc(rptDate(r.updated))}</b></span>` : ''}
+        ${(r.tags || []).map((t) => `<span class="rpt-tag">${esc(t)}</span>`).join('')}
+      </p>
+    </div>
+    ${kpis ? `<div class="rpt-kpis">${kpis}</div>` : ''}
+    ${toc ? `<nav class="rpt-toc"><h3>목차</h3><ol>${toc}</ol></nav>` : ''}
+    <article class="rpt-art" id="rpt-article">${r.body_html || ''}</article>
+    ${r.note ? `<div class="rpt-note"><b>주의</b> · ${esc(r.note)}</div>` : ''}`;
+
+  host.querySelectorAll('[data-rpt-jump]').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      const el = host.querySelector('#' + a.dataset.rptJump);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+}
+
 /* ---------------- 시작 ---------------- */
 let navReady = false;
 function ensureNav() {
@@ -778,6 +911,13 @@ function boot() {
 
   const sref = $('#stats-refresh');
   if (sref) sref.onclick = () => { statsCache = null; loadStats(true); };
+
+  const rback = $('#rpt-back');
+  if (rback) rback.onclick = () => {
+    rptState.openId = null;
+    renderReportList(rptState.list || []);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   /* 창 폭이 바뀌면 그래프만 다시 그립니다 */
   let rt = null;

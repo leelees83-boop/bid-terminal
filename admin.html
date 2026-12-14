@@ -14,6 +14,80 @@
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/admin.css?v=20261214-3">
 <link rel="stylesheet" href="css/customer.css?v=20261213-1">
+<style>
+/* ───────── 관리자 리포트 (공개 사이트에서 내린 심층 분석) ───────── */
+#pane-reports{max-width:1120px}
+.rpt-list{display:grid;gap:14px;margin:4px 0 40px;max-width:900px}
+.rpt-card{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--r);padding:20px 22px;font:inherit;color:inherit;cursor:pointer;box-shadow:var(--shadow-sm)}
+.rpt-card:hover{border-color:var(--mint)}
+.rpt-card .rpt-no{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.08em;color:var(--mint-deep);
+  background:var(--mint-soft);border-radius:99px;padding:4px 11px;margin-bottom:10px}
+.rpt-card h2{margin:0 0 8px;font-size:20px;line-height:1.45;letter-spacing:-.02em;color:var(--ink)}
+.rpt-card p{margin:0 0 12px;font-size:14.5px;line-height:1.72;color:var(--muted)}
+.rpt-card .rpt-kv{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;font-weight:700;color:var(--muted-2)}
+.rpt-card .rpt-kv b{color:var(--ink-2);font-weight:800}
+.rpt-card .rpt-more{display:inline-block;margin-top:12px;font-size:13.5px;font-weight:800;color:var(--mint-deep)}
+.rpt-empty{padding:22px;border:1px dashed var(--line);border-radius:var(--r);color:var(--muted);font-size:14.5px}
+
+.rpt-head{max-width:860px;margin:0 0 22px}
+.rpt-head .rpt-kick{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.1em;color:var(--mint-deep);
+  border:1px solid var(--line);border-radius:99px;padding:5px 12px;margin-bottom:12px}
+.rpt-head h2{margin:0 0 10px;font-size:26px;line-height:1.42;letter-spacing:-.02em}
+.rpt-head .rpt-sub{margin:0 0 12px;font-size:15.5px;line-height:1.78;color:var(--ink-2)}
+.rpt-head .rpt-meta{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;font-weight:700;color:var(--muted);margin:0}
+.rpt-head .rpt-meta b{color:var(--ink-2)}
+.rpt-head .rpt-tag{font-size:11.5px;font-weight:800;color:var(--muted);background:var(--paper-2);border-radius:99px;padding:3px 10px}
+
+.rpt-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:860px;margin:0 0 22px}
+.rpt-kpi{border:1px solid var(--line);border-radius:12px;padding:13px 15px;background:var(--card)}
+.rpt-kpi .v{font-size:24px;font-weight:900;letter-spacing:-.03em;line-height:1.15;color:var(--ink)}
+.rpt-kpi .v small{font-size:13px;font-weight:800;color:var(--muted);margin-left:2px}
+.rpt-kpi .l{font-size:12px;font-weight:700;color:var(--muted);margin-top:5px;line-height:1.45}
+@media(max-width:760px){.rpt-kpis{grid-template-columns:repeat(2,1fr)}.rpt-kpi .v{font-size:21px}}
+
+.rpt-toc{border:1px solid var(--line);background:var(--paper-2);border-radius:12px;padding:16px 20px;max-width:860px;margin:0 0 24px}
+.rpt-toc h3{margin:0 0 8px;font-size:12px;letter-spacing:.12em;color:var(--muted);font-weight:800}
+.rpt-toc ol{margin:0;padding-left:20px;font-size:14px;line-height:1.95}
+.rpt-toc a{font-weight:700;color:var(--ink-2);text-decoration:none;cursor:pointer}
+.rpt-toc a:hover{color:var(--mint-deep);text-decoration:underline}
+
+.rpt-art{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:28px 30px;max-width:860px;
+  font-size:15.5px;line-height:1.8;color:var(--ink-2)}
+@media(max-width:720px){.rpt-art{padding:20px 16px;font-size:15px}}
+.rpt-art p{margin:0 0 15px}
+.rpt-art strong{font-weight:800;color:var(--ink)}
+.rpt-art em{font-style:normal;background:linear-gradient(transparent 62%,var(--mint-soft) 62%);font-weight:700;color:var(--ink)}
+.rpt-art h2{margin:38px 0 12px;padding-top:14px;border-top:1px solid var(--line);font-size:21px;line-height:1.45;
+  font-weight:900;letter-spacing:-.02em;color:var(--ink);scroll-margin-top:110px}
+.rpt-art h2 .no{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--mint-soft);
+  color:var(--mint-deep);font-size:14px;font-weight:900;margin-right:9px;vertical-align:2px}
+.rpt-art h3{margin:24px 0 8px;font-size:16.5px;font-weight:800;color:var(--ink)}
+.rpt-art a{color:var(--mint-deep);text-decoration:underline;font-weight:700}
+.rpt-art .tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin:16px 0 18px}
+.rpt-art table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:540px;background:var(--card)}
+.rpt-art th,.rpt-art td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line-soft);
+  font-variant-numeric:tabular-nums;white-space:normal}
+.rpt-art th:first-child,.rpt-art td:first-child{text-align:left}
+.rpt-art thead th{background:var(--paper-2);font-size:12px;font-weight:800;color:var(--ink-2)}
+.rpt-art tbody tr:last-child td{border-bottom:0}
+.rpt-art .hl{color:var(--mint-deep);font-weight:800}
+.rpt-art figure{margin:20px 0 22px}
+.rpt-art figure img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.rpt-art figcaption{margin-top:8px;font-size:12.5px;line-height:1.7;color:var(--muted)}
+.rpt-art .call{border-left:4px solid var(--mint);background:var(--mint-soft);border-radius:0 10px 10px 0;
+  padding:14px 16px;margin:18px 0;font-size:14.5px;line-height:1.75;color:var(--ink-2)}
+.rpt-art .call.red{border-color:var(--hot);background:var(--hot-soft)}
+.rpt-art ul.ck{list-style:none;padding:0;margin:14px 0}
+.rpt-art ul.ck li{position:relative;padding:0 0 10px 24px;line-height:1.72;font-size:14.5px}
+.rpt-art ul.ck li::before{content:"✓";position:absolute;left:2px;top:0;color:var(--mint);font-weight:900}
+.rpt-art .method{margin:30px 0 0;border:1px dashed var(--line);border-radius:12px;padding:18px 20px;background:var(--paper-2);font-size:13.5px;line-height:1.78;color:var(--muted)}
+.rpt-art .method h2{border:0;padding:0;margin:0 0 10px;font-size:15px;letter-spacing:.02em;color:var(--ink)}
+.rpt-art .method dt{font-weight:800;color:var(--ink-2);margin-top:10px;font-size:13.5px}
+.rpt-art .method dd{margin:2px 0 0}
+.rpt-note{max-width:860px;margin:16px 0 40px;border:1px solid var(--line);border-left:4px solid var(--amber);
+  border-radius:0 10px 10px 0;background:var(--amber-soft);padding:14px 16px;font-size:13px;line-height:1.75;color:var(--ink-2)}
+</style>
 </head>
 <body>
 
@@ -108,6 +182,19 @@
       <p>공개 페이지 조회를 하루 단위로 셉니다. 방문자는 브라우저마다 하루 한 번만 세고, 이 관리자 화면은 세지 않습니다.</p>
     </section>
     <div id="stats-body" class="st-body"></div>
+  </div>
+
+  <!-- ───────── 리포트 (관리자 전용 · 공개 사이트에서 내린 심층 분석) ───────── -->
+  <div class="wrap" id="pane-reports" hidden>
+    <section class="hero dash-head" style="padding-top:20px">
+      <div class="hero-kicker">관리자 리포트</div>
+      <div class="dash-headrow">
+        <h1>리포트</h1>
+        <button type="button" class="btn sm" id="rpt-back" hidden>목록으로</button>
+      </div>
+      <p>공개 사이트에서는 내리고 여기에만 두는 내부 분석 글입니다. 로그인한 관리자에게만 그려집니다.</p>
+    </section>
+    <div id="rpt-body"></div>
   </div>
 
   <div class="wrap" id="pane-data">
@@ -228,6 +315,6 @@
 
 <script type="module" src="js/admin.js"></script>
 <script type="module" src="js/customer-admin.js?v=20261213-1"></script>
-<script type="module" src="js/admin-hub.js?v=20261214-4"></script>
+<script type="module" src="js/admin-hub.js?v=20261214-5"></script>
 </body>
 </html>
