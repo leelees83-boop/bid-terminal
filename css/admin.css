@@ -361,6 +361,8 @@
 .st-legend .lg-uv{background:var(--violet);border-radius:50%}
 .st-note{margin:10px 0 0;font-size:11px;color:var(--muted-2);line-height:1.55}
 .st-note + .st-note{margin-top:6px}
+.st-note b{color:var(--ink);font-weight:800}
+.st-note-sum{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line-soft);font-size:11.5px;color:var(--muted)}
 .st-two{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
 
 /* 막대그래프 */

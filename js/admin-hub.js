@@ -646,9 +646,8 @@ function renderStats(r) {
           <thead><tr><th scope="col">기간</th><th scope="col">조회수</th><th scope="col">방문자</th><th scope="col">하루 평균</th></tr></thead>
           <tbody>${perRows}</tbody>
         </table>
-        <p class="st-note">방문자는 브라우저마다 하루 한 번만 셉니다. 같은 사람이 여러 날 오면 누적 방문자에는 날마다 더해지고, 하루 평균은 자료가 있던 날 수로 나눕니다.</p>
-        <p class="st-note">‘새 방문자 / 재방문자’ 구분은 지금 저장하는 자료에 없어 넣지 않았습니다.</p>
-        <p class="st-note">${grow}${peak ? ` · 최고 ${esc(mdLabel(peak.d))}(${esc(WD[new Date(peak.d + 'T00:00:00Z').getUTCDay()])}) ${fmt(peak.pv)}회` : ''} · ${esc(mdLabel(first))}부터 ${dayNo}일째</p>
+        <p class="st-note">방문자는 브라우저마다 하루 한 번만 셉니다. 같은 사람이 여러 날 오면 누적 방문자에는 날마다 더해지고, 하루 평균은 자료가 있던 날 수로 나눕니다. ‘새 방문자 / 재방문자’ 구분은 지금 저장하는 자료에 없어 넣지 않았습니다.</p>
+        <p class="st-note st-note-sum">${grow}${peak ? ` · 최고 ${esc(mdLabel(peak.d))}(${esc(WD[new Date(peak.d + 'T00:00:00Z').getUTCDay()])}) ${fmt(peak.pv)}회` : ''} · ${esc(mdLabel(first))}부터 ${dayNo}일째</p>
       </section>
 
       <section class="st-panel">
