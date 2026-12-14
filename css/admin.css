@@ -323,35 +323,44 @@
   .conn{padding:4px 7px;font-size:9.5px;letter-spacing:.04em}
 }
 /* ============================================================
-   관리자 통계 (pane-stats) — 2026-12-14
+   관리자 통계 (pane-stats) — 2026-12-14 한눈에 재구성
+   · 위: 오늘·누적 큰 숫자 4칸 → 30일 막대 → 기간별 표·페이지 순위
    ============================================================ */
 .st-head-actions{display:flex;align-items:center;gap:10px}
 .st-body{display:flex;flex-direction:column;gap:14px;margin:18px 0 44px}
 
-/* 요약 카드 6개 */
-.st-cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
-.st-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 12px 11px;
-  box-shadow:var(--shadow-sm);min-width:0}
-.st-k{font-size:11px;color:var(--muted);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.st-v{margin-top:4px;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:23px;font-weight:800;
-  color:var(--ink);line-height:1.1;letter-spacing:-.02em;white-space:nowrap}
-.st-v small{font-family:var(--font);font-size:11px;font-weight:700;color:var(--muted);margin-left:2px}
-.st-d{margin-top:5px;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 상단 큰 숫자 4칸 — 열자마자 이 줄이 제일 먼저 눈에 들어오게 */
+.st-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.st-kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  padding:15px 16px 13px;box-shadow:var(--shadow-sm);min-width:0}
+.st-kpi-k{font-size:12.5px;font-weight:800;color:var(--muted);letter-spacing:-.01em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-kpi-v{margin-top:5px;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:38px;
+  font-weight:800;color:var(--ink);line-height:1.02;letter-spacing:-.035em;white-space:nowrap}
+.st-kpi-v small{font-family:var(--font);font-size:13px;font-weight:700;color:var(--muted);
+  margin-left:3px;letter-spacing:0}
+.st-kpi-foot{margin-top:9px;display:flex;flex-wrap:wrap;gap:4px 7px;align-items:baseline;
+  font-size:11.5px;line-height:1.35}
+.st-kpi-sub{color:var(--muted-2);font-weight:600}
+.st-d{font-weight:800;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
 .st-d.up{color:var(--mint-deep)}
 .st-d.down{color:var(--hot)}
-.st-d.flat{color:var(--muted-2);font-weight:600}
-.st-sub{margin-top:3px;font-size:10.5px;color:var(--muted-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-d.flat{color:var(--muted-2);font-family:var(--font);font-weight:700}
 
 /* 공통 패널 */
 .st-panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 14px 12px;
   box-shadow:var(--shadow-sm);min-width:0}
 .st-ph{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .st-ph h2{margin:0;font-size:13.5px;font-weight:800;letter-spacing:-.01em}
-.st-legend{margin-left:auto;display:flex;gap:12px;font-size:11px;color:var(--muted)}
+.st-ph-now{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:600;white-space:nowrap}
+.st-ph-now b{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--ink);font-weight:800}
+.st-sub{font-size:11.5px;color:var(--muted-2);font-weight:700}
+.st-legend{display:flex;gap:12px;font-size:11px;color:var(--muted)}
 .st-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 .st-legend .lg-pv{background:var(--mint)}
 .st-legend .lg-uv{background:var(--violet);border-radius:50%}
-.st-note{margin:10px 0 0;font-size:11px;color:var(--muted-2);line-height:1.5}
+.st-note{margin:10px 0 0;font-size:11px;color:var(--muted-2);line-height:1.55}
+.st-note + .st-note{margin-top:6px}
 .st-two{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
 
 /* 막대그래프 */
@@ -359,6 +368,8 @@
 .st-svg{display:block;width:100%;height:auto;overflow:visible}
 .st-svg .st-grid{stroke:var(--line-soft);stroke-width:1;stroke-dasharray:3 3}
 .st-svg .st-ax{fill:var(--muted-2);font-size:9.5px;font-family:var(--mono)}
+.st-svg .st-ax.now{fill:var(--ink);font-weight:800}
+.st-svg .st-lab{fill:var(--ink);font-family:var(--mono);font-size:10px;font-weight:800}
 .st-tip{position:absolute;pointer-events:none;transform:translate(-50%,-100%);
   background:var(--ink);color:var(--card);font-size:11px;font-weight:600;line-height:1.4;
   padding:5px 8px;border-radius:7px;white-space:nowrap;opacity:0;transition:opacity .12s;z-index:3;
@@ -368,29 +379,33 @@
 .st-tip.start{transform:translate(0,-100%)}
 .st-tip b{font-family:var(--mono);font-weight:800}
 
+/* 기간별 표 (오늘 · 최근 · 누적) */
+.st-table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+.st-table th{font-size:11px;font-weight:700;color:var(--muted-2);text-align:right;padding:0 0 7px}
+.st-table th:first-child{text-align:left;width:40%}
+.st-table td{padding:9px 0;border-top:1px solid var(--line-soft);text-align:right;
+  font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink-2)}
+.st-table tbody th{text-align:left;padding:9px 0;border-top:1px solid var(--line-soft);
+  font-family:var(--font);font-size:12.5px;font-weight:800;color:var(--ink-2);letter-spacing:-.01em}
+.st-table tr.now th,.st-table tr.now td{color:var(--ink)}
+.st-table tr.now th,.st-table tr.now td{background:var(--mint-soft)}
+
 /* 페이지 순위 */
 .st-tabs{display:inline-flex;gap:3px;border:1px solid var(--line);border-radius:999px;padding:3px;
   background:var(--paper);margin-left:auto}
-.st-tabs button{border:0;background:none;font:inherit;font-size:11.5px;font-weight:700;color:var(--muted);
-  height:25px;padding:0 10px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.st-tabs button{border:0;background:none;font:inherit;font-size:12.5px;font-weight:700;color:var(--muted);
+  height:30px;padding:0 13px;border-radius:999px;cursor:pointer;white-space:nowrap}
 .st-tabs button:hover{color:var(--ink)}
 .st-tabs button[aria-pressed="true"]{background:var(--ink);color:var(--card)}
-.st-rank{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
-.st-rank li{display:grid;grid-template-columns:88px minmax(0,1fr) 62px;gap:9px;align-items:center;font-size:12px}
+.st-rank{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+.st-rank li{display:grid;grid-template-columns:15px 86px minmax(0,1fr) 58px;gap:8px;align-items:center;font-size:12.5px}
+.st-rank .no{font-family:var(--mono);font-size:10.5px;font-weight:800;color:var(--muted-2);text-align:right}
 .st-rank .nm{font-weight:700;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.st-rank .bar{height:8px;border-radius:999px;background:var(--paper-2);overflow:hidden}
+.st-rank .bar{height:10px;border-radius:999px;background:var(--paper-2);overflow:hidden}
 .st-rank .bar i{display:block;height:100%;border-radius:999px;
   background:linear-gradient(90deg,var(--mint),var(--mint-bright))}
 .st-rank .n{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right;color:var(--ink-2);font-weight:700}
 .st-rank .n em{display:block;font-style:normal;font-size:10px;font-weight:600;color:var(--muted-2)}
-
-/* 성장 */
-.st-grow{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;font-size:12.5px;color:var(--ink-2);line-height:1.55}
-.st-grow li{padding-left:11px;border-left:2px solid var(--mint-soft)}
-.st-grow .gl{display:inline-block;margin-right:7px;padding:1px 7px;border-radius:999px;background:var(--paper-2);
-  color:var(--muted);font-size:10.5px;font-weight:800;vertical-align:1px}
-.st-grow b{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--ink);font-weight:800}
-.st-grow .gs{display:block;margin-top:2px;font-size:11px;color:var(--muted-2)}
 
 /* 집계 전·권한 없음 상태 카드 */
 .st-state{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:22px 20px;max-width:760px}
@@ -401,30 +416,28 @@
 .st-state p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.65;max-width:70ch}
 .st-state-sub{font-size:11px!important;color:var(--muted-2)!important}
 
-/* 성장 패널 안 최근 7일 목록 */
-.st-week{margin-top:12px;border-top:1px dashed var(--line-soft);padding-top:10px}
-.st-week-h{display:grid;grid-template-columns:1fr 56px 48px;gap:6px;font-size:10.5px;font-weight:700;
-  color:var(--muted-2);margin-bottom:5px}
-.st-week-h span:not(:first-child){text-align:right}
-.st-week ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
-.st-week li{display:grid;grid-template-columns:1fr 56px 48px;gap:6px;font-size:11.5px;color:var(--ink-2)}
-.st-week li b{font-family:var(--mono);text-align:right;font-weight:800;color:var(--ink)}
-.st-week li span:last-child{font-family:var(--mono);text-align:right;color:var(--muted)}
-@media (max-width:1180px){.st-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:900px){
   .st-two{grid-template-columns:1fr}
   .st-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .st-kpi-v{font-size:32px}
 }
 @media (max-width:640px){
   .st-body{gap:12px;margin:14px 0 36px}
-  .st-card{padding:10px 10px 9px}
-  .st-v{font-size:20px}
+  .st-kpi{padding:12px 12px 11px}
+  .st-kpi-k{font-size:11.5px}
+  .st-kpi-v{font-size:27px}
+  .st-kpi-v small{font-size:12px}
+  .st-kpi-foot{font-size:11px;margin-top:7px}
   .st-panel{padding:12px 12px 10px}
-  .st-rank li{grid-template-columns:74px minmax(0,1fr) 58px;gap:7px}
-  .st-head-actions{gap:8px}
+  .st-ph-now{font-size:11px}
+  .st-table{font-size:12.5px}
+  .st-table tbody th{font-size:12px}
+  .st-tabs{margin-left:0;width:100%}
+  .st-tabs button{flex:1;padding:0 6px}
+  .st-rank li{grid-template-columns:14px 70px minmax(0,1fr) 50px;gap:6px;font-size:11.5px}
 }
 @media (max-width:380px){
-  .st-v{font-size:18px}
+  .st-kpi-v{font-size:24px}
   .st-cards{gap:8px}
-  .st-rank li{font-size:11.5px}
+  .st-kpi{padding:11px 10px 10px}
 }

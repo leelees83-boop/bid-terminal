@@ -426,7 +426,7 @@ const WD = ['일', '월', '화', '수', '목', '금', '토'];
 
 let statsCache = null;
 let statsBusy = false;
-let statsWin = 7;        // 페이지 순위 기간(1·7·30일)
+let statsWin = 0;        // 페이지 순위 기간 (0 = 전체·시작 이후, 1·7·30일)
 let chartSeries = null;  // 마지막으로 그린 30일
 
 async function firebaseCtx() {
@@ -566,103 +566,111 @@ function renderStats(r) {
 
   const t = day(today);
   const y = day(dayAdd(today, -1));
-  const y2 = day(dayAdd(today, -2));
-  const w7 = backDays(7), p7 = backDays(7, 7);
-  const w30 = backDays(30), p30 = backDays(30, 30);
-  const s7 = sumPv(w7), s7p = sumPv(p7);
-  const s30 = sumPv(w30), s30p = sumPv(p30);
+  const w7 = backDays(7);
+  const w30 = backDays(30);
+  const p7 = backDays(7, 7);
+  const s7 = sumPv(w7);
+  const s30 = sumPv(w30);
   const totPv = r.days.reduce((s, x) => s + x.pv, 0);
   const totUv = r.days.reduce((s, x) => s + x.uv, 0);
   const first = r.days[0].d;
+  const nDays = r.days.length;
+  const dayNo = Math.round((Date.parse(today + 'T00:00:00Z') - Date.parse(first + 'T00:00:00Z')) / 864e5) + 1;
+  const avgPv = totPv / Math.max(1, nDays);
+  const best = r.days.reduce((a, b) => (!a || b.pv > a.pv ? b : a), null);
+  const peak = best && best.pv > 0 ? best : null;
 
-  const delta = (now, prev, noPrev) => {
-    if (!prev && !now) return { cls: 'flat', txt: '기록 없음' };
-    if (!prev) return { cls: now > 0 ? 'up' : 'flat', txt: noPrev || `▲ +${fmt(now)}` };
-    if (now === prev) return { cls: 'flat', txt: '지난 동기와 같음' };
+  /* 전일 대비 — 어제 자료가 없으면 퍼센트를 만들지 않고 ‘기록 없음’이라고 씁니다 */
+  const delta = (now, prev, u = '') => {
+    if (!prev && !now) return { cls: 'flat', txt: '—', note: '어제 기록 없음' };
+    if (!prev) return { cls: 'up', txt: `▲ +${fmt(now)}`, note: '어제 기록 없음' };
+    if (now === prev) return { cls: 'flat', txt: '어제와 같음', note: `어제 ${fmt(prev)}${u}` };
     const pct = Math.round(((now - prev) / prev) * 100);
     return now > prev
-      ? { cls: 'up', txt: `▲ +${fmt(now - prev)} (${pct > 0 ? '+' : ''}${pct}%)` }
-      : { cls: 'down', txt: `▼ ${fmt(now - prev)} (${pct}%)` };
+      ? { cls: 'up', txt: `▲ ${fmt(now - prev)} (+${pct}%)`, note: `어제 ${fmt(prev)}${u}` }
+      : { cls: 'down', txt: `▼ ${fmt(prev - now)} (${Math.abs(pct)}%)`, note: `어제 ${fmt(prev)}${u}` };
   };
+  const dUv = delta(t.uv, y.uv, '명');
+  const dPv = delta(t.pv, y.pv, '회');
+  const hasY = map.has(dayAdd(today, -1));
+
+  const kpi = (k, v, u, d, sub) => `
+    <div class="st-kpi">
+      <div class="st-kpi-k">${esc(k)}</div>
+      <div class="st-kpi-v">${fmt(v)}<small>${esc(u)}</small></div>
+      <div class="st-kpi-foot">${d ? `<span class="st-d ${d.cls}">${esc(d.txt)}</span>` : ''}<span class="st-kpi-sub">${esc(sub)}</span></div>
+    </div>`;
 
   const cards = [
-    { k: '오늘 방문자', v: t.uv, u: '명', d: delta(t.uv, y.uv), sub: '어제 ' + fmt(y.uv) + '명' },
-    { k: '오늘 조회수', v: t.pv, u: '회', d: delta(t.pv, y.pv), sub: '어제 ' + fmt(y.pv) + '회' },
-    { k: '어제', v: y.pv, u: '회', d: delta(y.pv, y2.pv), sub: '방문자 ' + fmt(y.uv) + '명' },
-    { k: '최근 7일', v: s7, u: '회', d: delta(s7, s7p, p7[0] < first ? '첫 주' : null), sub: '방문자 ' + fmt(sumUv(w7)) + '명' },
-    { k: '최근 30일', v: s30, u: '회', d: delta(s30, s30p, p30[0] < first ? '첫 달' : null), sub: '방문자 ' + fmt(sumUv(w30)) + '명' },
-    { k: '누적', v: totPv, u: '회', d: null, sub: '방문자 ' + fmt(totUv) + '명' + (r.capped ? ' · 최근 ' + STAT_MAX + '일' : '') },
+    kpi('오늘 방문자', t.uv, '명', dUv, dUv.note),
+    kpi('오늘 조회수', t.pv, '회', dPv, dPv.note),
+    kpi('누적 방문자', totUv, '명', null, `${mdLabel(first)}부터 ${nDays}일치`),
+    kpi('누적 조회수', totPv, '회', null, `하루 평균 ${avgPv.toFixed(1)}회`),
+  ].join('');
+
+  /* 오늘 · 최근 · 누적 — 카드를 누르지 않아도 기간별 숫자가 다 보이게 */
+  const recIn = (list) => list.filter((d) => map.has(d)).length;   // 그 기간에 자료가 있던 날 수
+  const per = [
+    { k: '오늘', pv: t.pv, uv: t.uv, n: 1, now: true },
+    { k: '최근 7일', pv: s7, uv: sumUv(w7), n: recIn(w7) },
+    { k: '최근 30일', pv: s30, uv: sumUv(w30), n: recIn(w30) },
+    { k: '시작 이후 (누적)', pv: totPv, uv: totUv, n: nDays },
   ];
+  const perRows = per.map((x) => `<tr${x.now ? ' class="now"' : ''}>`
+    + `<th scope="row">${esc(x.k)}</th>`
+    + `<td>${fmt(x.pv)}</td><td>${fmt(x.uv)}</td>`
+    + `<td>${(x.pv / Math.max(1, x.n)).toFixed(1)}</td></tr>`).join('');
 
-  const cardHtml = cards.map((c) => `
-    <div class="st-card">
-      <div class="st-k">${esc(c.k)}</div>
-      <div class="st-v">${fmt(c.v)}<small>${esc(c.u)}</small></div>
-      ${c.d ? `<div class="st-d ${c.d.cls}">${esc(c.d.txt)}</div>` : '<div class="st-d flat">카운터 켠 뒤 전체</div>'}
-      <div class="st-sub">${esc(c.sub)}</div>
-    </div>`).join('');
-
-  /* ----- 성장 문장 ----- */
-  const avg7 = s7 / 7, avg7p = s7p / 7;
-  const ratio = avg7p > 0 ? avg7 / avg7p : null;
-  const best = r.days.reduce((a, b) => (!a || b.pv > a.pv ? b : a), null);
-  const dayNo = Math.round((Date.parse(today + 'T00:00:00Z') - Date.parse(first + 'T00:00:00Z')) / 864e5) + 1;
-  const ratioTxt = ratio == null
-    ? '<b>이번 주가 첫 주</b>'
-    : `지난 주보다 <b>${ratio.toFixed(1)}배</b>`;
-  const ratioSub = ratio == null
-    ? `최근 7일 하루 평균 ${avg7.toFixed(1)}회 · 비교할 지난 주 자료가 없습니다`
-    : `최근 7일 하루 평균 ${avg7.toFixed(1)}회 · 그 전 7일 ${avg7p.toFixed(1)}회`;
+  const a7 = s7 / 7, a7p = sumPv(p7) / 7;
+  const grow = (!a7p || p7[0] < first)
+    ? '지난 주와 비교할 자료가 아직 없습니다.'
+    : `이번 주 하루 평균 ${a7.toFixed(1)}회 · 지난 주 ${a7p.toFixed(1)}회 → <b>${(a7 / a7p).toFixed(1)}배</b>`;
 
   host.innerHTML = `
-    <div class="st-cards">${cardHtml}</div>
+    <div class="st-cards">${cards}</div>
 
-    <section class="st-panel">
+    <section class="st-panel st-chartpanel">
       <div class="st-ph">
         <h2>최근 30일</h2>
+        <span class="st-ph-now">오늘 <b>${fmt(t.pv)}</b>회 · ${hasY ? `어제 <b>${fmt(y.pv)}</b>회` : '어제 기록 없음'}</span>
         <div class="st-legend"><span><i class="lg-pv"></i>조회수</span><span><i class="lg-uv"></i>방문자</span></div>
       </div>
       <div class="st-chartwrap" id="st-chart"></div>
-      <p class="st-note">막대가 조회수, 선이 방문자입니다. 막대를 누르거나 마우스를 올리면 그날 숫자가 나옵니다.</p>
+      <p class="st-note">막대가 하루 조회수, 선이 그날 방문자입니다. 맨 오른쪽 짙은 막대가 오늘입니다.${nDays < 30 ? ` 집계를 켠 ${esc(mdLabel(first))} 뒤로 ${nDays}일치라 그 앞은 비어 있습니다.` : ''}</p>
     </section>
 
     <div class="st-two">
       <section class="st-panel">
+        <div class="st-ph"><h2>기간별</h2><span class="st-sub">오늘 · 최근 · 누적</span></div>
+        <table class="st-table">
+          <thead><tr><th scope="col">기간</th><th scope="col">조회수</th><th scope="col">방문자</th><th scope="col">하루 평균</th></tr></thead>
+          <tbody>${perRows}</tbody>
+        </table>
+        <p class="st-note">방문자는 브라우저마다 하루 한 번만 셉니다. 같은 사람이 여러 날 오면 누적 방문자에는 날마다 더해지고, 하루 평균은 자료가 있던 날 수로 나눕니다.</p>
+        <p class="st-note">‘새 방문자 / 재방문자’ 구분은 지금 저장하는 자료에 없어 넣지 않았습니다.</p>
+        <p class="st-note">${grow}${peak ? ` · 최고 ${esc(mdLabel(peak.d))}(${esc(WD[new Date(peak.d + 'T00:00:00Z').getUTCDay()])}) ${fmt(peak.pv)}회` : ''} · ${esc(mdLabel(first))}부터 ${dayNo}일째</p>
+      </section>
+
+      <section class="st-panel">
         <div class="st-ph">
           <h2>페이지별 순위</h2>
           <div class="st-tabs" id="st-tabs" role="group" aria-label="페이지 순위 기간">
-            ${[1, 7, 30].map((n) => `<button type="button" data-stwin="${n}" aria-pressed="${n === statsWin}">${n === 1 ? '오늘' : n + '일'}</button>`).join('')}
+            ${[[1, '오늘'], [7, '7일'], [30, '30일'], [0, '전체']].map(([n, lb]) => `<button type="button" data-stwin="${n}" aria-pressed="${n === statsWin}">${lb}</button>`).join('')}
           </div>
         </div>
         <div id="st-rank"></div>
       </section>
-
-      <section class="st-panel">
-        <div class="st-ph"><h2>성장</h2><span class="dc-sub">${esc(mdLabel(first))} 시작 · ${dayNo}일째</span></div>
-        <ul class="st-grow">
-          <li><span class="gl">누적</span><b>${fmt(totUv)}</b>명이 <b>${fmt(totPv)}</b>번 열어 봤습니다</li>
-          <li><span class="gl">이번 주</span>${ratioTxt}<span class="gs">${esc(ratioSub)}</span></li>
-          <li><span class="gl">최고 기록</span>${best ? `${esc(mdLabel(best.d))}(${esc(WD[new Date(best.d + 'T00:00:00Z').getUTCDay()])}) <b>${fmt(best.pv)}</b>회` : '—'}</li>
-          <li><span class="gl">하루 평균</span>${(totPv / Math.max(1, r.days.length)).toFixed(1)}회 · 하루 방문자 ${(totUv / Math.max(1, r.days.length)).toFixed(1)}명</li>
-        </ul>
-        <div class="st-week">
-          <div class="st-week-h"><span>최근 7일</span><span>조회</span><span>방문</span></div>
-          <ul>
-            ${w7.slice().reverse().map((d) => `<li><span>${esc(mdLabel(d))} (${esc(WD[new Date(d + 'T00:00:00Z').getUTCDay()])})</span><b>${fmt(day(d).pv)}</b><span>${fmt(day(d).uv)}</span></li>`).join('')}
-          </ul>
-        </div>
-      </section>
     </div>`;
 
   /* 차트 */
-  chartSeries = backDays(30).map((d) => ({ d, pv: day(d).pv, uv: day(d).uv, wd: new Date(d + 'T00:00:00Z').getUTCDay() }));
+  chartSeries = backDays(30).map((d) => ({ d, pv: day(d).pv, uv: day(d).uv, has: map.has(d), wd: new Date(d + 'T00:00:00Z').getUTCDay() }));
   paintChart();
 
-  /* 페이지 순위 */
+  /* 페이지 순위 — 기본은 ‘전체’(시작 이후 누적) */
   const rankEl = $('#st-rank');
   const paintRank = () => {
     if (!rankEl) return;
-    const list = statsWin === 1 ? backDays(1) : statsWin === 7 ? w7 : w30;
+    const list = statsWin === 1 ? backDays(1) : statsWin === 7 ? w7 : statsWin === 30 ? w30 : r.days.map((x) => x.d);
     rankEl.innerHTML = rankHtml(sumPages(list));
   };
   paintRank();
@@ -681,9 +689,10 @@ function rankHtml(pages) {
   const total = order.reduce((s, x) => s + x.v, 0);
   if (!total) return '<p class="dnone">이 기간에는 아직 조회 기록이 없습니다.</p>';
   const rows = order.sort((a, b) => b.v - a.v || a.i - b.i);
-  return `<ul class="st-rank">${rows.map((r) => {
+  return `<ul class="st-rank">${rows.map((r, i) => {
     const pct = (r.v / total) * 100;
     return `<li>
+      <span class="no">${i + 1}</span>
       <span class="nm">${esc(r.n)}</span>
       <span class="bar"><i style="width:${r.v ? Math.max(2, Math.round(pct)) : 0}%"></i></span>
       <span class="n">${fmt(r.v)}<em>${r.v ? Math.round(pct) + '%' : ''}</em></span>
@@ -697,12 +706,13 @@ function paintChart() {
   if (!host || !chartSeries) return;
   const series = chartSeries;
   const W = Math.max(260, Math.round(host.clientWidth || host.parentElement?.clientWidth || 640));
-  const H = 196;
-  const PL = 34, PR = 8, PT = 12, PB = 24;
+  const H = 214;
+  const PL = 38, PR = 10, PT = 26, PB = 24;   // PT = 막대 위 숫자가 들어갈 자리
   const iw = W - PL - PR, ih = H - PT - PB;
   const n = series.length;
   const slot = iw / n;
-  const bw = Math.max(3, Math.min(16, slot * 0.62));
+  const bw = Math.max(3, Math.min(18, slot * 0.66));
+  const todayI = n - 1;
   const maxV = Math.max(1, ...series.map((x) => Math.max(x.pv, x.uv)));
   const niceMax = (() => {
     const p = Math.pow(10, Math.floor(Math.log10(maxV)));
@@ -713,17 +723,42 @@ function paintChart() {
   const xOf = (i) => PL + slot * i + slot / 2;
   const grid = [0, 0.5, 1].map((f) => niceMax * f);
 
+  /* 오늘 칸 — 세로 띠 하나로 ‘내가 지금 어디’가 바로 보이게 */
+  const band = `<rect x="${(PL + slot * todayI).toFixed(1)}" y="${PT - 10}" width="${slot.toFixed(1)}" height="${(ih + 10).toFixed(1)}" rx="3" fill="var(--mint-soft)" opacity=".6"></rect>`;
+
   const bars = series.map((x, i) => {
     const y = yOf(x.pv), h = Math.max(x.pv > 0 ? 2 : 0, PT + ih - y);
-    return `<rect x="${(PL + slot * i + (slot - bw) / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="url(#stg)"></rect>`;
+    return `<rect x="${(PL + slot * i + (slot - bw) / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${i === todayI ? 'url(#stg-now)' : 'url(#stg)'}"></rect>`;
   }).join('');
 
-  const pts = series.map((x, i) => `${xOf(i).toFixed(1)},${yOf(x.uv).toFixed(1)}`).join(' ');
-  const dots = series.map((x, i) => (x.uv ? `<circle cx="${xOf(i).toFixed(1)}" cy="${yOf(x.uv).toFixed(1)}" r="2.1" fill="var(--violet)"></circle>` : '')).join('');
+  /* 막대 위 숫자 — 누르지 않아도 읽히게, 오늘과 가장 높은 날만 바로 적습니다 */
+  const peakI = series.reduce((ai, x, i, a) => (x.pv > a[ai].pv ? i : ai), 0);
+  const lab = (i) => {
+    const x = series[i];
+    if (!x || !x.pv) return '';
+    const cx = xOf(i), cy = Math.max(PT + 6, yOf(x.pv) - 7);
+    const anchor = cx > W - 22 ? 'end' : cx < 22 ? 'start' : 'middle';
+    const tx = anchor === 'end' ? cx + bw / 2 : anchor === 'start' ? cx - bw / 2 : cx;
+    return `<text x="${tx.toFixed(1)}" y="${cy.toFixed(1)}" text-anchor="${anchor}" class="st-lab">${fmt(x.pv)}</text>`;
+  };
+  const labs = lab(todayI) + (peakI !== todayI ? lab(peakI) : '');
+
+  /* 방문자 선 — 자료가 없는 날은 잇지 않습니다(0으로 이으면 없던 바닥처럼 보임) */
+  const segs = [];
+  let run = [];
+  series.forEach((x, i) => {
+    if (x.has) run.push([xOf(i), yOf(x.uv)]);
+    else if (run.length) { segs.push(run); run = []; }
+  });
+  if (run.length) segs.push(run);
+  const line = segs.map((sg) => (sg.length > 1
+    ? `<polyline points="${sg.map(([x, y2]) => `${x.toFixed(1)},${y2.toFixed(1)}`).join(' ')}" fill="none" stroke="var(--violet)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></polyline>`
+    : `<circle cx="${sg[0][0].toFixed(1)}" cy="${sg[0][1].toFixed(1)}" r="2.6" fill="var(--violet)"></circle>`)).join('');
+  const dots = series.map((x, i) => (x.has && x.uv ? `<circle cx="${xOf(i).toFixed(1)}" cy="${yOf(x.uv).toFixed(1)}" r="2.1" fill="var(--violet)"></circle>` : '')).join('');
 
   const xl = series.map((x, i) => {
-    const show = i === 0 || i === n - 1 || i % 5 === 0;
-    return show ? `<text x="${xOf(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" class="st-ax">${mdLabel(x.d)}</text>` : '';
+    const show = i === 0 || i === todayI || i % 5 === 0;
+    return show ? `<text x="${xOf(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" class="st-ax${i === todayI ? ' now' : ''}">${i === todayI ? '오늘' : mdLabel(x.d)}</text>` : '';
   }).join('');
 
   const yl = grid.map((v) => `<line x1="${PL}" y1="${yOf(v).toFixed(1)}" x2="${W - PR}" y2="${yOf(v).toFixed(1)}" class="st-grid"></line>
@@ -731,14 +766,22 @@ function paintChart() {
 
   host.innerHTML = `<div class="st-tip" id="st-tip"></div>
     <svg class="st-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="최근 30일 조회수·방문자 그래프">
-      <defs><linearGradient id="stg" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="var(--mint-bright)"></stop>
-        <stop offset="1" stop-color="var(--mint)"></stop>
-      </linearGradient></defs>
+      <defs>
+        <linearGradient id="stg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="var(--mint-bright)"></stop>
+          <stop offset="1" stop-color="var(--mint)"></stop>
+        </linearGradient>
+        <linearGradient id="stg-now" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="var(--mint-deep)"></stop>
+          <stop offset="1" stop-color="var(--mint-deep)" stop-opacity=".72"></stop>
+        </linearGradient>
+      </defs>
       ${yl}
+      ${band}
       ${bars}
-      <polyline points="${pts}" fill="none" stroke="var(--violet)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></polyline>
+      ${line}
       ${dots}
+      ${labs}
       ${xl}
     </svg>`;
 
