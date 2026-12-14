@@ -760,9 +760,15 @@ function syncFilterInputs() {
     pf.classList.toggle("on", state.permitOnly);
     pf.setAttribute("aria-pressed", state.permitOnly ? "true" : "false");
   }
+  // 기간 칩 — 지금 from/to 가 어느 빠른 선택과 같은지로 켜진다(1·3·6·12·36개월·전체)
+  const end = state.meta.end || isoToday();
   $$(".chip[data-range]").forEach((ch) => {
     const r = ch.dataset.range;
-    ch.classList.toggle("on", (r === "all" && !state.from && !state.to));
+    const on = r === "all"
+      ? (!state.from && !state.to)
+      : (!!state.from && !!state.to && state.to === end && state.from === addMonthsBack(end, +r));
+    ch.classList.toggle("on", on);
+    ch.setAttribute("aria-pressed", on ? "true" : "false");
   });
 }
 function applyRange(months) {
@@ -941,6 +947,17 @@ function readURL() {
   const sdo = p.get("sdo") || "all";
   const sdoKeys = (state.meta.scopeRegions || []).map((r) => r.k);
   state.sdo = state.scope === "do" && sdoKeys.includes(sdo) ? sdo : "all";
+  // 기간: 주소에 from/to 가 있으면 그 값, 없으면 range(1·3·6·12·36·all), 둘 다 없으면 최근 1년이 기본
+  const rng = p.get("range");
+  if (!state.from && !state.to) {
+    if (rng === "all") { state.from = ""; state.to = ""; }
+    else {
+      const months = [1, 3, 6, 12, 36].includes(+rng) ? +rng : 12;
+      const end = state.meta.end || isoToday();
+      state.from = addMonthsBack(end, months);
+      state.to = end;
+    }
+  }
   const sort = p.get("sort");
   state.sort = ["amount", "count", "rate", "name"].includes(sort) ? sort : "amount";
   state.permitOnly = p.get("permit") === "1";
