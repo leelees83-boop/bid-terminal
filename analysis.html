@@ -68,9 +68,43 @@ button.b.all[aria-pressed="true"]{background:var(--mint-d);border-color:var(--mi
 .fsearch{padding:5px 9px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:12px;
   background:#fbfdff;min-width:0;max-width:300px}
 .fbwrap{display:flex;flex-direction:column;gap:6px;min-width:0}
+/* ── 발주처 3단(대분류 › 중분류 › 기관) ── */
+.agtop{display:flex;flex-wrap:wrap;gap:5px;align-items:center;min-width:0}
+button.agq{border:1px solid var(--line);background:#fbfdff;border-radius:9px;padding:5px 9px;font:inherit;
+  font-size:12px;font-weight:700;color:var(--ink2);cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+button.agq[aria-expanded="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.fsearch.agin{max-width:220px;width:100%}
+.agcats,.agsubs,.agchips{display:flex;flex-wrap:wrap;gap:5px;min-width:0;align-items:center}
+.agsubs[hidden],.agchips[hidden],#agHits[hidden]{display:none}
+button.g{border:1px solid #d7e2ec;background:#f4f8fd;border-radius:10px;padding:7px 11px;font:inherit;
+  font-size:13px;font-weight:800;color:var(--ink);cursor:pointer;display:inline-flex;gap:6px;align-items:center;
+  white-space:nowrap;-webkit-tap-highlight-color:transparent;line-height:1.15}
+button.g i{font-style:normal;font-size:10.5px;color:#9db0c3;font-weight:700;font-variant-numeric:tabular-nums}
+button.g[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+button.g[aria-pressed="true"] i{color:#7fd6c3}
+button.g.etc{background:#f6f6f8;border-color:#e3e3e8;color:#6b7280}
+button.g.etc[aria-pressed="true"]{background:#6b7280;border-color:#6b7280;color:#fff}
+button.g.etc[aria-pressed="true"] i{color:#e7e7ee}
+button.s{border:1px solid #dfe8f2;background:#fff;border-radius:9px;padding:5px 9px;font:inherit;
+  font-size:12px;font-weight:700;color:var(--ink2);cursor:pointer;display:inline-flex;gap:5px;align-items:center;
+  white-space:nowrap;-webkit-tap-highlight-color:transparent;line-height:1.15}
+button.s i{font-style:normal;font-size:10.5px;color:#9db0c3;font-weight:700;font-variant-numeric:tabular-nums}
+button.s[aria-pressed="true"]{background:var(--mint-d);border-color:var(--mint-d);color:#fff}
+button.s[aria-pressed="true"] i{color:#d8fff5}
+.agchips{gap:4px 5px}
+.chipag{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--navy);background:var(--navy);color:#fff;
+  border-radius:999px;padding:3px 5px 3px 10px;font-size:12px;font-weight:700;max-width:100%;min-width:0}
+.chipag b{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px}
+.chipag button{border:0;background:rgba(255,255,255,.2);color:#fff;border-radius:999px;width:17px;height:17px;
+  line-height:1;font-size:12px;cursor:pointer;padding:0;display:grid;place-items:center}
+button.agclear{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 9px;font:inherit;
+  font-size:11.5px;font-weight:700;color:var(--ink2);cursor:pointer;white-space:nowrap}
+button.agmore{border:1px dashed #cbd8e5;background:#fbfdff;color:var(--ink2)}
+.agnote{font-size:11.5px;color:var(--muted);padding:2px 1px;flex:0 0 100%}
+@media(max-width:420px){button.g{font-size:12.5px;padding:6px 9px}button.s{font-size:11.5px;padding:5px 8px}.chipag b{max-width:130px}}
 .fsum{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:10px 12px;border-top:1px solid var(--line);
   background:#fbfdff;border-radius:0 0 var(--r) var(--r);font-size:12px;color:var(--ink2)}
-.fsum .pick{font-weight:700;color:var(--ink)}
+.fsum .pick{font-weight:700;color:var(--ink);min-width:0;overflow-wrap:anywhere}
 .fsum .cnt{margin-left:auto;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
 .fsum button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 9px;font:inherit;
   font-size:11.5px;font-weight:700;color:var(--ink2);cursor:pointer}
@@ -479,8 +513,18 @@ details.notes p{margin:8px 0 0}
     <div class="fr" data-row="ind"><div class="fl">업종<b>다중</b></div><div class="fb" id="fbInd"></div></div>
     <div class="fr" data-row="reg"><div class="fl">지역(도)<b>다중</b></div><div class="fb" id="fbReg"></div></div>
     <div class="fr" data-row="sgg"><div class="fl">시·군·구<b>도 선택 시</b></div><div class="fb" id="fbSgg"></div></div>
-    <div class="fr" data-row="ag"><div class="fl">발주처<b>기관 단위</b></div>
-      <div class="fbwrap"><input class="fsearch" id="agq" placeholder="발주처 검색 (예: 농어촌, LH)" autocomplete="off"><div class="fb" id="fbAg"></div></div></div>
+    <div class="fr" data-row="ag"><div class="fl">발주처<b>대분류 › 중분류</b></div>
+      <div class="fbwrap">
+        <div class="agchips" id="agChips" hidden></div>
+        <div class="agtop">
+          <button type="button" class="agq" id="agSearchTog" aria-expanded="false" aria-controls="agq">🔍 발주처 검색</button>
+          <input class="fsearch agin" id="agq" placeholder="이름 1~2글자 (예: 농어촌, 군산)" autocomplete="off" aria-label="발주처 검색" hidden>
+        </div>
+        <div class="agcats" id="agCats"></div>
+        <div class="agsubs" id="agSubs" hidden></div>
+        <div class="fb" id="fbAg"></div>
+        <div class="fb" id="agHits" hidden></div>
+      </div></div>
     <div class="fr" data-row="band"><div class="fl">추정가격<b>다중</b></div><div class="fb" id="fbBand"></div></div>
     <div class="fr" data-row="period"><div class="fl">기간<b>개찰일</b></div><div class="fb" id="fbPeriod"></div></div>
     <div class="fr" data-row="recent"><div class="fl">최근 건수<b>공고</b></div><div class="fb" id="fbRecent"></div></div>
@@ -490,9 +534,9 @@ details.notes p{margin:8px 0 0}
   <!-- KPI -->
   <div class="kpis" id="kpis"></div>
 
-  <!-- 표본 상한 — 고른 공고가 1,000건을 넘으면 그래프 대신 이 안내만 보여 준다 -->
+  <!-- 표본 상한 — 고른 공고가 2,000건을 넘으면 그래프 대신 이 안내만 보여 준다 -->
   <section class="card gate" id="gateCard" hidden aria-live="polite">
-    <p>1,000개 이상입니다. 그래도 출력하시겠습니까?</p>
+    <p>2,000개 이상입니다. 그래도 출력하시겠습니까?</p>
     <button type="button" id="gateBtn">출력</button>
   </section>
 
@@ -677,7 +721,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const C = 88;                       // 축의 0 = 투찰률 88%
 // 표본 상한 — 고른 공고가 이 건수를 넘으면 그래프·적분을 그리지 않고 안내 문구와 출력 버튼만 보여 준다.
 // (이름 있는 상수 하나만 바꾸면 상한이 바뀐다. 판정은 요약 파일의 축별 건수로 하고 원본 샤드는 받지 않는다.)
-const CAP = 1000;
+const CAP = 2000;   // 고른 표본이 이 값을 넘으면 '출력' 버튼을 띄운다(버튼마다 느려지는 것 방지)
 
 /* 시·군·구 전체 목록 (버튼은 데이터에 없어도 다 보여 준다) */
 const SGG = {
@@ -718,16 +762,21 @@ function bandOf(est){
 }
 const PERIODS=[["all","전체"],["1","최근 1개월"],["3","3개월"],["6","6개월"],["12","1년"]];
 const WDL={"2":"±2","3":"±3","4":"±4","4+":"±4 초과"};
-const RECENTS=[["0","전체"],["5","5"],["10","10"],["20","20"],["30","30"],["50","50"],["100","100"]];
+const RECENTS=[["0","전체"],["5","5"],["10","10"],["20","20"],["30","30"],["50","50"],["100","100"],["500","500"],["1000","1000"]];
 
 let DATA=null, BIDS=[], META=null, PNPR={}, AG_R={}, AGL={};
 let BARC=null;    // (v4에서 미사용 · 호환용) 업체명 색인은 data/companies.json 이 담당
-/* 첫 방문 기본 기간 = 전체. URL ?m=1|3|6|12|all 이 있으면 그 값이 우선한다. */
+/* 첫 방문 기본 기간 = 최근 1년(2026-12-14 확정). URL ?m=1|3|6|12|all 이 있으면 그 값이 우선한다. */
 const PM0=(()=>{ const m=new URLSearchParams(location.search).get("m");
-  return (m==="all"||["1","3","6","12"].includes(m)) ? m : "all"; })();
-const F={ind:new Set(), reg:new Set(), sgg:new Set(), ag:new Set(), band:new Set(), period:PM0, recent:"0"};
+  return (m==="all"||["1","3","6","12"].includes(m)) ? m : "12"; })();
+/* 최근 건수 기본 = 1,000건(요약 상한 2,000건 안이라 첫 화면에 게이트가 없다) */
+const F={ind:new Set(), reg:new Set(), sgg:new Set(), ag:new Set(), band:new Set(), period:PM0, recent:"1000"};
 const VIEW=2;
 let AGMORE=false, AGQ="", GAPSEL=null, BINSEL=null;
+/* 발주처 3단 분류 — 대분류 5개(지자체·교육청·공기업·국가기관·민간·기타) › 중분류 › 기관 버튼 */
+const AG_ORDER=["지자체","교육청","공기업","국가기관","민간·기타"];
+const AG_DEF={g:"민간·기타", s:"기타 법인·미분류"};   // 분류표에 없는 새 발주처가 들어와도 빈칸이 생기지 않게
+let AGC={}, AG_G=null, AG_S=null;   // AGC = data/agency-class.json {발주처:{g,s}}
 let TARGET=null, TMODE="ir", NOTICES=[], RECENT=[], T_WIDE="";   // 분석 대상 공고·차트 조건 맞춤 방식
 const esc = s => String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
@@ -742,6 +791,8 @@ const SHA={}, SHD={};
 async function load(){
   const r = await fetch("data/analysis-summary.json", {cache:"no-cache"});
   SUM = await r.json();
+  try{ AGC = await (await fetch("data/agency-class.json", {cache:"no-cache"})).json(); }
+  catch(e){ AGC = {}; }   // 분류표가 없으면 전부 민간·기타/미분류로 떨어지고 필터는 그대로 동작한다
   META = SUM.meta;
   DATA = {
     inds: (SUM.industries||[]).map(k=>({k})),
@@ -756,7 +807,7 @@ async function load(){
   await readTargetFromURL();
   $("#scopeLine").innerHTML =
     `표본 <b>${fmt(META.bids)}건</b> · 참여 <b>${fmt(META.persons)}명</b> · 개찰일 <b>${META.dateFrom} ~ ${META.dateTo}</b>` +
-    ` · ${META.builtAt.slice(0,16).replace("T"," ")} 갱신 · 첫 화면은 요약만 받고, 표본이 1,000건을 넘으면 ‘출력’을 눌러 그립니다`;
+    ` · ${META.builtAt.slice(0,16).replace("T"," ")} 갱신 · 고른 공고가 2,000건을 넘으면 ‘출력’을 눌러 그립니다`;
   renderAll(); renderNotes();
   if(TARGET && TMODE!=="none" && TARGET.wd) ensureRows().then(()=>{ applyTargetFilters(); renderAll(); });
 }
@@ -943,6 +994,94 @@ function analyzeSum(ag, P){
 }
 
 /* ── 필터 렌더 ── */
+/* ── 발주처 3단 렌더 ── */
+function agMeta(k){ const c=AGC[k]; return (c && c.g && c.s) ? c : AG_DEF; }
+function agItems(){
+  const out=DATA.agencies.map(a=>{
+    const m=agMeta(a.k);
+    return {k:a.k, l:a.l||a.k, g:m.g, s:m.s,
+      n:ROWS?BIDS.filter(b=>b.ag===a.k && pass(b,"ag")).length:cntOf("ag",a.k)};
+  });
+  out.sort((a,b)=>b.n-a.n || String(a.k).localeCompare(String(b.k)));
+  return out;
+}
+function agBtnEl(a){
+  return `<button type="button" class="b${a.n===0?" zero":""}" data-aga="${esc(a.k)}" aria-pressed="${F.ag.has(a.k)}" title="${esc(a.k)}">${esc(a.l||a.k)}<i>${fmt(a.n)}</i></button>`;
+}
+function renderAg(){
+  const cats=$("#agCats"), subs=$("#agSubs"), box=$("#fbAg"), hits=$("#agHits"), chips=$("#agChips");
+  if(!DATA || (!cats && !box)) return;
+  const items=agItems();
+  const byK={}; items.forEach(a=>{ byK[a.k]=a; });
+  const live=items.filter(a=>a.n>0);
+  /* 선택 칩 — 대분류·중분류를 바꿔도 항상 보인다 */
+  if(chips){
+    if(F.ag.size){
+      const els=[];
+      [...F.ag].forEach(k=>{
+        const a=byK[k];
+        els.push(`<span class="chipag"><b title="${esc(k)}">${esc((a&&a.l)||AGL[k]||k)}</b>`+
+          `<button type="button" data-agx="${esc(k)}" aria-label="${esc(k)} 선택 해제">×</button></span>`);
+      });
+      els.push(`<button type="button" class="agclear" data-agx="__all">선택 해제 ${F.ag.size}</button>`);
+      chips.innerHTML=els.join(""); chips.hidden=false;
+    } else { chips.innerHTML=""; chips.hidden=true; }
+  }
+  /* 검색 미리보기 — 대분류·중분류와 상관없이 전체에서 찾는다 */
+  if(hits){
+    if(AGQ){
+      const h=live.filter(a=>(a.k+" "+a.l).toLowerCase().includes(AGQ.toLowerCase())).slice(0,10);
+      hits.innerHTML=h.length
+        ? `<span class="agnote">‘${esc(AGQ)}’ 검색 결과 ${h.length}곳 — 누르면 바로 선택</span>`+h.map(agBtnEl).join("")
+        : `<span class="agnote">‘${esc(AGQ)}’로 찾은 발주처가 없습니다 — 다른 글자로 찾아보세요.</span>`;
+      hits.hidden=false;
+    } else { hits.innerHTML=""; hits.hidden=true; }
+  }
+  /* ① 대분류 */
+  if(cats){
+    if(AGQ){ cats.innerHTML=""; cats.hidden=true; }
+    else{
+      const gN={}; items.forEach(a=>{ gN[a.g]=(gN[a.g]||0)+a.n; });
+      cats.hidden=false;
+      cats.innerHTML=AG_ORDER.map(g=>
+        `<button type="button" class="g${g==="민간·기타"?" etc":""}" data-agg="${esc(g)}" aria-pressed="${AG_G===g}">${esc(g)}<i>${fmt(gN[g]||0)}</i></button>`).join("");
+    }
+  }
+  /* ② 중분류 */
+  if(subs){
+    if(AGQ || !AG_G){ subs.innerHTML=""; subs.hidden=true; }
+    else{
+      const sN={};
+      items.filter(a=>a.g===AG_G).forEach(a=>{ sN[a.s]=(sN[a.s]||0)+a.n; });
+      const list=Object.keys(sN).sort((x,y)=>sN[y]-sN[x] || x.localeCompare(y));
+      subs.hidden=false;
+      subs.innerHTML=`<span class="agnote">${esc(AG_G)} › 중분류</span>`+list.map(s=>
+        `<button type="button" class="s" data-ags="${esc(s)}" aria-pressed="${AG_S===s}">${esc(s)}<i>${fmt(sN[s])}</i></button>`).join("");
+    }
+  }
+  /* ③ 기관 버튼 — 고른 중분류 안에서 건수 많은 순 최대 10곳 */
+  if(box){
+    if(AGQ || !AG_S){
+      box.innerHTML = (!AGQ && AG_G && !AG_S) ? `<span class="agnote">중분류를 고르면 기관 버튼이 나옵니다.</span>` : "";
+    } else {
+      const list=items.filter(a=>a.g===AG_G && a.s===AG_S && a.n>0);
+      const cap=AGMORE?200:10;
+      const els=list.slice(0,cap).map(agBtnEl);
+      if(list.length>10 && !AGMORE)
+        els.push(`<button type="button" class="b fmore agmore" data-agmore="1">남은 ${list.length-10}곳 더 보기</button>`);
+      box.innerHTML=els.length ? els.join("") : `<span class="agnote">이 중분류에는 지금 조건의 공고가 없습니다.</span>`;
+    }
+  }
+}
+/* 발주처 칸 클릭 — 대분류/중분류/기관/칩 */
+function agClick(el){
+  const d=el.dataset;
+  if(d.agg!==undefined){ const g=d.agg; AG_G=(AG_G===g)?null:g; AG_S=null; AGMORE=false; rebuildRows(); renderSum(selCounts()); return; }
+  if(d.ags!==undefined){ const s=d.ags; AG_S=(AG_S===s)?null:s; AGMORE=false; rebuildRows(); renderSum(selCounts()); return; }
+  if(d.aga!==undefined){ const k=d.aga; F.ag.has(k)?F.ag.delete(k):F.ag.add(k); GAPSEL=null; renderAll(); return; }
+  if(d.agx!==undefined){ const k=d.agx; (k==="__all")?F.ag.clear():F.ag.delete(k); GAPSEL=null; renderAll(); return; }
+  if(d.agmore!==undefined){ AGMORE=true; rebuildRows(); return; }
+}
 function btn(k,label,n,{all=false,pressed=false,title=""}={}){
   return `<button class="b${all?" all":""}${n===0?" zero":""}" data-k="${k}" aria-pressed="${pressed}"${title?` title="${title}"`:""}>${label}<i>${fmt(n)}</i></button>`;
 }
@@ -999,25 +1138,8 @@ function rebuildRows(){
       box.innerHTML=els.join("");
     }
   }
-  // ④ 발주처 (기관 단위)
-  {
-    const box=$("#fbAg");
-    if($("#agq").value!==AGQ) $("#agq").value=AGQ;
-    let list=DATA.agencies.map(a=>({...a, n:ROWS?BIDS.filter(b=>b.ag===a.k && pass(b,"ag")).length:cntOf("ag",a.k)}));
-    list=list.filter(a=>a.n>0);
-    if(AGQ) list=list.filter(a=>(a.k+" "+a.l).toLowerCase().includes(AGQ.toLowerCase()));
-    list.sort((a,b)=>b.n-a.n);
-    const cap = AGMORE ? 200 : 16;
-    const els=[];
-    if(F.ag.size) els.push(`<button class="b all" data-k="__clear" aria-pressed="true">선택 해제 <i>${F.ag.size}</i></button>`);
-    list.slice(0,cap).forEach(a=>{
-      els.push(`<button class="b${a.n===0?" zero":""}" data-k="${a.k}" aria-pressed="${F.ag.has(a.k)}" title="${a.k}">${a.l}<i>${fmt(a.n)}</i></button>`);
-    });
-    if(!AGQ && list.length>16 && !AGMORE)
-      els.push(`<button class="b fmore" data-k="__more">+${list.length-16}개 더 보기</button>`);
-    box.className = AGMORE ? "fb scroll" : "fb";
-    box.innerHTML=els.join("");
-  }
+  // ④ 발주처 — 대분류 › 중분류 › 기관 버튼(최대 10곳 + 더 보기)
+  renderAg();
   // ⑤ 추정가격
   {
     const els=[]; const tot=ROWS?nBids("band"):agg().kpi.bids;
@@ -1071,11 +1193,16 @@ function renderSum(sc, wait){
     <button id="reset">초기화</button>
     <span class="cnt">${wait?"건수 확인 중…":fmt(nb)+"건"+(persons==null?"":" · "+fmt(persons)+"명")}</span>`;
   $("#reset").onclick=()=>{ F.ind.clear();F.reg.clear();F.sgg.clear();F.ag.clear();F.band.clear();
-    F.period="all"; F.recent="0"; AGMORE=false; AGQ=""; GAPSEL=null; renderAll(); };
+    F.period="all"; F.recent="0"; AGMORE=false; AGQ=""; AG_G=null; AG_S=null; GAPSEL=null;
+    if($("#agq")){ $("#agq").value=""; $("#agq").hidden=true; }
+    if($("#agSearchTog")) $("#agSearchTog").setAttribute("aria-expanded","false");
+    renderAll(); };
 }
 
 /* ── 필터 클릭 ── */
 $("#filters").addEventListener("click", async e=>{
+  const agEl=e.target.closest("[data-agg],[data-ags],[data-aga],[data-agx],[data-agmore]");
+  if(agEl){ agClick(agEl); return; }
   const b=e.target.closest("button.b"); if(!b) return;
   const row=e.target.closest(".fr").dataset.row;
   const k=b.dataset.k;
@@ -2343,7 +2470,19 @@ function setCohort(on){ COHORT=!!on; GAPSEL=null; renderAll(); }
 if($("#cohTog")) $("#cohTog").addEventListener("click", ()=>{ if(!TARGET || !TARGET.wd) return; setCohort(!COHORT); });
 /* 표본 상한 안내 — '출력'을 누른 그 선택에서만 상한을 넘겨 그린다(조건이 바뀌면 다시 잠근다) */
 if($("#gateBtn")) $("#gateBtn").addEventListener("click", ()=>{ GATE_SIG=selSig(); renderAll(); });
-$("#agq").addEventListener("input", e=>{ AGQ=e.target.value.trim(); rebuildRows(); renderSum(selCounts()); });
+/* 발주처 검색 — 작은 돋보기 버튼을 누르면 입력칸이 펼쳐지고, 1글자부터 후보를 미리 보여 준다 */
+$("#agSearchTog").addEventListener("click", ()=>{
+  const inp=$("#agq"), on=inp.hidden;
+  inp.hidden=!on;
+  $("#agSearchTog").setAttribute("aria-expanded", String(on));
+  if(on) inp.focus();
+  else { inp.value=""; AGQ=""; rebuildRows(); renderSum(selCounts()); }
+});
+$("#agq").addEventListener("input", e=>{
+  AGQ=e.target.value.trim();
+  if(!AGQ && !e.target.value){ $("#agSearchTog").setAttribute("aria-expanded","false"); }
+  rebuildRows(); renderSum(selCounts());
+});
 
 /* ── 분석 대상 공고 칸 — 검색·고르기 ── */
 function tgRenderPop(q){
@@ -2452,9 +2591,9 @@ function renderNotes(){
   <p><b>요약 먼저 · 원본은 필요할 때</b> — 첫 화면은 <code>data/analysis-summary.json</code>(기간·사정률 폭 구간별 집계)만 받아 차트·지표·필터를 바로 그립니다.
   막대를 눌러 2차 분석을 열거나, 업체 이름을 누르거나, 업종·지역·발주처·가격대·최근 건수 필터를 고르면 그때 필요한 기간의 월별 원본 샤드(<code>data/detail/YYYY-MM.json</code>)만 받습니다(브라우저 캐시 사용).
   공고 검색은 <code>data/bid-index.json</code>을 검색을 시작할 때만 받습니다.</p>
-  <p><b>표본 상한 1,000건</b> — 고른 공고가 1,000건을 넘으면 그래프·적분 순위·유리 구간을 그리지 않고 그 자리에 <b>“1,000개 이상입니다. 그래도 출력하시겠습니까?”</b>와 출력 버튼만 보여 줍니다.
-  건수는 요약 파일의 축별 합계로 판정하고(판정 때문에 원본 투찰 샤드를 받지는 않습니다), 1,000건 이하로 확정되면 안내가 사라지고 그래프가 바로 그려집니다. 버튼을 누르면 그 선택에서만 상한을 넘겨 그리고,
-  필터·기간을 바꾸면 다시 잠깁니다. 첫 화면(최근 1년 13,473건)도 같은 규칙입니다. 상한 값은 코드의 <code>CAP</code> 상수 하나로 바꿉니다.</p>
+  <p><b>표본 상한 2,000건</b> — 고른 공고가 2,000건을 넘으면 그래프·적분 순위·유리 구간을 그리지 않고 그 자리에 <b>“2,000개 이상입니다. 그래도 출력하시겠습니까?”</b>와 출력 버튼만 보여 줍니다(버튼을 누를 때마다 느려지는 것을 막기 위해서입니다).
+  건수는 요약 파일의 축별 합계로 판정하고(판정 때문에 원본 투찰 샤드를 받지는 않습니다), 2,000건 이하로 확정되면 안내가 사라지고 그래프가 바로 그려집니다. 버튼을 누르면 그 선택에서만 상한을 넘겨 그리고,
+  필터·기간을 바꾸면 다시 잠깁니다. 첫 화면(최근 1년 · 최근 1,000건)은 게이트 없이 바로 그립니다. 상한 값은 코드의 <code>CAP</code> 상수 하나로 바꿉니다.</p>
   <p><b>같은 사정률 폭 구간 비교</b> — 분석 대상 공고를 올리면 그 공고 투찰들의 사정률-100(x) 중 <b>최대 절댓값을 올림한 1%p 구간</b>으로 공고를 나눕니다(최대 |x| ≤ 2 → <b>±2</b>, 2 초과~3 → <b>±3</b>, 3 초과~4 → <b>±4</b>, 그 이상 → <b>±4 초과</b>).
   차트 위 토글이 켜져 있으면(기본값) 같은 구간 공고만 비교군으로 쓰고, 끄면 전체 과거 공고와 비교합니다. 토글 옆에 남는 표본 수를 항상 적고, 30건 미만이면 주의 색으로 표시합니다.</p>
   <p><b>분석 대상 공고</b> — 맨 위 칸에 공고를 하나 올리면 아래 필터가 그 공고와 같은 <b>업종+지역</b>(기본) 또는 <b>발주처+업종</b>으로 자동 맞춰집니다. 공고를 보낼 때는 주소의 <code>no</code>(공고번호)를 쓰고, 개찰 상세 표본에 없는 공고는 넘겨받은 발주처·업종·기초금액만 보여 주고 분포는 같은 업종·지역 공고로 봅니다.</p>
