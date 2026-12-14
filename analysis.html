@@ -2488,8 +2488,9 @@ function nbOpenList(q){
 function nbItemHtml(n, closed){
   const due=n._due;
   const meta=[n.ind||"", n.method||"", n.est?fmt(n.est)+"원":"", n.no||""].filter(Boolean).join(" · ");
+  const ord=(n.ord && String(n.ord).replace(/^0+/,"")!=="") ? `<span class="chip o">${esc(ordLbl(n.ord))}</span>` : "";
   return `<button type="button" class="nb-item" data-nbno="${esc(n.no||"")}" data-nbclosed="${closed?1:0}">
-    <div class="nb-nm">${esc(n.nm||"(공고명 없음)")}</div>
+    <div class="nb-nm">${ord}${esc(n.nm||"(공고명 없음)")}</div>
     <div class="nb-due${due&&due.soon?" soon":""}">${closed?esc(String(n.openg||"").replace(/-/g,".")):(due?esc(due.txt):"")}</div>
     <div class="nb-org">${esc(n.org||"—")}</div>
     <div class="nb-meta">${esc(meta)}</div>
