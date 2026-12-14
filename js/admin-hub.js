@@ -95,7 +95,11 @@ function renderNav() {
 
   menu.addEventListener('click', (e) => {
     const soon = e.target.closest('[data-soon]');
-    if (soon) { toast(`‘${soon.dataset.soon}’은(는) 준비 중입니다`); return; }
+    if (soon) {
+      const label = soon.dataset.soon;
+      toast(`‘${label}’${josa(label, '은', '는')} 준비 중입니다`);
+      return;
+    }
     const a = e.target.closest('a[data-menu]');
     if (!a) return;
     e.preventDefault();
@@ -211,6 +215,13 @@ function ageText(days) {
   if (days == null) return '기준일 없음';
   if (days <= 0) return '오늘 자료';
   return `${days}일 전`;
+}
+/* 받침에 맞춰 '은/는'을 고릅니다 (예: 공고함은 / 사이트 편집은) */
+function josa(word, withJong, withoutJong) {
+  const ch = String(word || '').slice(-1);
+  const code = ch.charCodeAt(0);
+  if (code < 0xac00 || code > 0xd7a3) return withJong;
+  return (code - 0xac00) % 28 ? withJong : withoutJong;
 }
 const countOf = (v) => (Array.isArray(v) ? v.length : (typeof v === 'number' ? v : null));
 const TONE_MARK = { ok: '정상', warn: '주의', hot: '경고', unknown: '확인 불가' };
