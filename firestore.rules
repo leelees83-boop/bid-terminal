@@ -127,6 +127,63 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
+    // ---- 사이트 방문 통계 (공개 카운터 · 2026-12-14) ----
+    // 공개 페이지(js/counter.js)가 하루 한 문서(문서 ID = YYYY-MM-DD 한국시간)에
+    // 조회수·방문자·페이지 조회수를 +1 씩만 올립니다. 로그인 없이 쓰되, 아래 모양과
+    // '한 번에 +1'만 통과시키고 다른 필드 추가·변경은 막습니다. 읽기는 관리자만.
+    // d = 그 문서의 날짜(문서 ID 와 같아야 함) — 카운터가 "없으면 만들기"를 확실히 하려고 함께 씁니다.
+    function statPageKeys() {
+      return ['index', 'analysis', 'scope', 'my', 'about', 'waste', 'yeoga', 'agency', 'company'];
+    }
+    // 값이 그대로이거나 정확히 1만 늘었는지 (정수 · 줄거나 크게 늘면 거절)
+    function statStep(next, prev) {
+      return next is int && prev is int && next >= prev && next <= prev + 1;
+    }
+    // 페이지별 조회수 9칸 — 없는 칸은 0으로 봅니다
+    function statPageSteps(d, b) {
+      return statStep(d.get('pv_pages', {}).get('index', 0),    b.get('pv_pages', {}).get('index', 0))
+          && statStep(d.get('pv_pages', {}).get('analysis', 0), b.get('pv_pages', {}).get('analysis', 0))
+          && statStep(d.get('pv_pages', {}).get('scope', 0),    b.get('pv_pages', {}).get('scope', 0))
+          && statStep(d.get('pv_pages', {}).get('my', 0),       b.get('pv_pages', {}).get('my', 0))
+          && statStep(d.get('pv_pages', {}).get('about', 0),    b.get('pv_pages', {}).get('about', 0))
+          && statStep(d.get('pv_pages', {}).get('waste', 0),    b.get('pv_pages', {}).get('waste', 0))
+          && statStep(d.get('pv_pages', {}).get('yeoga', 0),    b.get('pv_pages', {}).get('yeoga', 0))
+          && statStep(d.get('pv_pages', {}).get('agency', 0),   b.get('pv_pages', {}).get('agency', 0))
+          && statStep(d.get('pv_pages', {}).get('company', 0),  b.get('pv_pages', {}).get('company', 0));
+    }
+    function statPageSum(m) {
+      return m.get('index', 0) + m.get('analysis', 0) + m.get('scope', 0) + m.get('my', 0)
+           + m.get('about', 0) + m.get('waste', 0) + m.get('yeoga', 0) + m.get('agency', 0)
+           + m.get('company', 0);
+    }
+
+    match /siteStats/{date} {
+      allow read: if isAdmin();
+
+      // 그날 첫 방문: pv 1 · uv 0 또는 1 · 페이지 조회수 합계 1
+      allow create: if date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.keys().hasOnly(['d', 'pv', 'uv', 'pv_pages'])
+        && request.resource.data.get('d', '') == date
+        && request.resource.data.get('pv', 0) == 1
+        && request.resource.data.get('uv', 0) is int
+        && request.resource.data.get('uv', 0) <= 1
+        && request.resource.data.get('pv_pages', {}) is map
+        && request.resource.data.get('pv_pages', {}).keys().hasOnly(statPageKeys())
+        && statPageSum(request.resource.data.get('pv_pages', {})) == 1;
+
+      // 그 뒤 방문: pv·uv·페이지 조회수 모두 +1 또는 그대로, 한 번에 페이지 한 칸만
+      allow update: if date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['d', 'pv', 'uv', 'pv_pages'])
+        && request.resource.data.get('d', '') == date
+        && statStep(request.resource.data.get('pv', 0), resource.data.get('pv', 0))
+        && statStep(request.resource.data.get('uv', 0), resource.data.get('uv', 0))
+        && request.resource.data.get('pv_pages', {}) is map
+        && request.resource.data.get('pv_pages', {}).keys().hasOnly(statPageKeys())
+        && request.resource.data.get('pv_pages', {})
+             .diff(resource.data.get('pv_pages', {})).affectedKeys().size() <= 1
+        && statPageSteps(request.resource.data, resource.data);
+    }
+
     // 그 밖의 경로는 모두 닫습니다.
     match /{document=**} {
       allow read, write: if false;

@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Gasoek+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/admin.css?v=20261214-2">
+<link rel="stylesheet" href="css/admin.css?v=20261214-3">
 <link rel="stylesheet" href="css/customer.css?v=20261213-1">
 </head>
 <body>
@@ -92,6 +92,22 @@
     </section>
     <div id="dash-grid" class="dash-grid"></div>
     <p class="dash-note">자료는 이 화면을 열 때마다 <code>data/*.json</code>에서 다시 읽습니다. 새로 수집하거나 외부 API를 부르지 않습니다.</p>
+  </div>
+
+  <!-- ───────── 통계 (관리자 전용 · 공개 페이지 방문 집계) ───────── -->
+  <div class="wrap" id="pane-stats" hidden>
+    <section class="hero dash-head" style="padding-top:20px">
+      <div class="hero-kicker">관리자 통계</div>
+      <div class="dash-headrow">
+        <h1>홈페이지 통계</h1>
+        <div class="st-head-actions">
+          <span class="dash-stamp" id="stats-stamp"></span>
+          <button type="button" class="btn sm" id="stats-refresh">다시 읽기</button>
+        </div>
+      </div>
+      <p>공개 페이지 조회를 하루 단위로 셉니다. 방문자는 브라우저마다 하루 한 번만 세고, 이 관리자 화면은 세지 않습니다.</p>
+    </section>
+    <div id="stats-body" class="st-body"></div>
   </div>
 
   <div class="wrap" id="pane-data">
@@ -212,6 +228,6 @@
 
 <script type="module" src="js/admin.js"></script>
 <script type="module" src="js/customer-admin.js?v=20261213-1"></script>
-<script type="module" src="js/admin-hub.js?v=20261214-3"></script>
+<script type="module" src="js/admin-hub.js?v=20261214-4"></script>
 </body>
 </html>

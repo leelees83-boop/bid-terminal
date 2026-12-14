@@ -16,6 +16,8 @@
      아직 화면이 없는 메뉴는 ready:false 로 두면 '준비 중'으로 표시되고 눌러도 이동하지 않습니다.
    ============================================================ */
 
+import { getFirebase } from './data.js';
+
 /* ---------------- 정의 데이터 (여기만 고치면 됨) ---------------- */
 const ICON = {
   dash: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7.5" height="7.5" rx="2"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="2"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="2"/><rect x="13" y="13" width="7.5" height="7.5" rx="2"/></svg>',
@@ -23,10 +25,12 @@ const ICON = {
   cust: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8.5" r="3.4"/><path d="M3.5 20c.6-3.5 3.3-5.4 6.5-5.4s5.9 1.9 6.5 5.4"/><path d="m16.5 8.5 2 2 3-3"/></svg>',
   notice: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h14v15H5z"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/></svg>',
   edit: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L18.5 9.5l-4-4L4 16v4Z"/><path d="m14 6 4 4"/></svg>',
+  stats: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5h16"/><rect x="5.5" y="11" width="3.5" height="6.5" rx="1"/><rect x="10.5" y="7" width="3.5" height="10.5" rx="1"/><rect x="15.5" y="4" width="3.5" height="13.5" rx="1"/></svg>',
 };
 
 const ADMIN_MENU = [
   { id: 'dashboard', label: '대시보드',   href: '#dashboard', pane: 'dash',      icon: ICON.dash,   ready: true },
+  { id: 'stats',     label: '통계',      href: '#stats',     pane: 'stats',     icon: ICON.stats,  ready: true },
   { id: 'data',      label: '업체·낙찰 데이터', href: '#data', pane: 'data',      icon: ICON.data,   ready: true },
   { id: 'customers', label: '고객 승인',   href: '#customers', pane: 'customers', icon: ICON.cust,   ready: true },
   { id: 'notices',   label: '공고함',     href: '#notices',  pane: null,        icon: ICON.notice, ready: false },
@@ -135,14 +139,23 @@ function apply(id) {
   const dash = $('#pane-dash');
   const pd = $('#pane-data');
   const cu = $('#customers');
+  const st = $('#pane-stats');
 
   if (pane === 'dash') {
     if (pd) pd.hidden = true;
     if (cu) cu.hidden = true;
+    if (st) st.hidden = true;
     if (dash) { dash.hidden = false; }
     loadDash();
+  } else if (pane === 'stats') {
+    if (pd) pd.hidden = true;
+    if (cu) cu.hidden = true;
+    if (dash) dash.hidden = true;
+    if (st) st.hidden = false;
+    loadStats();
   } else if (pane === 'data' || pane === 'customers') {
     if (dash) dash.hidden = true;
+    if (st) st.hidden = true;
     const tab = $(`#atabs [data-atab="${pane}"]`);
     if (tab) tab.click();            // 기존 탭 로직(고객 승인 불러오기 포함)을 그대로 태웁니다
     else { if (pd) pd.hidden = pane !== 'data'; if (cu) cu.hidden = pane !== 'customers'; }
@@ -339,6 +352,19 @@ async function loadDash() {
       ${errNote.length ? `<p class="dc-err">읽지 못한 파일: ${esc(errNote.join(' · '))}</p>` : ''}
     </article>
 
+    <!-- 오늘 방문 -->
+    <article class="dcard" id="dash-visit">
+      <header class="dc-h">
+        <h2>오늘 방문</h2>
+        <a class="dc-go" href="#stats">통계 ↗</a>
+      </header>
+      <div class="dc-kpis tight">
+        <div class="kpi"><div class="k">방문자</div><div class="v" id="dv-uv">—</div></div>
+        <div class="kpi"><div class="k">조회수</div><div class="v" id="dv-pv">—</div></div>
+      </div>
+      <p class="dc-foot" id="dv-note">불러오는 중…</p>
+    </article>
+
     <!-- 빠른 이동 -->
     <article class="dcard">
       <header class="dc-h"><h2>바로 가기</h2></header>
@@ -354,6 +380,382 @@ async function loadDash() {
   dashBusy = false;
   const stamp = $('#dash-stamp');
   if (stamp) stamp.textContent = `확인 ${kstLabel(new Date().toISOString())}`;
+  fillVisitCard();
+}
+
+/* ============================================================
+   통계 (관리자 전용) — 공개 페이지 방문 집계
+   ------------------------------------------------------------
+   · 자료: Firestore siteStats/YYYY-MM-DD (한국시간) 문서
+       pv = 그날 전체 조회수 · uv = 그날 방문자(브라우저당 1회) · pv_pages = 페이지별 조회수
+   · 읽기는 관리자 로그인 세션(Firebase Auth)으로만 됩니다. (firestore.rules 의 isAdmin)
+   · 규칙이 아직 콘솔에 올라가지 않았거나 그날 자료가 하나도 없으면 상태 카드만 보이고
+     화면은 살아 있습니다. 숫자를 지어내지 않습니다.
+   ============================================================ */
+const STAT_START = '2026-12-14';   // 카운터를 켠 날 — 누적은 이 날부터 셉니다
+const STAT_MAX = 200;              // 한 번에 읽는 최대 일수
+const STAT_PAGES = [
+  { k: 'index',    n: '낙찰판' },
+  { k: 'analysis', n: '분석판' },
+  { k: 'scope',    n: '업체 이력' },
+  { k: 'my',       n: '고객 화면' },
+  { k: 'about',    n: '홈페이지' },
+  { k: 'waste',    n: '폐기물 입찰' },
+  { k: 'yeoga',    n: '예가범위' },
+  { k: 'agency',   n: '투찰 편차' },
+  { k: 'company',  n: '업체 페이지' },
+];
+const STAT_EMPTY = { pv: 0, uv: 0, pages: {} };
+const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
+const dayAdd = (day, n) => new Date(Date.parse(day + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+const mdLabel = (day) => `${+day.slice(5, 7)}.${day.slice(8, 10)}`;
+const WD = ['일', '월', '화', '수', '목', '금', '토'];
+
+let statsCache = null;
+let statsBusy = false;
+let statsWin = 7;        // 페이지 순위 기간(1·7·30일)
+let chartSeries = null;  // 마지막으로 그린 30일
+
+async function firebaseCtx() {
+  const ctx = await getFirebase();
+  try { if (ctx.auth && ctx.auth.authStateReady) await ctx.auth.authStateReady(); } catch (e) { /* noop */ }
+  if (!ctx.auth || !ctx.auth.currentUser) {
+    const err = new Error('관리자 로그인 세션이 없습니다.');
+    err.code = 'no-signin';
+    throw err;
+  }
+  return ctx;
+}
+function statErr(e) {
+  if (e && e.code === 'no-signin') return 'nosignin';
+  const s = `${(e && e.code) || ''} ${(e && e.message) || e || ''}`;
+  return /permission|insufficient|denied/i.test(s) ? 'denied' : 'error';
+}
+
+/* siteStats 문서를 기간으로 한 번에 읽습니다 (관리자만 통과) */
+async function readStats(force) {
+  if (statsCache && !force) return statsCache;
+  const today = kstDay(new Date());
+  const span = Math.round((Date.parse(today + 'T00:00:00Z') - Date.parse(STAT_START + 'T00:00:00Z')) / 864e5) + 1;
+  const capped = span > STAT_MAX;
+  const from = capped ? dayAdd(today, -(STAT_MAX - 1)) : (STAT_START <= today ? STAT_START : today);
+  const out = { ok: false, days: [], from, to: today, capped, at: new Date().toISOString(), reason: null, error: '' };
+  try {
+    const { db, F } = await firebaseCtx();
+    const q = F.query(
+      F.collection(db, 'siteStats'),
+      F.where(F.documentId(), '>=', from),
+      F.where(F.documentId(), '<=', today)
+    );
+    const snap = await F.getDocs(q);
+    snap.forEach((d) => {
+      const v = d.data() || {};
+      out.days.push({
+        d: d.id,
+        pv: num(v.pv),
+        uv: num(v.uv),
+        pages: v.pv_pages && typeof v.pv_pages === 'object' ? v.pv_pages : {},
+      });
+    });
+    out.days.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
+    out.ok = true;
+  } catch (e) {
+    out.reason = statErr(e);
+    out.error = (e && e.message) || String(e);
+  }
+  statsCache = out;
+  return out;
+}
+
+/* 대시보드의 작은 ‘오늘 방문’ 카드 */
+async function fillVisitCard() {
+  const uvEl = $('#dv-uv'), pvEl = $('#dv-pv'), note = $('#dv-note');
+  if (!uvEl || !pvEl) return;
+  const day = kstDay(new Date());
+  try {
+    const { db, F } = await firebaseCtx();
+    const snap = await F.getDoc(F.doc(db, 'siteStats', day));
+    const v = snap.exists() ? (snap.data() || {}) : {};
+    uvEl.textContent = fmt(num(v.uv));
+    pvEl.textContent = fmt(num(v.pv));
+    if (note) note.innerHTML = snap.exists()
+      ? `${esc(mdLabel(day))} 기준 · <a href="#stats">통계에서 자세히</a>`
+      : '오늘은 아직 기록이 없습니다. 공개 페이지가 열리면 자동으로 쌓입니다.';
+  } catch (e) {
+    uvEl.textContent = '—';
+    pvEl.textContent = '—';
+    if (note) note.textContent = statErr(e) === 'denied'
+      ? '사이트 통계 규칙이 아직 올라가지 않아 읽지 못했습니다.'
+      : '방문 통계를 읽지 못했습니다.';
+  }
+}
+
+async function loadStats(force) {
+  const host = $('#stats-body');
+  if (!host || statsBusy) return;
+  statsBusy = true;
+  if (force || !statsCache) {
+    host.innerHTML = '<div class="dcard dcard-loading"><span class="sk"></span><span class="sk w60"></span><span class="sk w40"></span></div>';
+  }
+  const r = await readStats(!!force);
+  statsBusy = false;
+  renderStats(r);
+}
+
+function statsStateCard(r) {
+  const title = r.reason === 'denied' ? '통계를 읽을 권한이 없습니다'
+    : r.reason === 'nosignin' ? '관리자 로그인이 필요합니다'
+    : r.reason === 'error' ? '통계를 읽지 못했습니다'
+    : '아직 집계 전입니다';
+  const msg = r.reason === 'denied'
+    ? 'Firestore 규칙에 siteStats 읽기 허용(isAdmin)이 아직 올라가지 않았습니다. 콘솔에 규칙을 올리면 이 화면에 숫자가 나타납니다.'
+    : r.reason === 'nosignin' ? '관리자 계정으로 로그인한 뒤 이 화면을 열어 주세요.'
+    : r.reason === 'error' ? `잠시 뒤 ‘다시 읽기’를 눌러 주세요.${r.error ? ' (' + esc(r.error) + ')' : ''}`
+    : '공개 페이지가 열리면 자동으로 쌓입니다. 아직 방문 기록이 한 건도 없습니다.';
+  return `<article class="dcard st-state">
+      <div class="st-state-ico">${ICON.stats}</div>
+      <h2>${esc(title)}</h2>
+      <p>${msg}</p>
+      <p class="st-state-sub">집계는 ${esc(STAT_START)}부터 시작합니다.</p>
+    </article>`;
+}
+
+function renderStats(r) {
+  const host = $('#stats-body');
+  if (!host) return;
+  const stamp = $('#stats-stamp');
+  if (stamp) stamp.textContent = `읽음 ${kstLabel(r.at)}`;
+
+  if (!r.ok || !r.days.length) {
+    chartSeries = null;
+    host.innerHTML = statsStateCard(r);
+    return;
+  }
+
+  const today = kstDay(new Date());
+  const map = new Map(r.days.map((x) => [x.d, x]));
+  const day = (d) => map.get(d) || STAT_EMPTY;
+  const backDays = (n, shift = 0) => {
+    const out = [];
+    for (let i = n - 1; i >= 0; i--) out.push(dayAdd(today, -(i + shift)));
+    return out;
+  };
+  const sumPv = (list) => list.reduce((s, d) => s + day(d).pv, 0);
+  const sumUv = (list) => list.reduce((s, d) => s + day(d).uv, 0);
+  const sumPages = (list) => {
+    const out = {};
+    list.forEach((d) => {
+      const p = day(d).pages || {};
+      Object.keys(p).forEach((k) => { out[k] = (out[k] || 0) + num(p[k]); });
+    });
+    return out;
+  };
+
+  const t = day(today);
+  const y = day(dayAdd(today, -1));
+  const y2 = day(dayAdd(today, -2));
+  const w7 = backDays(7), p7 = backDays(7, 7);
+  const w30 = backDays(30), p30 = backDays(30, 30);
+  const s7 = sumPv(w7), s7p = sumPv(p7);
+  const s30 = sumPv(w30), s30p = sumPv(p30);
+  const totPv = r.days.reduce((s, x) => s + x.pv, 0);
+  const totUv = r.days.reduce((s, x) => s + x.uv, 0);
+  const first = r.days[0].d;
+
+  const delta = (now, prev, noPrev) => {
+    if (!prev && !now) return { cls: 'flat', txt: '기록 없음' };
+    if (!prev) return { cls: now > 0 ? 'up' : 'flat', txt: noPrev || `▲ +${fmt(now)}` };
+    if (now === prev) return { cls: 'flat', txt: '지난 동기와 같음' };
+    const pct = Math.round(((now - prev) / prev) * 100);
+    return now > prev
+      ? { cls: 'up', txt: `▲ +${fmt(now - prev)} (${pct > 0 ? '+' : ''}${pct}%)` }
+      : { cls: 'down', txt: `▼ ${fmt(now - prev)} (${pct}%)` };
+  };
+
+  const cards = [
+    { k: '오늘 방문자', v: t.uv, u: '명', d: delta(t.uv, y.uv), sub: '어제 ' + fmt(y.uv) + '명' },
+    { k: '오늘 조회수', v: t.pv, u: '회', d: delta(t.pv, y.pv), sub: '어제 ' + fmt(y.pv) + '회' },
+    { k: '어제', v: y.pv, u: '회', d: delta(y.pv, y2.pv), sub: '방문자 ' + fmt(y.uv) + '명' },
+    { k: '최근 7일', v: s7, u: '회', d: delta(s7, s7p, p7[0] < first ? '첫 주' : null), sub: '방문자 ' + fmt(sumUv(w7)) + '명' },
+    { k: '최근 30일', v: s30, u: '회', d: delta(s30, s30p, p30[0] < first ? '첫 달' : null), sub: '방문자 ' + fmt(sumUv(w30)) + '명' },
+    { k: '누적', v: totPv, u: '회', d: null, sub: '방문자 ' + fmt(totUv) + '명' + (r.capped ? ' · 최근 ' + STAT_MAX + '일' : '') },
+  ];
+
+  const cardHtml = cards.map((c) => `
+    <div class="st-card">
+      <div class="st-k">${esc(c.k)}</div>
+      <div class="st-v">${fmt(c.v)}<small>${esc(c.u)}</small></div>
+      ${c.d ? `<div class="st-d ${c.d.cls}">${esc(c.d.txt)}</div>` : '<div class="st-d flat">카운터 켠 뒤 전체</div>'}
+      <div class="st-sub">${esc(c.sub)}</div>
+    </div>`).join('');
+
+  /* ----- 성장 문장 ----- */
+  const avg7 = s7 / 7, avg7p = s7p / 7;
+  const ratio = avg7p > 0 ? avg7 / avg7p : null;
+  const best = r.days.reduce((a, b) => (!a || b.pv > a.pv ? b : a), null);
+  const dayNo = Math.round((Date.parse(today + 'T00:00:00Z') - Date.parse(first + 'T00:00:00Z')) / 864e5) + 1;
+  const ratioTxt = ratio == null
+    ? '<b>이번 주가 첫 주</b>'
+    : `지난 주보다 <b>${ratio.toFixed(1)}배</b>`;
+  const ratioSub = ratio == null
+    ? `최근 7일 하루 평균 ${avg7.toFixed(1)}회 · 비교할 지난 주 자료가 없습니다`
+    : `최근 7일 하루 평균 ${avg7.toFixed(1)}회 · 그 전 7일 ${avg7p.toFixed(1)}회`;
+
+  host.innerHTML = `
+    <div class="st-cards">${cardHtml}</div>
+
+    <section class="st-panel">
+      <div class="st-ph">
+        <h2>최근 30일</h2>
+        <div class="st-legend"><span><i class="lg-pv"></i>조회수</span><span><i class="lg-uv"></i>방문자</span></div>
+      </div>
+      <div class="st-chartwrap" id="st-chart"></div>
+      <p class="st-note">막대가 조회수, 선이 방문자입니다. 막대를 누르거나 마우스를 올리면 그날 숫자가 나옵니다.</p>
+    </section>
+
+    <div class="st-two">
+      <section class="st-panel">
+        <div class="st-ph">
+          <h2>페이지별 순위</h2>
+          <div class="st-tabs" id="st-tabs" role="group" aria-label="페이지 순위 기간">
+            ${[1, 7, 30].map((n) => `<button type="button" data-stwin="${n}" aria-pressed="${n === statsWin}">${n === 1 ? '오늘' : n + '일'}</button>`).join('')}
+          </div>
+        </div>
+        <div id="st-rank"></div>
+      </section>
+
+      <section class="st-panel">
+        <div class="st-ph"><h2>성장</h2><span class="dc-sub">${esc(mdLabel(first))} 시작 · ${dayNo}일째</span></div>
+        <ul class="st-grow">
+          <li><span class="gl">누적</span><b>${fmt(totUv)}</b>명이 <b>${fmt(totPv)}</b>번 열어 봤습니다</li>
+          <li><span class="gl">이번 주</span>${ratioTxt}<span class="gs">${esc(ratioSub)}</span></li>
+          <li><span class="gl">최고 기록</span>${best ? `${esc(mdLabel(best.d))}(${esc(WD[new Date(best.d + 'T00:00:00Z').getUTCDay()])}) <b>${fmt(best.pv)}</b>회` : '—'}</li>
+          <li><span class="gl">하루 평균</span>${(totPv / Math.max(1, r.days.length)).toFixed(1)}회 · 하루 방문자 ${(totUv / Math.max(1, r.days.length)).toFixed(1)}명</li>
+        </ul>
+        <div class="st-week">
+          <div class="st-week-h"><span>최근 7일</span><span>조회</span><span>방문</span></div>
+          <ul>
+            ${w7.slice().reverse().map((d) => `<li><span>${esc(mdLabel(d))} (${esc(WD[new Date(d + 'T00:00:00Z').getUTCDay()])})</span><b>${fmt(day(d).pv)}</b><span>${fmt(day(d).uv)}</span></li>`).join('')}
+          </ul>
+        </div>
+      </section>
+    </div>`;
+
+  /* 차트 */
+  chartSeries = backDays(30).map((d) => ({ d, pv: day(d).pv, uv: day(d).uv, wd: new Date(d + 'T00:00:00Z').getUTCDay() }));
+  paintChart();
+
+  /* 페이지 순위 */
+  const rankEl = $('#st-rank');
+  const paintRank = () => {
+    if (!rankEl) return;
+    const list = statsWin === 1 ? backDays(1) : statsWin === 7 ? w7 : w30;
+    rankEl.innerHTML = rankHtml(sumPages(list));
+  };
+  paintRank();
+  const tabs = $('#st-tabs');
+  if (tabs) tabs.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-stwin]');
+    if (!b) return;
+    statsWin = +b.dataset.stwin;
+    tabs.querySelectorAll('[data-stwin]').forEach((x) => x.setAttribute('aria-pressed', String(+x.dataset.stwin === statsWin)));
+    paintRank();
+  });
+}
+
+function rankHtml(pages) {
+  const order = STAT_PAGES.map((p, i) => ({ ...p, i, v: num(pages[p.k]) }));
+  const total = order.reduce((s, x) => s + x.v, 0);
+  if (!total) return '<p class="dnone">이 기간에는 아직 조회 기록이 없습니다.</p>';
+  const rows = order.sort((a, b) => b.v - a.v || a.i - b.i);
+  return `<ul class="st-rank">${rows.map((r) => {
+    const pct = (r.v / total) * 100;
+    return `<li>
+      <span class="nm">${esc(r.n)}</span>
+      <span class="bar"><i style="width:${r.v ? Math.max(2, Math.round(pct)) : 0}%"></i></span>
+      <span class="n">${fmt(r.v)}<em>${r.v ? Math.round(pct) + '%' : ''}</em></span>
+    </li>`;
+  }).join('')}</ul>`;
+}
+
+/* ----- 30일 막대그래프 (SVG 직접) ----- */
+function paintChart() {
+  const host = $('#st-chart');
+  if (!host || !chartSeries) return;
+  const series = chartSeries;
+  const W = Math.max(260, Math.round(host.clientWidth || host.parentElement?.clientWidth || 640));
+  const H = 196;
+  const PL = 34, PR = 8, PT = 12, PB = 24;
+  const iw = W - PL - PR, ih = H - PT - PB;
+  const n = series.length;
+  const slot = iw / n;
+  const bw = Math.max(3, Math.min(16, slot * 0.62));
+  const maxV = Math.max(1, ...series.map((x) => Math.max(x.pv, x.uv)));
+  const niceMax = (() => {
+    const p = Math.pow(10, Math.floor(Math.log10(maxV)));
+    const m = Math.ceil(maxV / p);
+    return m * p;
+  })();
+  const yOf = (v) => PT + ih - (v / niceMax) * ih;
+  const xOf = (i) => PL + slot * i + slot / 2;
+  const grid = [0, 0.5, 1].map((f) => niceMax * f);
+
+  const bars = series.map((x, i) => {
+    const y = yOf(x.pv), h = Math.max(x.pv > 0 ? 2 : 0, PT + ih - y);
+    return `<rect x="${(PL + slot * i + (slot - bw) / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="url(#stg)"></rect>`;
+  }).join('');
+
+  const pts = series.map((x, i) => `${xOf(i).toFixed(1)},${yOf(x.uv).toFixed(1)}`).join(' ');
+  const dots = series.map((x, i) => (x.uv ? `<circle cx="${xOf(i).toFixed(1)}" cy="${yOf(x.uv).toFixed(1)}" r="2.1" fill="var(--violet)"></circle>` : '')).join('');
+
+  const xl = series.map((x, i) => {
+    const show = i === 0 || i === n - 1 || i % 5 === 0;
+    return show ? `<text x="${xOf(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" class="st-ax">${mdLabel(x.d)}</text>` : '';
+  }).join('');
+
+  const yl = grid.map((v) => `<line x1="${PL}" y1="${yOf(v).toFixed(1)}" x2="${W - PR}" y2="${yOf(v).toFixed(1)}" class="st-grid"></line>
+      <text x="${PL - 6}" y="${(yOf(v) + 3).toFixed(1)}" text-anchor="end" class="st-ax">${fmt(Math.round(v))}</text>`).join('');
+
+  host.innerHTML = `<div class="st-tip" id="st-tip"></div>
+    <svg class="st-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="최근 30일 조회수·방문자 그래프">
+      <defs><linearGradient id="stg" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="var(--mint-bright)"></stop>
+        <stop offset="1" stop-color="var(--mint)"></stop>
+      </linearGradient></defs>
+      ${yl}
+      ${bars}
+      <polyline points="${pts}" fill="none" stroke="var(--violet)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"></polyline>
+      ${dots}
+      ${xl}
+    </svg>`;
+
+  const tip = $('#st-tip');
+  const svg = host.querySelector('svg');
+  if (!svg || !tip) return;
+  const show = (i) => {
+    const x = series[i];
+    if (!x) return;
+    tip.innerHTML = `<b>${mdLabel(x.d)} (${WD[x.wd]})</b> · 조회 ${fmt(x.pv)} · 방문 ${fmt(x.uv)}`;
+    const r = host.getBoundingClientRect();
+    /* 툴팁은 그날 막대 위에 섭니다 — 양 끝에서는 안쪽으로 붙여 화면을 넘치지 않게 */
+    const bx = xOf(i), w = r.width;
+    const anchor = bx > w - 66 ? 'end' : bx < 66 ? 'start' : 'mid';
+    tip.classList.toggle('end', anchor === 'end');
+    tip.classList.toggle('start', anchor === 'start');
+    tip.style.left = (anchor === 'end' ? Math.max(0, w - 4) : anchor === 'start' ? 0 : bx) + 'px';
+    tip.style.top = Math.max(18, yOf(Math.max(x.pv, x.uv)) - 6) + 'px';
+    tip.classList.add('on');
+  };
+  const pick = (clientX) => {
+    const r = svg.getBoundingClientRect();
+    const px = (clientX - r.left) * (W / r.width);
+    const i = Math.round((px - PL - slot / 2) / slot);
+    return Math.max(0, Math.min(n - 1, i));
+  };
+  svg.addEventListener('pointermove', (e) => show(pick(e.clientX)));
+  svg.addEventListener('pointerdown', (e) => show(pick(e.clientX)));
+  svg.addEventListener('pointerleave', () => tip.classList.remove('on'));
+  svg.addEventListener('pointercancel', () => tip.classList.remove('on'));
 }
 
 /* ---------------- 시작 ---------------- */
@@ -373,6 +775,16 @@ function boot() {
     if (grid) grid.dataset.ready = '';
     loadDash();
   };
+
+  const sref = $('#stats-refresh');
+  if (sref) sref.onclick = () => { statsCache = null; loadStats(true); };
+
+  /* 창 폭이 바뀌면 그래프만 다시 그립니다 */
+  let rt = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(rt);
+    rt = setTimeout(() => paintChart(), 150);
+  });
 
   window.addEventListener('hashchange', () => apply(hashId()));
 

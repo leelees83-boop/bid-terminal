@@ -451,6 +451,7 @@ FOOT = """<footer class="foot"><div class="foot-in">
 </div></div>
 </footer>
 <script src="{p}js/quick-nav.js" defer></script>
+<script src="{p}js/counter.js" defer></script>
 </body></html>"""
 
 
