@@ -183,7 +183,7 @@
    ============================================================ */
 
 /* ---------------- 관리자 메뉴 바 ---------------- */
-.adminh-nav{position:sticky;top:var(--topbar-h);z-index:39;
+.adminh-nav{position:sticky;top:calc(var(--topbar-h) + 1px);z-index:39;
   background:linear-gradient(180deg,color-mix(in srgb,var(--mint-soft) 62%,var(--card)),var(--card));
   border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(11,20,32,.03)}
 .adminh-in{max-width:1320px;margin:0 auto;padding:0 20px;height:48px;display:flex;align-items:center;gap:10px;
@@ -211,14 +211,14 @@
   white-space:nowrap;text-decoration:none}
 .adminh-jump a:hover{border-color:color-mix(in srgb,var(--mint) 45%,var(--line));color:var(--mint-deep);background:var(--mint-soft)}
 .adminh-jump a svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
-.adminbar{top:calc(var(--topbar-h) + 48px)}
+.adminbar{top:calc(var(--topbar-h) + 50px)}
 
 /* 기존 탭 줄은 메뉴 바로 대체 — 화면에는 감추고 로직(고객 승인 불러오기)만 살려 둡니다 */
 #atabs{display:none!important}
 
 @media (max-width:720px){
   .adminh-in{height:46px;padding:0 14px;gap:8px}
-  .adminbar{top:calc(var(--topbar-h) + 46px)}
+  .adminbar{top:calc(var(--topbar-h) + 48px)}
   .adminh-jump .lbl{display:none}
   .adminh-menu a,.adminh-menu button{height:30px;padding:0 10px;font-size:12px;gap:5px}
   .adminh-menu .ah-ico svg{width:14px;height:14px}
