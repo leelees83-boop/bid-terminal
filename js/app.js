@@ -3,7 +3,7 @@
    지역 탭(낙찰업체 소재지 / 수요기관) · 검색 · 기간 · 업체 상세
    데이터: data/national/bids.json (나라장터 오픈API 변환본)
    ============================================================ */
-import { loadNational, loadPermits, loadCompanyPages } from "./data.js?v=20261211-5";
+import { loadNational, loadPermits, loadCompanyPages } from "./data.js?v=20261214-1";
 
 const OUTLIER = { min: 70, max: 130 }; // 평균 낙찰률에서 빼는 이상치
 const PAGE = 60;                        // 한 번에 그리는 업체 수
@@ -427,8 +427,8 @@ function setBasis(b) {
   const note = $("#rb-note");
   if (note) {
     note.innerHTML = b === "org"
-      ? "지역은 <b>수요기관(발주지)</b> 소재지 기준입니다. 낙찰업체 소재지와 다를 수 있고, 발주지가 확인되지 않는 건은 <b>발주지 불명</b>으로 모았습니다. 전남·광주는 <b>전남광주</b>로 함께 셉니다. 탭의 건수·금액은 2026년 전체 기준이고, 금액은 단가계약을 뺀 값입니다."
-      : "지역은 <b>낙찰업체 주소</b>의 시·도를 나라장터 낙찰정보 그대로 씁니다. 발주 기관 소재지와는 다를 수 있어 위 버튼으로 기준을 바꿔 볼 수 있습니다. 탭의 건수·금액은 2026년 전체 기준이고, 금액은 단가계약을 뺀 값입니다.";
+      ? "지역은 <b>수요기관(발주지)</b> 소재지 기준입니다. 낙찰업체 소재지와 다를 수 있고, 발주지가 확인되지 않는 건은 <b>발주지 불명</b>으로 모았습니다. 전남·광주는 <b>전남광주</b>로 함께 셉니다. 탭의 건수·금액은 2023~2026년 전체 기준이고, 금액은 단가계약을 뺀 값입니다."
+      : "지역은 <b>낙찰업체 주소</b>의 시·도를 나라장터 낙찰정보 그대로 씁니다. 발주 기관 소재지와는 다를 수 있어 위 버튼으로 기준을 바꿔 볼 수 있습니다. 탭의 건수·금액은 2023~2026년 전체 기준이고, 금액은 단가계약을 뺀 값입니다.";
   }
   state.shown = PAGE;
   // 새 기준에 없는 지역(예: 발주지 '불명')이 선택돼 있으면 전국으로 돌린다
@@ -743,10 +743,39 @@ function syncURL(mode) {
   set("q", state.q);
   set("from", state.from);
   set("to", state.to);
+  set("year", activeYear());
+  set("range", (!state.from && !state.to) ? "all" : "");
   set("sort", state.sort === "amount" ? "" : state.sort);
   set("permit", state.permitOnly ? "1" : "");
   const next = u.pathname + u.search;
   try { (mode === "push" ? history.pushState : history.replaceState).call(history, null, "", next); } catch (e) {}
+}
+
+/* ---------------- 기간 · 연도 세그먼트 ---------------- */
+const yearList = () => (state.meta.yearStats || []).map((s) => s.y).filter(Boolean).sort().reverse();
+function activeYear() {
+  if (!state.from || !state.to) return "";
+  const y = state.from.slice(0, 4);
+  return state.from === y + "-01-01" && state.to === y + "-12-31" ? y : "";
+}
+function renderPeriodBar() {
+  const wrap = $("#pseg-year");
+  if (!wrap) return;
+  const stat = {};
+  (state.meta.yearStats || []).forEach((s) => { stat[s.y] = s; });
+  wrap.innerHTML = yearList().map((y) => {
+    const s = stat[y] || {};
+    return `<button type="button" data-year="${escapeAttr(y)}" aria-pressed="false">${escapeHtml(y)}년<span class="n">${fmtInt(s.n)}건</span></button>`;
+  }).join("");
+  wrap.querySelectorAll("button[data-year]").forEach((b) => {
+    b.onclick = () => applyYear(b.dataset.year);
+  });
+}
+function applyYear(y) {
+  state.from = y + "-01-01";
+  state.to = y + "-12-31";
+  state.shown = PAGE;
+  syncFilterInputs(); syncURL("push"); renderList();
 }
 
 /* ---------------- 필터 ---------------- */
@@ -760,16 +789,26 @@ function syncFilterInputs() {
     pf.classList.toggle("on", state.permitOnly);
     pf.setAttribute("aria-pressed", state.permitOnly ? "true" : "false");
   }
-  // 기간 칩 — 지금 from/to 가 어느 빠른 선택과 같은지로 켜진다(1·3·6·12·36개월·전체)
+  // 기간 칩·연도 버튼 — 지금 from/to 가 어느 빠른 선택과 같은지로 켜진다
   const end = state.meta.end || isoToday();
-  $$(".chip[data-range]").forEach((ch) => {
+  const yr = activeYear();
+  $$("#pseg-range button[data-range]").forEach((ch) => {
     const r = ch.dataset.range;
     const on = r === "all"
       ? (!state.from && !state.to)
-      : (!!state.from && !!state.to && state.to === end && state.from === addMonthsBack(end, +r));
+      : (!!state.from && !!state.to && !yr && state.to === end && state.from === addMonthsBack(end, +r));
     ch.classList.toggle("on", on);
     ch.setAttribute("aria-pressed", on ? "true" : "false");
   });
+  $$("#pseg-year button[data-year]").forEach((b) => {
+    const on = b.dataset.year === yr;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  const cur = $("#pb-cur");
+  if (cur) cur.textContent = (state.from || state.to)
+    ? `${fmtDate(state.from)} ~ ${fmtDate(state.to)}`
+    : `${fmtDate(state.meta.start)} ~ ${fmtDate(state.meta.end)}`;
 }
 function applyRange(months) {
   const end = state.meta.end || isoToday();
@@ -814,7 +853,7 @@ function wire() {
     state.shown = PAGE; syncURL("push"); renderList();
   };
   $("#sort").onchange = (e) => { state.sort = e.target.value; state.shown = PAGE; syncURL("push"); renderList(); };
-  $$(".chip[data-range]").forEach((ch) => {
+  $$("#pseg-range button[data-range]").forEach((ch) => {
     ch.onclick = () => applyRange(ch.dataset.range === "all" ? 0 : +ch.dataset.range);
   });
   const more = $("#more");
@@ -928,7 +967,7 @@ function wire() {
   $("#scrim").onclick = closeDetail;
   $(".drawer-close").onclick = closeDetail;
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && state.openId) closeDetail(); });
-  window.addEventListener("popstate", () => { state.shown = PAGE; readURL(); renderScopeTabs(); renderTabs(); renderTypeTabs(); syncFilterInputs(); renderList(); });
+  window.addEventListener("popstate", () => { state.shown = PAGE; readURL(); renderPeriodBar(); renderScopeTabs(); renderTabs(); renderTypeTabs(); syncFilterInputs(); renderList(); });
 }
 
 /* ---------------- URL 읽기 ---------------- */
@@ -947,10 +986,12 @@ function readURL() {
   const sdo = p.get("sdo") || "all";
   const sdoKeys = (state.meta.scopeRegions || []).map((r) => r.k);
   state.sdo = state.scope === "do" && sdoKeys.includes(sdo) ? sdo : "all";
-  // 기간: 주소에 from/to 가 있으면 그 값, 없으면 range(1·3·6·12·36·all), 둘 다 없으면 최근 1년이 기본
+  // 기간: 주소에 from/to 가 있으면 그 값, 없으면 year(2023~2026), range(1·3·6·12·36·all), 둘 다 없으면 최근 1년이 기본
   const rng = p.get("range");
+  const yrp = p.get("year");
   if (!state.from && !state.to) {
-    if (rng === "all") { state.from = ""; state.to = ""; }
+    if (yrp && /^20\d\d$/.test(yrp)) { state.from = yrp + "-01-01"; state.to = yrp + "-12-31"; }
+    else if (rng === "all") { state.from = ""; state.to = ""; }
     else {
       const months = [1, 3, 6, 12, 36].includes(+rng) ? +rng : 12;
       const end = state.meta.end || isoToday();
@@ -1043,13 +1084,14 @@ async function boot() {
     ...(state.meta.notes || [])];
   $("#notes").innerHTML = notes.map((n) => `<li>${escapeHtml(n)}</li>`).join("");
 
-  $$(".chip[data-range]").forEach((ch) => {
+  $$("#pseg-range button[data-range]").forEach((ch) => {
     const m = ch.dataset.range;
     if (m === "all" || !pe) return;
     ch.title = `데이터 기준일 ${pe} 에서 ${m}개월 (${addMonthsBack(pe, +m)} ~ ${pe})`;
   });
 
   readURL();
+  renderPeriodBar();
   renderScopeTabs();
   renderTabs(); renderTypeTabs(); syncFilterInputs(); renderList();
 
