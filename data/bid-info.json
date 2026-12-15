@@ -4,28 +4,28 @@
   "howto": "about.html 입찰정보 박스가 이 파일을 읽는다. 새 글은 items 배열 맨 앞에 넣으면 최신순으로 노출된다. 필수 필드: id, badge, title, summary, href, date. 상세 팝업을 쓰려면 sections[{h,p,ul[]}]를 넣고, 없으면 카드를 누를 때 href로 바로 이동한다.",
   "items": [
     {
-      "id": "interior-waste-disposal",
-      "badge": "신고·절차",
-      "title": "이사·인테리어 폐기물, 5톤 넘으면 신고해야 합니다",
-      "summary": "공사 전체에서 나온 폐기물이 5톤을 넘으면 착공일까지 배출자 신고를 해야 합니다. 허가 업체 위탁과 올바로 인계서, 준공 후 실적 보고까지 순서대로 정리했습니다.",
+      "id": "joint-bid-guide",
+      "badge": "공동수급",
+      "title": "면허 하나 부족할 때, 분담이행 공동수급 이렇게 합니다",
+      "summary": "공고문에 '공동계약 가능(분담이행)'이 적혀 있으면 없는 면허를 가진 업체와 손잡고 들어갈 수 있습니다. 구성원 자격, 협정서 제출 기한(입찰서 마감 전일), 지역 조건을 정리했습니다.",
       "date": "2026-12-15",
-      "href": "guide/interior-waste-disposal/"
+      "href": "guide/joint-bid-guide/"
     },
     {
-      "id": "how-to-choose-waste-company",
-      "badge": "업체 선택",
-      "title": "폐기물처리업체 고르는 법, 이 4가지는 꼭 확인하세요",
-      "summary": "무허가 업체에 맡겼다가 배출자까지 과태료를 무는 일이 생깁니다. 정식 허가·영업대상 품목과 견적서 비교 기준 4가지를 정리했습니다.",
+      "id": "bid-floor-mistakes",
+      "badge": "투찰 실무",
+      "title": "입찰하한선 아래로 떨어지는 가장 흔한 3가지 이유",
+      "summary": "하한선은 기초금액이 아니라 예정가격에서 계산합니다. 예가 변동·사정률 착각·하한율 딱 맞춤, 4년치 개찰 61,601건의 숫자로 이유를 짚었습니다.",
       "date": "2026-12-15",
-      "href": "guide/how-to-choose-waste-company/"
+      "href": "guide/bid-floor-mistakes/"
     },
     {
-      "id": "waste-disposal-cost",
-      "badge": "비용·견적",
-      "title": "건설폐기물 처리 비용, 실제로 얼마나 나올까?",
-      "summary": "폐기물 종류별 처리 단가와 운반비가 나뉘는 기준, 추가 비용 없이 정식 허가 업체 견적을 비교하는 핵심 요령을 정리했습니다.",
-      "date": "2026-12-14",
-      "href": "guide/waste-disposal-cost/"
+      "id": "waste-bid-checklist",
+      "badge": "입찰 시작",
+      "title": "폐기물 입찰 처음 들어갈 때, 이 5가지만 먼저 확인하세요",
+      "summary": "업종코드, 허가증 영업대상 품목, 지역제한, 적격심사, 투찰 전 확인. 공고문에서 이 다섯 군데만 보면 참가 가능 여부가 갈립니다.",
+      "date": "2026-12-15",
+      "href": "guide/waste-bid-checklist/"
     },
     {
       "id": "permits-6types",

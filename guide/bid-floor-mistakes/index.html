@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>입찰하한선 아래로 떨어지는 가장 흔한 3가지 이유 — 입찰터미널</title>
+<meta name="description" content="폐기물 입찰에서 낙찰하한선 아래로 떨어지는 이유 세 가지 — 예가 변동을 빼고 계산하기, 사정률과 낙찰률을 섞기, 하한율에 딱 맞춰 쓰기를 전북 업체 눈높이로 풀었습니다.">
+<link rel="canonical" href="https://leelees83-boop.github.io/bid-terminal/guide/bid-floor-mistakes/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="입찰터미널">
+<meta property="og:title" content="입찰하한선 아래로 떨어지는 가장 흔한 3가지 이유">
+<meta property="og:description" content="예가 변동·사정률 착각·하한율 딱 맞춤. 4년치 개찰 61,601건에서 확인된 숫자로 이유를 짚었습니다.">
+<meta property="og:url" content="https://leelees83-boop.github.io/bid-terminal/guide/bid-floor-mistakes/">
+<meta property="og:image" content="https://leelees83-boop.github.io/bid-terminal/guide/bid-floor-mistakes/thumb.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta property="article:published_time" content="2026-12-15">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="입찰하한선 아래로 떨어지는 가장 흔한 3가지 이유">
+<meta name="twitter:description" content="기초금액이 아니라 예정가격이 기준입니다. 43%가 하한선 아래로 떨어지는 이유 셋.">
+<meta name="twitter:image" content="https://leelees83-boop.github.io/bid-terminal/guide/bid-floor-mistakes/thumb.png">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root{
+    --paper:#f7f5f0; --card:#fffefb; --ink:#14202b; --ink2:#3c4b58; --muted:#77848f;
+    --line:#e4ded2; --navy:#0d1520; --mint:#0a7365; --mint-l:#10b981;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--paper);color:var(--ink);line-height:1.8;
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--mint);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .bar{border-bottom:1px solid var(--line);background:rgba(247,245,240,.94);
+    position:sticky;top:0;z-index:50;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  .bar-in{max-width:820px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;
+    justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .brand{display:inline-flex;align-items:center;gap:9px;font-weight:900;color:var(--navy);letter-spacing:-.02em;font-size:17px}
+  .brand i{width:11px;height:11px;border-radius:3px;background:linear-gradient(140deg,var(--mint-l),var(--mint));display:inline-block;transform:rotate(12deg)}
+  .brand small{font-weight:800;font-size:10px;letter-spacing:.22em;color:var(--muted)}
+  .nav{display:flex;gap:16px;font-size:13.5px;font-weight:800;color:var(--ink2)}
+  .nav a{color:var(--ink2)}
+  .nav a:hover{color:var(--mint)}
+  .wrap{max-width:820px;margin:0 auto;padding:0 20px 72px}
+  .crumb{font-size:12.5px;color:var(--muted);padding:20px 0 0;font-weight:700}
+  .crumb a{color:var(--muted)}
+  .crumb span{margin:0 6px;opacity:.6}
+  article{padding-top:14px}
+  .badge{display:inline-block;font-size:12px;font-weight:900;color:var(--mint);
+    background:rgba(16,185,129,.1);border:1px solid rgba(10,115,101,.24);
+    border-radius:999px;padding:4px 11px;letter-spacing:.02em}
+  h1{font-size:clamp(26px,4.2vw,38px);line-height:1.34;letter-spacing:-.03em;margin:14px 0 12px;color:var(--navy)}
+  .metaline{font-size:13px;color:var(--muted);font-weight:700;margin-bottom:26px}
+  .metaline b{color:var(--ink2);font-weight:800}
+  p{font-size:18px;line-height:1.95;color:var(--ink2);margin:0 0 20px;letter-spacing:-.01em}
+  p strong{color:var(--navy);font-weight:800}
+  h2{font-size:clamp(20px,2.6vw,23px);line-height:1.45;letter-spacing:-.02em;color:var(--navy);
+    margin:44px 0 14px;padding-left:14px;border-left:4px solid var(--mint-l)}
+  h2 .num{color:var(--mint-l);font-weight:900;margin-right:8px}
+  .lead{font-size:19px;line-height:1.9;color:var(--ink);font-weight:600}
+  figure{margin:8px 0 34px;background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:14px;box-shadow:0 10px 26px rgba(20,32,43,.05)}
+  figure img{width:100%;height:auto;display:block;border-radius:10px}
+  figcaption{font-size:12.5px;color:var(--muted);font-weight:700;margin-top:10px;text-align:center;line-height:1.6}
+  .statline{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0 30px}
+  .statline div{flex:1 1 180px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .statline b{display:block;font-size:26px;line-height:1.2;color:var(--mint);letter-spacing:-.02em}
+  .statline span{font-size:13px;color:var(--ink2);font-weight:700;line-height:1.6}
+  .cta{background:var(--navy);color:#eaf3f2;border-radius:18px;padding:26px 24px;margin:40px 0 10px}
+  .cta h3{font-size:19px;color:#fff;letter-spacing:-.02em;margin-bottom:8px}
+  .cta p{color:#b9c8cd;font-size:15.5px;line-height:1.8;margin-bottom:16px}
+  .cta .btns{display:flex;gap:10px;flex-wrap:wrap}
+  .cta .btns a{display:inline-block;font-size:14px;font-weight:900;padding:11px 18px;border-radius:999px;
+    background:linear-gradient(180deg,#4df1d4,#2ee6c5);color:#06231d}
+  .cta .btns a.ghost{background:transparent;color:#8ff5e2;border:1px solid rgba(46,230,197,.5)}
+  .note{background:#fff8ef;border:1px solid #efdcbf;border-radius:14px;padding:16px 18px;margin:26px 0 0;
+    font-size:15px;line-height:1.85;color:#6b4c1d;font-weight:600}
+  .note b{color:#8a5a13}
+  footer{border-top:1px solid var(--line);margin-top:44px;padding-top:22px;font-size:12.5px;color:var(--muted);line-height:1.9;font-weight:600}
+  footer a{color:var(--muted);text-decoration:underline}
+  @media (max-width:560px){
+    p{font-size:17.5px;line-height:1.9}
+    .lead{font-size:18px}
+    .wrap{padding:0 16px 60px}
+    .nav{gap:12px;font-size:12.5px}
+  }
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article",
+"mainEntityOfPage":{"@type":"WebPage","@id":"https://leelees83-boop.github.io/bid-terminal/guide/bid-floor-mistakes/"},
+"headline":"입찰하한선 아래로 떨어지는 가장 흔한 3가지 이유",
+"description":"폐기물 입찰에서 낙찰하한선 아래로 떨어지는 이유 세 가지 — 예가 변동을 빼고 계산하기, 사정률과 낙찰률을 섞기, 하한율에 딱 맞춰 쓰기.",
+"image":["https://leelees83-boop.github.io/bid-terminal/guide/bid-floor-mistakes/thumb.png","https://leelees83-boop.github.io/bid-terminal/guide/bid-floor-mistakes/floor-flow.png"],
+"author":{"@type":"Organization","name":"입찰터미널","url":"https://leelees83-boop.github.io/bid-terminal/about.html"},
+"publisher":{"@type":"Organization","name":"입찰터미널","logo":{"@type":"ImageObject","url":"https://leelees83-boop.github.io/bid-terminal/guide/bid-floor-mistakes/thumb.png"}},
+"datePublished":"2026-12-15","dateModified":"2026-12-15",
+"inLanguage":"ko-KR",
+"about":{"@type":"Thing","name":"낙찰하한선과 예정가격"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+{"@type":"ListItem","position":1,"name":"입찰터미널","item":"https://leelees83-boop.github.io/bid-terminal/"},
+{"@type":"ListItem","position":2,"name":"가이드","item":"https://leelees83-boop.github.io/bid-terminal/guide/"},
+{"@type":"ListItem","position":3,"name":"입찰하한선 아래로 떨어지는 가장 흔한 3가지 이유","item":"https://leelees83-boop.github.io/bid-terminal/guide/bid-floor-mistakes/"}]}
+</script>
+</head>
+<body>
+<div class="bar">
+  <div class="bar-in">
+    <a class="brand" href="../../about.html"><i></i>입찰터미널 <small>BID TERMINAL</small></a>
+    <nav class="nav">
+      <a href="../../about.html">홈</a>
+      <a href="../../index.html">낙찰판</a>
+      <a href="../">가이드</a>
+      <a href="../../company/">업체 이력</a>
+    </nav>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="crumb">
+    <a href="../../about.html">홈</a><span>›</span><a href="../">가이드</a><span>›</span>하한선 아래로 떨어지는 이유
+  </div>
+
+  <article>
+    <span class="badge">투찰 실무</span>
+    <h1>입찰하한선 아래로 떨어지는 가장 흔한 3가지 이유</h1>
+    <div class="metaline"><b>2026.12.15</b> · 읽는 시간 약 4분 · 입찰터미널 가이드</div>
+
+    <p class="lead">낙찰하한선은 <strong>예정가격 × 낙찰하한율</strong>입니다. 내가 쓴 금액이 그보다 낮으면 무효가 되고 다음 순위로 넘어갑니다. 문제는 그 금액을 계산할 때 쓰는 숫자가 <strong>기초금액이 아니라 예정가격</strong>이라는 점입니다. 한 칸만 어긋나도 하한선 아래로 내려갑니다.</p>
+
+    <figure>
+      <img src="floor-flow.png" width="1000" height="560" alt="기초금액에서 예정가격, 낙찰하한선으로 내려가는 계산 순서와 흔한 실수 세 가지" loading="lazy">
+    </figure>
+
+    <div class="statline">
+      <div><b>43.0%</b><span>폐기물 용역 투찰 1,094,766건 중 낙찰하한 미달 비율</span></div>
+      <div><b>36,511건</b><span>낙찰하한율 88.000%였던 공고 (전체의 59.3%)</span></div>
+      <div><b>88.12%</b><span>낙찰자의 낙찰률(낙찰가 ÷ 예정가격) 중앙값</span></div>
+    </div>
+
+    <h2><span class="num">1</span>예가가 기초금액보다 내려가는 걸 빼고 계산한다</h2>
+    <p>기초금액은 출발점일 뿐이고, 실제 예정가격은 복수예비가격 15개 중 뽑힌 4개의 평균입니다. 그래서 예정가격은 기초금액보다 <strong>높기도 하고 낮기도</strong> 합니다. 4년치 개찰에서 사정률 중앙값은 기초금액보다 약 0.1%p <strong>아래</strong>였습니다. 기초금액으로 계산한 값을 하한선이라 믿고 딱 붙여 쓰면, 예가가 낮게 떴을 때 실제 하한선은 그보다 아래로 내려가 내 투찰가는 이미 미달입니다.</p>
+
+    <h2><span class="num">2</span>사정률과 낙찰률을 같은 것으로 본다</h2>
+    <p><strong>사정률</strong>은 예정가격 ÷ 기초금액, <strong>낙찰률</strong>은 낙찰가 ÷ 예정가격입니다. 사정률 99%에 낙찰률 88%면 예정가격은 기초금액의 99%, 낙찰가는 예정가격의 88%입니다. 둘을 섞으면 "기초금액의 88%"와 "예정가격의 88%"가 뒤바뀝니다. 실제 낙찰률 중앙값은 <strong>88.12%</strong> — 하한율 88% 공고에서 낙찰자는 예정가격의 88% 언저리에서 이긴 것입니다.</p>
+
+    <h2><span class="num">3</span>하한율에 딱 맞춰 쓴다</h2>
+    <p>"88%니까 88.000%로 쓰자"고 하면 예가가 조금만 낮게 떠도 그대로 미달입니다. 하한율도 공고마다 달라 <strong>88.000%가 36,511건(59.3%)</strong>으로 가장 많고 87.745%·90.000%·86.745%도 자주 나옵니다. 투찰 109만 건 중 <strong>43.0%가 하한선 아래로</strong> 떨어졌고, 반대로 낙찰자의 열 명 중 일곱~여덟 명은 <strong>하한선 +0.5%p 이내</strong>에서 이겼습니다. 아주 조금 위, 그 자리가 낙찰이 나오는 구간입니다.</p>
+
+    <div class="note">
+      <b>숫자의 한계</b> — 2023년 1월 2일~2026년 12월 10일 나라장터 폐기물 용역 개찰 결과입니다. 다음 공고의 예정가격이 어디로 떨어질지는 알 수 없고, 과거 분포는 특정 금액의 낙찰을 보장하지 않습니다.
+    </div>
+
+    <h2>그래서 투찰 전에 이렇게 합니다</h2>
+    <p>공고문에서 <strong>낙찰하한율</strong>·<strong>기초금액</strong>·<strong>예가범위</strong>를 먼저 적고, 예가가 낮게 떨어질 경우의 하한선까지 계산한 뒤 하한선에 붙이지 않고 조금 위에 둡니다. 우리 지역 발주처의 예가 흐름은 <a href="../../analysis.html">분석 도구</a>에서 기간과 지역을 좁혀 볼 수 있습니다.</p>
+
+  </article>
+
+  <div class="cta">
+      <h3>이 공고, 하한선이 어디까지 내려갈까요</h3>
+      <p>기초금액과 하한율, 지역을 넣으면 같은 조건의 지난 개찰 분포와 함께 봅니다. 진단은 <strong style="color:#9ff7e8">무료</strong>이고, 문의는 010-9947-0078입니다.</p>
+      <div class="btns">
+        <a href="../../analysis.html">분석 도구 열기</a>
+        <a class="ghost" href="../../index.html">낙찰판 보기</a>
+      </div>
+  </div>
+
+  <footer>
+      <p>입찰터미널 · 대표 이강영 · 사업자등록번호 304-39-01444 · 대표전화 <a href="tel:01099470078">010-9947-0078</a></p>
+      <p>이 글은 일반적인 정보 제공을 목적으로 하며, 실제 하한율과 예가범위는 해당 공고문이 기준입니다. · <a href="../">가이드 전체 보기</a></p>
+  </footer>
+</div>
+
+<script src="../../js/quick-nav.js?v=20261214-1" defer></script>
+<script src="../../js/counter.js" defer></script>
+</body>
+</html>
