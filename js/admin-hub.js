@@ -27,12 +27,14 @@ const ICON = {
   edit: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L18.5 9.5l-4-4L4 16v4Z"/><path d="m14 6 4 4"/></svg>',
   stats: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5h16"/><rect x="5.5" y="11" width="3.5" height="6.5" rx="1"/><rect x="10.5" y="7" width="3.5" height="10.5" rx="1"/><rect x="15.5" y="4" width="3.5" height="13.5" rx="1"/></svg>',
   report: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8.5L19 8v12.5H6z"/><path d="M14 3.5V8h4.5"/><path d="M9 12h7M9 15.5h7M9 8.5h3"/></svg>',
+  mkt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5v3.2a1.6 1.6 0 0 0 1.6 1.6H8l7 4.2V6.5L8 10.7H5.6A1.6 1.6 0 0 0 4 12.3Z"/><path d="M8 15.3V20"/><path d="M18 9.6c1.3 1.1 1.3 3.7 0 4.8"/></svg>',
 };
 
 const ADMIN_MENU = [
   { id: 'dashboard', label: '대시보드',   href: '#dashboard', pane: 'dash',      icon: ICON.dash,   ready: true },
   { id: 'stats',     label: '통계',      href: '#stats',     pane: 'stats',     icon: ICON.stats,  ready: true },
   { id: 'reports',   label: '리포트',     href: '#reports',   pane: 'reports',   icon: ICON.report, ready: true },
+  { id: 'marketing', label: '마케팅 기획', href: '#marketing', pane: 'marketing', icon: ICON.mkt,    ready: true },
   { id: 'data',      label: '업체·낙찰 데이터', href: '#data', pane: 'data',      icon: ICON.data,   ready: true },
   { id: 'customers', label: '고객 승인',   href: '#customers', pane: 'customers', icon: ICON.cust,   ready: true },
   { id: 'notices',   label: '공고함',     href: '#notices',  pane: null,        icon: ICON.notice, ready: false },
@@ -143,6 +145,10 @@ function apply(id) {
   const cu = $('#customers');
   const st = $('#pane-stats');
   const rp = $('#pane-reports');
+  const mk = $('#pane-marketing');
+
+  /* 마케팅 기획만 보이게 하는 줄 — 나머지 화면은 아래 분기에서 각각 감춥니다 */
+  if (mk) mk.hidden = pane !== 'marketing';
 
   if (pane === 'dash') {
     if (pd) pd.hidden = true;
@@ -165,6 +171,14 @@ function apply(id) {
     if (cu) cu.hidden = true;
     if (rp) rp.hidden = false;
     loadReports();
+  } else if (pane === 'marketing') {
+    if (dash) dash.hidden = true;
+    if (st) st.hidden = true;
+    if (pd) pd.hidden = true;
+    if (cu) cu.hidden = true;
+    if (rp) rp.hidden = true;
+    if (mk) mk.hidden = false;
+    loadMarketing();
   } else if (pane === 'data' || pane === 'customers') {
     if (dash) dash.hidden = true;
     if (st) st.hidden = true;
@@ -931,6 +945,42 @@ function renderReport(r) {
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   });
+}
+
+/* ============================================================
+   마케팅 기획 (관리자 전용) — 2주 기획안 화면
+   ------------------------------------------------------------
+   · 내용은 js/admin-marketing.js 하나에 모아 두고, 이 화면을 처음 열 때만 내려받습니다.
+   · 체크 상태·진행 수는 브라우저(localStorage)에만 저장합니다.
+     서버(Firestore) 저장은 보안 규칙 재게시 승인이 필요해 넣지 않았습니다.
+   ============================================================ */
+const MKT_SRC = './admin-marketing.js?v=20261215-1';
+const mktState = { mod: null, loading: null, painted: false };
+
+async function loadMarketing() {
+  const host = $('#pane-marketing');
+  if (!host || mktState.painted) return;
+  if (!mktState.mod) {
+    if (!host.innerHTML.trim()) {
+      host.innerHTML = '<div class="dcard dcard-loading" style="max-width:520px;margin:24px 0">'
+        + '<span class="sk"></span><span class="sk w60"></span><span class="sk w40"></span></div>';
+    }
+    try {
+      if (!mktState.loading) mktState.loading = import(MKT_SRC);
+      mktState.mod = await mktState.loading;
+    } catch (e) {
+      mktState.loading = null;
+      host.innerHTML = '<div class="rpt-empty" style="margin:24px 0">마케팅 기획 화면을 불러오지 못했습니다.'
+        + ' 새로 고침한 뒤 다시 열어 주세요.</div>';
+      return;
+    }
+  }
+  try {
+    mktState.mod.renderMarketing(host);
+    mktState.painted = true;
+  } catch (e) {
+    host.innerHTML = '<div class="rpt-empty" style="margin:24px 0">마케팅 기획 화면을 그리지 못했습니다.</div>';
+  }
 }
 
 /* ---------------- 시작 ---------------- */

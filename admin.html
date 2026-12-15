@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Gasoek+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/admin.css?v=20261214-5">
+<link rel="stylesheet" href="css/admin.css?v=20261215-1">
 <link rel="stylesheet" href="css/customer.css?v=20261213-1">
 <style>
 /* ───────── 관리자 리포트 (공개 사이트에서 내린 심층 분석) ───────── */
@@ -197,6 +197,10 @@
     <div id="rpt-body"></div>
   </div>
 
+  <!-- ───────── 마케팅 기획 (관리자 전용 · 2주 기획안) ─────────
+       내용은 js/admin-marketing.js 가 그립니다(로그인 뒤 이 화면을 처음 열 때만 내려받음) -->
+  <div class="wrap" id="pane-marketing" hidden></div>
+
   <div class="wrap" id="pane-data">
     <section class="hero" style="padding-top:20px">
       <div class="hero-kicker">관리자 편집</div>
@@ -315,6 +319,6 @@
 
 <script type="module" src="js/admin.js"></script>
 <script type="module" src="js/customer-admin.js?v=20261213-1"></script>
-<script type="module" src="js/admin-hub.js?v=20261214-7"></script>
+<script type="module" src="js/admin-hub.js?v=20261215-1"></script>
 </body>
 </html>
