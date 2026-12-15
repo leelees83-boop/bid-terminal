@@ -304,6 +304,36 @@ def main():
         bw = 100.0 * r[7] / r[5] if r[5] else 0
         r.append(round(top_pct(bstat[bi]["wrs"], bw), 1) if bstat[bi]["wrs"] else None)  # 30 같은 규모 상위 %
 
+    # 같은 규모 안에서 낙찰액(최근 12개월) 상위 % — 성공률 축과 별개로 '돈의 크기' 위치.
+    # 이미 상위권인 업체를 전국 무대로 넘길지 가르는 기준으로 쓴다.
+    bamt_sorted = {}
+    for i in range(len(BUCKETS)):
+        bamt_sorted[i] = sorted([r[13] for r in rows if r[29] == i and r[13] > 0])
+    for r in rows:
+        sv = bamt_sorted.get(r[29]) or []
+        r.append(round(top_pct(sv, r[13]), 1) if (r[13] > 0 and sv) else None)   # 31 같은 규모 낙찰액 상위 %
+
+    # ── 전국 무대: 같은 규모를 넘어선 업체가 다음으로 견줄 기준선 ──
+    # 4년 참여 5건 이상(모수) 가운데 최근 12개월 낙찰액이 있는 업체를 금액 순으로 세우고,
+    # 상위 5%·1%의 실제 평균·진입선·성공률·건당 낙찰액을 낸다. 추정 없음.
+    nat_pool = sorted([r for r in pool if r[13] > 0], key=lambda r: -r[13])
+    nat = {"pool": len(nat_pool), "basis": "4년 참여 5건 이상 · 최근 12개월 낙찰액 있는 업체를 낙찰액 순으로"}
+    for key, frac in (("p5", .05), ("p1", .01)):
+        k = max(1, int(round(len(nat_pool) * frac)))
+        grp = nat_pool[:k]
+        amts = [r[13] for r in grp]
+        wrs = [100.0 * r[7] / r[5] for r in grp if r[5] >= 3]
+        per = [r for r in grp if r[7]]
+        nat[key] = {
+            "n": k,
+            "mean": int(round(sum(amts) / k)),          # 평균 연 낙찰액
+            "min": min(amts),                            # 진입선 (그 그룹의 최저 연 낙찰액)
+            "wr": round(sum(wrs) / len(wrs), 1) if wrs else None,   # 그룹 구성원 평균 최근 12개월 성공률
+            # 건당 낙찰액 = 그룹 합계 ÷ 낙찰 건수 (낙찰이 있는 구성원만). 개별 비율의 중앙값은
+            # 1건짜리 대형 계약에 끌려가므로 쓰지 않는다.
+            "perWin": int(round(sum(r[13] for r in per) / sum(r[7] for r in per))) if per else None,
+        }
+
     meta = {
         "builtAt": datetime.now(KST).isoformat(timespec="seconds"),
         "source": "나라장터 개찰결과 상세(2023-01-02~%s) · 폐기물 낙찰 %s" % (end, nat.get("meta", {}).get("end")),
@@ -318,7 +348,7 @@ def main():
         "unit": "금액은 만원 단위",
         "indList": ind_list,
         "orgList": org_list,
-        "note": "참여·낙찰·하한미달·2순위는 나라장터 개찰결과 상세에서 센 값. 낙찰액과 평균 낙찰률은 낙찰정보 기준(단가계약 제외). 백분위 모수는 4년 참여 5건 이상 업체.",
+        "note": "참여·낙찰·하한미달·2순위는 나라장터 개찰결과 상세에서 센 값. 낙찰액과 평균 낙찰률은 낙찰정보 기준(단가계약 제외). 백분위 모수는 4년 참여 5건 이상 업체. 전국 상위 5%·1%는 그 모수 가운데 최근 12개월 낙찰액 순위로 뽑은 실측 그룹.",
     }
     base = {
         "wr": {"all": round(sum(wr_all) / len(wr_all), 1), "p25": round(topmean(wr_all, .25), 1),
@@ -333,11 +363,12 @@ def main():
                   "zero": sum(1 for v in under_ratio_sorted if v == 0)},
         "n": len(rows), "pool": len(pool),
         "buckets": [{k: v for k, v in b.items() if k != "wrs"} for b in bstat],
+        "nat": nat,
     }
-    doc = {"v": 1, "meta": meta, "base": base, "field": [
+    doc = {"v": 2, "meta": meta, "base": base, "field": [
         "biz", "name", "reg", "act", "p", "p12", "w", "w12", "u", "u12", "o", "r2", "r212",
         "amt12", "amtAll", "amtYear", "rateAvg", "pYear", "inds", "orgs", "gapR2", "gapU", "last",
-        "wr", "wrTop", "wr12", "wr12Top", "amtTop", "uRatio", "bIdx", "bwrTop"], "c": rows}
+        "wr", "wrTop", "wr12", "wr12Top", "amtTop", "uRatio", "bIdx", "bwrTop", "bamtTop"], "c": rows}
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(doc, f, ensure_ascii=False, separators=(",", ":"))
     sz = os.path.getsize(OUT)

@@ -10,7 +10,7 @@
 (function () {
   "use strict";
 
-  var DATA_URL = "data/diagnose-index.json?v=20261215-1";
+  var DATA_URL = "data/diagnose-index.json?v=20261215-2";
   var NOTICE_URL = "data/customer-notices.json?v=20261215-1";
   var TEL = "01099470078";
   var MAIL = "leelees83@naver.com";
@@ -134,19 +134,48 @@
     var cap10 = Math.max(cap25, Math.round(c.p12 * b.wr.p10 / 100));
     function amountFor(w) { return avgWin != null ? avgWin * w : null; }
 
+    /* 전국 무대 — 같은 규모에서 이미 상위권(성공률·낙찰액 모두 구간 상위 25% 이내)인 업체는
+       자기 규모 목표선을 이미 지나쳤으므로, 전국 상위 5%·1%(낙찰액 순위 실측 그룹)와 견준다.
+       두 축 모두 '같은 규모 낙찰액 상위 25%'를 조건에 넣는 이유: 참여가 적고 성공률만 높은 소규모
+       업체를 전국 상위 5% 평균(113억)과 나란히 세우면 비교가 되지 않는다. */
+    var nat = base.nat || null;
+    var natTier = null;
+    if (nat && nat.p5 && nat.p1 && c.bamtTop != null && c.amtTop != null &&
+        c.bamtTop <= 25 && c.amtTop <= 25) {
+      var m3amt = avgWin != null ? avgWin * wins2 : null;
+      var reach = Math.max(c.amt12 || 0, m3amt || 0);   /* 3개월 뒤 환산까지 반영해 다음 칸을 고른다 */
+      var next = reach >= nat.p1.mean ? null : (reach >= nat.p5.mean ? "p1" : "p5");
+      natTier = { next: next, p5: nat.p5, p1: nat.p1, pool: nat.pool || base.pool };
+    }
+
     var pts = [];
-    pts.push({ key: "now", label: "지금", sub: "최근 12개월", rate: wrNow, wins: wins0, amt: c.amt12 });
-    pts.push({ key: "m3", label: "3개월", sub: "1·2단계 반영", rate: c.p12 ? 100 * wins2 / c.p12 : null, wins: wins2, amt: amountFor(wins2) });
-    pts.push({ key: "m12", label: "6~12개월", sub: "같은 규모 상위 25%", rate: b.wr.p25, wins: cap25, amt: amountFor(cap25) });
-    pts.push({ key: "top10", label: "그 다음", sub: "같은 규모 상위 10%", rate: b.wr.p10, wins: cap10, amt: amountFor(cap10) });
-    /* 표시용 단조 증가 보정 (목표가 이미 달성돼 있으면 그 값을 유지) */
+    pts.push({ key: "now", label: "지금", sub: "12개월", rate: wrNow, wins: wins0, amt: c.amt12 });
+    if (natTier) {
+      if (natTier.next === "p5") {
+        pts.push({ key: "nat5", label: "전국 5%", sub: "상위 " + nf.format(natTier.p5.n) + "곳", rate: natTier.p5.wr, wins: null, amt: natTier.p5.mean, nat: true });
+      }
+      if (natTier.next === "p5" || natTier.next === "p1") {
+        pts.push({ key: "nat1", label: "전국 1%", sub: "상위 " + nf.format(natTier.p1.n) + "곳", rate: natTier.p1.wr, wins: null, amt: natTier.p1.mean, nat: true });
+      }
+    } else {
+      pts.push({ key: "m12", label: "상위 25%", sub: nf.format(b.n) + "곳 평균", rate: b.wr.p25, wins: cap25,
+        amt: b.amt12.p25 || amountFor(cap25) });
+      pts.push({ key: "top10", label: "상위 10%", sub: "평균", rate: b.wr.p10, wins: cap10,
+        amt: b.amt12.p10 || amountFor(cap10) });
+    }
+    /* 표시용 단조 증가 보정 — 우리 기록에서 환산한 지점에만 적용한다.
+       전국 상위 그룹 지점은 실측 평균이라 그대로 둔다(성공률이 낮게 나와도 사실대로). */
     for (var i = 1; i < pts.length; i++) {
+      if (pts[i].nat || pts[i - 1].nat) continue;
       if (pts[i].amt != null && pts[i - 1].amt != null && pts[i].amt < pts[i - 1].amt) pts[i].amt = pts[i - 1].amt;
       if (pts[i].rate != null && pts[i - 1].rate != null && pts[i].rate < pts[i - 1].rate) pts[i].rate = pts[i - 1].rate;
     }
 
+    /* 성공률은 같은 규모 상위 25% 안인데 낙찰액이 작은 업체 — 다음 목표는 성공률이 아니라 계약 규모 */
+    var rateTop = !natTier && c.bwrTop != null && c.bwrTop <= 25 && c.p12 >= 3;
+
     return {
-      c: c, base: base, b: b,
+      c: c, base: base, b: b, natTier: natTier, rateTop: rateTop,
       wrNow: wrNow, wrValid: wrValid, valid12: valid12, avgWin: avgWin,
       lostValid: Math.max(0, c.p12 - c.w12 - c.u12 - c.r212),
       pts: pts
@@ -198,12 +227,20 @@
       return "<div><span>" + esc(x.k) + " 기준</span><b>" + rankTxt(x.v) + "</b></div>";
     });
     if (rankLines.length) {
-      rankBox.innerHTML = rankLines.join("") + "<em>같은 규모 " + nf.format(info.b.n || base.pool) + "곳 중</em>";
+      rankBox.innerHTML = rankLines.join("") +
+        "<em>성공률은 같은 규모 " + nf.format(info.b.n || base.pool) + "곳 중 · 낙찰액은 전국 " +
+        nf.format((base.nat && base.nat.pool) || base.pool) + "곳 중</em>";
       rankBox.hidden = false;
     } else {
       rankBox.hidden = true;
     }
 
+    var sub1 = $("#dg-sec1-sub");
+    if (sub1) {
+      sub1.innerHTML = info.natTier
+        ? "같은 규모에서는 이미 상위권 — 이제 전국 낙찰액 상위 5%·1%와 나란히 세웠습니다."
+        : "같은 규모로 뛰는 업체들과 나란히 세웠습니다.";
+    }
     renderKpis(info);
     renderPct(info);
     renderChart1(info);
@@ -244,12 +281,12 @@
     var c = info.c, b = info.b;
     var top = c.wr12Top != null ? c.wr12Top : null;
     var pos;
+    var natNote = info.natTier ? " · 전국 낙찰액 <b>" + rankTxt(c.amtTop) + "</b>" : "";
     $("#dg-pct-val").textContent = pct1(info.wrNow) + (top != null ? "  ·  " + rankTxt(top) : "");
     if (top == null) {
       $("#dg-pct-bar").hidden = true;
-      $("#dg-pct-foot").innerHTML = "최근 12개월 참여가 3건 미만이라 백분위는 내지 않습니다. 4년 전체 낙찰 성공률은 <b>" +
-        pct1(c.wr) + "</b>이고, 전체 " + nf.format(state.data.base.pool) + "곳 가운데 <b>" +
-        rankTxt(c.wrTop) + "</b>입니다.";
+      $("#dg-pct-foot").innerHTML = "최근 12개월 3건 미만 · 4년 성공률 <b>" + pct1(c.wr) + "</b> (" +
+        rankTxt(c.wrTop) + ")" + natNote;
       return;
     }
     $("#dg-pct-bar").hidden = false;
@@ -258,38 +295,42 @@
     $("#dg-pct-mark").style.left = pos + "%";
     $("#dg-pct-t10").style.left = "90%";
     $("#dg-pct-t25").style.left = "75%";
-    $("#dg-pct-foot").innerHTML = "같은 규모(최근 12개월 참여 " + rangeTxt(b) + ") 업체 <b>" +
-      nf.format(b.n) + "곳</b> 가운데 <b>" + rankTxt(top) + "</b>. " +
-      "상위 25% 평균 <b>" + pct1(b.wr.p25) + "</b> · 상위 10% 평균 <b>" + pct1(b.wr.p10) + "</b>.";
+    $("#dg-pct-foot").innerHTML = "같은 규모 <b>" + nf.format(b.n) + "곳</b> 중 <b>" + rankTxt(top) +
+      "</b> · 상위 25% " + pct1(b.wr.p25) + natNote;
   }
 
-  /* SVG 그래프 공통 — 화면 폭에 맞춰 viewBox 폭을 잡고, 글자는 화면에서 같은 크기로 보이게 보정 */
+  /* SVG 크기·글자 — 화면 폭에 맞춰 잡고, 글자는 화면에서 같은 크기로 보이게 보정 */
   function svgUnits(el, maxW, ratio) {
     var cw = el.clientWidth || el.getBoundingClientRect().width || 360;
     var W = Math.min(maxW || 720, Math.round(cw));
     var k = W / cw;                                  /* W 는 화면 폭 이하 → k ≤ 1 */
-    var displayH = cw < 520 ? Math.round(cw * (ratio || 0.62)) : Math.round(cw * 0.36);
-    return { W: W, k: k, H: Math.max(180, Math.round(displayH * k)) };
+    var displayH = cw < 520 ? Math.round(cw * (ratio || 0.78)) : Math.round(cw * 0.40);
+    return { W: W, k: k, H: Math.max(210, Math.round(displayH * k)) };
   }
 
   function barsSVG(el, items, opt) {
-    var u = svgUnits(el, 720, 0.5);
+    var u = svgUnits(el, 720, 0.8);
     var W = u.W, H = u.H, k = u.k;
     var fs = function (v) { return (v * k).toFixed(1); };
-    var padL = 46 * k, padR = 10 * k, padT = 30 * k, padB = 58 * k;
-    var maxV = Math.max.apply(null, items.map(function (x) { return x.v || 0; }).concat([0]));
+    var padL = 48 * k, padR = 10 * k, padT = 34 * k, padB = 66 * k;
+    var maxV = Math.max.apply(null, items.map(function (x) { return x.v || 0; }).concat([opt.ref ? (opt.ref.v || 0) : 0, 0]));
     if (maxV <= 0) maxV = 1;
     maxV = maxV * 1.16;
     var iw = (W - padL - padR) / items.length;
     var bw = Math.min(iw * 0.64, 96 * k);
     var chartH = H - padT - padB;
-    var s = "";
+    var s = "", lastVX = null, lastVY = null;
     var ticks = 3;
     for (var t = 0; t <= ticks; t++) {
       var yy = padT + chartH - chartH * t / ticks;
       s += '<line x1="' + padL.toFixed(1) + '" x2="' + (W - padR).toFixed(1) + '" y1="' + yy.toFixed(1) + '" y2="' + yy.toFixed(1) + '" stroke="#e4e9e6" stroke-width="1"/>';
       s += '<text x="' + (padL - 7 * k).toFixed(1) + '" y="' + (yy + 4 * k).toFixed(1) + '" text-anchor="end" ' +
-        'fill="#65727c" style="font-size:' + fs(13) + 'px;font-weight:700">' + esc(opt.tickFmt(maxV * t / ticks)) + "</text>";
+        'fill="#65727c" style="font-size:' + fs(14) + 'px;font-weight:700">' + esc(opt.tickFmt(maxV * t / ticks)) + "</text>";
+    }
+    var refY = (opt.ref && opt.ref.v > 0) ? padT + chartH - chartH * (opt.ref.v / maxV) : null;
+    if (refY != null) {
+      s += '<line x1="' + padL.toFixed(1) + '" x2="' + (W - padR).toFixed(1) + '" y1="' + refY.toFixed(1) + '" y2="' + refY.toFixed(1) +
+        '" stroke="#8b9a95" stroke-width="1.8" stroke-dasharray="7 5"/>';
     }
     items.forEach(function (it, i) {
       var cx = padL + iw * i + iw / 2;
@@ -299,13 +340,23 @@
       var x = cx - bw / 2;
       s += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(0, h).toFixed(1) +
         '" rx="' + (5 * k).toFixed(1) + '" fill="' + (it.fill || "#c9d3cf") + '"/>';
-      s += '<text x="' + cx.toFixed(1) + '" y="' + (y - 7 * k).toFixed(1) + '" text-anchor="middle" ' +
-        'fill="#0b1420" style="font-size:' + fs(15.5) + 'px;font-weight:900">' + esc(it.txt) + "</text>";
-      s += '<text x="' + cx.toFixed(1) + '" y="' + (padT + chartH + 22 * k).toFixed(1) + '" text-anchor="middle" ' +
-        'fill="#16232f" style="font-size:' + fs(13.5) + 'px;font-weight:800">' + esc(it.label) + "</text>";
+      /* 값 라벨이 차트 오른쪽·왼쪽 밖으로 잘리지 않게 당겨 붙인다 */
+      var vFS = (items.length >= 4 ? 15 : 17) * k, tw = String(it.txt).length * vFS * 0.82;
+      var lx = cx, anc = "middle", ly = y - 8 * k;
+      if (cx + tw / 2 > W - padR) { lx = W - padR; anc = "end"; }
+      else if (cx - tw / 2 < padL) { lx = padL; anc = "start"; }
+      /* 옆 막대 값과 높이가 비슷해 라벨이 겹치면 한 칸 위로 */
+      if (lastVX != null && Math.abs(cx - lastVX) < iw + 4 * k && Math.abs(ly - lastVY) < 20 * k) ly = lastVY - 22 * k;
+      /* 기준선과 겹치면 한 칸 더 올린다 */
+      if (refY != null && Math.abs(ly - refY) < 15 * k) ly = refY - 18 * k;
+      s += '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="' + anc + '" ' +
+        'fill="#0b1420" style="font-size:' + vFS.toFixed(1) + 'px;font-weight:900">' + esc(it.txt) + "</text>";
+      lastVX = cx; lastVY = ly;
+      s += '<text x="' + cx.toFixed(1) + '" y="' + (padT + chartH + 24 * k).toFixed(1) + '" text-anchor="middle" ' +
+        'fill="#16232f" style="font-size:' + ((items.length >= 4 ? 13 : 15) * k).toFixed(1) + 'px;font-weight:800">' + esc(it.label) + "</text>";
       if (it.sub) {
-        s += '<text x="' + cx.toFixed(1) + '" y="' + (padT + chartH + 38 * k).toFixed(1) + '" text-anchor="middle" ' +
-          'fill="#65727c" style="font-size:' + fs(12) + 'px;font-weight:700">' + esc(it.sub) + "</text>";
+        s += '<text x="' + cx.toFixed(1) + '" y="' + (padT + chartH + 42 * k).toFixed(1) + '" text-anchor="middle" ' +
+          'fill="#65727c" style="font-size:' + fs(11.5) + 'px;font-weight:700">' + esc(it.sub) + "</text>";
       }
     });
     el.setAttribute("viewBox", "0 0 " + W + " " + H);
@@ -313,77 +364,114 @@
   }
 
   function renderChart1(info) {
-    var c = info.c, b = info.b;
+    var c = info.c, b = info.b, nt = info.natTier;
+    if (nt) {
+      var natItems = [
+        { label: "우리 회사", sub: "최근 12개월", v: info.wrNow, txt: pct1(info.wrNow), fill: "#0e8c78" },
+        { label: "전국 5%", sub: nf.format(nt.p5.n) + "곳 평균", v: nt.p5.wr, txt: pct1(nt.p5.wr), fill: "#7fd9c6" },
+        { label: "전국 1%", sub: nf.format(nt.p1.n) + "곳 평균", v: nt.p1.wr, txt: pct1(nt.p1.wr), fill: "#2ee6c5" }
+      ];
+      barsSVG($("#dg-chart1"), natItems, { tickFmt: function (v) { return (Math.round(v * 10) / 10) + "%"; } });
+      $("#dg-chart1-sub").textContent = "전국 낙찰액 상위 5%·1% 업체와 비교";
+      $("#dg-chart1-note").innerHTML = "낙찰액 상위 5%·1% 실측 그룹 · 건당 낙찰액 " + eokText(nt.p5.perWin);
+      return;
+    }
     var items = [
-      { label: "우리 회사", sub: "최근 12개월", v: info.wrNow, txt: pct1(info.wrNow), fill: "#0e8c78" },
-      { label: "같은 규모 평균", sub: nf.format(b.n) + "곳", v: b.wr.all, txt: pct1(b.wr.all), fill: "#c9d3cf" },
-      { label: "상위 25% 평균", sub: "같은 규모", v: b.wr.p25, txt: pct1(b.wr.p25), fill: "#7fd9c6" },
-      { label: "상위 10% 평균", sub: "같은 규모", v: b.wr.p10, txt: pct1(b.wr.p10), fill: "#2ee6c5" }
+      { label: "우리 회사", sub: "12개월", v: info.wrNow, txt: pct1(info.wrNow), fill: "#0e8c78" },
+      { label: "상위 25%", sub: "평균", v: b.wr.p25, txt: pct1(b.wr.p25), fill: "#7fd9c6" },
+      { label: "상위 10%", sub: "평균", v: b.wr.p10, txt: pct1(b.wr.p10), fill: "#2ee6c5" }
     ];
-    barsSVG($("#dg-chart1"), items, { tickFmt: function (v) { return (Math.round(v * 10) / 10) + "%"; } });
+    barsSVG($("#dg-chart1"), items, {
+      tickFmt: function (v) { return (Math.round(v * 10) / 10) + "%"; },
+      ref: { v: b.wr.all, label: "규모 평균 " + pct1(b.wr.all) }
+    });
     $("#dg-chart1-sub").textContent = "같은 규모(12개월 참여 " + rangeTxt(b) + ") 업체와 비교";
-    $("#dg-chart1-note").innerHTML = "성공률 = <b>참여 건수 대비 1순위 낙찰 건수</b>입니다(예정가 대비 낙찰률과 다른 지표). 참여가 많은 업체는 경쟁이 센 공고를 많이 뛰므로 성공률이 낮게 나오고, 그래서 같은 규모끼리 비교했습니다.";
+    $("#dg-chart1-note").innerHTML = "점선 = 같은 규모 평균 <b>" + pct1(b.wr.all) + "</b> · " + nf.format(b.n) + "곳과 비교";
   }
 
   function renderChart2(info) {
-    var c = info.c, b = info.b;
+    var c = info.c, b = info.b, nt = info.natTier;
+    if (nt) {
+      var nItems = [
+        { label: "우리 회사", sub: "최근 12개월", v: c.amt12, txt: eokText(c.amt12), fill: "#0e8c78" },
+        { label: "전국 5%", sub: nf.format(nt.p5.n) + "곳 평균", v: nt.p5.mean, txt: eokText(nt.p5.mean), fill: "#7fd9c6" },
+        { label: "전국 1%", sub: nf.format(nt.p1.n) + "곳 평균", v: nt.p1.mean, txt: eokText(nt.p1.mean), fill: "#2ee6c5" }
+      ];
+      barsSVG($("#dg-chart2"), nItems, { tickFmt: function (v) { return eok(v).n + eok(v).u; } });
+      $("#dg-chart2-note").innerHTML = "단가계약 제외 · 상위 5% 진입선 " + eokText(nt.p5.min) + " · 상위 1% " + eokText(nt.p1.min) +
+        (c.amt12 >= nt.p5.min ? " · <b>이미 진입선 위</b>" : "");
+      return;
+    }
     var me = c.amt12, med = b.amt12.med, p25 = b.amt12.p25, p10 = b.amt12.p10;
     var items = [
-      { label: "우리 회사", sub: "최근 12개월", v: me, txt: eokText(me), fill: "#0e8c78" },
-      { label: "같은 규모 중앙", sub: nf.format(b.n) + "곳", v: med, txt: eokText(med), fill: "#c9d3cf" },
-      { label: "상위 25% 평균", sub: "같은 규모", v: p25, txt: eokText(p25), fill: "#7fd9c6" },
-      { label: "상위 10% 평균", sub: "같은 규모", v: p10, txt: eokText(p10), fill: "#2ee6c5" }
+      { label: "우리 회사", sub: "12개월", v: me, txt: eokText(me), fill: "#0e8c78" },
+      { label: "상위 25%", sub: "평균", v: p25, txt: eokText(p25), fill: "#7fd9c6" },
+      { label: "상위 10%", sub: "평균", v: p10, txt: eokText(p10), fill: "#2ee6c5" }
     ];
-    barsSVG($("#dg-chart2"), items, { tickFmt: function (v) { return eok(v).n + eok(v).u; } });
-    var posTxt = c.amtTop != null ? "낙찰액 " + rankTxt(c.amtTop) : "순위 계산 불가(낙찰액 0)";
-    $("#dg-chart2-note").innerHTML = "단가계약은 금액 합계에서 뺐습니다. 우리 회사는 <b>" + esc(posTxt) + "</b>.";
+    barsSVG($("#dg-chart2"), items, {
+      tickFmt: function (v) { return eok(v).n + eok(v).u; },
+      ref: { v: med, label: "규모 중앙 " + eokText(med) }
+    });
+    $("#dg-chart2-note").innerHTML = "단가계약 제외 · 점선 = 규모 중앙 <b>" + eokText(med) + "</b>";
   }
 
+  /* 실점 — 도넛 한 장 + 짧은 칩. 긴 해설은 두지 않는다. */
   function renderLoss(info) {
     var c = info.c;
-    var items = [];
+    var total = c.p12 || 0;
+    var under = c.u12 || 0;
+    var valid = Math.max(0, total - under);
+    var r2 = c.r212 || 0;
+    var etc = Math.max(0, valid - c.w12 - r2);
+    var segs = [
+      { k: "낙찰", n: c.w12 || 0, col: "#0e8c78" },
+      { k: "2순위", n: r2, col: "#f0a33a" },
+      { k: "순위 밖", n: etc, col: "#c9d3cf" },
+      { k: "하한 미달", n: under, col: "#e8523f" }
+    ].filter(function (s) { return s.n > 0; });
 
-    items.push({
-      cls: c.u12 === 0 ? "ok" : "",
-      n: fmtInt(c.u12),
-      p: c.p12 ? pct1(100 * c.u12 / c.p12) : "—",
-      t: "낙찰하한 미달",
-      d: "최근 12개월 참여 중 예가 아래로 써서 순위에 못 든 건" +
-        (c.gapU != null ? " — 그때 우리는 낙찰자보다 평균 " + Math.abs(c.gapU).toFixed(1) + "% 낮게 썼습니다" : "") +
-        " (4년 " + fmtInt(c.u) + "건)"
+    var R = 46, SW = 25, C = 2 * Math.PI * R, off = 0, arcs = "";
+    segs.forEach(function (s) {
+      var len = total ? C * s.n / total : 0;
+      arcs += '<circle cx="70" cy="70" r="' + R + '" fill="none" stroke="' + s.col + '" stroke-width="' + SW +
+        '" stroke-dasharray="' + len.toFixed(2) + " " + (C - len).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) +
+        '" transform="rotate(-90 70 70)"></circle>';
+      off += len;
     });
-    items.push({
-      cls: c.r212 === 0 ? "ok" : "",
-      n: fmtInt(c.r212),
-      p: c.p12 ? pct1(100 * c.r212 / c.p12) : "—",
-      t: "2순위 — 아깝게 놓친 건",
-      d: "지금 쓰는 금액보다 조금만 낮았으면 1순위였던 건" +
-        (c.gapR2 != null ? " — 낙찰자보다 평균 " + Math.abs(c.gapR2).toFixed(1) + "% 높았습니다" : "") +
-        " (4년 " + fmtInt(c.r2) + "건)"
-    });
-    items.push({
-      cls: info.lostValid === 0 ? "ok" : "",
-      n: fmtInt(info.lostValid),
-      p: c.p12 ? pct1(100 * info.lostValid / c.p12) : "—",
-      t: "유효 투찰이었지만 순위 밖",
-      d: "자격 미달·예가 초과 없이 정상 투찰했으나 순위에 못 든 건 (최근 12개월)"
-    });
-
-    var extra = "";
-    if (c.rateAvg != null) {
-      extra = '<p class="dg-loss-foot">낙찰받은 건의 평균 낙찰률(예정가 대비)은 <b>' + esc(pct1(c.rateAvg)) +
-        "</b>입니다. 예가가 어디로 떨어지는지에 대한 감각이 이 숫자에 드러납니다.</p>";
+    var legend = segs.map(function (s) {
+      return '<span class="lg"><i style="background:' + s.col + '"></i>' + esc(s.k) + " <b>" + fmtInt(s.n) + "</b></span>";
+    }).join("");
+    var chips = [];
+    chips.push('<span class="chip hot">하한 미달 <b>' + fmtInt(under) + "건</b>" +
+      (c.gapU != null ? " · 낙찰자보다 " + Math.abs(c.gapU).toFixed(1) + "% 낮게" : "") + "</span>");
+    if (r2 > 0) {
+      chips.push('<span class="chip amber">2순위 <b>' + fmtInt(r2) + "건</b>" +
+        (c.gapR2 != null ? " · " + Math.abs(c.gapR2).toFixed(1) + "% 높게" : "") + "</span>");
     }
-    $("#dg-loss").innerHTML = items.map(function (x) {
-      return '<div class="dg-loss-item ' + x.cls + '"><span class="n">' + esc(x.n) + "<small>건</small></span>" +
-        '<span class="p">' + esc(x.p) + "</span>" +
-        '<span class="t"><b>' + esc(x.t) + "</b><span>" + esc(x.d) + "</span></span></div>";
-    }).join("") + extra;
+
+    if (total === 0) {
+      $("#dg-loss").innerHTML = '<div class="dg-chips"><span class="chip">최근 12개월 참여 기록 없음 — 상담에서 확인</span></div>';
+      return;
+    }
+
+    $("#dg-loss").innerHTML =
+      '<div class="dg-donut">' +
+        '<svg viewBox="0 0 140 140" role="img" aria-label="최근 12개월 참여 판정 비율">' + arcs +
+          '<text x="70" y="66" text-anchor="middle" class="dg-donut-v">' + esc(pct1(total ? 100 * valid / total : 0)) + "</text>" +
+          '<text x="70" y="86" text-anchor="middle" class="dg-donut-k">유효 투찰</text>' +
+        "</svg>" +
+        '<div class="dg-donut-side"><p class="dg-donut-lead">' +
+          (total === 0 ? "최근 12개월 참여 기록 없음"
+            : under > 0 ? "참여 " + fmtInt(total) + "건 중 <b>" + fmtInt(under) + "건</b>이 예가 아래"
+              : "참여 " + fmtInt(total) + "건 · 하한 미달 <b>0건</b>") +
+          '</p><div class="dg-legend">' + legend + "</div></div>" +
+      "</div>" +
+      '<div class="dg-chips">' + chips.join("") + "</div>";
   }
 
   function renderOrgs(info) {
     var c = info.c, d = state.data;
-    var orgs = (c.orgs || []).filter(function (o) { return o[1] >= 3; }).slice(0, 3);
+    var orgs = (c.orgs || []).filter(function (o) { return o[1] >= 3; }).slice(0, 2);
     var box = $("#dg-orgs");
     if (!orgs.length) { box.innerHTML = ""; box.hidden = true; return; }
     box.hidden = false;
@@ -392,76 +480,87 @@
       var gap = o[3];
       var cls = gap == null ? "" : (gap > 0 ? "up" : "dn");
       var gapTxt = gap == null ? "—" : (gap > 0 ? "+" + gap.toFixed(1) + "%" : gap.toFixed(1) + "%");
-      var readTxt = gap == null ? "" :
-        (gap > 0 ? "낙찰자보다 높게 씀" : "낙찰자보다 낮게 써 하한 미달");
-      return '<div class="dg-org-row"><div class="nm">' + esc(nm) + "<i>참여 " + fmtInt(o[1]) + "건 · 낙찰 " +
-        fmtInt(o[2]) + "건" + (readTxt ? " · " + esc(readTxt) : "") + "</i></div>" +
+      return '<div class="dg-org-row"><div class="nm">' + esc(nm) + "</div>" +
         '<span class="gap ' + cls + '">' + esc(gapTxt) + "</span></div>";
     }).join("");
-    box.innerHTML = "<h4>주력 발주처에서 얼마나 어긋났나</h4>" +
-      "<p>같은 발주처에서 낙찰자 투찰가와 우리 투찰가의 평균 차이입니다. 0%에 가까울수록 가격을 잘 맞춘 것입니다.</p>" + rows;
+    box.innerHTML = "<h4>주력 발주처 — 낙찰자와의 오차</h4>" + rows;
   }
 
   function renderSteps(info) {
-    var c = info.c, b = info.b, pts = info.pts;
+    var c = info.c, b = info.b, pts = info.pts, nt = info.natTier;
     var steps = [];
 
     if (c.p12 < 3) {
-      $("#dg-steps").innerHTML = '<li class="dg-step"><div class="dg-step-h"><span class="when">기록이 적습니다</span>' +
-        "<h4>단계별 목표는 내지 않았습니다</h4></div><p>최근 12개월 참여가 <b>" + fmtInt(c.p12) + "건</b>이라 " +
-        "성공률·목표선을 계산하면 숫자가 우연에 좌우됩니다. 4년 전체 기록은 참여 <b>" + fmtInt(c.p) + "건</b> · 1순위 낙찰 <b>" +
-        fmtInt(c.w) + "건</b>입니다. 상담에서 공고를 함께 고르면 그때 어디를 맞출지 정합니다.</p></li>";
+      $("#dg-steps").innerHTML = '<li class="dg-step"><div class="dg-step-h"><span class="when">기록 부족</span>' +
+        "<h4>목표선은 내지 않았습니다</h4></div><p>최근 12개월 참여 " + fmtInt(c.p12) + "건 — 상담에서 같이 정합니다.</p></li>";
       return;
     }
 
     steps.push({
-      when: "1단계 · 1개월",
-      t: "낙찰하한 미달 0건으로 — 자격부터 살리기",
+      when: "1개월",
+      t: "하한 미달 0건",
       d: c.u12 > 0
-        ? "최근 12개월 참여 <b>" + fmtInt(c.p12) + "건</b> 가운데 <b>" + fmtInt(c.u12) + "건(" + pct1(c.p12 ? 100 * c.u12 / c.p12 : null) +
-          ")</b>이 예가 아래로 써서 순위에도 못 들었습니다. 이 건들을 빼고 보면 유효 투찰 " + fmtInt(info.valid12) + "건 중 <b>" +
-          pct1(info.wrValid) + "</b>가 낙찰받았습니다 — 화면의 " + pct1(info.wrNow) + "는 이 " + fmtInt(c.u12) +
-          "건에 가려진 값입니다. 첫 달 과제는 그 " + fmtInt(c.u12) + "건을 자격이 살아 있는 투찰로 바꾸는 것입니다."
-        : "최근 12개월 하한 미달이 <b>0건</b>입니다. 이 상태를 유지하면서 다음 단계로 갑니다.",
-      tar: [
-        { k: "하한 미달", v: fmtInt(c.u12) + "건 → 0건" },
-        { k: "자격이 살아 있는 투찰", v: pct1(c.p12 ? 100 * info.valid12 / c.p12 : null) + " → 100%" }
-      ]
+        ? fmtInt(c.u12) + "건이 성공률을 가렸습니다 · 빼고 보면 " + pct1(info.wrValid) + " 낙찰"
+        : "이미 0건 — 유지",
+      tar: [{ k: "하한 미달", v: fmtInt(c.u12) + " → 0건" }]
     });
 
     steps.push({
-      when: "2단계 · 3개월",
-      t: "2순위를 1순위로 — 가격 한 칸 맞추기",
-      d: "12개월에 <b>" + fmtInt(c.r212) + "건</b>이 2순위였습니다" +
-        (c.gapR2 != null ? " (낙찰자보다 평균 " + Math.abs(c.gapR2).toFixed(1) + "% 높음)" : "") +
-        ". 주력 발주처 " + (c.orgs && c.orgs[0] ? "<b>" + esc(state.data.meta.orgList[c.orgs[0][0]] || "") + "</b>" : "") +
-        "처럼 참여가 몰린 곳의 사정률 폭을 좁혀, 이 건들을 1순위로 바꾸는 단계입니다.",
-      tar: [
-        { k: "2순위", v: fmtInt(c.r212) + "건 → 1순위" },
-        { k: "낙찰 건수(환산)", v: fmtInt(c.w12) + " → " + fmtInt(c.w12 + c.r212) + "건" }
-      ]
+      when: "3개월",
+      t: "2순위를 1순위로",
+      d: c.r212 > 0
+        ? fmtInt(c.r212) + "건이 아까웠습니다" + (c.gapR2 != null ? " · 평균 " + Math.abs(c.gapR2).toFixed(1) + "% 높음" : "")
+        : "아깝게 놓친 건 없음 — 다음 단계로",
+      tar: c.r212 > 0
+        ? [{ k: "낙찰", v: fmtInt(c.w12) + " → " + fmtInt(c.w12 + c.r212) + "건" }]
+        : [{ k: "낙찰", v: fmtInt(c.w12) + "건 유지" }]
     });
 
-    steps.push({
-      when: "3단계 · 6~12개월",
-      t: "같은 규모 상위 25% 궤도에 올리기",
-      d: "최근 12개월 참여 " + rangeTxt(b) + "인 업체 " + nf.format(b.n) + "곳의 상위 25% 평균 낙찰 성공률은 <b>" +
-        pct1(b.wr.p25) + "</b>입니다. 참여 건수와 건당 금액을 그대로 두고 이 성공률까지 올리면 " +
-        (info.avgWin != null ? "연 <b>" + eokText(pts[2].amt) + "</b> 규모가 됩니다."
-          : "낙찰 건수가 " + fmtInt(Math.round(c.p12 * b.wr.p25 / 100)) + "건이 됩니다(최근 12개월 낙찰이 없어 금액 환산은 내지 않습니다).") +
-        " 그다음 목표선이 상위 10%(" + pct1(b.wr.p10) + ")입니다.",
-      tar: info.avgWin != null ? [
-        { k: "성공률", v: pct1(info.wrNow) + " → " + pct1(b.wr.p25) },
-        { k: "연 낙찰액(환산)", v: eokText(c.amt12) + " → " + eokText(pts[2].amt) }
-      ] : [
-        { k: "성공률", v: pct1(info.wrNow) + " → " + pct1(b.wr.p25) },
-        { k: "낙찰 건수(환산)", v: fmtInt(c.w12) + " → " + fmtInt(Math.round(c.p12 * b.wr.p25 / 100)) + "건" }
-      ]
-    });
+    if (nt) {
+      if (nt.next === "p5") {
+        steps.push({
+          when: "6~12개월",
+          t: "전국 상위 5% 무대",
+          d: "그룹 평균 " + eokText(nt.p5.mean) + " · 진입선 " + eokText(nt.p5.min),
+          tar: [{ k: "연 낙찰액", v: eokText(c.amt12) + " → " + eokText(nt.p5.mean) }]
+        });
+      } else if (nt.next === "p1") {
+        steps.push({
+          when: "6~12개월",
+          t: "전국 상위 1% 무대",
+          d: "그룹 평균 " + eokText(nt.p1.mean) + " · 진입선 " + eokText(nt.p1.min),
+          tar: [{ k: "연 낙찰액", v: eokText(c.amt12) + " → " + eokText(nt.p1.mean) }]
+        });
+      } else {
+        steps.push({
+          when: "유지",
+          t: "전국 최상위권 방어",
+          d: "이미 상위 1% 평균(" + eokText(nt.p1.mean) + ")을 넘었습니다",
+          tar: [{ k: "연 낙찰액", v: eokText(c.amt12) + " 유지" }]
+        });
+      }
+    } else if (info.rateTop) {
+      steps.push({
+        when: "6~12개월",
+        t: "건당 계약 키우기",
+        d: "성공률은 이미 상위 25% · 같은 규모 상위 25% 평균은 " + eokText(b.amt12.p25),
+        tar: [{ k: "연 낙찰액", v: eokText(c.amt12) + " → " + eokText(b.amt12.p25) }]
+      });
+    } else {
+      steps.push({
+        when: "6~12개월",
+        t: "같은 규모 상위 25%",
+        d: "성공률 " + pct1(b.wr.p25) + " · 상위 10%는 " + pct1(b.wr.p10),
+        tar: [
+          { k: "성공률", v: pct1(info.wrNow) + " → " + pct1(b.wr.p25) },
+          { k: "연 낙찰액(그룹 평균)", v: eokText(b.amt12.p25) }
+        ]
+      });
+    }
 
     $("#dg-steps").innerHTML = steps.map(function (s) {
       return '<li class="dg-step"><div class="dg-step-h"><span class="when">' + esc(s.when) + "</span><h4>" + esc(s.t) + "</h4></div>" +
-        "<p>" + s.d + "</p><div class=\"tar\">" +
+        "<p>" + esc(s.d) + '</p><div class="tar">' +
         s.tar.map(function (t) { return "<span><i>" + esc(t.k) + "</i>" + esc(t.v) + "</span>"; }).join("") +
         "</div></li>";
     }).join("");
@@ -470,18 +569,27 @@
   /* Before/After 궤적 */
   function renderChart3(info) {
     var el = $("#dg-chart3");
-    var pts = info.pts;
+    /* 금액이 없는 지점(예: 12개월 낙찰 0건이라 건당 환산 불가)은 선에서 빼고 그린다 */
+    var myAmt0 = info.pts[0].amt || 0;
+    var pts = info.pts.filter(function (p) { return p.amt != null && (p.key === "now" || p.amt > myAmt0 * 1.02); });
     var fig = el.closest ? el.closest("figure") : null;
-    var maxAmt = Math.max.apply(null, pts.map(function (p) { return p.amt || 0; }));
-    if (info.c.p12 < 3 || !maxAmt) {
+    var maxAmt = Math.max.apply(null, pts.map(function (p) { return p.amt || 0; }).concat([0]));
+    if (info.c.p12 < 3 || !maxAmt || pts.length < 2) {
       if (fig) fig.hidden = true;
       return;
     }
     if (fig) fig.hidden = false;
+    /* 궤적의 마지막 지점이 실측 그룹 평균이면 한계 문구와 캡션을 그에 맞게 바꾼다 */
+    var noteEl = $("#dg-chart3-note"), tagEl = $("#dg-chart3-tag");
+    if (noteEl) {
+      noteEl.innerHTML = "<b>한계</b> 과거 데이터 기반 시뮬레이션 · 낙찰 보장 아님" +
+        (info.natTier ? " · 전국 지점은 실측 그룹 평균" : "");
+    }
+    if (tagEl) tagEl.textContent = info.natTier ? "환산 + 전국 실측" : "환산 + 그룹 평균";
     var u = svgUnits(el, 720, 0.72);
     var W = u.W, H = u.H, k = u.k;
     var fs = function (v) { return (v * k).toFixed(1); };
-    var padL = 48 * k, padR = 16 * k, padT = 34 * k, padB = 78 * k;
+    var padL = 48 * k, padR = 18 * k, padT = 48 * k, padB = 78 * k;
     var chartH = H - padT - padB, chartW = W - padL - padR;
     var maxV = Math.max.apply(null, pts.map(function (p) { return p.amt || 0; }).concat([1]));
     maxV = maxV * 1.16;
@@ -510,25 +618,33 @@
     s += '<path d="' + area + '" fill="url(#dgGrad)" opacity=".9"/>';
     s += '<path d="' + line + '" fill="none" stroke="#0e8c78" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>';
 
+    var lastLX = null, lastLY = null;
+    var gapX = pts.length > 1 ? chartW / (pts.length - 1) : chartW;
+    var vFS = (pts.length >= 4 ? 13.5 : 15) * k;
     pts.forEach(function (p, i) {
       var cx = X(i), cy = Y(p.amt);
       s += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + (5.5 * k).toFixed(1) + '" fill="#fff" stroke="#0e8c78" stroke-width="2.4"/>';
       if (p.amt != null && p.amt > 0) {
         var first = i === 0, last = i === pts.length - 1;
-        var ax = first ? cx + 3 * k : (last ? cx - 3 * k : cx);
-        s += '<text x="' + ax.toFixed(1) + '" y="' + (cy - 12 * k).toFixed(1) + '" text-anchor="' +
-          (first ? "start" : (last ? "end" : "middle")) + '" ' +
-          'fill="#0b1420" style="font-size:' + fs(14.5) + 'px;font-weight:900">' + esc(eokText(p.amt)) + "</text>";
+        var txt = eokText(p.amt), tw = txt.length * vFS * 0.82;
+        var anc = first ? "start" : (last ? "end" : "middle");
+        var lx = first ? cx + 3 * k : (last ? cx - 3 * k : cx);
+        if (anc === "start") lx = Math.min(lx, W - padR - tw);
+        if (anc === "end") lx = Math.max(lx, padL + tw);
+        if (anc === "middle") lx = Math.min(Math.max(lx, padL + tw / 2), W - padR - tw / 2);
+        var ly = cy - 13 * k;
+        /* 앞 지점 라벨과 겹치면 한 칸 위로 올린다 */
+        if (lastLX != null && Math.abs(cx - lastLX) < gapX + 10 * k && Math.abs(ly - lastLY) < 34 * k) ly = lastLY - 32 * k;
+        s += '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="' + anc + '" ' +
+          'fill="#0b1420" style="font-size:' + vFS.toFixed(1) + 'px;font-weight:900">' + esc(txt) + "</text>";
+        lastLX = cx; lastLY = ly;
       }
-      var anc = i === 0 ? "start" : (i === pts.length - 1 ? "end" : "middle");
-      s += '<text x="' + cx.toFixed(1) + '" y="' + (padT + chartH + 22 * k).toFixed(1) + '" text-anchor="' + anc + '" ' +
-        'fill="#16232f" style="font-size:' + fs(13.5) + 'px;font-weight:900">' + esc(p.label) + "</text>";
-      s += '<text x="' + cx.toFixed(1) + '" y="' + (padT + chartH + 38 * k).toFixed(1) + '" text-anchor="' + anc + '" ' +
-        'fill="#65727c" style="font-size:' + fs(11.5) + 'px;font-weight:700">' + esc(p.sub) + "</text>";
-      if (p.rate != null) {
-        s += '<text x="' + cx.toFixed(1) + '" y="' + (padT + chartH + 55 * k).toFixed(1) + '" text-anchor="' + anc + '" ' +
-          'fill="#0e8c78" style="font-size:' + fs(12.5) + 'px;font-weight:900">성공률 ' + esc(pct1(p.rate)) + "</text>";
-      }
+      var anc2 = i === 0 ? "start" : (i === pts.length - 1 ? "end" : "middle");
+      var tx = anc2 === "start" ? Math.min(cx, W - padR - gapX) : (anc2 === "end" ? Math.max(cx, padL + gapX) : cx);
+      s += '<text x="' + tx.toFixed(1) + '" y="' + (padT + chartH + 24 * k).toFixed(1) + '" text-anchor="' + anc2 + '" ' +
+        'fill="#16232f" style="font-size:' + fs(13) + 'px;font-weight:900">' + esc(p.label) + "</text>";
+      s += '<text x="' + tx.toFixed(1) + '" y="' + (padT + chartH + 41 * k).toFixed(1) + '" text-anchor="' + anc2 + '" ' +
+        'fill="#65727c" style="font-size:' + fs(11) + 'px;font-weight:700">' + esc(p.sub) + "</text>";
     });
 
     el.setAttribute("viewBox", "0 0 " + W + " " + H);

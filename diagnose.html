@@ -23,7 +23,7 @@ document.querySelector('meta[name="viewport"]').setAttribute("content","width=12
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="css/style.css?v=20261215-1">
 <link rel="stylesheet" href="css/policy.css?v=20261212-1">
-<link rel="stylesheet" href="css/diagnose.css?v=20261215-1">
+<link rel="stylesheet" href="css/diagnose.css?v=20261215-3">
 </head>
 <body class="dg-body">
 
@@ -120,7 +120,7 @@ document.querySelector('meta[name="viewport"]').setAttribute("content","width=12
           <span class="dg-no">1</span>
           <div>
             <h3>지금 우리 회사는 어디에 있나</h3>
-            <p>같은 규모로 뛰는 업체들과 나란히 세웠습니다.</p>
+            <p id="dg-sec1-sub">같은 규모로 뛰는 업체들과 나란히 세웠습니다.</p>
           </div>
         </div>
 
@@ -156,8 +156,8 @@ document.querySelector('meta[name="viewport"]').setAttribute("content","width=12
         <div class="dg-card-h">
           <span class="dg-no">2</span>
           <div>
-            <h3>어디서 놓쳤나 — 기록으로 본 실점</h3>
-            <p>나라장터 개찰결과의 순위·판정을 그대로 셌습니다.</p>
+            <h3>어디서 놓였나 — 기록으로 본 실점</h3>
+            <p>개찰결과 순위·판정 그대로</p>
           </div>
         </div>
         <div class="dg-loss" id="dg-loss"></div>
@@ -169,20 +169,17 @@ document.querySelector('meta[name="viewport"]').setAttribute("content","width=12
         <div class="dg-card-h">
           <span class="dg-no">3</span>
           <div>
-            <h3>입찰터미널과 하면 — 3단계 성장 플랜</h3>
-            <p>지난 기록에서 계산한 목표선입니다. 낙찰을 보장하는 숫자가 아닙니다.</p>
+            <h3>3단계 성장 플랜</h3>
+            <p>지난 기록에서 계산한 목표선</p>
           </div>
         </div>
 
         <ol class="dg-steps" id="dg-steps"></ol>
 
         <figure class="dg-chart-fig dg-chart-grow">
-          <figcaption class="dg-chart-t"><b>Before · After 연간 낙찰액 궤적</b><span>가정 위 시뮬레이션</span></figcaption>
+          <figcaption class="dg-chart-t"><b>Before · After 연간 낙찰액 궤적</b><span id="dg-chart3-tag">가정 위 시뮬레이션</span></figcaption>
           <svg class="dg-chart" id="dg-chart3" viewBox="0 0 720 340" role="img" aria-label="지금 페이스와 단계별 목표 도달 시 연간 낙찰액 궤적"></svg>
-          <p class="dg-chart-note dg-caveat" id="dg-chart3-note">
-            <b>한계</b> 과거 데이터와 실무 사례 기반 시뮬레이션이며 낙찰을 보장하지 않습니다.
-            참여 건수와 건당 낙찰금액이 지금과 같다고 두고 <b>성공률만</b> 목표선까지 올린 환산값입니다.
-            실제 낙찰은 경쟁 업체 수·예가·자격 조건에 따라 달라집니다.</p>
+          <p class="dg-chart-note dg-caveat" id="dg-chart3-note"><b>한계</b> 과거 데이터 기반 시뮬레이션 · 낙찰 보장 아님</p>
         </figure>
       </section>
 
@@ -192,13 +189,13 @@ document.querySelector('meta[name="viewport"]').setAttribute("content","width=12
           <span class="dg-no">4</span>
           <div>
             <h3>지금 도전할 수 있는 마감 전 공고</h3>
-            <p id="dg-notice-sub">우리 지역·업종에 맞춰 추렸습니다.</p>
+            <p id="dg-notice-sub">지역·업종에 맞춰 추렸습니다</p>
           </div>
         </div>
         <div class="dg-notices" id="dg-notices"></div>
         <p class="dg-notice-foot">
           <a href="index.html">낙찰판에서 전체 공고·낙찰 기록 보기 →</a>
-          <span>공고 원문은 나라장터로 연결됩니다.</span>
+          <span>원문은 나라장터</span>
         </p>
       </section>
 
@@ -207,19 +204,19 @@ document.querySelector('meta[name="viewport"]').setAttribute("content","width=12
         <div class="dg-cta-h">
           <span class="dg-cta-k">다음 한 수</span>
           <h3 id="dg-cta-title">이 진단, 다음 공고 한 건부터 같이 해봅시다</h3>
-          <p id="dg-cta-lead">방금 본 진단 내용을 그대로 담아 상담 창구로 넘깁니다. 회사명·사업자번호를 다시 적지 않으셔도 됩니다.</p>
+          <p id="dg-cta-lead">진단 내용을 그대로 담아 넘깁니다.</p>
         </div>
 
-        <div class="dg-draft" id="dg-draft-box">
-          <div class="dg-draft-bar">
-            <span class="dg-ttl"><i></i>상담 신청 초안 — 진단 결과 자동 첨부</span>
-          </div>
+        <details class="dg-draft" id="dg-draft-box">
+          <summary class="dg-draft-bar">
+            <span class="dg-ttl"><i></i>상담 신청 초안 보기</span>
+          </summary>
           <pre class="dg-draft-body" id="dg-draft">—</pre>
           <div class="dg-draft-foot">
             <button type="button" class="dg-copy" id="dg-copy">초안 복사</button>
             <span class="dg-copy-msg" id="dg-copy-msg" role="status"></span>
           </div>
-        </div>
+        </details>
 
         <div class="dg-cta-row">
           <a class="dg-btn dg-sms" id="dg-sms" href="#">문자로 상담 신청</a>
@@ -274,7 +271,7 @@ document.querySelector('meta[name="viewport"]').setAttribute("content","width=12
   </div>
 </footer>
 
-<script src="js/diagnose.js?v=20261215-1" defer></script>
+<script src="js/diagnose.js?v=20261215-3" defer></script>
 <script src="js/quick-nav.js?v=20261215-1" defer></script>
 <script src="js/counter.js" defer></script>
 </body>
