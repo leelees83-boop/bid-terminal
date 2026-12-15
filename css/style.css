@@ -98,6 +98,8 @@ button{font-family:inherit;font-size:inherit;color:inherit}
 .topnav a:hover{color:var(--bar-ink);border-color:rgba(255,255,255,.14);text-decoration:none}
 .topnav a.on{color:#06231d;background:var(--mint-bright);border-color:var(--mint-bright)}
 .topnav a.on:hover{color:#06231d}
+.topnav a.dg-nav-hot{color:#0b1420;background:linear-gradient(135deg,#2ee6c5,#12b79c);border-color:transparent;font-weight:800}
+.topnav a.dg-nav-hot:hover{color:#06231d;filter:brightness(1.06)}
 .conn{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10.5px;
   letter-spacing:.08em;color:var(--bar-muted);padding:5px 9px;border-radius:999px;
   border:1px solid rgba(255,255,255,.12);white-space:nowrap}

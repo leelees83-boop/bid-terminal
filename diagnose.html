@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>/*PC판 보기 — 휴대폰에서 PC판을 고른 상태면 viewport 를 1280px 판 + 화면에 맞춘 배율로 바꾼다.*/
+try{var t=Math.min(screen.width||0,screen.height||0),ph=t<=900||(navigator.maxTouchPoints>1&&Math.min(innerWidth,innerHeight)<=900);
+if(ph&&localStorage.getItem("bt.view.v2")==="pc"){var v=Math.min(1,Math.max(.25,(Math.min(screen.width,screen.height)||360)/1280));v=Math.round(v*1000)/1000;
+document.querySelector('meta[name="viewport"]').setAttribute("content","width=1280, initial-scale="+v+", minimum-scale="+v);}}catch(e){}</script>
+<script src="js/view-mode.js?v=20261214-1"></script>
+<title>무료 진단 — 우리 회사 낙찰 분석 · 입찰터미널</title>
+<meta name="description" content="사업자등록번호만 넣으면 나라장터 폐기물 용역 개찰 61,601건·투찰 109만6,204건에서 우리 회사 참여·낙찰·낙찰률·백분위·실점 요인을 바로 뽑아 보여 줍니다. 가입 없음, 무료.">
+<meta name="theme-color" content="#08131b">
+<link rel="canonical" href="https://leelees83-boop.github.io/bid-terminal/diagnose.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="무료 진단 — 우리 회사 낙찰 분석 · 입찰터미널">
+<meta property="og:description" content="사업자등록번호만 넣으면 나라장터 폐기물 용역 개찰 61,601건에서 우리 회사 참여·낙찰·백분위·실점 요인을 바로 뽑아 보여 줍니다.">
+<meta property="og:url" content="https://leelees83-boop.github.io/bid-terminal/diagnose.html">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/svg+xml" href="assets/brand.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="css/style.css?v=20261215-1">
+<link rel="stylesheet" href="css/policy.css?v=20261212-1">
+<link rel="stylesheet" href="css/diagnose.css?v=20261215-1">
+</head>
+<body class="dg-body">
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="about.html" aria-label="입찰터미널 홈">
+      <svg class="brand-mark" viewBox="0 0 564 416" role="img" aria-hidden="true">
+        <g fill="none" stroke="#2EE6C5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="17.5" y="17.5" width="529" height="381" rx="98.5" stroke-width="35"/>
+          <line x1="205" y1="187.5" x2="359" y2="187.5" stroke-width="40"/>
+          <line x1="282.5" y1="192" x2="282.5" y2="327" stroke-width="48"/>
+        </g>
+      </svg>
+      <span class="brand-txt">
+        <span class="brand-ko">입찰 터미널</span>
+        <span class="brand-sub">Bid Terminal · Free Diagnosis</span>
+      </span>
+    </a>
+    <span class="topbar-spacer"></span>
+    <nav class="topnav" aria-label="주요 메뉴">
+      <a href="./" class="hide-sm">낙찰판</a>
+      <a href="company/" class="hide-sm">업체</a>
+      <a href="about.html" class="hide-sm">소개</a>
+      <a href="my.html" class="hide-sm">내공고</a>
+    </nav>
+    <span class="authchip">
+      <a class="authbtn" href="my.html">로그인</a>
+    </span>
+  </div>
+</header>
+
+<main class="dg-wrap">
+
+  <!-- ═════════ 입력 ═════════ -->
+  <section class="dg-hero" id="dg-hero">
+    <span class="dg-kick"><i aria-hidden="true"></i>무료 진단 · 가입 없음</span>
+    <h1>우리 회사 낙찰,<br><span>어디서 새고 있나</span></h1>
+    <p class="dg-lead">나라장터 폐기물 용역 개찰 <b>61,601건</b> · 투찰 <b>109만 6,204건</b>에서
+      <b>우리 업체 기록만</b> 뽑아 봅니다. 사업자등록번호만 있으면 됩니다.</p>
+
+    <form class="dg-form" id="dg-form" novalidate>
+      <div class="dg-tabs" role="tablist" aria-label="찾는 방법">
+        <button type="button" role="tab" class="on" data-mode="biz" aria-selected="true">사업자등록번호</button>
+        <button type="button" role="tab" data-mode="name" aria-selected="false">업체명</button>
+      </div>
+
+      <div class="dg-field">
+        <label for="dg-q" id="dg-q-label">사업자등록번호 10자리</label>
+        <input id="dg-q" name="q" type="text" inputmode="numeric" autocomplete="off"
+               placeholder="000-00-00000" maxlength="12" aria-describedby="dg-q-hint">
+        <p class="dg-hint" id="dg-q-hint">숫자만 넣어도 됩니다. 하이픈은 저절로 붙습니다.</p>
+      </div>
+
+      <button type="submit" class="dg-go" id="dg-go">무료로 진단하기</button>
+      <p class="dg-err" id="dg-err" role="alert" hidden></p>
+    </form>
+
+    <div class="dg-eg" id="dg-eg">
+      <span class="dg-eg-k">예시로 먼저 보기</span>
+      <div class="dg-eg-row" id="dg-eg-row"></div>
+    </div>
+
+    <p class="dg-priv">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="2.4"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>
+      입력한 번호는 서버로 보내지 않습니다. 이 브라우저 안에서만 계산합니다.</p>
+  </section>
+
+  <!-- ═════════ 결과 ═════════ -->
+  <section id="dg-result" hidden aria-live="polite">
+
+    <div class="dg-loading" id="dg-loading" hidden>
+      <span class="dg-spin" aria-hidden="true"></span>
+      <p>낙찰 기록을 뽑는 중입니다…</p>
+    </div>
+
+    <div id="dg-body">
+
+      <!-- 업체 헤더 -->
+      <header class="dg-co" id="dg-co">
+        <div class="dg-co-main">
+          <p class="dg-co-k">진단 대상</p>
+          <h2 id="dg-co-name">—</h2>
+          <p class="dg-co-meta" id="dg-co-meta">—</p>
+        </div>
+        <div class="dg-co-rank" id="dg-co-rank"></div>
+      </header>
+
+      <!-- 핵심 수치 -->
+      <div class="dg-kpis" id="dg-kpis"></div>
+
+      <!-- ① 현재 위치 -->
+      <section class="dg-card" id="dg-sec1">
+        <div class="dg-card-h">
+          <span class="dg-no">1</span>
+          <div>
+            <h3>지금 우리 회사는 어디에 있나</h3>
+            <p>같은 규모로 뛰는 업체들과 나란히 세웠습니다.</p>
+          </div>
+        </div>
+
+        <div class="dg-pct" id="dg-pct">
+          <div class="dg-pct-top">
+            <span>낙찰 성공률</span>
+            <b id="dg-pct-val">—</b>
+          </div>
+          <div class="dg-pct-bar" id="dg-pct-bar">
+            <div class="dg-pct-fill" id="dg-pct-fill"></div>
+            <span class="dg-pct-mark" id="dg-pct-mark"><i></i><em>우리</em></span>
+            <span class="dg-pct-tick" id="dg-pct-t10"><em>상위 10%</em></span>
+            <span class="dg-pct-tick" id="dg-pct-t25"><em>상위 25%</em></span>
+          </div>
+          <p class="dg-pct-foot" id="dg-pct-foot">—</p>
+        </div>
+
+        <figure class="dg-chart-fig">
+          <figcaption class="dg-chart-t"><b>낙찰 성공률 비교</b><span id="dg-chart1-sub">참여 건수 대비 1순위 낙찰 건수</span></figcaption>
+          <svg class="dg-chart" id="dg-chart1" viewBox="0 0 720 300" role="img" aria-label="우리 회사와 같은 규모 업체들의 낙찰 성공률 비교 막대 그래프"></svg>
+          <p class="dg-chart-note" id="dg-chart1-note">—</p>
+        </figure>
+
+        <figure class="dg-chart-fig">
+          <figcaption class="dg-chart-t"><b>최근 12개월 낙찰액 비교</b><span>단가계약 제외</span></figcaption>
+          <svg class="dg-chart" id="dg-chart2" viewBox="0 0 720 300" role="img" aria-label="우리 회사와 같은 규모 업체들의 최근 12개월 낙찰액 비교 막대 그래프"></svg>
+          <p class="dg-chart-note" id="dg-chart2-note">—</p>
+        </figure>
+      </section>
+
+      <!-- 실점 요인 -->
+      <section class="dg-card" id="dg-sec2">
+        <div class="dg-card-h">
+          <span class="dg-no">2</span>
+          <div>
+            <h3>어디서 놓쳤나 — 기록으로 본 실점</h3>
+            <p>나라장터 개찰결과의 순위·판정을 그대로 셌습니다.</p>
+          </div>
+        </div>
+        <div class="dg-loss" id="dg-loss"></div>
+        <div class="dg-orgs" id="dg-orgs"></div>
+      </section>
+
+      <!-- ② 성장 플랜 -->
+      <section class="dg-card dg-card-grow" id="dg-sec3">
+        <div class="dg-card-h">
+          <span class="dg-no">3</span>
+          <div>
+            <h3>입찰터미널과 하면 — 3단계 성장 플랜</h3>
+            <p>지난 기록에서 계산한 목표선입니다. 낙찰을 보장하는 숫자가 아닙니다.</p>
+          </div>
+        </div>
+
+        <ol class="dg-steps" id="dg-steps"></ol>
+
+        <figure class="dg-chart-fig dg-chart-grow">
+          <figcaption class="dg-chart-t"><b>Before · After 연간 낙찰액 궤적</b><span>가정 위 시뮬레이션</span></figcaption>
+          <svg class="dg-chart" id="dg-chart3" viewBox="0 0 720 340" role="img" aria-label="지금 페이스와 단계별 목표 도달 시 연간 낙찰액 궤적"></svg>
+          <p class="dg-chart-note dg-caveat" id="dg-chart3-note">
+            <b>한계</b> 과거 데이터와 실무 사례 기반 시뮬레이션이며 낙찰을 보장하지 않습니다.
+            참여 건수와 건당 낙찰금액이 지금과 같다고 두고 <b>성공률만</b> 목표선까지 올린 환산값입니다.
+            실제 낙찰은 경쟁 업체 수·예가·자격 조건에 따라 달라집니다.</p>
+        </figure>
+      </section>
+
+      <!-- ③ 마감 전 공고 -->
+      <section class="dg-card" id="dg-sec4">
+        <div class="dg-card-h">
+          <span class="dg-no">4</span>
+          <div>
+            <h3>지금 도전할 수 있는 마감 전 공고</h3>
+            <p id="dg-notice-sub">우리 지역·업종에 맞춰 추렸습니다.</p>
+          </div>
+        </div>
+        <div class="dg-notices" id="dg-notices"></div>
+        <p class="dg-notice-foot">
+          <a href="index.html">낙찰판에서 전체 공고·낙찰 기록 보기 →</a>
+          <span>공고 원문은 나라장터로 연결됩니다.</span>
+        </p>
+      </section>
+
+      <!-- 상담 -->
+      <section class="dg-cta" id="dg-cta">
+        <div class="dg-cta-h">
+          <span class="dg-cta-k">다음 한 수</span>
+          <h3 id="dg-cta-title">이 진단, 다음 공고 한 건부터 같이 해봅시다</h3>
+          <p id="dg-cta-lead">방금 본 진단 내용을 그대로 담아 상담 창구로 넘깁니다. 회사명·사업자번호를 다시 적지 않으셔도 됩니다.</p>
+        </div>
+
+        <div class="dg-draft" id="dg-draft-box">
+          <div class="dg-draft-bar">
+            <span class="dg-ttl"><i></i>상담 신청 초안 — 진단 결과 자동 첨부</span>
+          </div>
+          <pre class="dg-draft-body" id="dg-draft">—</pre>
+          <div class="dg-draft-foot">
+            <button type="button" class="dg-copy" id="dg-copy">초안 복사</button>
+            <span class="dg-copy-msg" id="dg-copy-msg" role="status"></span>
+          </div>
+        </div>
+
+        <div class="dg-cta-row">
+          <a class="dg-btn dg-sms" id="dg-sms" href="#">문자로 상담 신청</a>
+          <a class="dg-btn dg-tel" id="dg-tel" href="tel:01099470078">전화</a>
+          <a class="dg-btn dg-mail" id="dg-mail" href="#">메일</a>
+        </div>
+        <p class="dg-cta-foot">문자를 보내면 대표가 직접 확인하고 답합니다. 비용은 상담에서 안내합니다.
+          <a href="about.html#contact">회사 소개·진행 방식 →</a></p>
+      </section>
+
+      <div class="dg-again">
+        <button type="button" id="dg-again" class="dg-again-btn">다른 업체 진단하기</button>
+        <p>자료: 나라장터 개찰결과 상세(2023-01-02~<span id="dg-date-to">—</span>) · 낙찰정보 · 입찰공고. 출처를 밝힌 인용 외 재배포는 허용하지 않습니다.</p>
+      </div>
+
+    </div><!-- /#dg-body -->
+
+    <div class="dg-empty" id="dg-empty" hidden>
+      <h3 id="dg-empty-t">기록을 찾지 못했습니다</h3>
+      <p id="dg-empty-p">—</p>
+      <div class="dg-empty-row">
+        <button type="button" class="dg-again-btn" id="dg-back">다시 입력</button>
+        <a class="dg-btn dg-sms" href="about.html#contact">기록 없이 상담하기</a>
+      </div>
+    </div>
+
+    <!-- 업체명 후보 -->
+    <div class="dg-pick" id="dg-pick" hidden>
+      <h3>이 중에 우리 회사가 있나요</h3>
+      <ul id="dg-pick-list"></ul>
+      <button type="button" class="dg-again-btn" id="dg-pick-back">다시 입력</button>
+    </div>
+
+  </section>
+</main>
+
+<footer class="dg-foot">
+  <div class="dg-foot-in">
+    <div class="dg-biz">
+      <div><b>상호</b>입찰 터미널</div><div><b>대표</b>이강영</div>
+      <div><b>사업자등록번호</b>304-39-01444</div>
+      <div><b>대표전화</b><a href="tel:01099470078">010-9947-0078</a></div>
+      <div><b>이메일</b><a href="mailto:leelees83@naver.com">leelees83@naver.com</a></div>
+      <div><b>소재지</b>전북특별자치도 군산시</div>
+    </div>
+    <div class="pol">
+      <p class="pol-lead">이 페이지는 입찰 터미널이 나라장터 공공데이터를 가공·편집해 제공합니다.</p>
+      <p>출처를 밝힌 인용과 검색엔진·AI 검색 서비스의 수집은 허용하며, 사전 허락 없는 자동화 대량 수집, 접근 차단의 우회, 재배포·재판매, AI 학습용 이용은 허용하지 않습니다.</p>
+      <p class="pol-en" lang="en">Automated bulk collection, circumvention of access controls, redistribution, resale, or use for AI training without prior written permission is prohibited.</p>
+    </div>
+    <div class="copy">© 입찰 터미널 · 건설 · 폐기물 · 입찰 대행</div>
+  </div>
+</footer>
+
+<script src="js/diagnose.js?v=20261215-1" defer></script>
+<script src="js/quick-nav.js?v=20261215-1" defer></script>
+<script src="js/counter.js" defer></script>
+</body>
+</html>

@@ -23,7 +23,8 @@
     chart: '<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M3 20h18"/>',
     analysis: '<path d="M4 19h16"/><path d="M4 19V5"/><path d="M7 15l4-5 3 3 5-7"/>',
     doc: '<rect x="5" y="3.5" width="14" height="17" rx="2.2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
-    building: '<path d="M4 20h16"/><path d="M6 20V5.5h8V20"/><path d="M14 9h4v11"/><path d="M9 9h2M9 13h2M9 17h2"/>'
+    building: '<path d="M4 20h16"/><path d="M6 20V5.5h8V20"/><path d="M14 9h4v11"/><path d="M9 9h2M9 13h2M9 17h2"/>',
+    target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'
   };
   function svg(name) {
     return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor"' +
@@ -33,6 +34,7 @@
   var ITEMS = [
     { path: "about.html", label: "홈", icon: "home" },
     { path: "index.html", label: "낙찰판", icon: "chart", also: [""] },
+    { path: "diagnose.html", label: "무료 진단", icon: "target" },
     { path: "analysis.html", label: "분석", icon: "analysis" },
     { path: "my.html", label: "내공고", icon: "doc" },
     { path: "company/", label: "업체 이력", icon: "building", also: ["company/index.html"] }

@@ -703,10 +703,10 @@ def build_company(t, org_names, siblings, title_name=None, info=None):
 </section>"""
 
     final_html = f"""<section class="final">
-<h2>우리 회사 다음 공고 한 건부터</h2>
-<p>이 페이지의 낙찰 기록을 보고, 다음 공고를 같이 골라보겠습니다.</p>
-<a class="btn-big" href="{prefix}about.html#contact">상담 신청 — 다음 공고 한 건부터</a>
-<span class="sub">전화·메일 상담 · 비용은 상담에서 안내합니다</span>
+<h2>우리 회사 낙찰, 어디서 새는지</h2>
+<p>이 페이지의 낙찰 기록을 그대로 진단해, 다음 공고부터 어떻게 바꿀지 보여 드립니다.</p>
+<a class="btn-big" href="{prefix}diagnose.html?biz={biz}">무료로 진단하기 — 우리 회사 낙찰 분석</a>
+<span class="sub">가입 없이 사업자번호만 · 전화·메일 상담은 진단 결과에서 바로</span>
 </section>"""
 
     desc = (f"{name} · {place} · 2026년 나라장터 폐기물 용역 낙찰 {st['count']}건, "
@@ -948,10 +948,10 @@ def build_region(region, rows):
 <div class="sgs">{''.join(sg_html)}</div>
 </section>
 <section class="final">
-<h2>{esc(region)} 다음 공고 한 건부터</h2>
-<p>이 지역 업체들의 낙찰 기록을 보고, 다음 공고를 같이 골라보겠습니다.</p>
-<a class="btn-big" href="{prefix}about.html#contact">상담 신청 — 다음 공고 한 건부터</a>
-<span class="sub">전화·메일 상담 · 비용은 상담에서 안내합니다</span>
+<h2>{esc(region)} 업체, 우리 회사는 어디쯤인가</h2>
+<p>이 지역 업체들의 낙찰 기록과 나란히 세워 우리 회사 위치를 보여 드립니다.</p>
+<a class="btn-big" href="{prefix}diagnose.html">무료로 진단하기 — 우리 회사 낙찰 분석</a>
+<span class="sub">가입 없이 사업자번호만 · 전화·메일 상담은 진단 결과에서 바로</span>
 </section>
 <p class="note">자료: 나라장터 낙찰정보 2026-01-01 ~ 12-10 등록분 · 허가 정보는 공개 인허가 자료를 업체명으로 대조한 것입니다.
 <a href="{prefix}company/">전국 업체 목록</a>으로 돌아가기</p>
