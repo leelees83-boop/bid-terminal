@@ -4,6 +4,14 @@
   "howto": "about.html 입찰정보 박스가 이 파일을 읽는다. 새 글은 items 배열 맨 앞에 넣으면 최신순으로 노출된다. 필수 필드: id, badge, title, summary, href, date. 상세 팝업을 쓰려면 sections[{h,p,ul[]}]를 넣고, 없으면 카드를 누를 때 href로 바로 이동한다.",
   "items": [
     {
+      "id": "interior-waste-disposal",
+      "badge": "신고·절차",
+      "title": "이사·인테리어 폐기물, 5톤 넘으면 신고해야 합니다",
+      "summary": "공사 전체에서 나온 폐기물이 5톤을 넘으면 착공일까지 배출자 신고를 해야 합니다. 허가 업체 위탁과 올바로 인계서, 준공 후 실적 보고까지 순서대로 정리했습니다.",
+      "date": "2026-12-15",
+      "href": "guide/interior-waste-disposal/"
+    },
+    {
       "id": "how-to-choose-waste-company",
       "badge": "업체 선택",
       "title": "폐기물처리업체 고르는 법, 이 4가지는 꼭 확인하세요",
