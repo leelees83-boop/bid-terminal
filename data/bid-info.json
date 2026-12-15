@@ -1,8 +1,16 @@
 {
   "v": 1,
-  "updated": "2026-12-14",
+  "updated": "2026-12-15",
   "howto": "about.html 입찰정보 박스가 이 파일을 읽는다. 새 글은 items 배열 맨 앞에 넣으면 최신순으로 노출된다. 필수 필드: id, badge, title, summary, href, date. 상세 팝업을 쓰려면 sections[{h,p,ul[]}]를 넣고, 없으면 카드를 누를 때 href로 바로 이동한다.",
   "items": [
+    {
+      "id": "how-to-choose-waste-company",
+      "badge": "업체 선택",
+      "title": "폐기물처리업체 고르는 법, 이 4가지는 꼭 확인하세요",
+      "summary": "무허가 업체에 맡겼다가 배출자까지 과태료를 무는 일이 생깁니다. 정식 허가·영업대상 품목과 견적서 비교 기준 4가지를 정리했습니다.",
+      "date": "2026-12-15",
+      "href": "guide/how-to-choose-waste-company/"
+    },
     {
       "id": "waste-disposal-cost",
       "badge": "비용·견적",
