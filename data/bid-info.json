@@ -1,8 +1,16 @@
 {
   "v": 1,
-  "updated": "2026-12-15",
+  "updated": "2026-12-16",
   "howto": "about.html 입찰정보 박스가 이 파일을 읽는다. 새 글은 items 배열 맨 앞에 넣으면 최신순으로 노출된다. 필수 필드: id, badge, title, summary, href, date. 상세 팝업을 쓰려면 sections[{h,p,ul[]}]를 넣고, 없으면 카드를 누를 때 href로 바로 이동한다.",
   "items": [
+    {
+      "id": "base-price-sajeong",
+      "badge": "예가·사정률",
+      "title": "기초금액·예정가격·사정률, 헷갈리지 않고 한 번에 이해하기",
+      "summary": "기초금액은 공고문에 있고 예정가격은 개찰 뒤에 나옵니다. 4년치 개찰 56,655건의 사정률 중앙값은 99.86%, 열 건 중 여덟 건이 98.4~100.8% 구간이었습니다.",
+      "date": "2026-12-16",
+      "href": "guide/base-price-sajeong/"
+    },
     {
       "id": "joint-bid-guide",
       "badge": "공동수급",
