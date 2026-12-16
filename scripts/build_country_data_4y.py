@@ -10,6 +10,9 @@
   · artifacts/g2b-openg/pblanc_20XX_waste.jsonl.gz  공고 API(입찰 범위 판단 신호)
   · artifacts/bid-api/scope_rows.csv        2026년 입찰 범위 분류표(이미 검증된 것)
   · artifacts/company-enrich/jodaln-companies.csv   사업자번호 → 조달청 등록 주소(지역)
+  · artifacts/self-proc/merged-preview/self-proc-awards.json  자체 전자조달 7개 기관 폐기물 건
+    (수자원공사·LH·방위사업청·가스공사·도로공사·한전·철도공단. 낙찰판은 낙찰자 있는 건만 담으므로
+     유찰·결과 미확정 건은 넣지 않는다. `--selfproc none` 으로 끌 수 있다.)
 
 출력
   · deploy-bid-terminal/data/national/bids.json   (기존 스키마 그대로)
@@ -21,6 +24,8 @@
 - 발주지(수요기관 지역)는 기관명의 시·도 표기로 찾고, 없으면 geo.parse 추정. 못 찾으면 '불명'.
 - 단가계약 판정: 기초금액 > 0 이고 낙찰금액 < 기초금액 × 0.1 → unit = 1 (금액 합계·순위에서 제외).
 - 낙찰금액이 비어 있는 건(176건)은 금액 0으로 두고 건수에만 넣는다.
+- 자체 전자조달은 낙찰자 이름을 조달청 등록 업체명과 대조해 사업자번호·소재지를 붙인다(동명이인이면 발주지로 좁히고, 그래도 여럿이면 붙이지 않는다).
+  입찰 범위(지역제한) 신호가 없어 범위는 '분류 불명'으로 둔다.
 - 낙찰률은 개찰결과의 t(예정가격 대비). 없으면 낙찰금액÷예정가격으로 계산.
 - 입찰 범위는 2026년은 검증된 scope_rows.csv, 2023~2025년은 classify_scope.py 를 그대로 돌려 붙인다.
 
@@ -46,6 +51,7 @@ BIDAPI = os.path.join(WS, "artifacts", "bid-api")
 ENRICH = os.path.join(WS, "artifacts", "company-enrich")
 OUT_DEFAULT = os.path.join(REPO, "data", "national", "bids.json")
 SUMMARY_DEFAULT = os.path.join(REPO, "build", "country-4y-summary.json")
+SELFPROC_DEFAULT = os.path.join(WS, "artifacts", "self-proc", "merged-preview", "self-proc-awards.json")
 
 YEARS = [2023, 2024, 2025, 2026]
 DETAIL = {2023: "detail_2023.jsonl", 2024: "detail_2024.jsonl",
@@ -233,12 +239,117 @@ def load_scope_2026():
     return out
 
 
+# ── 자체 전자조달 7개 기관(수자원공사·LH·방위사업청·가스공사·도로공사·한전·철도공단) ──
+CORP_WORDS = ("주식회사", "유한회사", "합자회사", "합명회사", "유한책임회사",
+              "(주)", "㈜", "(유)", "(합)", "(자)", "사단법인", "재단법인")
+# 자체 전자조달의 입찰방식 표기 → 낙찰판 METHODS
+SP_METHOD = {"일반경쟁": "일반경쟁", "제한경쟁": "제한경쟁", "지명경쟁": "지명경쟁",
+             "지역제한": "제한경쟁", "수의공고": "수의계약",
+             "수의견적(전자)": "수의계약", "소액전자": "수의계약"}
+
+
+def corp_key(name):
+    """업체명 대조용 정규형 — 공백·법인격 표기를 지운다."""
+    s = re.sub(r"\s+", "", name or "")
+    for t in CORP_WORDS:
+        s = s.replace(t, "")
+    return s
+
+
+def load_name_index():
+    """업체명 정규형 → {사업자번호: 조달청 등록행}. 낙찰자 이름으로 소재지를 찾는 데 쓴다."""
+    out = {}
+    path = os.path.join(ENRICH, "jodaln-companies.csv")
+    if not os.path.exists(path):
+        return out
+    with open(path, encoding="utf-8-sig", newline="") as fh:
+        for r in csv.DictReader(fh):
+            b = nz(r.get("biz_no"))
+            if not b:
+                continue
+            for nm in (r.get("name"), r.get("jodaln_name")):
+                k = corp_key(nm)
+                if k:
+                    out.setdefault(k, {})[b] = r
+    return out
+
+
+def resolve_winner_biz(name_idx, winner, org_region_key):
+    """낙찰자 이름 → 사업자번호. 같은 이름이 여럿이면 발주지 시·도로 좁힌다. 못 좁히면 빈 값."""
+    cands = name_idx.get(corp_key(winner)) or {}
+    if not cands:
+        return ""
+    if len(cands) == 1:
+        return next(iter(cands))
+    if org_region_key:
+        hit = {b for b, r in cands.items()
+               if sido_prefix(r.get("jodaln_region") or r.get("jodaln_addr") or "") == org_region_key
+               or ORG_MERGE.get(nz(r.get("main_sido")), nz(r.get("main_sido"))) == org_region_key}
+        if len(hit) == 1:
+            return hit.pop()
+    return ""
+
+
+def selfproc_region(row):
+    """자체 전자조달 행의 발주지 시·도 키. '전국'은 그대로 둔다(어느 도 탭에도 안 들어감)."""
+    r = nz(row.get("reg"))
+    if r == "전국":
+        return "전국"
+    r = ORG_MERGE.get(r, r)
+    return r if r in REGIONS else ""
+
+
+def load_selfproc(path, name_idx):
+    """자체 전자조달 정규화 파일 → (연도별 [(r, w)], 통계). 낙찰자 없는 건은 낙찰판에 넣지 않는다."""
+    with open(path, encoding="utf-8") as fh:
+        doc = json.load(fh)
+    rows = doc.get("rows") or []
+    by_year = collections.defaultdict(list)
+    stats = collections.Counter()
+    src = collections.Counter()
+    for row in rows:
+        winner = nz(row.get("winner"))
+        date = (row.get("open_dt") or row.get("notice_dt") or row.get("close_dt") or "")[:10]
+        if not winner:
+            stats["낙찰자 없음"] += 1
+            continue
+        if not date:
+            stats["날짜 없음"] += 1
+            continue
+        year = int(date[:4])
+        if year not in YEARS:
+            stats["기간 밖"] += 1
+            continue
+        oreg = selfproc_region(row)
+        biz = resolve_winner_biz(name_idx, winner, oreg)
+        no = nz(row.get("bidno")) or (nz(row.get("src")) + "-" + nz(row.get("no")))
+        extra = row.get("extra") or {}
+        meth = SP_METHOD.get(nz(extra.get("tndrCtrctMed") or extra.get("ctrmthd")), "")
+        amount = jnum(row.get("amt"))
+        rate = jnum(row.get("rate"))
+        r = {"no": no, "ord": nz(row.get("ord")) or "000", "nm": nz(row.get("nm")),
+             "org": nz(row.get("org")) or nz(row.get("ag")), "base": jnum(row.get("base")),
+             "cntr": meth, "openg": date, "oreg": oreg, "_sp": True}
+        w = {"r": 1, "a": amount, "t": rate, "b": biz, "n": winner, "c": ""}
+        by_year[year].append((r, w))
+        stats["낙찰"] += 1
+        src[nz(row.get("src"))] += 1
+        if amount is None:
+            stats["금액 없음"] += 1
+    stats_doc = {"file": os.path.relpath(path, WS), "n": stats["낙찰"],
+                 "bySource": dict(sorted(src.items())),
+                 "skipped": {k: v for k, v in stats.items() if k not in ("낙찰",)}}
+    return by_year, stats_doc
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=OUT_DEFAULT)
     ap.add_argument("--summary", default=SUMMARY_DEFAULT)
     ap.add_argument("--built-at", default=None)
     ap.add_argument("--years", default=",".join(str(y) for y in YEARS))
+    ap.add_argument("--selfproc", default=SELFPROC_DEFAULT,
+                    help="자체 전자조달 정규화 파일(self-proc-awards.json). 'none'이면 넣지 않는다")
     args = ap.parse_args()
     years = [int(y) for y in args.years.split(",") if y.strip()]
 
@@ -249,6 +360,15 @@ def main():
     bidder_sido = load_bidder_sido()
     old_region = load_old_company_region(old_path) if old_path else {}
     scope_2026 = load_scope_2026()
+
+    selfproc_by_year, selfproc_stats = {}, {"n": 0, "file": "", "bySource": {}, "skipped": {}}
+    if args.selfproc and os.path.exists(args.selfproc):
+        name_idx = load_name_index()
+        selfproc_by_year, selfproc_stats = load_selfproc(args.selfproc, name_idx)
+        selfproc_stats["matchedBiz"] = sum(
+            1 for rows in selfproc_by_year.values() for r, w in rows if w.get("b"))
+    elif args.selfproc and args.selfproc.lower() != "none":
+        print("  [자체 전자조달] 파일이 없어 건너뜀: %s" % args.selfproc)
 
     region_idx = {k: i for i, k in enumerate(REGIONS + [UNKNOWN_REGION])}
     type_idx = {k: i for i, k in enumerate(TYPES)}
@@ -342,12 +462,18 @@ def main():
                 scope_map = classify_scope_year(year, rows_csv, geo, tmpdir)
 
             ys = {"y": year, "rows": n_rows, "win": len(winners), "amt": 0.0}
+            # 자체 전자조달(낙찰자 확인분) — 범위 분류 신호가 없어 '분류 불명'으로 달고 같은 집계에 태운다
+            sp_rows = selfproc_by_year.get(year) or []
+            for r_sp, w_sp in sp_rows:
+                scope_map[(r_sp["no"], r_sp["ord"])] = ("unk", "")
+            winners.extend(sp_rows)
+            ys["win"] = len(winners)
             for r, w in winners:
                 no = nz(r.get("no"))
                 ordv = r.get("ord") or "000"
                 name = nz(r.get("nm"))
                 org = nz(r.get("org")) or "(수요기관 미상)"
-                oreg = org_region(org, geo)
+                oreg = r.get("oreg") or org_region(org, geo)
                 oreg_name = oreg or "불명"
                 base = jnum(r.get("base")) or 0.0
                 pnpr = jnum(r.get("pnpr")) or 0.0
@@ -389,9 +515,10 @@ def main():
                                           "b": biz, "r": rid, "bids": [], "_d": ""}
                 if date >= c["_d"]:
                     c["_d"] = date
-                    if nz(w.get("n")):
+                    # 자체 전자조달 행은 이미 있는 업체의 이름·대표를 바꾸지 않는다(표기만 다른 경우가 있다)
+                    if nz(w.get("n")) and not r.get("_sp"):
                         c["n"] = nz(w.get("n"))
-                    if nz(w.get("c")):
+                    if nz(w.get("c")) and not r.get("_sp"):
                         c["c"] = nz(w.get("c"))
                 c["bids"].append([name, oidx(org), date, int(round(amount)), int(round(base)),
                                   None if rate is None else round(rate, 3),
@@ -458,11 +585,26 @@ def main():
     built = args.built_at or datetime.datetime.now().astimezone().isoformat(timespec="seconds")
     total_rows = sum(v["win"] for v in year_stats.values())
 
+    selfproc_note = ""
+    if selfproc_stats.get("n"):
+        skip = selfproc_stats.get("skipped") or {}
+        selfproc_note = (
+            "자체 전자조달 7개 기관 폐기물 용역 중 낙찰자가 확인된 %d건을 더했습니다(유찰·결과 미확정 %d건은 "
+            "낙찰이 아니어서 이 낙찰판에 넣지 않았습니다 — 낙찰 색인·분석판에는 있습니다). "
+            "방위사업청·한국전력공사·국가철도공단은 공개 화면에 낙찰자가 없어 낙찰 기록이 없습니다. "
+            "낙찰자 소재지는 업체명을 조달청 등록 업체와 대조해 붙였고(대조 %d건), 대조되지 않은 건은 '미상', "
+            "입찰 범위는 지역제한 신호가 없어 '분류 불명'입니다."
+            % (selfproc_stats["n"], skip.get("낙찰자 없음", 0), selfproc_stats.get("matchedBiz", 0)))
+
     out = {
         "v": 2,
         "meta": {
-            "source": "나라장터 오픈API — 개찰결과(ScsbidInfoService)·입찰공고(BidPublicInfoService) 수집분",
-            "scope": "%s~%s 개찰·낙찰 등록분, 공고명에 '폐기물' 포함 용역 (1순위 낙찰자 있는 건)" % (start, end),
+            "source": "나라장터 오픈API — 개찰결과(ScsbidInfoService)·입찰공고(BidPublicInfoService) 수집분"
+                      + (" · 자체 전자조달 7개 기관(수자원공사·LH·방위사업청·가스공사·도로공사·한전·철도공단)"
+                         if selfproc_stats.get("n") else ""),
+            "scope": "%s~%s 개찰·낙찰 등록분, 공고명에 '폐기물' 포함 용역 (1순위 낙찰자 있는 건)" % (start, end)
+                     + (" + 자체 전자조달 낙찰자 확인분 %d건" % selfproc_stats["n"]
+                        if selfproc_stats.get("n") else ""),
             "start": start,
             "end": end,
             "builtAt": built,
@@ -472,6 +614,7 @@ def main():
             "regionCount": len([k for k in REGIONS if region_stats[k]["n"] > 0]),            "years": [str(y) for y in years],
             "yearStats": [{"y": str(v["y"]), "n": v["win"], "amt": int(round(v["amt"])),
                            "companies": v["companies"]} for v in year_stats.values()],
+            "selfProc": selfproc_stats if selfproc_stats.get("n") else None,
             "notes": [
                 "지역은 조달청에 등록된 낙찰업체 주소의 시·도입니다(사업자번호로 붙임). 발주 기관 소재지와 다를 수 있습니다.",
                 "발주지(수요기관 지역)는 기관명에 적힌 시·도로 찾고, 없으면 기관명으로 추정했습니다. 못 찾은 건은 '불명'입니다.",
@@ -479,7 +622,7 @@ def main():
                 "낙찰률은 개찰결과의 예정가격 대비 값입니다. 값이 없는 %d건은 낙찰금액÷예정가격으로 계산했습니다. 평균은 70~130%% 밖의 값을 빼고 냈습니다." % no_rate,
                 "낙찰금액이 공개되지 않은 %d건은 금액 0으로 두고 건수에만 넣었습니다." % no_amount,
                 "입찰 범위는 공고의 지역제한 신호와 발주기관 급으로 나눈 추정 분류입니다(2026년은 공고 상세 표본 대조 검증본).",
-            ],
+            ] + ([selfproc_note] if selfproc_note else []),
         },
         "regions": [{"k": k, "n": v["n"], "amt": int(round(v["amt"])), "unit": v["unit"]}
                     for k, v in region_stats.items()],
@@ -518,6 +661,7 @@ def main():
         "companies": len(comp_list), "unitPrice": unit_count, "noAmount": no_amount,
         "noRate": no_rate, "noRegion": no_region, "scopeMissing": scope_unk_missing,
         "years": list(year_stats.values()),
+        "selfProc": selfproc_stats if selfproc_stats.get("n") else None,
         "regions": [{"k": k, "n": v["n"], "amt": int(round(v["amt"]))} for k, v in region_stats.items()],
         "types": [{"k": k, "n": v["n"], "amt": int(round(v["amt"]))} for k, v in type_stats.items()],
         "scopes": [{"k": k, "n": v["n"], "amt": int(round(v["amt"]))} for k, v in scope_stats.items()],
@@ -529,6 +673,9 @@ def main():
 
     print("낙찰 %d건 / 업체 %d곳 / 단가 %d건 / 금액없음 %d / 지역없음 %d / 범위분류누락 %d"
           % (total_rows, len(comp_list), unit_count, no_amount, no_region, scope_unk_missing))
+    if selfproc_stats.get("n"):
+        print("자체 전자조달 %d건 반영 %s · 명의 대조 %d건"
+              % (selfproc_stats["n"], selfproc_stats.get("bySource"), selfproc_stats.get("matchedBiz", 0)))
     print("기간 %s ~ %s · 총 %.1f억" % (start, end, sum(v["amt"] for v in region_stats.values()) / 1e8))
     print("out %s (%.2f MB)" % (args.out, summary["bytes"] / 1024 / 1024))
     print("regions " + ", ".join("%s %d" % (k, v["n"]) for k, v in region_stats.items()))
