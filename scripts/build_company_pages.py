@@ -328,9 +328,13 @@ tbody tr:hover td{background:#fbfcfb}
 .btn:hover{background:#2ee6c5;text-decoration:none}
 .btn.ghost{background:transparent;border:1px solid #3b5b55;color:#dbeae6}
 .btn.ghost:hover{background:rgba(255,255,255,.06);text-decoration:none}
-.rel{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:12px 0 0}
-.rel a{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:14px;color:var(--ink2)}
-.rel a b{font-weight:700;color:var(--mint-deep);margin-left:4px}
+.rel-sec{margin-top:26px}
+.rel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;list-style:none;padding:0;margin:14px 0 0}
+.rel li{min-width:0}
+.rel a{display:block;height:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 15px;font-size:14px;line-height:1.5;color:var(--muted);text-decoration:none;word-break:keep-all;overflow-wrap:break-word}
+.rel a:hover{border-color:var(--mint);text-decoration:none}
+.rel a b{display:block;font-weight:800;font-size:16px;color:var(--ink);margin:0 0 3px}
+.rel a:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
 .foot{background:var(--bar);color:var(--bar-muted);margin-top:34px;font-size:13.5px}
 .foot-in{max-width:1040px;margin:0 auto;padding:26px 20px 34px;display:grid;grid-template-columns:1.1fr 1.4fr .8fr;gap:20px}
 .foot b{color:#dfeeea}
@@ -393,6 +397,7 @@ body{font-size:16px}
 .trust,.final{padding:22px 18px;border-radius:16px}
 .foot-in{grid-template-columns:1fr}
 .cta{padding:22px 18px}
+.rel{grid-template-columns:1fr}
 h2{font-size:20px}
 }
 @media (max-width:600px){
@@ -477,6 +482,20 @@ FOOT = """<footer class="foot"><div class="foot-in">
 <script src="{p}js/quick-nav.js" defer></script>
 <script src="{p}js/counter.js" defer></script>
 </body></html>"""
+
+
+def related_links(prefix, biz=None):
+    """하단 관련 링크 — 사정률 분석·발주처별 편차·입찰 가이드·무료 진단으로 이어 준다."""
+    dg = f"{prefix}diagnose.html" + (f"?biz={biz}" if biz else "")
+    return f"""<section class="sec rel-sec" aria-labelledby="rel-h">
+<div class="sec-h"><h2 id="rel-h">같이 보면 좋은 자료</h2><span>입찰터미널 무료 분석·가이드</span></div>
+<ul class="rel">
+<li><a href="{prefix}analysis.html"><b>사정률 분석</b>낙찰 사정률이 어느 구간에 몰렸는지 분포로 확인</a></li>
+<li><a href="{prefix}agency.html"><b>발주처별 투찰 편차</b>지자체·교육청·공기업까지, 기관마다 다른 투찰률</a></li>
+<li><a href="{prefix}guide/"><b>입찰 가이드</b>적격심사·기초금액·하한율 실무 글 모음</a></li>
+<li><a href="{dg}"><b>무료 진단</b>우리 회사 낙찰 기록을 그대로 분석</a></li>
+</ul>
+</section>"""
 
 
 # ─────────────────────────── 업체 페이지 ───────────────────────────
@@ -631,7 +650,7 @@ def build_company(t, org_names, siblings, title_name=None, info=None):
 {''.join(mrows)}</tbody></table></div>
 <p class="missed-line">이 {n_m}건의 낙찰금액 합계는 <b>{won(msum)}원</b>입니다. 이 업체 2026년 낙찰액 <b>{won(st['amount'])}원</b>에
 더하면 <b>{won(combo)}원</b>이 됩니다. {share_txt}</p>
-<p class="note">최근 낙찰일 순 · 단가계약 제외 · 낙찰업체는 나라장터 공개 낙찰정보 기준입니다.</p>
+<p class="note">최근 낙찰일 순 · 단가계약 제외 · 낙찰업체는 나라장터 공개 낙찰정보 기준입니다. 발주처별 차이는 <a href="{prefix}agency.html">발주처별 투찰 편차</a>에서 볼 수 있습니다.</p>
 </section>"""
 
     # ── 지역 순위 ──────────────────────────────────────────────────
@@ -762,7 +781,7 @@ def build_company(t, org_names, siblings, title_name=None, info=None):
 <div class="sec-h"><h2>이 업체가 참여한 공고 {st['count']}건</h2><span>2026-01-01 ~ 12-10 · 최근 {min(MAX_TABLE, st['count'])}건</span></div>
 {table_html}
 {more}
-<p class="note">낙찰률은 나라장터가 준 값입니다. {unit_note}평균 낙찰률은 70~130% 밖의 값을 뺀 평균입니다.</p>
+<p class="note">낙찰률은 나라장터가 준 값입니다. {unit_note}평균 낙찰률은 70~130% 밖의 값을 뺀 평균입니다. 낙찰률 분포는 <a href="{prefix}analysis.html">사정률 분석</a>에서 볼 수 있습니다.</p>
 </section>
 <section class="sec">
 <div class="sec-h"><h2>중간처리 허가 정보</h2><span>공개 인허가 자료 · 업체명 기준</span></div>
@@ -777,6 +796,7 @@ def build_company(t, org_names, siblings, title_name=None, info=None):
 {final_html}
 <p class="note">순위와 상위 %는 이 사이트에 실린 중간처리 허가 업체 {nat_n:,}곳의 2026년 낙찰액 합계(단가계약 제외) 기준입니다.
 지역 순위는 같은 시·도 업체 {reg_n}곳 안에서 매깁니다. 허가 정보가 실제와 다르거나 고치실 부분이 있으면 <a href="{prefix}about.html#contact">알려 주세요</a>. 확인 후 반영하겠습니다.</p>
+{related_links(prefix, biz)}
 </main>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 """ + FOOT.replace("{p}", prefix)
@@ -833,6 +853,7 @@ def build_hub(items):
 <input id="q" type="search" placeholder="업체명·지역으로 찾기 (예: 군산, 그린환경)" autocomplete="off"></div>
 <p class="empty" id="none" hidden>찾는 업체가 없습니다. 낙찰판에서 전체 업체를 검색해 보세요.</p>
 {''.join(out)}
+{related_links(prefix)}
 </main>
 <script>
 (function(){{
@@ -955,6 +976,7 @@ def build_region(region, rows):
 </section>
 <p class="note">자료: 나라장터 낙찰정보 2026-01-01 ~ 12-10 등록분 · 허가 정보는 공개 인허가 자료를 업체명으로 대조한 것입니다.
 <a href="{prefix}company/">전국 업체 목록</a>으로 돌아가기</p>
+{related_links(prefix)}
 </main>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 """ + FOOT.replace("{p}", prefix)
