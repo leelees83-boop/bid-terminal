@@ -431,6 +431,8 @@ const STAT_PAGES = [
   { k: 'yeoga',    n: '예가범위' },
   { k: 'agency',   n: '투찰 편차' },
   { k: 'company',  n: '업체 페이지' },
+  { k: 'guide',    n: '입찰 가이드' },
+  { k: 'diagnose', n: '무료 진단' },
 ];
 const STAT_EMPTY = { pv: 0, uv: 0, pages: {} };
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);

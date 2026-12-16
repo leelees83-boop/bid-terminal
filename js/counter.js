@@ -71,6 +71,8 @@
     var p = String(path).toLowerCase();
     /* 업체 페이지: /company/ · /company/index.html · /company/<사업자번호>/ (index.html 포함) */
     if (/(^|\/)company(\/[^/]*)?\/?(index\.html)?$/.test(p)) return 'company';
+    /* 가이드 페이지: /guide/ · /guide/index.html · /guide/<slug>/ (index.html 포함) */
+    if (/(^|\/)guide(\/[^/]*)?\/?(index\.html)?$/.test(p)) return 'guide';
     /* 폴더 주소·index.html 은 낙찰판(홈) */
     if (/\/$/.test(p) || /\/index\.html?$/.test(p)) return 'index';
     var m = p.match(/\/([a-z0-9_-]+)\.html?$/);
@@ -84,6 +86,7 @@
       case 'waste':    return 'waste';
       case 'yeoga':    return 'yeoga';
       case 'agency':   return 'agency';
+      case 'diagnose': return 'diagnose';
       default:         return null;   /* 모르는 페이지는 보내지 않습니다 */
     }
   }
