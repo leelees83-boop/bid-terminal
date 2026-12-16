@@ -62,6 +62,8 @@ button.b i{font-style:normal;font-size:10.5px;color:#9db0c3;font-weight:700;font
 button.b[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
 button.b[aria-pressed="true"] i{color:#7fd6c3}
 button.b.zero{opacity:.42}
+/* 아직 원본을 안 받은 기간 — 요약 집계로 낸 잠정 건수(눌러서 불러오면 정확해진다) */
+button.b.approx{opacity:.72}
 button.b.all{background:#f5f8fb}
 button.b.all[aria-pressed="true"]{background:var(--mint-d);border-color:var(--mint-d)}
 .fhint{font-size:11.5px;color:var(--muted);padding:5px 2px}
@@ -69,6 +71,9 @@ button.b.all[aria-pressed="true"]{background:var(--mint-d);border-color:var(--mi
 .fsearch{padding:5px 9px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:12px;
   background:#fbfdff;min-width:0;max-width:300px}
 .fbwrap{display:flex;flex-direction:column;gap:6px;min-width:0}
+/* 기간 버튼 줄 안에서 연도 묶음 앞에 놓는 작은 이름표 — 버튼이 줄바꿈해도 묶음이 읽히게 */
+.fyl{font-size:11px;font-weight:800;color:#a6b5c5;align-self:center;padding:0 1px 0 5px;white-space:nowrap}
+.fyl::before{content:"";display:inline-block;width:1px;height:16px;background:var(--line);margin-right:6px;vertical-align:-3px}
 /* ── 발주처 3단(대분류 › 중분류 › 기관) ── */
 .agtop{display:flex;flex-wrap:wrap;gap:5px;align-items:center;min-width:0}
 button.agq{border:1px solid var(--line);background:#fbfdff;border-radius:9px;padding:5px 9px;font:inherit;
@@ -818,14 +823,19 @@ function bandOf(est){
   return "30억 이상";
 }
 const PERIODS=[["all","전체"],["1","최근 1개월"],["3","3개월"],["6","6개월"],["12","1년"]];
+/* 연도 버튼 — 기간 버튼 바로 옆. 값은 네 자리 연도("2026")이고, 그 해 1월 1일~12월 31일 개찰 건만 고른다.
+   목록은 요약 파일의 meta.months 에서 만든다(자료가 있는 해만 버튼이 생긴다). */
+let YEARS=[];
+const isYear=p=>/^\d{4}$/.test(p);
+function plabel(p){ const h=PERIODS.find(x=>x[0]===p); return h?h[1]:(isYear(p)?p+"년":p); }
 const WDL={"2":"±2","3":"±3","4":"±4","4+":"±4 초과"};
 const RECENTS=[["0","전체"],["5","5"],["10","10"],["20","20"],["30","30"],["50","50"],["100","100"],["500","500"],["1000","1000"]];
 
 let DATA=null, BIDS=[], META=null, PNPR={}, AG_R={}, AGL={};
 let BARC=null;    // (v4에서 미사용 · 호환용) 업체명 색인은 data/companies.json 이 담당
-/* 첫 방문 기본 기간 = 최근 1년(2026-12-14 확정). URL ?m=1|3|6|12|all 이 있으면 그 값이 우선한다. */
+/* 첫 방문 기본 기간 = 최근 1년(2026-12-14 확정). URL ?m=1|3|6|12|all|2026 이 있으면 그 값이 우선한다. */
 const PM0=(()=>{ const m=new URLSearchParams(location.search).get("m");
-  return (m==="all"||["1","3","6","12"].includes(m)) ? m : "12"; })();
+  return (m==="all"||["1","3","6","12"].includes(m)||isYear(m||"")) ? m : "12"; })();
 /* 최근 건수 기본 = 1,000건(요약 상한 2,000건 안이라 첫 화면에 게이트가 없다) */
 const F={ind:new Set(), reg:new Set(), sgg:new Set(), ag:new Set(), band:new Set(), period:PM0, recent:"1000"};
 const VIEW=2;
@@ -851,6 +861,9 @@ async function load(){
   try{ AGC = await (await fetch("data/agency-class.json", {cache:"no-cache"})).json(); }
   catch(e){ AGC = {}; }   // 분류표가 없으면 전부 민간·기타/미분류로 떨어지고 필터는 그대로 동작한다
   META = SUM.meta;
+  YEARS = [...new Set((META.months||[]).map(m=>m.slice(0,4)))].sort().reverse();
+  // 주소로 넘어온 연도(?m=2025)가 이 요약에 없으면 기본(최근 1년)으로 돌린다
+  if(isYear(F.period) && !(SUM.aggs||{})[F.period+"|0"]) F.period="12";
   DATA = {
     inds: (SUM.industries||[]).map(k=>({k})),
     regions: (SUM.regions||[]).map(x=>({k:x.k, full:x.full,
@@ -890,6 +903,7 @@ function loadShard(m){
 }
 function monthsNeeded(){
   const ms=META.months||[], c=cutoff();
+  if(isYear(F.period)) return ms.filter(m=>m.slice(0,4)===F.period);   // 그 해 12개월만
   if(!c) return ms.slice();
   return ms.filter(m=>m>=c.slice(0,7));
 }
@@ -949,6 +963,7 @@ function ensureRowsForRender(){
 }
 function cutoff(){
   if(F.period==="all") return "";
+  if(isYear(F.period)) return F.period+"-01-01";   // 연도 버튼 — 그 해 1월 1일부터
   const m=+F.period; if(!m) return "";
   // UTC로 계산해 시간대 때문에 하루 밀리는 일이 없게 한다(요약 집계와 같은 날짜)
   const d=new Date(META.dateTo+"T00:00:00Z");
@@ -957,6 +972,7 @@ function cutoff(){
 }
 /* 같은 사정률 폭 구간 비교 — 대상 공고의 폭(±2/±3/±4/±4+)과 같은 공고만 비교군으로 */
 function targetWd(){ return (TARGET && TARGET.wd) || null; }
+function yearEnd(){ return isYear(F.period) ? F.period+"-12-31" : ""; }
 function cohortOn(){ return !!(ROWS && TARGET && TARGET.wd && COHORT); }
 function pass(b, skip){
   if(skip!=="cohort" && cohortOn() && b.wd!==TARGET.wd) return false;
@@ -967,6 +983,7 @@ function pass(b, skip){
   if(skip!=="band" && F.band.size && !F.band.has(b.band)) return false;
   if(skip!=="period"){
     const c=cutoff(); if(c && (b.openg||"")<c) return false;
+    const e=yearEnd(); if(e && (b.openg||"")>e) return false;   // 연도 버튼은 그 해 12월 31일에서 끊는다
   }
   return true;
 }
@@ -1144,8 +1161,8 @@ function agClick(el){
   if(d.agx!==undefined){ const k=d.agx; (k==="__all")?F.ag.clear():F.ag.delete(k); GAPSEL=null; renderAll(); return; }
   if(d.agmore!==undefined){ AGMORE=true; rebuildRows(); return; }
 }
-function btn(k,label,n,{all=false,pressed=false,title=""}={}){
-  return `<button class="b${all?" all":""}${n===0?" zero":""}" data-k="${k}" aria-pressed="${pressed}"${title?` title="${title}"`:""}>${label}<i>${fmt(n)}</i></button>`;
+function btn(k,label,n,{all=false,pressed=false,title="",approx=false}={}){
+  return `<button class="b${all?" all":""}${n===0?" zero":""}${approx?" approx":""}" data-k="${k}" aria-pressed="${pressed}"${title?` title="${title}"`:""}>${label}<i>${fmt(n)}</i></button>`;
 }
 function rebuildRows(){
   // ① 업종
@@ -1212,14 +1229,21 @@ function rebuildRows(){
     });
     $("#fbBand").innerHTML=els.join("");
   }
-  // ⑥ 기간
+  // ⑥ 기간 + 연도 — 연도 버튼은 기간 버튼 바로 뒤에 같은 줄로 붙인다
   {
+    const APPX = "원본 투찰내역을 불러오기 전 요약 집계로 낸 잠정 건수입니다 — 버튼을 누르면 정확히 셉니다";
     const els=PERIODS.map(([m,l])=>{
-      let n;
-      if(ROWS){ const keep=F.period; F.period=m; n=BIDS.filter(b=>pass(b)).length; F.period=keep; }
-      else n=periodCount(m);   // 요약만 있는 상태에서도 고른 조건의 기간별 건수를 보여 준다
-      return btn(m,l,n,{pressed:F.period===m});
+      const p=periodN(m);
+      return btn(m,l,p.n,{pressed:F.period===m, approx:!p.exact, title:p.exact?"":APPX});
     });
+    if(YEARS.length){
+      els.push(`<span class="fyl">연도</span>`);
+      YEARS.forEach(y=>{
+        const p=periodN(y), pr=(SUM.periods||{})[y];
+        els.push(btn(y,y+"년",p.n,{pressed:F.period===y, approx:!p.exact,
+          title:(p.exact?"":APPX+" · ")+"개찰일 "+(pr?pr.from+" ~ "+pr.to:y+"-01-01 ~ "+y+"-12-31")}));
+      });
+    }
     $("#fbPeriod").innerHTML=els.join("");
   }
   // ⑦ 최근 건수
@@ -1237,6 +1261,19 @@ function cntOf(dim,key){
   const c=(((SUM.counts||{})[F.period])||{})[dim]||{};
   return c[key]||0;
 }
+/* 기간·연도 버튼 건수 — 그 기간에 필요한 월 샤드가 다 와 있으면 원본으로 정확히 세고,
+   아니면 요약 집계로 낸다. 축 필터가 걸려 있으면 요약 값은 '넘을 수 없는 상한'이라 잠정치로 표시한다. */
+function periodN(m){
+  if(ROWS){
+    const keep=F.period; F.period=m;
+    const ms=monthsNeeded();
+    if(ms.length && ms.every(k=>SHD[k])){
+      const n=BIDS.filter(b=>pass(b)).length; F.period=keep; return {n, exact:true};
+    }
+    F.period=keep;
+  }
+  return {n:periodCount(m), exact: filterAxes()===0};
+}
 function renderSum(sc, wait){
   const ag=ROWS?null:agg();
   const cur=ROWS?current():null;
@@ -1249,7 +1286,7 @@ function renderSum(sc, wait){
   if(F.sgg.size) picks.push("시·군·구 "+j([...F.sgg].map(k=>k.split("|")[1])));
   if(F.ag.size) picks.push("발주처 "+j([...F.ag]));
   picks.push("가격 "+(F.band.size?j([...F.band]):"전체"));
-  picks.push("기간 "+PERIODS.find(p=>p[0]===F.period)[1]);
+  picks.push("기간 "+plabel(F.period));
   picks.push("최근 "+(F.recent==="0"?"전체":F.recent+"건"));
   $("#fsum").innerHTML=`<span class="pick">${picks.join(" · ")}</span>
     <button id="reset">초기화</button>
@@ -1258,6 +1295,7 @@ function renderSum(sc, wait){
     F.period="all"; F.recent="0"; AGMORE=false; AGQ=""; AG_G=null; AG_S=null; GAPSEL=null;
     if($("#agq")){ $("#agq").value=""; $("#agq").hidden=true; }
     if($("#agSearchTog")) $("#agSearchTog").setAttribute("aria-expanded","false");
+    syncPeriodURL();
     renderAll(); };
 }
 
@@ -1274,7 +1312,7 @@ $("#filters").addEventListener("click", async e=>{
     if(row==="ag") F.ag.clear();
     GAPSEL=null; renderAll(); return;
   }
-  if(row==="period"){ F.period=k; renderAll(); return; }
+  if(row==="period"){ F.period=k; syncPeriodURL(); renderAll(); return; }
   if(row==="recent"){ F.recent=k; renderAll(); return; }
   if(row==="sgg"){
     k==="__all" ? F.sgg.clear() : (F.sgg.has(k)?F.sgg.delete(k):F.sgg.add(k));
@@ -1949,7 +1987,7 @@ let RECENT_N=8;
 const ordLbl = o => { const n=+o||0; return n>0 ? (n+1)+"차" : ""; };
 const noticeFromBid = b => ({no:b.no, ord:b.ord||"", nm:b.nm, org:b.org, ag:b.ag, agl:b.agl,
   ind:b.ind, openg:b.openg, cnt:(b.p&&b.p.length)||0, s:b.s, r:b.r, unbid:!((b.p&&b.p.length))});
-function recentNarrowed(){ return filterAxes()>0 || +F.recent>0; }
+function recentNarrowed(){ return filterAxes()>0 || +F.recent>0 || isYear(F.period); }
 /* 사용자가 조건을 하나라도 건드렸는가 — 요약만으로 그리는 표본과 구분해 힌트를 고른다 */
 function recentPicked(){ return recentNarrowed() || F.period!=="all" || !!TARGET; }
 function recentFromRows(){
@@ -2409,10 +2447,21 @@ function targetRegs(){
   if(r==="전남광주") return ["전남","광주"].filter(k=>DATA.regions.some(x=>x.k===k));
   return DATA.regions.some(x=>x.k===r)?[r]:[];
 }
+/* 분석 대상 공고의 추정가격 구간 — 새 공고를 올리면 그 금액대만 골라 준다.
+   추정가격이 없는 공고(방위사업청 등)면 null 을 돌려주고 가격 필터는 건드리지 않는다. */
+let BAND_AUTO="";   // 자동으로 맞춘 대상 키 — 같은 대상에서 두 번 덮어쓰지 않는다(사용자가 고른 구간을 지키려고)
+function targetBandKey(){ return TARGET? ((TARGET.no||"")+"|"+(TARGET.ord||"")) : ""; }
+function targetBand(){
+  if(!TARGET) return null;
+  const est=TARGET.est || (TARGET.base? Math.round(TARGET.base/1.1/1000)*1000 : 0);
+  return est? bandOf(est) : null;
+}
 function applyTargetFilters(){
-  F.ind.clear(); F.reg.clear(); F.sgg.clear(); F.ag.clear(); F.band.clear();
+  F.ind.clear(); F.reg.clear(); F.sgg.clear(); F.ag.clear();
   T_WIDE="";
   if(!TARGET || TMODE==="none") return;
+  const tb=targetBand(), tk=targetBandKey();
+  if(tb && BAND_AUTO!==tk){ F.band.clear(); F.band.add(tb); BAND_AUTO=tk; }   // 새 공고 기준으로 교체(한 번만)
   if(!ROWS) return;   // 원본 투찰내역이 오면 다시 맞춘다
   const ind=matchInd(TARGET.ind);
   const regs=targetRegs();
@@ -2440,6 +2489,12 @@ function syncTargetURL(){
   else { u.searchParams.delete("no"); u.searchParams.delete("tm"); u.searchParams.delete("ord"); }
   try{ history.replaceState(null,"",u.pathname+u.search); }catch(e){}
 }
+/* 기간·연도 선택을 주소에 남긴다 — 그대로 복사해 보내면 같은 기간으로 열린다(기본 1년은 주소에서 지운다) */
+function syncPeriodURL(){
+  const u=new URL(location.href);
+  if(F.period==="12") u.searchParams.delete("m"); else u.searchParams.set("m",F.period);
+  try{ history.replaceState(null,"",u.pathname+u.search); }catch(e){}
+}
 function selectTarget(n, mode, keepURL){
   TARGET={...n, inSample:n.inSample!==false};   // 목록에서 고른 공고는 표본 안에 있다
   if(mode) TMODE=mode;
@@ -2453,7 +2508,7 @@ function selectTarget(n, mode, keepURL){
 }
 function clearTarget(){
   TARGET=null; TMODE="ir";
-  GAPSEL=null; BINSEL=null;
+  GAPSEL=null; BINSEL=null; BAND_AUTO="";
   F.ind.clear(); F.reg.clear(); F.sgg.clear(); F.ag.clear(); F.band.clear();
   syncTargetURL();
   renderAll();
@@ -2635,6 +2690,12 @@ function renderAll(){
     return;
   }
   const sc=selCounts();
+  // 요약에 그 연도 집계가 없으면(예전 요약 파일) 전체 집계로 그리지 말고 원본을 받아 그린다
+  if(!ROWS && isYear(F.period) && !(SUM.aggs||{})[F.period+"|0"]){
+    hideAnalysis(true); renderSum(sc); renderRecent();
+    ensureRows().then(()=>{ if(ROWS) renderAll(); });
+    return;
+  }
   const open=selSig()===GATE_SIG;       // 이 선택에서 '출력'을 눌렀는가
   if(sc.n>CAP && !open){
     // ① 표본 상한 초과 — 그래프·유리 지수 순위·유리 구간을 그리지 않고 그 자리에 안내 문구만 보여 준다.
@@ -2823,6 +2884,8 @@ function renderNotes(){
   <p><b>요약 먼저 · 원본은 필요할 때</b> — 첫 화면은 <code>data/analysis-summary.json</code>(기간·사정률 폭 구간별 집계)만 받아 차트·지표·필터를 바로 그립니다.
   막대를 눌러 2차 분석을 열거나, 업체 이름을 누르거나, 업종·지역·발주처·가격대·최근 건수 필터를 고르면 그때 필요한 기간의 월별 원본 샤드(<code>data/detail/YYYY-MM.json</code>)만 받습니다(브라우저 캐시 사용).
   공고 검색은 <code>data/bid-index.json</code>을 검색을 시작할 때만 받습니다.</p>
+  <p><b>연도 버튼</b> — 기간 버튼 옆에 붙은 <b>2026년~2023년</b> 버튼은 그 해 <b>1월 1일~12월 31일</b>에 개찰한 공고만 골라 위와 같은 계산을 다시 합니다.
+  기간 버튼(최근 1개월·3개월·6개월·1년)이 표본 마지막 개찰일을 기준으로 거슬러 세는 것과 달리, 연도 버튼은 달력의 그 해를 잘라 씁니다. 주소로는 <code>?m=2025</code>처럼 넘겨 함께 공유할 수 있습니다.</p>
   <p><b>표본 상한 2,000건</b> — 고른 공고가 2,000건을 넘으면 그래프·유리 지수 순위·유리 구간을 그리지 않고 그 자리에 <b>“2,000개 이상입니다. 그래도 출력하시겠습니까?”</b>와 출력 버튼만 보여 줍니다(버튼을 누를 때마다 느려지는 것을 막기 위해서입니다).
   건수는 요약 파일의 축별 합계로 판정하고(판정 때문에 원본 투찰 샤드를 받지는 않습니다), 2,000건 이하로 확정되면 안내가 사라지고 그래프가 바로 그려집니다. 버튼을 누르면 그 선택에서만 상한을 넘겨 그리고,
   필터·기간을 바꾸면 다시 잠깁니다. 첫 화면(최근 1년 · 최근 1,000건)은 게이트 없이 바로 그립니다. 상한 값은 코드의 <code>CAP</code> 상수 하나로 바꿉니다.</p>
