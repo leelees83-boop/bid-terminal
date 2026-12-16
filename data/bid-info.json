@@ -4,6 +4,14 @@
   "howto": "about.html 입찰정보 박스가 이 파일을 읽는다. 새 글은 items 배열 맨 앞에 넣으면 최신순으로 노출된다. 필수 필드: id, badge, title, summary, href, date. 상세 팝업을 쓰려면 sections[{h,p,ul[]}]를 넣고, 없으면 카드를 누를 때 href로 바로 이동한다.",
   "items": [
     {
+      "id": "bid-competition",
+      "badge": "수주 전략",
+      "title": "폐기물 입찰 한 건에 평균 19곳이 들어옵니다 — 우리 지역은 29곳",
+      "summary": "나라장터 개찰 57,188건에서 참여업체 수를 세어 보니 전국 평균 19.3곳, 중앙값은 8곳이었습니다. 2026년 전북 발주 공고는 평균 29.1곳, 1억 미만은 13.4곳 — 금액대와 지역으로 이길 판을 고르는 순서입니다.",
+      "date": "2026-12-16",
+      "href": "guide/bid-competition/"
+    },
+    {
       "id": "base-price-sajeong",
       "badge": "예가·사정률",
       "title": "기초금액·예정가격·사정률, 헷갈리지 않고 한 번에 이해하기",
