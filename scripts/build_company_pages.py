@@ -448,7 +448,7 @@ def head(title, desc, canonical, prefix, og_title=None, og_desc=None):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{prefix}company/company.css?v=20261213-2">
+<link rel="stylesheet" href="{prefix}company/company.css?v=20261216-1">
 </head>"""
 
 
