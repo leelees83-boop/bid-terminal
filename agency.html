@@ -6,9 +6,22 @@ try{var t=Math.min(screen.width||0,screen.height||0),ph=t<=900||(navigator.maxTo
 if(ph&&localStorage.getItem("bt.view.v2")==="pc"){var v=Math.min(1,Math.max(.25,(Math.min(screen.width,screen.height)||360)/1280));v=Math.round(v*1000)/1000;
 document.querySelector('meta[name="viewport"]').setAttribute("content","width=1280, initial-scale="+v+", minimum-scale="+v);}}catch(e){}</script>
 <script src="js/view-mode.js?v=20261214-1"></script>
-<title>발주처별 투찰 편차 — 입찰터미널</title>
-<meta name="description" content="나라장터 폐기물 용역 개찰결과를 발주처별로 나눠 투찰률이 어느 쪽에 몰리는지 보여 줍니다. 지자체·교육청·공기업 유형 평균부터 군산대학교·전북개발공사 같은 개별 발주처 기록까지.">
+<title>발주처별 투찰 편차 — 군산·전북 건설폐기물 발주처 낙찰 기록 | 입찰터미널</title>
+<meta name="description" content="나라장터 폐기물 용역 개찰결과를 발주처별로 나눠 투찰률이 어느 쪽에 몰리는지 보여 줍니다. 지자체·교육청·공기업 유형 평균부터 군산대학교·전북개발공사 같은 개별 발주처 기록까지 — 입찰 터미널(입찰터미널).">
 <link rel="canonical" href="https://leelees83-boop.github.io/bid-terminal/agency.html">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="입찰터미널">
+<meta property="og:title" content="발주처별 투찰 편차 — 군산·전북 건설폐기물 발주처 낙찰 기록 | 입찰터미널">
+<meta property="og:description" content="나라장터 폐기물 용역 개찰결과를 발주처별로 나눠 투찰률이 어느 쪽에 몰리는지 보여 줍니다. 지자체·교육청·공기업 유형 평균부터 군산대학교·전북개발공사 같은 개별 발주처 기록까지 — 입찰 터미널(입찰터미널).">
+<meta property="og:url" content="https://leelees83-boop.github.io/bid-terminal/agency.html">
+<meta property="og:image" content="https://leelees83-boop.github.io/bid-terminal/assets/hero-bg.jpg">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="발주처별 투찰 편차 — 군산·전북 건설폐기물 발주처 낙찰 기록 | 입찰터미널">
+<meta name="twitter:description" content="나라장터 폐기물 용역 개찰결과를 발주처별로 나눠 투찰률이 어느 쪽에 몰리는지 보여 줍니다. 지자체·교육청·공기업 유형 평균부터 군산대학교·전북개발공사 같은 개별 발주처 기록까지 — 입찰 터미널(입찰터미널).">
+<meta name="twitter:image" content="https://leelees83-boop.github.io/bid-terminal/assets/hero-bg.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://leelees83-boop.github.io/bid-terminal/agency.html#webpage","url":"https://leelees83-boop.github.io/bid-terminal/agency.html","name":"발주처별 투찰 편차 — 군산·전북 건설폐기물 발주처 낙찰 기록 | 입찰터미널","description":"나라장터 폐기물 용역 개찰결과를 발주처별로 나눠 투찰률이 어느 쪽에 몰리는지 보여 줍니다. 지자체·교육청·공기업 유형 평균부터 군산대학교·전북개발공사 같은 개별 발주처 기록까지 — 입찰 터미널(입찰터미널).","inLanguage":"ko-KR","isPartOf":{"@type":"WebSite","@id":"https://leelees83-boop.github.io/bid-terminal/#website","url":"https://leelees83-boop.github.io/bid-terminal/","name":"입찰 터미널","alternateName":["입찰터미널","Bid Terminal"]},"about":{"@type":"Organization","@id":"https://leelees83-boop.github.io/bid-terminal/#organization","url":"https://leelees83-boop.github.io/bid-terminal/","name":"입찰터미널","alternateName":["입찰 터미널","Bid Terminal"],"telephone":"+82-10-9947-0078"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://leelees83-boop.github.io/bid-terminal/assets/hero-bg.jpg"},"publisher":{"@id":"https://leelees83-boop.github.io/bid-terminal/#organization"}},{"@type":"BreadcrumbList","@id":"https://leelees83-boop.github.io/bid-terminal/agency.html#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"낙찰판","item":"https://leelees83-boop.github.io/bid-terminal/"},{"@type":"ListItem","position":2,"name":"발주처별 투찰 편차","item":"https://leelees83-boop.github.io/bid-terminal/agency.html"}]}]}</script>
 <style>
 :root{--ink:#0b2239;--ink2:#3c4f63;--muted:#7d8fa3;--line:#e5ecf4;--blue:#2f6df6;--orange:#e08a1e;--mint:#0fb99b}
 *{box-sizing:border-box}
@@ -56,6 +69,9 @@ h1{font-size:20px;margin:6px 0 4px;letter-spacing:-.02em}
   <div id="list"></div>
 </div>
 <div class="card note" id="note"></div>
+<div class="card" style="font-size:13.5px;line-height:1.75">
+  <b>이어서 볼 것</b> — 폐기물 6분류별 필요 허가와 지금 열린 공고는 <a href="waste.html">폐기물 입찰</a>, 사정률 분포와 낙찰 유리 구간은 <a href="analysis.html">사정률 분석</a>, 예가범위 규정 근거는 <a href="yeoga.html">예가범위 기준</a>, 참가자격·하한선 실무 글은 <a href="guide/">입찰 가이드</a>, 우리 회사 기록만 보려면 <a href="diagnose.html">무료 진단</a>.
+</div>
 <div class="pol">
   <p class="pol-lead">이 페이지는 입찰 터미널이 나라장터 공공데이터를 가공·편집해 제공합니다.</p>
   <p>출처를 밝힌 인용과 검색엔진·AI 검색 서비스의 수집은 허용하며, 사전 허락 없는 자동화 대량 수집, 접근 차단의 우회, 재배포·재판매, AI 학습용 이용은 허용하지 않습니다.</p>
