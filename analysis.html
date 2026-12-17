@@ -752,7 +752,7 @@ details.notes p{margin:8px 0 0}
         <span class="cwtag">최근 가중</span>
         <span class="cwnote">2차 분석 창과 같은 값</span>
         <span class="cwbig">실제 보는 양 ≈ 최근 <b id="mwEff">—<i>건</i></b></span>
-        <span class="cwmeta"><span>감쇠 d<b id="mwD">1.000</b></span><span>10건 전<b id="mwTail">1/1</b></span></span>
+        <span class="cwmeta"><span>맨 최근 1건 몫<b id="mwD">—</b></span><span>10건 전<b id="mwTail">×1.00</b></span></span>
         <button type="button" class="cwrst" id="mwReset" hidden>균등으로</button>
       </div>
       <div class="cwsl">
@@ -906,8 +906,8 @@ details.notes p{margin:8px 0 0}
         <input type="range" id="rwRange" min="0" max="1000" step="1" value="0" aria-label="최근 가중 정도">
         <div class="rw-ticks" id="rwTicks"></div>
         <div class="rw-meta">
-          <div><span>감쇠 d = 1 − 0.5t</span><b id="rwD">1.000</b></div>
-          <div><span>최근 공고 대비 10건 전</span><b id="rwTail">1/1</b></div>
+          <div><span>맨 최근 1건의 몫</span><b id="rwD">—</b></div>
+          <div><span>최근 공고 대비 10건 전</span><b id="rwTail">×1.00</b></div>
         </div>
         <p class="rw-note" id="rwNote">왼쪽 끝은 지금처럼 모든 공고를 똑같이 1로 셉니다.</p>
         <div class="rw-recent" id="rwRecent"></div>
@@ -1763,7 +1763,30 @@ function renderChart(P, A){
   // 빨간 점선(미분) 높이 — 빨간 실선(yL(curve))을 0으로 두고 미분(명)만큼 위(+)·아래(−)로 띄운다.
   // 회색 기둥 1명 = ih/maxR 이므로 같은 키로 붙여, 기둥 한 칸 차이와 눈으로 바로 비교된다.
   const hasD = !!(A && A.diff && A.diff.length===nB && P.curve);
-  const yD = i => clamp(yL(P.curve[i]) - ih*A.diff[i]/Math.max(1,maxR), T+0.5, T+ih);
+  /* 빨간 점선의 미분 — 최근 가중이 켜져 있으면(MW.diffS) 민트 막대와 같은 총량으로 다시 잰 미분을 쓴다.
+     t=0 이면 MW 가 없으므로 예전 그대로 A.diff(균등) — 화면이 완전히 같다. */
+  const dArr = hasD ? (MW ? MW.diffS : A.diff) : null;
+  const eArr = hasD ? (MW ? MW.expS  : A.exp)  : null;
+  const yD = i => clamp(yL(P.curve[i]) - ih*dArr[i]/Math.max(1,maxR), T+0.5, T+ih);
+  /* 최근 가중일 때는 점선이 빨간 실선 **위로 뜬 칸**(가중 미분 > 0)을 이어 붙여 그 만큼을 옅게 칠한다.
+     (균등 때의 A.segs 는 '지금(균등)' 기준이라 가중 곡선과 자리가 어긋난다) */
+  if(hasD && MW){
+    const runs=[]; let a0=-1;
+    for(let i=0;i<=nB;i++){
+      const pos = i<nB && dArr[i]>1e-9;
+      if(pos){ if(a0<0) a0=i; }
+      else if(a0>=0){ runs.push([a0,i-1]); a0=-1; }
+    }
+    runs.forEach(([p0,q0])=>{
+      let lead=0;
+      for(let k=p0;k<=q0;k++) lead+=dArr[k];
+      if(lead<0.05) return;                            // 0.0으로 반올림되는 자질한 칸은 균등 때와 같은 기준으로 뺅다
+      let pth="";
+      for(let k=p0;k<=q0;k++) pth+=(k===p0?"M":"L")+cx(k).toFixed(1)+","+yD(k).toFixed(1);
+      for(let k=q0;k>=p0;k--) pth+="L"+cx(k).toFixed(1)+","+yL(P.curve[k]).toFixed(1);
+      s+=`<path d="${pth}Z" fill="#f2605a" fill-opacity=".20" stroke="none" pointer-events="none"/>`;
+    });
+  }
   // 유리 구간 — 미분이 +인 칸(점선이 빨간 실선 위로 뜬 자리). 누르면 그 구간 공고가 아래에 펼쳐진다
   placed.forEach(o=>{
     const wid=Math.max(1.6, o.x1-o.x0);
@@ -1771,7 +1794,7 @@ function renderChart(P, A){
     s+=`<line x1="${o.x0.toFixed(1)}" y1="${T}" x2="${o.x0.toFixed(1)}" y2="${T+ih}" stroke="#f2605a" stroke-opacity=".30" stroke-dasharray="3 3"/>`;
     s+=`<line x1="${o.x1.toFixed(1)}" y1="${T}" x2="${o.x1.toFixed(1)}" y2="${T+ih}" stroke="#f2605a" stroke-opacity=".30" stroke-dasharray="3 3"/>`;
     // 빨간 실선과 점선 사이(점선이 위로 뜬 만큼)를 옅게 칠해 '기대보다 덜 몰린 면적'이 한눈에 보이게 한다
-    if(hasD){
+    if(hasD && !MW){
       let pth="";
       for(let k=o.sg.a;k<=o.sg.b;k++) pth+=(k===o.sg.a?"M":"L")+cx(k).toFixed(1)+","+yD(k).toFixed(1);
       for(let k=o.sg.b;k>=o.sg.a;k--) pth+="L"+cx(k).toFixed(1)+","+yL(P.curve[k]).toFixed(1);
@@ -1787,9 +1810,11 @@ function renderChart(P, A){
     const g=P.gray[i], e=P.green[i]; if(!g && !e) continue;
     const ba=-R+i*bw, bb=ba+bw;
     const rng=`${(ba>=0?"+":"")+ba.toFixed(2)}~${(bb>=0?"+":"")+bb.toFixed(2)}`;
-    const dv = hasD ? A.diff[i] : null;
+    const dv = hasD ? dArr[i] : null;
     const eNum = v => v>=10 ? fmt(Math.round(v)) : (Math.round(v*10)/10).toFixed(1);
-    const dtxt = dv==null ? "" : ` · 기대 ${eNum(A.exp[i])}명 대비 ${dv>=0?"+":"−"}${f1(Math.abs(dv))}명`;
+    const dtxt = dv==null ? "" : (MW
+      ? ` · 최근 가중 기대 ${eNum(eArr[i])}명 대비 ${dv>=0?"+":"−"}${f1(Math.abs(dv))}명`
+      : ` · 기대 ${eNum(eArr[i])}명 대비 ${dv>=0?"+":"−"}${f1(Math.abs(dv))}명`);
     if(g) s+=`<rect data-i="${i}" x="${(cx(i)-rw/2).toFixed(1)}" y="${yR(g).toFixed(1)}" width="${rw.toFixed(1)}" height="${(T+ih-yR(g)).toFixed(1)}" fill="#6b7280" fill-opacity="${opG}"><title>실투찰 ${fmt(g)}명${dtxt} · 사정률 ${rng}%p</title></rect>`;
     if(e){
       const eh=Math.max(1.6, ih*e/maxEg);
@@ -1804,7 +1829,7 @@ function renderChart(P, A){
       const v=MW.grayS[i]||0; if(v<=0.02) continue;
       const ba=-R+i*bw, bb=ba+bw;
       const rng=`${(ba>=0?"+":"")+ba.toFixed(2)}~${(bb>=0?"+":"")+bb.toFixed(2)}`;
-      s+=`<rect data-i="${i}" x="${(cx(i)-rwW/2).toFixed(1)}" y="${yWs(v).toFixed(1)}" width="${rwW.toFixed(1)}" height="${Math.max(.8,T+ih-yWs(v)).toFixed(1)}" fill="#22e6c5" fill-opacity=".55"><title>최근 가중 실투찰 ${wf(MW.grayW[i])}명 · 지금(균등) ${fmt(P.gray[i]||0)}명 · 사정률 ${rng}%p</title></rect>`;
+      s+=`<rect data-i="${i}" x="${(cx(i)-rwW/2).toFixed(1)}" y="${yWs(v).toFixed(1)}" width="${rwW.toFixed(1)}" height="${Math.max(.8,T+ih-yWs(v)).toFixed(1)}" fill="#22e6c5" fill-opacity=".55"><title>최근 가중 실투찰 ${fmt(Math.round(v))}명 · 지금(균등) ${fmt(P.gray[i]||0)}명 · 사정률 ${rng}%p</title></rect>`;
     }
     // (가중 실예가는 차트에 그리지 않는다 — 참고용 건수 축을 두 배로 늘리게 되어 초록 봉이 통째로 작아진다.
     //  가중 건수는 초록 봉 툴팁과 검증표에 남긴다.)
@@ -1929,7 +1954,7 @@ function showBinTip(i, e){
     return;
   }
   el.innerHTML=`<div class="bt-h"><b>사정률 ${sgv(a)} ~ ${sgv(b)}%p</b></div>
-    <div class="bt-r"><span class="g">실예가 ${fmt(eg)}건</span><span>실투찰 ${fmt(g)}명</span>${g?`<span>정상 ${fmt(ok)} · 하한미달 ${fmt(miss)}</span>`:``}${P.mw?`<span>최근 가중 ${wf((P.mw.grayW||[])[i]||0)}명</span>`:``}</div>
+    <div class="bt-r"><span class="g">실예가 ${fmt(eg)}건</span><span>실투찰 ${fmt(g)}명</span>${g?`<span>정상 ${fmt(ok)} · 하한미달 ${fmt(miss)}</span>`:``}${P.mw?`<span>최근 가중 ${fmt(Math.round(P.mw.grayS[i]||0))}명</span>`:``}</div>
     ${cos.length?`<div class="bt-l">${cos.map(([n,c])=>`<div data-co="${esc(n)}"><span>${esc(n)}</span><b>${c}회</b></div>`).join("")}</div>
       <div class="bt-m">누적투찰 많은 순${cos.length>=8?" · 상위 8곳":""} · 업체 이름을 누르면 최근 투찰 동향</div>`
       :`<div class="bt-m">업체명이 있는 투찰이 없습니다.</div>`}`;
@@ -1970,9 +1995,9 @@ function xhShow(i){
   const dv=(A.diff && A.diff[i]!=null) ? A.diff[i] : null;
   const cs = Math.abs(c)<0.005 ? "0.00" : sgv(c);           // 0 자리는 +0.00 대신 0.00
   ta.textContent = `사정률 ${cs}%p · 기대 ${ex==null?"—":fs1(ex)}명 · 실제 ${fmt(gv)}명`
-    + (P.mw?` · 최근 가중 ${wf((P.mw.grayW||[])[i]||0)}명`:"") + ` · 미분 `;
+    + (P.mw?` · 최근 가중 ${fmt(Math.round(P.mw.grayS[i]||0))}명`:"") + ` · 미분 `;
   tb.textContent = dv==null ? "—" : (dv>=0?"+":"−")+fs1(Math.abs(dv))+"명"
-    + (P.mw?` (가중 ${P.mw.diff[i]>=0?"+":"−"}${fs1(Math.abs(P.mw.diff[i]))}명)`:"");
+    + (P.mw?` (가중 미분 ${P.mw.diffS[i]>=0?"+":"−"}${fs1(Math.abs(P.mw.diffS[i]))}명)`:"");
   tb.setAttribute("fill", dv==null ? "#dbe4ee" : (dv>0.05 ? "#4ade80" : (dv<-0.05 ? "#ff8a80" : "#c8d3df")));
   const px = g.L + ((c + R + bw/2)/(2*R + bw))*g.iw;        // 이 칸 중심 x
   ln.setAttribute("x1", px.toFixed(1)); ln.setAttribute("x2", px.toFixed(1));
@@ -2033,25 +2058,74 @@ function m2Close(){
 /* ══════════════════════════════════════════════════════════════════════════
    [시안 B] 최근 가중 — 2차 분석 10칸을 '최근 공고에 무겁게' 다시 센다
    ──────────────────────────────────────────────────────────────────────────
-   수학(확정분 그대로):
-     · 표본 공고를 최신순으로 정렬하고 k번째(0부터) 가중치 w_k = d^k
-     · 슬라이더 t∈[0,1] → d = 1 − 0.5t      (t=0 균등 · t=1 d=0.5)
-     · 실효 표본수 n_eff = (1+d)/(1−d)     (t=0 전체 · t=1 ≈ 3건)
-     · 10건 전 가중 비 d^10                 (t=1 에서 1/1,024 ≈ 1/1000)
+   수학 (2026-12-17 사용자 확정으로 가중 곡선·슬라이더 매핑을 바꿨다):
+     · 표본 공고를 최신순으로 정렬하고 k번째(0부터) 가중치 w_k = exp(−a·k^p), p=2.2 고정
+         예전 지수 d^k 는 3건에서 맨 최근 한 건이 57%를 먹어 너무 쏠렸다(사용자 지시).
+         p=2.2 에서 3건일 때 최근 세 건 비중은 45/37/18% 로 완만하고,
+         N 이 커지면 스스로 평평해져 N=표본 전체에서는 a=0 → 모든 가중이 정확히 1(균등).
+     · 실효 표본수 n_eff = (Σw)²/Σw²  (Kish) — 이 값이 화면의 '최근 N건'이다.
+     · a 는 목표 N 에서 n_eff = N 이 되도록 이분법으로 푼다(닫힌 식이 없다).
+     · 슬라이더 위치 t∈[0,1] → N: 앵커(전체·100·50·30·10·5·3, 표본보다 작은 값만)를
+         트랙에 같은 간격으로 놓고 앵커 사이는 log 보간. 왼쪽 끝(t=0)은 표본 전체 = 균등.
+     · '10건 전' = w_10/w_0 (실제 가중 비율 그대로 보여 준다)
    표본은 기간 토글로 고른 그대로(current(), 개찰일 최신순)이고 그 안에서만 가중한다.
    기간 데이터 로딩은 기존 함수(ensureRows/monthsNeeded)를 그대로 쓰고, 여기서 더 받지 않는다.
    ══════════════════════════════════════════════════════════════════════════ */
 let RWP={t:0};                                        // 슬라이더 값(0~1) — 메인 차트와 2차 분석이 함께 쓰는 한 곳 상태
 let MW_RENDERED=false, MW_T=-1;                       // [시안 C] 메인 차트가 가중을 얹어 그렸는지·어느 t 로 그렸는지
-const RW_TICKS=[[0,"전체"],[4/31,"30건"],[4/11,"10건"],[4/6,"5건"],[1,"3건"]];   // n_eff=N 이 되는 t = 4/(N+1)
-const rwD=t=>1-0.5*t;
+const RW_P=2.2;                                       // 곡선 모양 — 3건에서 최근 세 건 45/37/18%
+const RW_ANCHORS=[100,50,30,10,5,3];                  // 트랙에 같은 간격으로 놓는 눈금(표본보다 작은 값만)
+let RW_KP=null, RW_KPN=-1;
+function rwKP(n){                                     // k^p 캐시 — 이분법에서 수만 번 쓰인다
+  if(RW_KPN!==n){ const a=new Array(n); a[0]=0; for(let k=1;k<n;k++) a[k]=Math.pow(k,RW_P); RW_KP=a; RW_KPN=n; }
+  return RW_KP;
+}
+function rwLadder(n){
+  const v=RW_ANCHORS.filter(x=>x<n);
+  if(!v.length) v.push(Math.max(1,Math.min(3,n/2)));  // 아주 작은 표본에서도 손잡이가 움직이게
+  return v;
+}
+function rwFull(n){ return [Math.max(1,n)].concat(rwLadder(Math.max(1,n))); }   // [표본 전체, 100, 50, 30, 10, 5, 3]
+function rwN(t, n){                                   // 슬라이더 위치 → 목표 실효 개수 N
+  const F=rwFull(n||Math.max(1,current().length)), K=F.length-1;
+  if(!(t>0)) return F[0];                             // 왼쪽 끝 = 표본 전체
+  const s=Math.min(1,t)*K, i=Math.min(K-1,Math.floor(s)), f=s-i;
+  const a=F[i], b=F[i+1];
+  return Math.min(F[0], Math.max(0.5, Math.exp(Math.log(a)+f*(Math.log(b)-Math.log(a)))));
+}
+function rwRaw(a, n){
+  const w=new Array(n), kp=rwKP(n);
+  for(let k=0;k<n;k++) w[k]= a>0 ? Math.exp(-a*kp[k]) : 1;
+  return w;
+}
+function rwNeffOf(a, n){
+  const kp=rwKP(n); let s1=0, s2=0;
+  for(let k=0;k<n;k++){ const x= a>0 ? Math.exp(-a*kp[k]) : 1; s1+=x; s2+=x*x; }
+  return s2>0 ? s1*s1/s2 : n;
+}
+function rwAFor(N, n){                                // (Σw)²/Σw² = N 이 되는 a (이분법)
+  if(!(N<n-1e-9)) return 0;                          // 표본 전체면 a=0 → 정확히 균등
+  let lo=0, hi=1;
+  for(let i=0;i<60 && rwNeffOf(hi,n)>N;i++) hi*=2;
+  for(let i=0;i<48;i++){ const m=(lo+hi)/2; if(rwNeffOf(m,n)>N) lo=m; else hi=m; }
+  return (lo+hi)/2;
+}
 const wf=v=>v==null?"—":(Math.abs(v)>=10?fmt(Math.round(v)):(Math.round(v*10)/10).toFixed(1));
+const rwTailTxt=R=>R.tail10==null?"—":(R.tail10>=0.995?"×1.00":(R.tail10<0.005?"≈0":"×"+R.tail10.toFixed(2)));
+let RWA={t:null, n:-1, N:0, a:0};                     // (t, 표본수) 별 가중 파라미터 캐시 — 슬라이더를 밀 때마다 다시 풀지 않게
 function rwWeights(){
-  const d=rwD(RWP.t), list=current(), n=list.length, w=new Array(n);
+  const list=current(), n=Math.max(1,list.length);
+  if(RWA.t!==RWP.t || RWA.n!==n){
+    const N=rwN(RWP.t,n);
+    RWA={t:RWP.t, n, N, a:rwAFor(N,n)};
+  }
+  const {N, a}=RWA, w=rwRaw(a,n);
   let sw=0, s2=0;
-  for(let k=0;k<n;k++){ const x=Math.pow(d,k); w[k]=x; sw+=x; s2+=x*x; }
+  for(let k=0;k<n;k++){ const x=w[k]; sw+=x; s2+=x*x; }
   const neff = s2>0 ? Math.min(n, sw*sw/s2) : n;      // (Σw)²/Σw² — 표본보다 클 수 없게 자른다
-  return {d, list, w, sw, neff};
+  return {list, w, sw, neff, a, N, n,
+    share0: sw>0 ? w[0]/sw*100 : 0,                   // 맨 최근 한 건이 차지하는 몫(%)
+    tail10: (n>10 && w[0]>0) ? w[10]/w[0] : null};    // 10건 전 공고의 가중(최근=1 기준)
 }
 /* ══════════════════════════════════════════════════════════════════════════
    [시안 C] 메인 분포 차트에도 같은 가중 — 0.1%p 칸을 다시 센다
@@ -2083,12 +2157,17 @@ function mwBins(P){
   const exp=new Array(nB), diff=new Array(nB);
   for(let i=0;i<nB;i++){ exp[i]=totG*P.curve[i]/zc; diff[i]=exp[i]-grayW[i]; }
   const segs=buildSegs({nB, binW:bw, Rmax:Rm, gray:grayW}, {diff, exp});
+  /* 빨간 점선(미분)도 같은 가중 인원으로 다시 센다 — 단 '실제_i'는 민트 막대에 그리는
+     같은 총량(grayS)을 그대로 쓴다. 그래야 점선 위치와 막대 높이가 서로 모순되지 않는다.
+     기대_i = (차트 범위 인원 합) × 빨간선_i ÷ 빨간선 합 — 식·세로 키는 균등 때와 같다. */
+  const expS=new Array(nB), diffS=new Array(nB);
+  for(let i=0;i<nB;i++){ expS[i]=totB*P.curve[i]/zc; diffS[i]=expS[i]-grayS[i]; }
   let nUp=0, nDn=0;
   for(let i=0;i<nB;i++){ const g=P.gray[i]||0, v=grayS[i]||0;
     if(v>g*1.02+1e-9) nUp++; else if(v<g*0.98-1e-9) nDn++; }
   let sw=0, s2=0; R.w.forEach(x=>{ sw+=x; s2+=x*x; });
-  return {R, grayW, greenW, grayS, greenS, totG, totE, totB, totEg, scG, scE, exp, diff, segs, nUp, nDn,
-          n:R.list.length, t:RWP.t, d:R.d, neff_calc:s2>0?sw*sw/s2:0};
+  return {R, grayW, greenW, grayS, greenS, totG, totE, totB, totEg, scG, scE, exp, diff, expS, diffS, segs, nUp, nDn,
+          n:R.list.length, t:RWP.t, a:R.a, N:R.N, neff_calc:s2>0?sw*sw/s2:0};
 }
 /* [시안 C] 메인 차트 최근 가중 띠 — 슬라이더·라벨·범례를 RWP.t 에 맞춘다 */
 function mwApplyUI(RW){
@@ -2097,8 +2176,8 @@ function mwApplyUI(RW){
   if(m && Math.round(RWP.t*1000)!==+m.value) m.value=String(Math.round(RWP.t*1000));
   const eff=$("#mwEff");
   if(eff) eff.innerHTML=`${fmt(on?Math.max(1,Math.round(R.neff)):R.list.length)}<i>건</i>`;
-  const D=$("#mwD"); if(D) D.textContent=R.d.toFixed(3);
-  const TL=$("#mwTail"); if(TL) TL.textContent=(R.d>=1-1e-9?"1/1":"1/"+fmt(Math.round(Math.pow(R.d,-10))));
+  const D=$("#mwD"); if(D) D.textContent=on?f1(R.share0)+"%":"균등";
+  const TL=$("#mwTail"); if(TL) TL.textContent=rwTailTxt(R);
   const rst=$("#mwReset"); if(rst) rst.hidden=!on;
   const tk=$("#mwTicks");
   if(tk) tk.querySelectorAll("span").forEach(s=>s.classList.toggle("on", Math.abs(+s.dataset.t-RWP.t)<0.012));
@@ -2154,7 +2233,7 @@ function m2SubUpdate(RW){
   const g=on?wf(st.g):fmt(st.gb), eg=on?wf(st.eg):fmt(st.egb);
   const ok=on?wf(st.ok):fmt(st.okb), mi=on?wf(st.miss):fmt(st.missb);
   el.innerHTML=`이 0.1%p 칸에는 실투찰 <b>${g}명</b>${st.gb?`(정상 ${ok} · 하한미달 ${mi})`:``} · 실예가 <b>${eg}건</b>. 칸을 0.01%p씩 10칸으로 나눠 비어 있는 자리를 골랐습니다.`
-    +(on?`<span class="m2-sub2">최근 가중 t=${RWP.t.toFixed(2)} · d=${R.d.toFixed(3)} 로 다시 셈 — 지금(균등) 이 칸은 ${fmt(st.gb)}명</span>`:"");
+    +(on?`<span class="m2-sub2">최근 가중 ≈최근 ${fmt(Math.max(1,Math.round(R.N)))}건 기준으로 다시 셈 — 지금(균등) 이 칸은 ${fmt(st.gb)}명</span>`:"");
 }
 function m2Draw(RW){
   const {a,b}=M2, {counts,base,w,n,R}=m2Counts(RW);
@@ -2234,16 +2313,20 @@ function m2SetDev(v){
 /* ══════════════════════════════════════════════════════════════════════════
    [시안 B] 최근 가중 사이드바 — 슬라이더· 눈금·실효 표본·가중 상위 공고
    ══════════════════════════════════════════════════════════════════════════ */
+function rwTicksDraw(){                               // 슬라이더 눈금 — 앵커를 트랙에 같은 간격으로
+  const n=Math.max(1,current().length), F=rwFull(n), K=F.length-1;
+  const sig=F.join(",");
+  ["#rwTicks","#mwTicks"].forEach(sel=>{
+    const tk=$(sel); if(!tk || tk.dataset.sig===sig) return;
+    tk.dataset.sig=sig;
+    tk.innerHTML=F.map((v,i)=>`<i style="left:${(i/K*100).toFixed(2)}%"></i>`).join("")
+      +F.map((v,i)=>`<span data-t="${(i/K).toFixed(4)}" style="left:${(i/K*100).toFixed(2)}%">${i===0?"전체":fmt(v)+"건"}</span>`).join("");
+    tk.querySelectorAll("span").forEach(s=>{ s.onclick=()=>{ RWP.t=+s.dataset.t; rwApply(); }; });
+  });
+}
 function rwInit(){
   const r=$("#rwRange"), m=$("#mwRange");
-  const ticks=tk=>{
-    if(!tk) return;
-    tk.innerHTML=RW_TICKS.map(([t,lab])=>`<i style="left:${(t*100).toFixed(2)}%"></i>`
-      +`<span data-t="${t}" style="left:${(t*100).toFixed(2)}%">${lab}</span>`).join("")
-      +`<i style="left:100%"></i>`;
-    tk.querySelectorAll("span").forEach(s=>{ s.onclick=()=>{ RWP.t=+s.dataset.t; rwApply(); }; });
-  };
-  ticks($("#rwTicks")); ticks($("#mwTicks"));          // [시안 C] 2차 분석 사이드바와 메인 차트 띠의 눈금
+  rwTicksDraw();                                      // [2026-12-17] 전체·100·50·30·10·5·3 같은 간격
   [r,m].forEach(el=>{ if(el) el.addEventListener("input", ()=>{ RWP.t=(+el.value)/1000; rwApply(); }); });
   const rst=$("#mwReset");
   if(rst) rst.addEventListener("click", ()=>{ RWP.t=0; rwApply(); });
@@ -2253,16 +2336,16 @@ function rwApply(RW){
   const R=RW||rwWeights();
   const r=$("#rwRange");
   if(r && Math.round(RWP.t*1000)!==+r.value) r.value=String(Math.round(RWP.t*1000));
-  const n=Math.max(1,Math.round(R.neff)), d=R.d;
+  const n=Math.max(1,Math.round(R.neff));
   const eff=$("#rwEff");
   if(eff) eff.innerHTML=`${fmt(RWP.t<0.005?R.list.length:n)}<i>건</i>`;
-  const D=$("#rwD"); if(D) D.textContent=d.toFixed(3);
-  const tail = d>=1-1e-9 ? "1/1" : "1/"+fmt(Math.round(Math.pow(d,-10)));
-  const TL=$("#rwTail"); if(TL) TL.textContent=tail;
+  const D=$("#rwD"); if(D) D.textContent=RWP.t<0.005?"균등":f1(R.share0)+"%";
+  const TL=$("#rwTail"); if(TL) TL.textContent=rwTailTxt(R);
   const note=$("#rwNote");
   if(note) note.innerHTML = RWP.t<0.005
     ? "왼쪽 끝은 지금처럼 모든 공고를 똑같이 1로 셉니다."
-    : `가장 최근 공고가 ×1일 때 10건 전은 <b>${tail}</b> · 뒤로 갈수록 급히 줄어 최근 몇 건만 남습니다.`;
+    : `가장 최근 공고가 ×1일 때 10건 전은 <b>${rwTailTxt(R)}</b> · 뒤로 갈수록 부드럽게 줄어 한 건이 독식하지 않습니다.`;
+  rwTicksDraw();
   const tk=$("#rwTicks");
   if(tk) tk.querySelectorAll("span").forEach(s=>s.classList.toggle("on", Math.abs(+s.dataset.t-RWP.t)<0.012));
   rwRecent(R);
@@ -2279,7 +2362,7 @@ function rwRecent(RW){
   (RW.list||[]).forEach((b,i)=>{
     const key=(b.no||"")+"|"+(b.ord||"");
     if(seen.has(key)) return;                            // 같은 공고가 여러 줄로 들어와도 한 번만
-    seen.add(key); list.push({b, w:Math.pow(RW.d,i)});
+    seen.add(key); list.push({b, w:RW.w[i]||0});
   });
   const top=list.slice(0,3);
   if(!top.length){ box.innerHTML=""; return; }
