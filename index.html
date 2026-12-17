@@ -36,6 +36,10 @@ document.querySelector('meta[name="viewport"]').setAttribute("content","width=12
 <link href="https://fonts.googleapis.com/css2?family=Gasoek+One&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css?v=20261215-1">
 <link rel="stylesheet" href="css/policy.css?v=20261212-1">
+<style>/* 낙찰판 텍스트 보호 — 본문 글자는 긁어가기 어렵게, 입력칸은 그대로 쓸 수 있게 */
+body{-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select,[contenteditable="true"]{-webkit-user-select:text;-moz-user-select:text;-ms-user-select:text;user-select:text;-webkit-touch-callout:default}
+</style>
 </head>
 <body class="home-bay">
 
@@ -318,5 +322,22 @@ document.querySelector('meta[name="viewport"]').setAttribute("content","width=12
 
 <script src="js/quick-nav.js?v=20261213-1" defer></script>
 <script src="js/counter.js" defer></script>
+
+<!-- 낙찰판 텍스트 보호 — 입력칸 바깥에서는 드래그·복사·우클릭을 막는다 -->
+<script>
+(function(){
+  var FIELD = 'input, textarea, select, [contenteditable="true"], [contenteditable=""]';
+  function inField(t){
+    var el = t && t.nodeType === 3 ? t.parentElement : t;
+    return !!(el && el.closest && el.closest(FIELD));
+  }
+  ['selectstart','copy','contextmenu'].forEach(function(type){
+    document.addEventListener(type, function(e){
+      if(inField(e.target)) return;
+      e.preventDefault();
+    }, true);
+  });
+})();
+</script>
 </body>
 </html>
