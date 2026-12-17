@@ -1,8 +1,16 @@
 {
   "v": 1,
-  "updated": "2026-12-16",
+  "updated": "2026-12-17",
   "howto": "about.html 입찰정보 박스가 이 파일을 읽는다. 새 글은 items 배열 맨 앞에 넣으면 최신순으로 노출된다. 필수 필드: id, badge, title, summary, href, date. 상세 팝업을 쓰려면 sections[{h,p,ul[]}]를 넣고, 없으면 카드를 누를 때 href로 바로 이동한다.",
   "items": [
+    {
+      "id": "year-end-bid-prep",
+      "badge": "연말연초 준비",
+      "title": "폐기물 입찰은 3월에 몰립니다 — 연말연초에 정리할 4가지",
+      "summary": "2023~2025년 나라장터 폐기물 용역 개찰은 12월 평균 2,395건으로 월평균의 1.7배, 1월은 715건으로 연중 최저, 3월은 1,932건으로 다시 올라섭니다. 3월 몰림 전에 연말연초에 정리할 낙찰 기록·허가증·적격심사 서류·발주처 목록입니다.",
+      "date": "2026-12-17",
+      "href": "guide/year-end-bid-prep/"
+    },
     {
       "id": "bid-competition",
       "badge": "수주 전략",
