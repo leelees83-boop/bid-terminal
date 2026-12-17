@@ -101,6 +101,13 @@ service cloud.firestore {
       // ---- 고객이 넣은 투찰가 (공고 1건 = 문서 1개) ----
       // 다른 고객은 읽을 수도 쓸 수도 없습니다.
       match /bids/{noticeNo} {
+        // ---- 관리자: 승인된 회사의 공고함에 투찰가를 확정해 넣는다 (2026-12 시안) ----
+        //  · 본인 규칙은 그대로 두고 관리자 규칙만 더합니다.
+        function adminBidFields() {
+          return ['noticeNo', 'noticeName', 'noticeOrg', 'noticeClose',
+                  'amount', 'analysisDone', 'analysisAt', 'savedAt', 'updatedAt'];
+        }
+
         allow read: if isOwner(uid) || isAdmin();
         allow create, update: if isOwner(uid)
           && request.resource.data.keys()
@@ -111,6 +118,27 @@ service cloud.firestore {
           && request.resource.data.amount > 0
           && request.resource.data.amount < 1000000000000
           && request.resource.data.updatedAt == request.time;
+
+        // ---- 관리자 쓰기 ----
+        //  · create 는 문서 전체 키를, update 는 '이번에 바뀐 키'만 제한합니다
+        //    (고객이 이미 넣어 둔 bid · stage · stageAt · manualStage 는 건드리지 않고 통과).
+        //  · 금액 0원 초과 1조 미만 · noticeNo == 문서번호 · updatedAt == 서버 시각.
+        allow create: if isAdmin()
+          && request.resource.data.keys().hasOnly(adminBidFields())
+          && request.resource.data.noticeNo == noticeNo
+          && request.resource.data.amount is number
+          && request.resource.data.amount > 0
+          && request.resource.data.amount < 1000000000000
+          && request.resource.data.updatedAt == request.time;
+
+        allow update: if isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(adminBidFields())
+          && request.resource.data.noticeNo == noticeNo
+          && request.resource.data.amount is number
+          && request.resource.data.amount > 0
+          && request.resource.data.amount < 1000000000000
+          && request.resource.data.updatedAt == request.time;
+
         allow delete: if isOwner(uid) || isAdmin();
       }
     }
