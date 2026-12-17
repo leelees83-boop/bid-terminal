@@ -407,7 +407,7 @@ html[data-public] #srcbar button[data-src="legacy"]{display:none !important}
   <div class="submeta"><span>집계 기간 <b id="meta-range">2026-01-05 ~ 2026-12-09</b></span><span>낙찰 <b id="meta-n">638건</b></span><span>업체 <b id="meta-c">52곳</b></span></div>
 
   <div class="srcbar" id="srcbar" role="group" aria-label="자료 범위">
-    <button type="button" data-src="national">전국 · 2023~2026</button>
+    <button type="button" data-src="national">전국 · 2022~2026</button>
     <button type="button" data-src="legacy">전북 52곳 (기존)</button>
     <span class="srcnote" id="srcnote"></span>
   </div>
@@ -510,7 +510,7 @@ html[data-public] #srcbar button[data-src="legacy"]{display:none !important}
 /* ───────────── 데이터 ─────────────
    두 자료를 같이 쓴다.
    · legacy    : 전북 52곳 · 638건 (페이지에 박혀 있는 #dat, 2024~2026 연도별 매출 있음)
-   · national  : 전국 3,940곳 · 53,236건 (data/national/bids.json, 낙찰판이 쓰는 자료, 2023~2026 4개년)
+   · national  : 전국 4,431곳 · 68,379건 (data/national/bids.json, 낙찰판이 쓰는 자료, 2022~2026 5개년)
    ───────────── */
 var D=JSON.parse(document.getElementById('dat').textContent);
 var CO=[], NCO=0;
@@ -1459,7 +1459,7 @@ function markSource(){
   var btns=$('srcbar').querySelectorAll('button[data-src]'), i;
   for(i=0;i<btns.length;i++) btns[i].classList.toggle('on',btns[i].getAttribute('data-src')===SRC);
   var nat=(SRC==='national');
-  $('srcnote').textContent=nat?'낙찰판과 같은 전국 자료 · 2023~2026 4개년(연도별 매출 없음)':'2024~2026 연도별 매출이 있는 기존 전북 자료';
+  $('srcnote').textContent=nat?'낙찰판과 같은 전국 자료 · 2022~2026 5개년(연도별 매출 없음)':'2024~2026 연도별 매출이 있는 기존 전북 자료';
   var start=nat?((NATMETA&&NATMETA.start)||'2026-01-01'):((D.meta&&D.meta.start)||'2026-01-05');
   var end=nat?((NATMETA&&NATMETA.end)||'2026-12-10'):((D.meta&&D.meta.end)||'2026-12-09');
   $('meta-range').textContent=start+' ~ '+end;

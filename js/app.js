@@ -1,7 +1,7 @@
 /* ============================================================
-   공개 낙찰판 — 전국 폐기물 용역 (2023~2026, 기본 최근 1년)
+   공개 낙찰판 — 전국 폐기물 용역 (2022~2026, 기본 최근 1년)
    기간·연도 세그먼트 · 지역 탭(낙찰업체 소재지 / 수요기관) · 검색 · 업체 상세
-   데이터: data/national/bids.json (나라장터 오픈API 개찰·낙찰 4개년 변환본)
+   데이터: data/national/bids.json (나라장터 오픈API 개찰·낙찰 5개년 변환본)
    ============================================================ */
 import { loadNational, loadPermits, loadCompanyPages } from "./data.js?v=20261214-1";
 
@@ -986,7 +986,7 @@ function readURL() {
   const sdo = p.get("sdo") || "all";
   const sdoKeys = (state.meta.scopeRegions || []).map((r) => r.k);
   state.sdo = state.scope === "do" && sdoKeys.includes(sdo) ? sdo : "all";
-  // 기간: 주소에 from/to 가 있으면 그 값, 없으면 year(2023~2026), range(1·3·6·12·36·all), 둘 다 없으면 최근 1년이 기본
+  // 기간: 주소에 from/to 가 있으면 그 값, 없으면 year(2022~2026), range(1·3·6·12·36·all), 둘 다 없으면 최근 1년이 기본
   const rng = p.get("range");
   const yrp = p.get("year");
   if (!state.from && !state.to) {

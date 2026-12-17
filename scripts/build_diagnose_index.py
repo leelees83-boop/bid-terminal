@@ -3,10 +3,10 @@
 """무료 진단 페이지용 경량 색인 — data/diagnose-index.json
 
 원본 (그대로는 브라우저에 내리기 무겁다)
-  · data/detail/YYYY-MM.json   개찰 상세 61,601공고 · 투찰 1,096,204건
+  · data/detail/YYYY-MM.json   개찰 상세 76,925공고 · 투찰 1,350,218건
                                p=[순위, 투찰금액, 판정] / 판정 0=정상, 1=낙찰하한 미달, 2=예가초과, 3=기타
   · data/companies.json       사업자번호 ↔ 업체명 (detail 의 ci 가 이 배열의 인덱스)
-  · data/national/bids.json   폐기물 낙찰 53,236건 · 3,940곳 (낙찰률·낙찰액·지역)
+  · data/national/bids.json   폐기물 낙찰 68,379건 · 4,431곳 (낙찰률·낙찰액·지역)
   · data/permits.json         업체명 기준 폐기물 처리업 허가(주소 시·도) — 지역 보조
 
 계산하는 것 — 전부 원본에서 센 값. 추정·보간 없음
@@ -236,7 +236,7 @@ def main():
             last_part.get(bz, ""),
         ])
 
-    # ── 기준선: 4년 참여 5건 이상 업체를 모수로 백분위·평균선을 낸다 ──
+    # ── 기준선: 5년 참여 5건 이상 업체를 모수로 백분위·평균선을 낸다 ──
     pool = [r for r in rows if r[4] >= 5]
     wr_all = sorted([100.0 * r[6] / r[4] for r in pool])
     wr12_sorted = sorted([100.0 * r[7] / r[5] for r in pool if r[5] >= 3])
@@ -314,10 +314,10 @@ def main():
         r.append(round(top_pct(sv, r[13]), 1) if (r[13] > 0 and sv) else None)   # 31 같은 규모 낙찰액 상위 %
 
     # ── 전국 무대: 같은 규모를 넘어선 업체가 다음으로 견줄 기준선 ──
-    # 4년 참여 5건 이상(모수) 가운데 최근 12개월 낙찰액이 있는 업체를 금액 순으로 세우고,
+    # 5년 참여 5건 이상(모수) 가운데 최근 12개월 낙찰액이 있는 업체를 금액 순으로 세우고,
     # 상위 5%·1%의 실제 평균·진입선·성공률·건당 낙찰액을 낸다. 추정 없음.
     nat_pool = sorted([r for r in pool if r[13] > 0], key=lambda r: -r[13])
-    nat = {"pool": len(nat_pool), "basis": "4년 참여 5건 이상 · 최근 12개월 낙찰액 있는 업체를 낙찰액 순으로"}
+    nat = {"pool": len(nat_pool), "basis": "5년 참여 5건 이상 · 최근 12개월 낙찰액 있는 업체를 낙찰액 순으로"}
     for key, frac in (("p5", .05), ("p1", .01)):
         k = max(1, int(round(len(nat_pool) * frac)))
         grp = nat_pool[:k]
