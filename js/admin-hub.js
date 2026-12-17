@@ -14,6 +14,9 @@
      아래 ADMIN_MENU 배열에 한 줄만 넣으면 위 메뉴 바에 그대로 나타납니다.
        { id:'키', label:'보일 이름', href:'#해시', pane:'dash|data|customers', ready:true }
      아직 화면이 없는 메뉴는 ready:false 로 두면 '준비 중'으로 표시되고 눌러도 이동하지 않습니다.
+     다른 페이지로 나가는 메뉴(예: 분석판 analysis.html)는 pane 대신 ext:true 로 둡니다.
+       { id:'analysis', label:'분석판', href:'analysis.html', pane:null, ready:true, ext:true }
+       → 패널을 열지 않고 새 창에서 그 페이지를 엽니다(#adminh-jump 바로가기와 같은 톤).
    ============================================================ */
 
 import { getFirebase } from './data.js';
@@ -28,7 +31,11 @@ const ICON = {
   stats: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5h16"/><rect x="5.5" y="11" width="3.5" height="6.5" rx="1"/><rect x="10.5" y="7" width="3.5" height="10.5" rx="1"/><rect x="15.5" y="4" width="3.5" height="13.5" rx="1"/></svg>',
   report: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8.5L19 8v12.5H6z"/><path d="M14 3.5V8h4.5"/><path d="M9 12h7M9 15.5h7M9 8.5h3"/></svg>',
   mkt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5v3.2a1.6 1.6 0 0 0 1.6 1.6H8l7 4.2V6.5L8 10.7H5.6A1.6 1.6 0 0 0 4 12.3Z"/><path d="M8 15.3V20"/><path d="M18 9.6c1.3 1.1 1.3 3.7 0 4.8"/></svg>',
+  analysis: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5h16"/><path d="m4.5 15.5 4.5-5 3.5 2.5 6.5-7"/><path d="M15.5 6H20v4.5"/></svg>',
 };
+
+/* 메뉴에서 다른 페이지로 나가는 항목에 붙는 화살표 — #adminh-jump 바로가기와 같은 모양/크기 */
+const EXT_ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:11px;height:11px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.7"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M19 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 18.5v-12A1.5 1.5 0 0 1 5.5 5H10"/></svg>';
 
 const ADMIN_MENU = [
   { id: 'dashboard', label: '대시보드',   href: '#dashboard', pane: 'dash',      icon: ICON.dash,   ready: true },
@@ -37,17 +44,23 @@ const ADMIN_MENU = [
   { id: 'marketing', label: '마케팅 기획', href: '#marketing', pane: 'marketing', icon: ICON.mkt,    ready: true },
   { id: 'data',      label: '업체·낙찰 데이터', href: '#data', pane: 'data',      icon: ICON.data,   ready: true },
   { id: 'customers', label: '고객 승인',   href: '#customers', pane: 'customers', icon: ICON.cust,   ready: true },
+  { id: 'analysis',  label: '분석판',     href: 'analysis.html', pane: null,    icon: ICON.analysis, ready: true, ext: true },
   { id: 'notices',   label: '공고함',     href: '#notices',  pane: null,        icon: ICON.notice, ready: false },
   { id: 'site',      label: '사이트 편집', href: '#site',     pane: null,        icon: ICON.edit,   ready: false },
 ];
 
-/* 사이트 바로가기 — 새 창으로 엽니다 */
+/* 사이트 바로가기 — 새 창으로 엽니다. 분석판은 위 ADMIN_MENU 로 옮겨 여기서는 뺐습니다. */
 const SITE_LINKS = [
   { label: '낙찰판',    href: './' },
-  { label: '분석판',    href: 'analysis.html' },
   { label: '업체 이력', href: 'scope.html' },
   { label: '고객 화면', href: 'my.html' },
   { label: '홈페이지',  href: 'about.html' },
+];
+
+/* 대시보드 ‘바로 가기’ 카드 — 메뉴에서 빠진 분석판까지 한 줄로 */
+const QUICK_LINKS = [
+  { label: '분석판', href: 'analysis.html' },
+  ...SITE_LINKS,
 ];
 
 /* 대시보드가 읽는 자료 (새 수집 없음) */
@@ -88,6 +101,10 @@ function renderNav() {
   if (!menu) return;
   menu.innerHTML = ADMIN_MENU.map((it) => {
     const inner = `${it.icon ? `<span class="ah-ico">${it.icon}</span>` : ''}<span class="ah-tx">${esc(it.label)}</span>${it.ready ? '' : '<span class="ah-soon">준비 중</span>'}`;
+    if (it.ext) {
+      /* 패널을 여는 대신 다른 페이지를 새 창으로 엽니다 (data-menu 가 없어 클릭 가로채기를 타지 않음) */
+      return `<li><a href="${esc(it.href)}" target="_blank" rel="noopener" data-ext="${esc(it.id)}" title="${esc(it.label)} — 새 창으로 열기">${inner}${EXT_ARROW}</a></li>`;
+    }
     return it.ready
       ? `<li><a href="${esc(it.href)}" data-menu="${esc(it.id)}">${inner}</a></li>`
       : `<li><button type="button" class="soon" data-soon="${esc(it.label)}" title="준비 중입니다">${inner}</button></li>`;
@@ -396,7 +413,7 @@ async function loadDash() {
     <article class="dcard">
       <header class="dc-h"><h2>바로 가기</h2></header>
       <div class="dc-links col">
-        ${SITE_LINKS.map((l) => `<a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('')}
+        ${QUICK_LINKS.map((l) => `<a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('')}
         <a href="admin.html#data">업체·낙찰 데이터 편집</a>
         <a href="admin.html#customers">고객 승인</a>
       </div>
