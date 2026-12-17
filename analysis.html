@@ -2069,8 +2069,14 @@ function m2Close(){
           곡선 중 45/35/20 로 가장 가까운 값을 택했다.)
      · 실효 표본수 n_eff = (Σw)²/Σw²  (Kish) — 이 값이 화면의 '최근 N건'이다.
      · a 는 목표 N 에서 n_eff = N 이 되도록 이분법으로 푼다(닫힌 식이 없다).
-     · 슬라이더 위치 t∈[0,1] → N: 앵커(전체·100·50·30·10·5·3, 표본보다 작은 값만)를
-         트랙에 같은 간격으로 놓고 앵커 사이는 log 보간. 왼쪽 끝(t=0)은 표본 전체 = 균등.
+     · 슬라이더 위치 t∈[0,1] → N: 표본 전체 n 에서 맨 최근 1건까지 **기하(로그) 등간격**으로 내려간다.
+         N(t) = n·(1/n)^t  (= 사다리 N_i = n·(1/n)^(i/K), K=8 — 기하 등간격이라 K 를 어떻게 잡아도 같은 연속 곡선이 된다)
+         이래야 트랙 어느 지점에서든 픽셀당 ln N 변화량이 같아, 손잡이를 미는 속도가 눈금마다 끊기지 않는다.
+         (2026-12-17 사용자 지시: "속도 고르게. 부드럽게" + "한 건까지 만들자" → 오른쪽 끝을 1건으로 내렸다.)
+         왼쪽 끝(t=0)은 표본 전체 = 균등, 오른쪽 끝(t=1)은 정확히 1건.
+     · 눈금은 읽기 쉬운 100·50·30·10·5·3·1 자리에 그 실제 위치 ln(n/v)/ln n 로 놓는다(균등 간격이 아니다).
+         1·3·5·10 근처(트랙 1% 이내)에서는 그 값에 가볍게 붙는다(자석). 값이 정수로 딱 안 떨어지는 자리는
+         속도를 고르게 하기 위한 대가이고, 눈금·자석이 있는 자리는 정확히 그 값으로 선다.
      · '10건 전' = w_10/w_0 (실제 가중 비율 그대로 보여 준다)
    표본은 기간 토글로 고른 그대로(current(), 개찰일 최신순)이고 그 안에서만 가중한다.
    기간 데이터 로딩은 기존 함수(ensureRows/monthsNeeded)를 그대로 쓰고, 여기서 더 받지 않는다.
@@ -2078,7 +2084,9 @@ function m2Close(){
 let RWP={t:0};                                        // 슬라이더 값(0~1) — 메인 차트와 2차 분석이 함께 쓰는 한 곳 상태
 let MW_RENDERED=false, MW_T=-1;                       // [시안 C] 메인 차트가 가중을 얹어 그렸는지·어느 t 로 그렸는지
 const RW_P=3, RW_C=3.5;                               // 곡선 모양 — 3건에서 최근 세 건 45/35/20%
-const RW_ANCHORS=[100,50,30,10,5,3];                  // 트랙에 같은 간격으로 놓는 눈금(표본보다 작은 값만)
+const RW_MIN=1;                                       // 슬라이더 오른쪽 끝 = 맨 최근 1건
+const RW_SNAP=[10,5,3,1], RW_SNAPR=0.01;              // 읽기 쉬운 자리 자석(트랙 1% 이내)·1건은 끝점
+const RW_TICKS=[100,50,30,10,5,3,1];                  // 눈금을 놓는 읽기 쉬운 자리(표본보다 작은 값만)
 let RW_KP=null, RW_KPN=-1;
 function rwKP(n){                                     // g(k)=k^p + c·ln(k+1) 캐시 — 이분법에서 수만 번 쓰인다
   if(RW_KPN!==n){
@@ -2088,18 +2096,17 @@ function rwKP(n){                                     // g(k)=k^p + c·ln(k+1) �
   }
   return RW_KP;
 }
-function rwLadder(n){
-  const v=RW_ANCHORS.filter(x=>x<n);
-  if(!v.length) v.push(Math.max(1,Math.min(3,n/2)));  // 아주 작은 표본에서도 손잡이가 움직이게
-  return v;
-}
-function rwFull(n){ return [Math.max(1,n)].concat(rwLadder(Math.max(1,n))); }   // [표본 전체, 100, 50, 30, 10, 5, 3]
-function rwN(t, n){                                   // 슬라이더 위치 → 목표 실효 개수 N
-  const F=rwFull(n||Math.max(1,current().length)), K=F.length-1;
-  if(!(t>0)) return F[0];                             // 왼쪽 끝 = 표본 전체
-  const s=Math.min(1,t)*K, i=Math.min(K-1,Math.floor(s)), f=s-i;
-  const a=F[i], b=F[i+1];
-  return Math.min(F[0], Math.max(0.5, Math.exp(Math.log(a)+f*(Math.log(b)-Math.log(a)))));
+function rwSpan(n){ return Math.log(Math.max(1,n)/RW_MIN); }   // 트랙 전체에서 ln N 이 줄어드는 양(ln n)
+function rwN(t, n){                                   // 슬라이더 위치 → 목표 실효 개수 N (기하 등간격)
+  const N=Math.max(1, n||Math.max(1,current().length));
+  if(!(t>0)) return N;                                // 왼쪽 끝 = 표본 전체(균등)
+  if(N<=RW_MIN) return N;                             // 표본이 1건뿐 — 움직일 곳이 없다
+  const tt=Math.min(1,t), L=rwSpan(N);
+  for(let i=0;i<RW_SNAP.length;i++){                  // 자석 — 읽기 쉬운 자리 근처면 정확히 그 값
+    const v=RW_SNAP[i]; if(!(v<N)) continue;
+    if(Math.abs(tt-Math.log(N/v)/L)<=RW_SNAPR) return v;
+  }
+  return Math.min(N, Math.max(RW_MIN, N*Math.exp(-L*tt)));   // n·(1/n)^t
 }
 function rwRaw(a, n){
   const w=new Array(n), kp=rwKP(n);
@@ -2321,20 +2328,32 @@ function m2SetDev(v){
 /* ══════════════════════════════════════════════════════════════════════════
    [시안 B] 최근 가중 사이드바 — 슬라이더· 눈금·실효 표본·가중 상위 공고
    ══════════════════════════════════════════════════════════════════════════ */
-function rwTicksDraw(){                               // 슬라이더 눈금 — 앵커를 트랙에 같은 간격으로
-  const n=Math.max(1,current().length), F=rwFull(n), K=F.length-1;
-  const sig=F.join(",");
+function rwTickList(n){                               // 눈금 — 읽기 쉬운 자리의 실제 위치(기하 등간격)
+  n=Math.max(1,n);
+  const out=[{t:0, label:"전체"}], L=rwSpan(n);
+  if(!(L>1e-9)) return out;
+  RW_TICKS.forEach(v=>{
+    if(!(v<n)) return;                                 // 표본보다 작은 값만
+    const t=Math.log(n/v)/L;
+    if(t<0.03 || t>1.0000001) return;                  // 왼쪽 '전체' 라벨과 겹치지 않게 조금 비워 둔다
+    out.push({t, label:String(v)});
+  });
+  return out;
+}
+function rwTicksDraw(){                               // 슬라이더 눈금 — 표본 전체 … 10·5·3·1 을 제자리에
+  const n=Math.max(1,current().length), TL=rwTickList(n);
+  const sig=TL.map(o=>o.label+"@"+o.t.toFixed(4)).join(",");
   ["#rwTicks","#mwTicks"].forEach(sel=>{
     const tk=$(sel); if(!tk || tk.dataset.sig===sig) return;
     tk.dataset.sig=sig;
-    tk.innerHTML=F.map((v,i)=>`<i style="left:${(i/K*100).toFixed(2)}%"></i>`).join("")
-      +F.map((v,i)=>`<span data-t="${(i/K).toFixed(4)}" style="left:${(i/K*100).toFixed(2)}%">${i===0?"전체":fmt(v)+"건"}</span>`).join("");
+    tk.innerHTML=TL.map(o=>`<i style="left:${(o.t*100).toFixed(2)}%"></i>`).join("")
+      +TL.map(o=>`<span data-t="${o.t.toFixed(5)}" title="${o.label==="전체"?"표본 전체":o.label+"건"}" style="left:${(o.t*100).toFixed(2)}%">${o.label}</span>`).join("");
     tk.querySelectorAll("span").forEach(s=>{ s.onclick=()=>{ RWP.t=+s.dataset.t; rwApply(); }; });
   });
 }
 function rwInit(){
   const r=$("#rwRange"), m=$("#mwRange");
-  rwTicksDraw();                                      // [2026-12-17] 전체·100·50·30·10·5·3 같은 간격
+  rwTicksDraw();                                      // [2026-12-17] 전체…100·50·30·10·5·3·1 을 로그 제자리에
   [r,m].forEach(el=>{ if(el) el.addEventListener("input", ()=>{ RWP.t=(+el.value)/1000; rwApply(); }); });
   const rst=$("#mwReset");
   if(rst) rst.addEventListener("click", ()=>{ RWP.t=0; rwApply(); });
@@ -2372,7 +2391,7 @@ function rwRecent(RW){
     if(seen.has(key)) return;                            // 같은 공고가 여러 줄로 들어와도 한 번만
     seen.add(key); list.push({b, w:RW.w[i]||0});
   });
-  const top=list.slice(0,3);
+  const top=list.filter(x=>x.w>1e-9).slice(0,3);          // 가중이 사실상 0인 공고는 '보는 양'에 안 들어간다(1건 끝점 등)
   if(!top.length){ box.innerHTML=""; return; }
   box.innerHTML=`<div class="h">가중이 가장 센 공고</div><ul>`+top.map(({b,w})=>{
     const dt=(b.openg||"").slice(2).replace(/-/g,".");
