@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>입찰 터미널(입찰터미널) | 건설 · 폐기물 · 입찰 대행</title>
+<meta name="description" content="건설·폐기물 입찰 대행과 전국 폐기물 용역 낙찰판. 공고 스캔부터 자격 진단, 적격심사, 서류 작성, 투찰, 개찰 분석까지 한 창구에서.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<style>
+:root{--ink:#0b1420;--bar:#08131b;--brand:#0e8c78;--brand-deep:#0a6b5b;--mint:#2ee6c5;--soft:#e4f4f0;--bg:#f4f6f4;--gray:#ecefec;--line:#dde4e1;--muted:#65727c;--hot:#b8442a;--wrap:1120px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased;line-height:1.5;word-break:keep-all}
+a{color:inherit;text-decoration:none}ul{list-style:none}button{font:inherit;cursor:pointer;background:none;border:0;color:inherit}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 20px}
+.skip{position:absolute;left:-9999px}.skip:focus{left:10px;top:10px;z-index:999;background:#000;color:#fff;padding:8px}
+svg{display:block}
+
+/* header */
+#header{position:fixed;top:0;left:0;right:0;z-index:30;height:80px;background:#fff;box-shadow:0 1px 0 var(--line)}
+.hd{display:flex;align-items:center;height:80px;padding:0 30px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.4px;width:250px}
+.logo img{width:34px;height:25px;background:var(--ink);border-radius:6px;padding:3px}
+.logo small{display:block;font-size:10px;font-weight:600;letter-spacing:1.5px;color:var(--muted);margin-top:-2px}
+.gnb{flex:1;display:flex;justify-content:center;gap:64px;height:100%}
+.gnb>li{display:flex;align-items:center}
+.gnb>li>a{font-size:16px;font-weight:500;height:100%;display:flex;align-items:center;border-bottom:2px solid transparent}
+.gnb>li:hover>a{border-color:var(--brand);color:var(--brand)}
+.mega{position:fixed;left:0;right:0;top:80px;background:#fff;border-top:1px solid var(--line);box-shadow:0 20px 30px rgba(0,0,0,.06);display:none;padding:34px 0 40px}
+.gnb>li:hover .mega{display:block}
+.mega .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.mega h4{font-size:15px;margin-bottom:12px}
+.mega a{display:block;font-size:14px;color:var(--muted);padding:4px 0}.mega a:hover{color:var(--brand)}
+.util{display:flex;align-items:center;gap:18px;width:250px;justify-content:flex-end;font-size:14px;white-space:nowrap}
+.util .sep{width:1px;height:14px;background:#ccc}
+.util .ic{width:22px;height:22px}
+.util .diag{background:var(--brand);color:#fff;padding:7px 14px;border-radius:4px;font-weight:600}
+
+/* key visual */
+.kv{position:relative;background:var(--bar);padding-top:80px;overflow:hidden;color:#fff}
+.kv-stage{position:relative;height:640px}
+.kv-slide{position:absolute;inset:0;opacity:0;transition:opacity .8s;pointer-events:none;background-size:cover;background-position:center}
+.kv-slide::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,19,27,.85) 0,rgba(8,19,27,.45) 55%,rgba(8,19,27,.1) 100%)}
+.kv-slide.on{opacity:1;pointer-events:auto}
+.kv-txt{position:absolute;z-index:2;left:calc(50% - 460px);top:110px;max-width:640px}
+.kv-txt .eb{font-size:13px;letter-spacing:2px;font-weight:700;color:var(--mint)}
+.kv-txt h2{font-size:58px;font-weight:800;letter-spacing:-1.5px;line-height:1.15;margin-top:14px}
+.kv-txt p{font-size:19px;margin-top:22px;opacity:.88;line-height:1.6}
+.kv-txt .cta{margin-top:34px;display:flex;gap:8px;flex-wrap:wrap}
+.kv-btn{height:48px;padding:0 24px;border:1px solid rgba(255,255,255,.7);display:inline-flex;align-items:center;font-size:15px;font-weight:600}
+.kv-btn.mint{background:var(--mint);border-color:var(--mint);color:var(--ink)}
+.kv-arrow{position:absolute;top:300px;display:flex;align-items:center;gap:10px;font-size:15px;z-index:5;color:#fff}
+.kv-arrow.prev{left:50px}.kv-arrow.next{right:50px;flex-direction:row-reverse}
+.kv-arrow svg{width:30px;height:56px}
+.kv-dots{position:absolute;bottom:26px;left:0;right:0;display:flex;justify-content:center;gap:8px;align-items:center;z-index:5}
+.kv-dots button{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.4)}
+.kv-dots button.on{background:var(--mint)}
+.kv-dots .pause{width:18px;height:18px;background:rgba(255,255,255,.25);color:#fff;font-size:8px;display:grid;place-items:center;margin-left:4px}
+
+/* quick menu */
+.quick-wrap{background:#fff}
+.quick{position:relative;max-width:840px;margin:0 auto;padding:26px 50px 30px}
+.q-view{overflow:hidden}
+.q-track{display:flex;transition:transform .4s}
+.q-track a{flex:0 0 calc(100%/7);display:flex;flex-direction:column;align-items:center;gap:10px;font-size:13.5px;text-align:center}
+.q-track a svg{width:46px;height:46px}
+.q-track a:hover{color:var(--brand)}
+.q-arrow{position:absolute;top:40px;width:20px;height:30px}
+.q-arrow.l{left:10px}.q-arrow.r{right:10px}
+.q-bar{display:flex;justify-content:center;gap:4px;margin-top:18px}
+.q-bar span{width:34px;height:3px;background:#ddd}.q-bar span.on{background:var(--ink)}
+
+/* sections */
+.banners{display:grid;grid-template-columns:1fr 1fr;gap:32px;padding:56px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.banner{height:140px;display:flex;flex-direction:column;justify-content:center;padding:0 38px;color:#fff;position:relative;overflow:hidden;background-size:cover;background-position:center}
+.banner::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,19,27,.85),rgba(8,19,27,.2))}
+.banner>*{position:relative}
+.banner b{font-size:24px;letter-spacing:-.5px}.banner span{font-size:14px;opacity:.9;margin-top:4px}
+.sec{padding:120px 0 0}
+.sec-t{text-align:center;margin-bottom:56px}
+.sec-t h2{font-size:42px;font-weight:700;letter-spacing:-1px}
+.sec-t p{font-size:16px;color:var(--muted);margin-top:22px}
+
+/* service (ranking layout) */
+.rank{display:grid;grid-template-columns:576px 1fr;gap:64px}
+.rank-main{position:relative;height:432px;color:#fff;padding:50px 46px;display:flex;flex-direction:column;justify-content:flex-end;background:var(--ink) center/cover}
+.rank-main::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,19,27,.92) 10%,rgba(8,19,27,.2) 80%)}
+.rank-main>*{position:relative}
+.rank-badge{position:absolute!important;left:0;top:0;width:60px;height:60px;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px}
+.rank-main h4{font-size:13px;letter-spacing:2px;color:var(--mint)}
+.rank-main strong{font-size:30px;line-height:1.3;margin-top:8px}
+.rank-main p{font-size:15px;opacity:.85;margin-top:12px;line-height:1.7}
+.rank-tabs{display:flex;flex-wrap:wrap;gap:6px 0;font-size:14px;color:var(--muted);margin-bottom:28px}
+.rank-tabs button{padding:0 12px;border-left:1px solid #ccc;line-height:1}
+.rank-tabs button:first-child{padding-left:0;border:0}
+.rank-tabs button.on{color:var(--brand);font-weight:700}
+.rank-side h3{font-size:32px;font-weight:700;letter-spacing:-.8px;line-height:1.35;min-height:130px}
+.rank-subs{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.rank-subs .th{height:150px;background:var(--bg);display:flex;flex-direction:column;justify-content:flex-end;padding:18px;border-left:3px solid var(--brand)}
+.rank-subs .th em{font-style:normal;font-size:12px;color:var(--brand);font-weight:700;letter-spacing:1px}
+.rank-subs .th span{font-size:14px;color:#333;margin-top:6px;line-height:1.5}
+.rank-subs b{display:block;margin-top:12px;font-size:15px}
+
+/* analysis split */
+.split{display:grid;grid-template-columns:736px 1fr;gap:32px}
+.feat .vis{height:340px;color:#fff;padding:40px;position:relative;overflow:hidden;background:var(--ink) url(assets/terminal.jpg) center/cover}
+.feat .vis::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,19,27,.9),rgba(8,19,27,.3))}
+.feat .vis>*{position:relative}
+.feat .vis h3{font-size:28px}.feat .vis p{font-size:15px;opacity:.85;margin-top:6px;max-width:330px;line-height:1.7}
+.feat .vis a{display:inline-block;margin-top:14px;font-size:15px;font-weight:600;color:var(--mint)}
+.feat .vis svg{position:absolute;right:36px;bottom:30px;width:340px}
+.feat .info{background:var(--bg);padding:38px 40px;display:flex;justify-content:space-between;align-items:center;gap:20px}
+.feat .info h4{font-size:20px}.feat .info p{font-size:14px;color:var(--muted);margin:10px 0 18px}
+.feat .info .links{display:flex;gap:16px;font-size:15px;font-weight:700;color:var(--brand-deep);flex-wrap:wrap}
+.feat .info svg{width:130px;flex-shrink:0}
+.cslider{background:var(--gray);padding:40px 30px 30px;position:relative;display:flex;flex-direction:column}
+.cslide{display:none;flex:1;flex-direction:column}.cslide.on{display:flex}
+.cslide .d{text-align:center;font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--brand);font-weight:700}
+.cslide h3{text-align:center;font-size:24px;font-weight:700;margin-top:6px}
+.cslide .cmd{margin:18px auto 22px;background:var(--bar);color:var(--mint);font-family:ui-monospace,Menlo,monospace;font-size:13px;padding:14px 18px;border-radius:8px;width:100%}
+.cslide .cmd span{color:#fff;opacity:.6}
+.cslide p.desc{font-size:14.5px;color:#333;line-height:1.7;padding-bottom:22px;border-bottom:1px solid #d5dbd8;min-height:120px}
+.cslide .go{align-self:center;margin-top:26px;background:var(--ink);color:#fff;height:50px;padding:0 34px;display:flex;align-items:center;font-size:15px}
+.c-arw{position:absolute;top:150px;width:40px;height:40px;background:rgba(0,0,0,.25);color:#fff;font-size:18px}
+.c-arw.l{left:0}.c-arw.r{right:0}
+.c-dots{display:flex;gap:8px;justify-content:center;margin-top:26px}
+.c-dots button{width:8px;height:8px;border-radius:50%;background:#bbb}.c-dots button.on{background:var(--brand)}
+
+/* data banner */
+.trend{display:grid;grid-template-columns:420px 1fr;min-height:444px}
+.trend .l{background:var(--bg);padding:56px 50px}
+.trend .l h3{font-size:28px;letter-spacing:-.5px}.trend .l p{font-size:15px;margin:22px 0 36px;line-height:1.9}
+.trend .l a{background:var(--ink);color:#fff;padding:13px 26px;font-size:14px;display:inline-block}
+.trend .r{background:var(--bar) url(assets/band.jpg) center/cover;position:relative;display:grid;grid-template-columns:repeat(3,1fr);align-items:center;padding:40px;gap:20px;color:#fff}
+.trend .r::before{content:"";position:absolute;inset:0;background:rgba(8,19,27,.6)}
+.trend .r>div{position:relative;border-left:2px solid var(--mint);padding-left:18px}
+.trend .r strong{display:block;font-size:40px;font-weight:800;letter-spacing:-1px}
+.trend .r strong small{font-size:20px}
+.trend .r span{font-size:14px;opacity:.85;line-height:1.6;display:block;margin-top:4px}
+
+/* tools (shop layout) */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
+.tile{height:206px;position:relative;overflow:hidden;color:#fff;display:flex;align-items:flex-end;background:var(--ink) center/cover;transition:transform .3s}
+.tile:hover{transform:translateY(-3px)}
+.tile span{display:block;width:100%;background:rgba(8,19,27,.65);padding:12px 16px;font-size:16px;font-weight:600}
+.best{display:grid;grid-template-columns:224px repeat(4,1fr);gap:32px;margin-top:40px}
+.best .head{background:var(--bg);padding:44px 30px}
+.best .head h4{font-size:24px;line-height:1.2}.best .head p{font-size:14.5px;color:var(--muted);margin:16px 0 6px;line-height:1.8}
+.best .head a{font-size:15px;font-weight:700;color:var(--brand-deep)}
+.prod .img{position:relative;height:180px;border:1px solid var(--line);display:grid;place-items:center;background:#fff}
+.prod .img i{position:absolute;left:0;top:0;width:34px;height:34px;background:var(--brand);color:#fff;font-style:normal;display:grid;place-items:center;font-weight:700}
+.prod .img svg{width:84px}
+.prod b{display:block;font-size:15.5px;margin-top:16px}
+.prod span{display:block;font-size:13.5px;color:var(--muted);margin-top:6px;line-height:1.6}
+
+/* guide slider (events layout) */
+.events{position:relative;max-width:1440px;margin:0 auto;padding:0 30px}
+.ev-view{overflow:hidden}
+.ev-track{display:flex;gap:32px;transition:transform .4s}
+.ev{flex:0 0 calc((100% - 64px)/3)}
+.ev .th{height:250px;display:flex;flex-direction:column;justify-content:flex-end;padding:26px;color:#fff;background:var(--ink) center/cover;position:relative}
+.ev .th::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,19,27,.85),rgba(8,19,27,.15))}
+.ev .th>*{position:relative}
+.ev .th em{font-style:normal;font-size:12px;font-weight:700;letter-spacing:2px;color:var(--mint)}
+.ev .th b{font-size:24px;line-height:1.3;margin-top:6px}
+.ev h4{font-size:20px;margin-top:26px;letter-spacing:-.4px;line-height:1.4}
+.ev p{font-size:15px;color:var(--muted);margin-top:10px}
+.ev-arw{position:absolute;top:100px;width:46px;height:46px;background:rgba(0,0,0,.35);color:#fff;font-size:18px;z-index:2}
+.ev-arw.l{left:30px}.ev-arw.r{right:30px}
+
+/* FAQ (news layout) */
+.tags{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:44px}
+.tags button{height:32px;padding:0 14px;border-radius:20px;background:#eef1ef;font-size:13.5px;font-weight:600}
+.tags button.on{background:var(--brand);color:#fff}
+.news{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.faq{background:var(--bg);padding:30px 28px;min-height:220px;display:flex;flex-direction:column}
+.faq em{font-style:normal;align-self:flex-start;background:var(--ink);color:var(--mint);font-size:12px;font-weight:700;padding:3px 12px;border-radius:12px}
+.faq b{font-size:18px;margin-top:16px;line-height:1.4}
+.faq p{font-size:14.5px;color:#444;margin-top:12px;line-height:1.75}
+.faq.hide{display:none}
+
+/* contact band */
+.cta-band{margin-top:120px;background:var(--bar) url(assets/contact.jpg) center/cover;position:relative;color:#fff}
+.cta-band::before{content:"";position:absolute;inset:0;background:rgba(8,19,27,.75)}
+.cta-band .wrap{position:relative;display:flex;justify-content:space-between;align-items:center;padding-top:64px;padding-bottom:64px;gap:30px;flex-wrap:wrap}
+.cta-band h3{font-size:32px;letter-spacing:-.8px}.cta-band p{opacity:.85;margin-top:10px}
+.cta-band .btns{display:flex;gap:10px;flex-wrap:wrap}
+
+/* footer */
+.foot-top{background:var(--bg);padding:30px 0 0}
+.f-card{background:#fff;border-radius:20px 20px 0 0;padding:34px 50px 40px}
+.f-card>h4{font-size:15px;margin-bottom:26px}
+.f-cols{display:grid;grid-template-columns:repeat(3,1fr)}
+.f-cols>div{padding:0 0 0 40px;border-left:1px solid var(--line)}
+.f-cols>div:first-child{padding-left:0;border:0}
+.f-cols h5{color:var(--brand);font-size:14px;margin-bottom:12px}
+.f-cols ul{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px;color:#333}
+.f-cols a:hover{color:var(--brand)}
+footer{background:var(--bar);color:#9aa5ad;font-size:13px}
+.f-row{display:flex;align-items:center;gap:30px;padding:34px 0 0}
+.f-row .logo{color:#fff;width:auto;font-size:17px}
+.f-links{display:flex;flex-wrap:wrap;gap:8px 0}
+.f-links a{padding:0 14px;border-left:1px solid #33414b;line-height:1}
+.f-links a:first-child{border:0;padding-left:0}
+.f-links a.b{color:#fff;font-weight:700}
+.f-row2{display:flex;justify-content:space-between;align-items:flex-start;padding:22px 0 30px;border-bottom:1px solid #1e2c36;gap:20px;line-height:1.9}
+.f-row2 select{background:transparent;color:#ccc;border:1px solid #33414b;height:34px;width:200px;padding:0 10px}
+.f-policy{padding:24px 0 46px;font-size:12px;line-height:1.8;color:#6f7c86}
+
+.float{position:fixed;right:36px;bottom:40px;width:58px;height:58px;border-radius:50%;background:var(--mint);color:var(--ink);display:grid;place-items:center;box-shadow:0 6px 16px rgba(0,0,0,.25);z-index:20;font-weight:800;font-size:13px}
+
+@media(max-width:1180px){
+  .gnb{gap:30px}.kv-txt{left:60px}
+  .rank,.split{grid-template-columns:1fr}.trend{grid-template-columns:1fr}
+  .best{grid-template-columns:repeat(2,1fr)}.best .head{grid-column:1/-1}
+}
+@media(max-width:768px){
+  .gnb,.util .txt,.util .sep{display:none}.hd{padding:0 16px}.logo{width:auto;flex:1}.util{width:auto}
+  .kv-stage{height:540px}.kv-txt{left:20px;right:20px;top:60px}.kv-txt h2{font-size:36px}.kv-txt p{font-size:16px}
+  .kv-arrow{display:none}.q-track a{flex-basis:25%;font-size:12px}
+  .banners,.tiles,.news,.trend .r{grid-template-columns:1fr}.f-cols{grid-template-columns:1fr;gap:20px}.f-cols>div{padding:0;border:0}
+  .sec{padding-top:80px}.sec-t h2{font-size:30px}
+  .rank-main{height:360px;padding:40px 24px}.rank-side h3{font-size:24px;min-height:0;margin-bottom:24px}
+  .feat .vis svg,.feat .info svg{display:none}.trend .l{padding:40px 24px}.best{gap:16px}
+  .ev{flex-basis:85%}.f-row,.f-row2{flex-direction:column;align-items:flex-start;gap:16px}.f-card{padding:30px 24px}
+}
+html,body{overflow-x:hidden}
+</style>
+</head>
+<body>
+<button class="skip" onclick="document.getElementById('main').focus()">본문 바로가기</button>
+
+<!-- ===================== HEADER ===================== -->
+<header id="header">
+  <div class="hd">
+    <a class="logo" href="./"><img src="assets/brand.svg" alt=""><span>입찰 터미널<small>BID TERMINAL</small></span></a>
+    <ul class="gnb">
+      <li><a href="index.html">낙찰판</a>
+        <div class="mega"><div class="wrap">
+          <div><h4>낙찰판</h4><a href="index.html">전국 폐기물 용역 낙찰판</a><a href="index.html">업체별 낙찰 이력</a><a href="index.html">허가업체 보기</a></div>
+          <div><h4>기간·범위</h4><a href="index.html">입찰 범위 (전국 / 도·광역 / 시·군·구)</a><a href="index.html">폐기물 유형별</a><a href="index.html">지역·수요기관별</a></div>
+        </div></div></li>
+      <li><a href="waste.html">폐기물 입찰</a>
+        <div class="mega"><div class="wrap">
+          <div><h4>폐기물 입찰</h4><a href="waste.html">폐기물 6분류</a><a href="waste.html">필요 허가</a><a href="waste.html">지금 열린 공고</a></div>
+          <div><h4>내 공고</h4><a href="my.html">내공고</a><a href="my.html">고객 로그인</a></div>
+        </div></div></li>
+      <li><a href="analysis.html">투찰 분석</a>
+        <div class="mega"><div class="wrap">
+          <div><h4>개찰결과 분석</h4><a href="analysis.html">사정률 분포 분석</a><a href="analysis.html">2차 분석 · 투찰가 계산</a></div>
+          <div><h4>발주처</h4><a href="agency.html">발주처별 투찰 편차</a><a href="yeoga.html">발주처별 예가범위·근거</a></div>
+          <div><h4>우리 회사</h4><a href="diagnose.html">무료 진단</a><a href="about.html#simulator">투찰가 계산기</a></div>
+        </div></div></li>
+      <li><a href="guide/">가이드</a>
+        <div class="mega"><div class="wrap">
+          <div><h4>입찰 준비</h4><a href="guide/waste-bid-checklist/">처음 들어갈 때 5가지</a><a href="guide/base-price-sajeong/">기초금액·예정가격·사정률</a><a href="guide/yeoga-range-diff/">예가범위 ±2%와 ±3%</a></div>
+          <div><h4>투찰·심사</h4><a href="guide/bid-floor-mistakes/">하한선 아래로 떨어지는 이유</a><a href="guide/suitability-score-tips/">적격심사 통과점수 요령</a><a href="guide/bid-competition/">한 건에 평균 19곳</a></div>
+          <div><h4>계약·운영</h4><a href="guide/joint-bid-guide/">분담이행 공동수급</a><a href="guide/after-award-steps/">낙찰 받은 뒤 할 일</a><a href="guide/year-end-bid-prep/">연말연초 정리 4가지</a></div>
+        </div></div></li>
+      <li><a href="about.html">회사 소개</a>
+        <div class="mega"><div class="wrap">
+          <div><h4>입찰 터미널</h4><a href="about.html">입찰 대행 소개</a><a href="about.html">진행 방식</a><a href="about.html">자주 묻는 질문</a></div>
+          <div><h4>상담</h4><a href="tel:010-9947-0078">전화 상담</a><a href="sms:010-9947-0078">문자 상담</a><a href="mailto:leelees83@naver.com">메일 문의</a></div>
+        </div></div></li>
+    </ul>
+    <div class="util">
+      <a class="txt diag" href="diagnose.html">무료 진단</a><span class="sep"></span>
+      <a href="my.html" aria-label="로그인"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#0b1420" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg></a>
+      <a href="index.html" aria-label="업체 검색"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#0b1420" stroke-width="1.6"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></a>
+      <a href="#footer" aria-label="전체메뉴"><svg class="ic" viewBox="0 0 24 24" stroke="#0b1420" stroke-width="1.6"><path d="M3 6h18M3 12h18M3 18h18"/></svg></a>
+    </div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+<!-- ===================== KEY VISUAL ===================== -->
+<section class="kv">
+  <div class="kv-stage">
+    <div class="kv-slide on" data-name="입찰 대행" style="background-image:url(assets/hero-bg.jpg)">
+      <div class="kv-txt"><span class="eb">BID TERMINAL · 입찰 대행 접수 중</span><h2>건설 · 폐기물 · 입찰,<br>대신 뛰겠습니다</h2><p>공고를 찾고, 자격을 따지고, 서류를 맞추고, 마감을 지키는 일까지.<br>대표님은 현장에서 일하시고, 입찰은 저희가 맡습니다.</p><div class="cta"><a class="kv-btn mint" href="diagnose.html">무료로 진단하기</a><a class="kv-btn" href="sms:010-9947-0078">상담 신청</a></div></div>
+    </div>
+    <div class="kv-slide" data-name="낙찰판" style="background-image:url(assets/hero-ss1.jpg)">
+      <div class="kv-txt"><span class="eb">AWARD TERMINAL · 2022~2026</span><h2>전국 · 도 · 시·군,<br>어디까지 열린 입찰인지</h2><p>나라장터에 낙찰결과가 등록된 전국 폐기물 용역을 입찰 범위·유형·지역·업체·기관·기간으로 찾아봅니다.</p><div class="cta"><a class="kv-btn mint" href="index.html">낙찰판 열기</a><a class="kv-btn" href="waste.html">폐기물 입찰 6분류</a></div></div>
+    </div>
+    <div class="kv-slide" data-name="무료 진단" style="background-image:url(assets/service.jpg)">
+      <div class="kv-txt"><span class="eb">FREE DIAGNOSIS · 가입 없음</span><h2>우리 회사 낙찰,<br>어디서 새고 있나</h2><p>개찰 77,671건 · 투찰 1,359,634건에서 우리 업체 기록만 뽑아 봅니다. 사업자등록번호만 있으면 됩니다.</p><div class="cta"><a class="kv-btn mint" href="diagnose.html">무료로 진단하기</a></div></div>
+    </div>
+    <div class="kv-slide" data-name="사정률 분석" style="background-image:url(assets/terminal.jpg)">
+      <div class="kv-txt"><span class="eb">ANALYSIS · 개찰결과 분석</span><h2>예정가격이<br>어디로 떨어지는가</h2><p>같은 조건의 공고를 모아 사정률 분포와 업체 실투찰가를 겹쳐 보고, 덜 몰린 유리 구간을 찾습니다.</p><div class="cta"><a class="kv-btn mint" href="analysis.html">사정률 분포 보기</a></div></div>
+    </div>
+    <button class="kv-arrow prev" aria-label="이전 슬라이드"><svg viewBox="0 0 30 56" fill="none" stroke="#fff" stroke-width="1.5"><path d="M28 2 2 28l26 26"/></svg><span id="prevName"></span></button>
+    <button class="kv-arrow next" aria-label="다음 슬라이드"><svg viewBox="0 0 30 56" fill="none" stroke="#fff" stroke-width="1.5"><path d="m2 2 26 26L2 54"/></svg><span id="nextName"></span></button>
+    <div class="kv-dots" id="kvDots"></div>
+  </div>
+</section>
+
+<!-- quick menu -->
+<div class="quick-wrap"><div class="quick">
+  <button class="q-arrow l" aria-label="이전"><svg viewBox="0 0 20 30" fill="none" stroke="#333" stroke-width="1.5"><path d="M14 6 6 15l8 9"/></svg></button>
+  <div class="q-view"><div class="q-track" id="qTrack">
+    <a href="index.html"><svg viewBox="0 0 46 46" fill="none" stroke="#0b1420" stroke-width="1.4"><rect x="8" y="9" width="30" height="28" rx="2"/><path d="M8 17h30M15 24h16M15 30h10"/></svg>낙찰판</a>
+    <a href="waste.html"><svg viewBox="0 0 46 46" fill="none" stroke="#0b1420" stroke-width="1.4"><path d="M12 14h22l-2 24H14zM9 14h28M19 14v-4h8v4M19 20v12M27 20v12"/></svg>폐기물 입찰</a>
+    <a href="diagnose.html"><svg viewBox="0 0 46 46" fill="none" stroke="#0b1420" stroke-width="1.4"><circle cx="21" cy="21" r="11"/><path d="m29 29 8 8M16 21l4 4 6-7"/></svg>무료 진단</a>
+    <a href="analysis.html"><svg viewBox="0 0 46 46" fill="none" stroke="#0b1420" stroke-width="1.4"><path d="M8 38h30M12 34V24M18 34V16M24 34V10M30 34V20M36 34V28"/></svg>사정률 분석</a>
+    <a href="agency.html"><svg viewBox="0 0 46 46" fill="none" stroke="#0b1420" stroke-width="1.4"><path d="M9 38h28M12 38V18l11-7 11 7v20M18 38V26h10v12"/></svg>발주처 편차</a>
+    <a href="yeoga.html"><svg viewBox="0 0 46 46" fill="none" stroke="#0b1420" stroke-width="1.4"><path d="M8 23h30M14 17l-6 6 6 6M32 17l6 6-6 6"/><text x="17" y="16" font-size="8" fill="#0b1420" stroke="none">±2/3</text></svg>예가범위</a>
+    <a href="about.html#simulator"><svg viewBox="0 0 46 46" fill="none" stroke="#0b1420" stroke-width="1.4"><rect x="11" y="7" width="24" height="32" rx="3"/><path d="M16 14h14v6H16zM16 26h3M22 26h3M28 26h3M16 32h3M22 32h3M28 32h3"/></svg>투찰가 계산기</a>
+    <a href="guide/"><svg viewBox="0 0 46 46" fill="none" stroke="#0b1420" stroke-width="1.4"><path d="M9 11h11c2 0 3 1 3 3v24c0-2-1-3-3-3H9zM37 11H26c-2 0-3 1-3 3v24c0-2 1-3 3-3h11z"/></svg>입찰 가이드</a>
+    <a href="my.html"><svg viewBox="0 0 46 46" fill="none" stroke="#0b1420" stroke-width="1.4"><path d="M12 8h22v30l-11-7-11 7z"/></svg>내공고</a>
+    <a href="sms:010-9947-0078"><svg viewBox="0 0 46 46" fill="none" stroke="#0b1420" stroke-width="1.4"><path d="M8 12h30v18H22l-8 6v-6H8z"/></svg>문자 상담</a>
+    <a href="tel:010-9947-0078"><svg viewBox="0 0 46 46" fill="none" stroke="#0b1420" stroke-width="1.4"><path d="M14 8h6l3 8-4 3c2 4 5 7 9 9l3-4 8 3v6c0 2-2 4-4 4C21 37 9 25 9 12c0-2 2-4 5-4z"/></svg>전화 상담</a>
+    <a href="guide/joint-bid-guide/"><svg viewBox="0 0 46 46" fill="none" stroke="#0b1420" stroke-width="1.4"><circle cx="17" cy="18" r="6"/><circle cx="31" cy="18" r="6"/><path d="M7 36c1-6 5-9 10-9s9 3 10 9M27 28c5 0 10 2 12 8"/></svg>공동수급</a>
+    <a href="guide/suitability-score-tips/"><svg viewBox="0 0 46 46" fill="none" stroke="#0b1420" stroke-width="1.4"><rect x="10" y="7" width="26" height="32" rx="2"/><path d="m15 17 3 3 5-6M15 29l3 3 5-6M27 17h5M27 29h5"/></svg>적격심사</a>
+    <a href="about.html"><svg viewBox="0 0 46 46" fill="none" stroke="#0b1420" stroke-width="1.4"><rect x="8" y="10" width="30" height="24" rx="8"/><path d="M17 20h12M23 20v9"/></svg>회사 소개</a>
+  </div></div>
+  <button class="q-arrow r" aria-label="다음"><svg viewBox="0 0 20 30" fill="none" stroke="#333" stroke-width="1.5"><path d="m6 6 8 9-8 9"/></svg></button>
+  <div class="q-bar"><span class="on"></span><span></span></div>
+</div></div>
+
+<div class="wrap">
+  <!-- two banners -->
+  <div class="banners">
+    <a class="banner" href="diagnose.html" style="background-image:url(assets/band.jpg)"><b>무료 진단 · 가입 없음</b><span>사업자등록번호만 넣으면 우리 회사 낙찰 기록을 바로 뽑아 봅니다.</span></a>
+    <a class="banner" href="waste.html" style="background-image:url(assets/contact.jpg)"><b>폐기물 입찰 전용 페이지</b><span>6분류 · 필요 허가 · 지금 열린 공고를 한 번에</span></a>
+  </div>
+
+  <!-- Service (ranking layout) -->
+  <section class="sec">
+    <div class="sec-t"><h2>Service</h2><p>입찰 한 건에 필요한 건 다섯 가지입니다. 공고 찾기부터 개찰 분석까지, 끊지 않고 한 창구에서 처리합니다.</p></div>
+    <div class="rank">
+      <div class="rank-main" id="rankMain"></div>
+      <div class="rank-side">
+        <div class="rank-tabs" id="rankTabs"></div>
+        <h3 id="rankTitle"></h3>
+        <div class="rank-subs" id="rankSubs"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Analysis (split layout) -->
+  <section class="sec">
+    <div class="sec-t"><h2>Process</h2><p>접수 → 검토 → 도킹 → 투찰 → 개찰, 한 줄로 이어지는 입찰 관제. 맡기시면 이렇게 됩니다.</p></div>
+    <div class="split">
+      <div class="feat">
+        <div class="vis"><h3>Operator</h3><p>맡는 사람이 곧 실무자입니다. 대행을 다시 하청으로 넘기지 않고, 서류 한 장까지 직접 씁니다.</p><a href="about.html">회사 소개 보기 ›</a>
+          <svg viewBox="0 0 340 170"><g fill="none" stroke="#2ee6c5" stroke-width="2"><path d="M10 150h320"/><path d="M30 150V120h40v30M100 150V90h40v60M170 150V60h40v90M240 150V20h40v130"/></g><g fill="#2ee6c5" font-family="sans-serif" font-size="13" font-weight="700"><text x="34" y="112">100</text><text x="104" y="82">300%</text><text x="244" y="12">600%</text></g></svg></div>
+        <div class="info"><div><h4>직접 실무로 600% 성장시킨 경험</h4><p>그 실무로 연간 수주 금액을 300%, 이듬해 600%까지 늘려 왔습니다.</p>
+          <div class="links"><a href="diagnose.html">무료 진단 받기 ›</a><span style="color:#bbb">|</span><a href="sms:010-9947-0078">문자로 상담 신청 ›</a></div></div>
+          <svg viewBox="0 0 130 100" fill="none" stroke="#0b1420" stroke-width="1.5"><rect x="10" y="20" width="110" height="70" rx="22"/><path d="M45 50h40M65 50v28"/></svg></div>
+      </div>
+      <div class="cslider" id="cslider">
+        <button class="c-arw l" aria-label="이전">‹</button><button class="c-arw r" aria-label="다음">›</button>
+        <div class="c-dots" id="cDots"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bid info (trend layout) -->
+  <section class="sec">
+    <div class="sec-t"><h2>Bid Info</h2><p>나라장터 폐기물 용역 실무에 바로 쓰는 기준과 숫자를 모았습니다.</p></div>
+    <div class="trend">
+      <div class="l"><h3>Award Data Portal</h3><p>2022~2026년 나라장터에 낙찰결과가 등록된 전국 폐기물 용역을 한눈에. 업체를 누르면 낙찰 건별 금액과 낙찰률까지 열어 볼 수 있습니다.</p><a href="index.html">전체 낙찰판 보기</a></div>
+      <div class="r">
+        <div><strong>77,671</strong><span>5개년 개찰 공고<br>2022.1 ~ 2026.12 나라장터</span></div>
+        <div><strong>88.11<small>%</small></strong><span>낙찰률 중앙값<br>낙찰률 있는 67,498건 기준</span></div>
+        <div><strong>1,359,634</strong><span>분석에 쓴 투찰 기록<br>무료 진단 기준</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tools (shop layout) -->
+  <section class="sec">
+    <div class="sec-t"><h2>Terminal Tools</h2><p>공고 판단에 쓰는 분석 도구를 무료로 열어 두었습니다.</p></div>
+    <div class="tiles">
+      <a class="tile" href="waste.html" style="background-image:url(assets/hero-ss1.jpg)"><span>폐기물 입찰, 면허 하나로 안 되는 이유</span></a>
+      <a class="tile" href="yeoga.html" style="background-image:url(assets/band.jpg)"><span>예가 범위 ±2%와 ±3%, 발주처마다 다른 기준</span></a>
+      <a class="tile" href="agency.html" style="background-image:url(assets/service.jpg)"><span>발주처 유형·지역에 따라 투찰률이 갈립니다</span></a>
+    </div>
+    <div class="best">
+      <div class="head"><h4>Terminal<br>Tools Best</h4><p>지금 입찰 터미널에서<br>많이 쓰는 도구예요</p><a href="index.html">낙찰판 열기 ↗</a></div>
+      <a class="prod" href="analysis.html"><div class="img"><i>1</i><svg viewBox="0 0 84 84" fill="none" stroke="#0e8c78" stroke-width="3"><path d="M10 70h64M18 62V46M30 62V30M42 62V18M54 62V34M66 62V50"/></svg></div><b>사정률 분포 분석</b><span>같은 조건 공고의 실예가·실투찰가 분포와 유리 구간</span></a>
+      <a class="prod" href="agency.html"><div class="img"><i>2</i><svg viewBox="0 0 84 84" fill="none" stroke="#0e8c78" stroke-width="3"><path d="M12 70h60M18 70V34l24-16 24 16v36M34 70V50h16v20"/></svg></div><b>발주처별 투찰 편차</b><span>발주처 유형·지역별 낙찰 기록과 투찰률 차이</span></a>
+      <a class="prod" href="yeoga.html"><div class="img"><i>3</i><svg viewBox="0 0 84 84" fill="none" stroke="#0e8c78" stroke-width="3"><path d="M10 42h64M22 30 10 42l12 12M62 30l12 12-12 12"/></svg></div><b>발주처별 예가범위·근거</b><span>±2%·±3% 적용 기준을 발주처별로 정리</span></a>
+      <a class="prod" href="about.html#simulator"><div class="img"><i>4</i><svg viewBox="0 0 84 84" fill="none" stroke="#0e8c78" stroke-width="3"><rect x="20" y="10" width="44" height="64" rx="6"/><path d="M28 20h28v12H28zM29 44h4M40 44h4M51 44h4M29 56h4M40 56h4M51 56h4"/></svg></div><b>투찰가 계산기</b><span>예정가격·낙찰하한율로 권장 투찰 구간 계산</span></a>
+    </div>
+  </section>
+</div>
+
+<!-- Guide (events layout) -->
+<section class="sec">
+  <div class="sec-t"><h2>Guide</h2><p>폐기물 처리업체 입찰·현장 실무, 직접 해 본 사람이 정리했습니다.</p></div>
+  <div class="events">
+    <button class="ev-arw l" id="evL" aria-label="이전">‹</button><button class="ev-arw r" id="evR" aria-label="다음">›</button>
+    <div class="ev-view"><div class="ev-track" id="evTrack"></div></div>
+  </div>
+</section>
+
+<!-- FAQ (news layout) -->
+<div class="wrap">
+<section class="sec">
+  <div class="sec-t"><h2>FAQ</h2><p>맡기기 전에 많이 물으십니다.</p></div>
+  <div class="tags" id="faqTags"><button class="on" data-k="all">#All</button><button data-k="대행">#입찰대행</button><button data-k="허가">#면허·허가</button><button data-k="심사">#적격심사</button><button data-k="비용">#비용</button><button data-k="지역">#지역</button></div>
+  <div class="news" id="faq">
+    <div class="faq" data-k="대행"><em>입찰대행</em><b>입찰 대행은 어디까지 해 주나요</b><p>공고 찾기, 자격 검토, 서류 작성, 투찰, 개찰 확인까지입니다. 최종 투찰 금액은 대표님이 정하시고, 저희는 근거가 되는 투찰가 분포와 경쟁 구도를 함께 올립니다.</p></div>
+    <div class="faq" data-k="허가"><em>면허·허가</em><b>면허가 없어도 응찰할 수 있나요</b><p>건설폐기물 처리업 허가, 폐기물 수집운반 허가 등 공고마다 요건이 다릅니다. 갖고 계신 허가로 응찰 가능한 공고만 추립니다.</p></div>
+    <div class="faq" data-k="심사"><em>적격심사</em><b>적격심사 점수도 봐 주시나요</b><p>공고문 배점표 기준으로 신인도, 시공경험, 경영상태를 항목별로 계산해 예상 종합점수를 내고, 부족한 항목을 메울 방법까지 정리해 드립니다.</p></div>
+    <div class="faq" data-k="비용"><em>비용</em><b>비용은 어떻게 되나요</b><p>건별 수수료와 월 단위 관리 방식이 있습니다. 회사 규모와 응찰 건수에 따라 달라서, 상담에서 정확한 금액을 드립니다.</p></div>
+    <div class="faq" data-k="지역"><em>지역</em><b>지방 공고도 되나요</b><p>됩니다. 군산·전북을 비롯해 전국 공고를 보되, 대표님이 현장 대응 가능한 지역을 기준으로 먼저 골라 드립니다.</p></div>
+    <div class="faq" data-k="대행"><em>입찰대행</em><b>진행은 어떤 순서로 되나요</b><p>회사 정보 정리 → 응찰 가능한 공고만 추리기 → 적격심사 점수 계산과 서류 작성 → 투찰 → 개찰 결과 보고 순서입니다.</p></div>
+  </div>
+</section>
+</div>
+
+<!-- contact band -->
+<section class="cta-band"><div class="wrap">
+  <div><h3>다음 공고 한 건부터 같이 해봅시다</h3><p>문자를 보내면 대표가 직접 확인하고 답합니다. 비용은 상담에서 안내합니다.</p></div>
+  <div class="btns"><a class="kv-btn mint" href="sms:010-9947-0078">문자로 상담 신청</a><a class="kv-btn" href="tel:010-9947-0078">전화 010-9947-0078</a><a class="kv-btn" href="diagnose.html">무료 진단</a></div>
+</div></section>
+</main>
+
+<!-- ===================== FOOTER ===================== -->
+<div class="foot-top" id="footer"><div class="wrap"><div class="f-card">
+  <h4>낙찰판 · 분석 · 입찰 실무 자료</h4>
+  <div class="f-cols">
+    <div><h5>낙찰판 · 분석</h5><ul><li><a href="index.html">낙찰판</a></li><li><a href="waste.html">폐기물 입찰</a></li><li><a href="analysis.html">사정률 분석</a></li><li><a href="agency.html">발주처별 투찰 편차</a></li><li><a href="yeoga.html">발주처별 예가범위</a></li><li><a href="diagnose.html">무료 진단</a></li></ul></div>
+    <div><h5>입찰 가이드</h5><ul><li><a href="guide/">가이드 전체</a></li><li><a href="guide/waste-bid-checklist/">처음 확인할 5가지</a></li><li><a href="guide/base-price-sajeong/">기초금액·사정률</a></li><li><a href="guide/bid-floor-mistakes/">낙찰하한선</a></li><li><a href="guide/suitability-score-tips/">적격심사</a></li><li><a href="guide/joint-bid-guide/">공동수급</a></li></ul></div>
+    <div><h5>입찰 터미널</h5><ul><li><a href="about.html">회사 소개</a></li><li><a href="about.html">진행 방식</a></li><li><a href="my.html">내공고</a></li><li><a href="my.html">로그인</a></li><li><a href="sms:010-9947-0078">문자 상담</a></li><li><a href="mailto:leelees83@naver.com">메일 문의</a></li></ul></div>
+  </div>
+</div></div></div>
+<footer><div class="wrap">
+  <div class="f-row">
+    <a class="logo" href="./"><img src="assets/brand.svg" alt="">입찰 터미널</a>
+    <div class="f-links"><a href="about.html">회사 소개</a><a class="b" href="#policy">콘텐츠 이용 정책</a><a href="guide/">입찰 가이드</a><a href="admin.html">관리자 로그인</a><a href="tel:010-9947-0078">대표전화 010-9947-0078</a></div>
+  </div>
+  <div class="f-row2">
+    <div>상호 입찰 터미널 &nbsp;|&nbsp; 대표 이강영 &nbsp;|&nbsp; 사업자등록번호 304-39-01444<br>소재지 전북특별자치도 군산시 &nbsp;|&nbsp; 이메일 leelees83@naver.com<br>© 입찰 터미널 · 건설 · 폐기물 · 입찰 대행</div>
+    <select aria-label="관련 사이트" onchange="if(this.value)open(this.value)"><option value="">관련 사이트</option><option value="https://www.g2b.go.kr">나라장터</option><option value="https://www.data.go.kr">공공데이터포털</option><option value="https://www.allbaro.or.kr">올바로시스템</option></select>
+  </div>
+  <div class="f-policy" id="policy">이 페이지는 입찰 터미널이 나라장터 공공데이터를 가공·편집해 제공합니다. 출처를 밝힌 인용과 검색엔진·AI 검색 서비스의 수집은 허용하며, 사전 허락 없는 자동화 대량 수집, 접근 차단의 우회, 재배포·재판매, AI 학습용 이용은 허용하지 않습니다.<br>Automated bulk collection, circumvention of access controls, redistribution, resale, or use for AI training without prior written permission is prohibited.</div>
+</div></footer>
+
+<a class="float" href="sms:010-9947-0078" aria-label="문자 상담">상담</a>
+
+<script>
+/* key visual */
+const slides=[...document.querySelectorAll('.kv-slide')],dotsBox=document.getElementById('kvDots');
+let k=0,playing=true,t;
+slides.forEach((_,i)=>{const b=document.createElement('button');b.setAttribute('aria-label',(i+1)+'번째 배너');b.onclick=()=>show(i);dotsBox.appendChild(b)});
+const pause=document.createElement('button');pause.className='pause';pause.textContent='❚❚';pause.setAttribute('aria-label','정지');dotsBox.appendChild(pause);
+function show(i){slides[k].classList.remove('on');k=(i+slides.length)%slides.length;slides[k].classList.add('on');
+  [...dotsBox.children].forEach((d,j)=>d.classList.toggle('on',j===k));
+  document.getElementById('prevName').textContent=slides[(k-1+slides.length)%slides.length].dataset.name;
+  document.getElementById('nextName').textContent=slides[(k+1)%slides.length].dataset.name;}
+document.querySelector('.kv-arrow.prev').onclick=()=>show(k-1);
+document.querySelector('.kv-arrow.next').onclick=()=>show(k+1);
+const play=()=>t=setInterval(()=>show(k+1),6000);
+pause.onclick=()=>{playing=!playing;playing?play():clearInterval(t);pause.textContent=playing?'❚❚':'▶'};
+show(0);play();
+
+/* quick menu */
+let qp=0;const qT=document.getElementById('qTrack'),qBar=[...document.querySelectorAll('.q-bar span')];
+function qGo(p){qp=Math.max(0,Math.min(1,p));qT.style.transform=`translateX(-${qp*100}%)`;qBar.forEach((s,i)=>s.classList.toggle('on',i===qp))}
+document.querySelector('.q-arrow.l').onclick=()=>qGo(qp-1);document.querySelector('.q-arrow.r').onclick=()=>qGo(qp+1);
+
+/* service tabs */
+const svc=[
+ {n:'공고 스캔',e:'SCAN',img:'hero-bg.jpg',t:'나라장터·지자체·공사 공고를 매일 훑어 해당 업종만 골라 냅니다.',d:'새로 올라온 공고 중 응찰 가능한 것만 골라 아침에 보내 드리고, 안 되는 공고는 이유와 함께 걸러 둡니다.'},
+ {n:'자격 진단',e:'QUALIFY',img:'service.jpg',t:'면허·실적·지역 제한을 먼저 따져 응찰 가능한 건만 남깁니다.',d:'면허, 시공 능력, 실적, 가능 지역을 한 번만 정리해 두면 이후 모든 판단의 기준이 됩니다.'},
+ {n:'적격심사 컨설팅',e:'SCORE',img:'band.jpg',t:'공고 배점표 그대로 이번 건 예상 점수와 올려야 할 항목을 짚어 드립니다.',d:'신인도·시공경험·경영상태를 항목별로 계산하고, 통과선에 걸리는 건은 미리 걸러 드립니다.'},
+ {n:'서류 작성',e:'DOCUMENT',img:'contact.jpg',t:'기술서·산출내역·확약서까지 회사 정보 기준으로 맞춰 씁니다.',d:'서류는 저희가 맞춥니다. 금액만 대표님이 정하시면, 투찰은 그대로 대행합니다.'},
+ {n:'개찰 분석',e:'REPORT',img:'terminal.jpg',t:'결과와 투찰가 분포를 정리해 다음 판단에 바로 쓰게 합니다.',d:'결과와 이유, 다음 판에 쓸 숫자까지 정리해 올립니다.'}];
+const tabs=document.getElementById('rankTabs');
+svc.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.n;b.onclick=()=>svcGo(i);tabs.appendChild(b)});
+function svcGo(i){const s=svc[i];[...tabs.children].forEach((b,j)=>b.classList.toggle('on',j===i));
+  const m=document.getElementById('rankMain');m.style.backgroundImage=`url(assets/${s.img})`;
+  m.innerHTML=`<span class="rank-badge">0${i+1}</span><h4>${s.e}</h4><strong>${s.n}</strong><p>${s.d}</p>`;
+  document.getElementById('rankTitle').textContent=s.t;
+  const nx=[svc[(i+1)%5],svc[(i+2)%5]];
+  document.getElementById('rankSubs').innerHTML=nx.map((x)=>`<a href="#" data-i="${svc.indexOf(x)}"><div class="th"><em>0${svc.indexOf(x)+1} · ${x.e}</em><span>${x.t}</span></div><b>${x.n} ›</b></a>`).join('');
+  document.querySelectorAll('#rankSubs a').forEach(a=>a.onclick=e=>{e.preventDefault();svcGo(+a.dataset.i)});}
+svcGo(0);
+
+/* process slider */
+const proc=[
+ {d:'D-14 09:02',t:'회사 정보 정리',c:'register --company',s:'OK',x:'면허, 시공 능력, 실적, 가능 지역을 한 번만 정리해 둡니다. 이후 모든 판단의 기준이 됩니다.'},
+ {d:'D-09 매일 08:10',t:'맞는 공고만 추리기',c:'scan --daily --filter',s:'AUTO',x:'새로 올라온 공고 중 응찰 가능한 것만 골라 아침에 보내드립니다. 안 되는 공고는 이유와 함께 걸러 둡니다.'},
+ {d:'D-05 14:30',t:'서류와 투찰 대행',c:'submit --with-confirm',s:'승인 대기',x:'서류는 저희가 맞춥니다. 금액만 대표님이 정하시면, 투찰은 그대로 대행합니다.'},
+ {d:'D+0 개찰 후',t:'개찰 결과 보고',c:'report --result',s:'결과',x:'결과와 이유, 다음 판에 쓸 숫자까지 정리해 올립니다. 로그는 다음 공고부터 다시 시작됩니다.'}];
+const cs=document.getElementById('cslider'),cD=document.getElementById('cDots');let ci=0;
+proc.forEach((p,i)=>{const s=document.createElement('div');s.className='cslide';
+ s.innerHTML=`<div class="d">${p.d}</div><h3>${p.t}</h3><div class="cmd">&gt; ${p.c} <span>·</span> ${p.s}</div><p class="desc">${p.x}</p><a class="go" href="sms:010-9947-0078">이 단계부터 맡기기</a>`;
+ cs.insertBefore(s,cD);const d=document.createElement('button');d.setAttribute('aria-label',(i+1)+'단계');d.onclick=()=>cGo(i);cD.appendChild(d)});
+function cGo(i){const s=[...cs.querySelectorAll('.cslide')];ci=(i+s.length)%s.length;s.forEach((x,j)=>x.classList.toggle('on',j===ci));[...cD.children].forEach((x,j)=>x.classList.toggle('on',j===ci))}
+cs.querySelector('.c-arw.l').onclick=()=>cGo(ci-1);cs.querySelector('.c-arw.r').onclick=()=>cGo(ci+1);cGo(0);
+
+/* guide slider */
+const guides=[
+ ['waste-bid-checklist','CHECKLIST','처음 들어갈 때 이 5가지','폐기물 용역·건설폐기물 입찰, 처음 들어갈 때 먼저 확인할 것','hero-bg.jpg'],
+ ['suitability-score-tips','SCORE','적격심사 통과점수','가격 다음 세 덩어리 — 통과점수 맞추는 요령','band.jpg'],
+ ['base-price-sajeong','BASICS','기초금액·예정가격·사정률','헷갈리지 않고 한 번에 이해하기','service.jpg'],
+ ['yeoga-range-diff','RANGE','예가범위 ±2%와 ±3%','내 투찰가가 달라지는 진짜 이유','terminal.jpg'],
+ ['bid-floor-mistakes','FLOOR','입찰하한선 아래로','떨어지는 가장 흔한 3가지 이유','hero-ss1.jpg'],
+ ['bid-competition','COMPETITION','한 건에 평균 19곳','폐기물 입찰 경쟁 — 우리 지역은 29곳','contact.jpg'],
+ ['joint-bid-guide','JOINT','면허 하나 부족할 때','분담이행 공동수급 이렇게 합니다','band.jpg'],
+ ['after-award-steps','AFTER AWARD','낙찰 받은 뒤가 진짜 시작','계약 10일·착수계·올바로 인계서 2일','service.jpg'],
+ ['year-end-bid-prep','SEASON','폐기물 입찰은 3월에 몰립니다','연말연초에 정리할 4가지','hero-bg.jpg']];
+const eT=document.getElementById('evTrack');
+eT.innerHTML=guides.map(g=>`<a class="ev" href="guide/${g[0]}/"><div class="th" style="background-image:url(assets/${g[4]})"><em>${g[1]}</em><b>${g[2]}</b></div><h4>${g[3]}</h4><p>입찰 가이드 · 자세히 보기 →</p></a>`).join('');
+let ei=0;
+function eGo(i){const n=eT.children.length,vis=innerWidth<768?1:3;ei=Math.max(0,Math.min(n-vis,i));const w=eT.children[0].getBoundingClientRect().width+32;eT.style.transform=`translateX(-${ei*w}px)`}
+document.getElementById('evL').onclick=()=>eGo(ei-1);document.getElementById('evR').onclick=()=>eGo(ei+1);
+
+/* faq filter */
+document.querySelectorAll('#faqTags button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#faqTags button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  document.querySelectorAll('#faq .faq').forEach(f=>f.classList.toggle('hide',b.dataset.k!=='all'&&f.dataset.k!==b.dataset.k));});
+</script>
+</body>
+</html>
