@@ -220,12 +220,12 @@ document.querySelector('meta[name="viewport"]').setAttribute("content","width=12
     text-transform:uppercase;color:var(--cyan);border:1px solid rgba(60,224,200,.35);
     background:rgba(60,224,200,.07);padding:8px 16px;border-radius:999px;font-weight:700;backdrop-filter:blur(6px)}
   .pulse{width:7px;height:7px;border-radius:50%;background:var(--cyan);animation:pulse 1.8s ease-in-out infinite}
-  .direct{display:flex;align-items:center;gap:11px;width:fit-content;max-width:100%;margin-top:14px;
+  .direct{display:flex;align-items:flex-start;gap:11px;width:fit-content;max-width:100%;margin-top:14px;
     padding:9px 17px;border-radius:999px;background:rgba(169,139,255,.13);border:1px solid rgba(169,139,255,.42);
     backdrop-filter:blur(6px);font-size:15px;font-weight:600;color:#e3dcff;letter-spacing:-.01em;
     animation:rise 1s .06s cubic-bezier(.2,.7,.2,1) both}
   .direct b{font-weight:800;color:#fff;letter-spacing:-.015em;white-space:nowrap}
-  .direct b::after{content:"";display:inline-block;width:1px;height:13px;margin-left:11px;vertical-align:-2px;
+  .direct b::after{content:"";display:inline-block;width:1px;height:13px;margin-left:11px;vertical-align:-1px;
     background:rgba(255,255,255,.32)}
   .direct span{word-break:keep-all}
   @keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(60,224,200,.6)}50%{opacity:.5;box-shadow:0 0 0 7px rgba(60,224,200,0)}}
@@ -1267,7 +1267,7 @@ document.querySelector('meta[name="viewport"]').setAttribute("content","width=12
 
   <div class="wrap hero-inner">
     <div class="tag"><span class="pulse"></span>Bid Terminal · 입찰 대행</div>
-    <div class="direct"><b>직접실무</b><span>모든 업무의 실무를 대표가 직접 실행</span></div>
+    <div class="direct"><b>직접실무</b><span>모든 업무의 실무를 직접 맡아 왔습니다. 대행을 다시 넘기지 않습니다.</span></div>
     <h1>건설 · 폐기물 · 입찰,<br><span class="grad">대신 뛰겠습니다</span></h1>
     <p class="lead">공고를 찾고, 자격을 따지고, 서류를 맞추고, 마감을 지키는 일까지. 대표님은 현장에서 일하시고, 입찰은 저희가 맡습니다.</p>
     <div class="cta">

@@ -172,7 +172,7 @@ button{font-family:inherit;font-size:inherit;color:inherit}
 .hero-kicker{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;
   letter-spacing:.18em;color:var(--mint-deep);text-transform:uppercase}
 .hero-kicker::before{content:"";width:22px;height:1px;background:var(--mint)}
-.direct-line{display:inline-flex;align-items:center;gap:9px;margin-top:8px;padding:6px 13px;border-radius:999px;
+.direct-line{display:inline-flex;align-items:flex-start;gap:9px;margin-top:8px;padding:6px 13px;border-radius:999px;
   border:1px solid rgba(10,115,101,.30);background:rgba(10,115,101,.06);font-size:12.5px;font-weight:600;
   color:#0a5e54;letter-spacing:-.01em;max-width:100%}
 .direct-line b{font-weight:800;color:#063f38;white-space:nowrap}
