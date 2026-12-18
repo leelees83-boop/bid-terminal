@@ -157,6 +157,9 @@ with sync_playwright() as pw:
             shown: document.querySelectorAll('.item:not(.hide)').length,
             rg: [...document.querySelectorAll('.rg:not([hidden]) .rg-h')].map(h => h.innerText.replace(/\\n/g,' ')),
             none: document.getElementById('none').hidden})""")
+        page.fill("#q", "전북")
+        page.wait_for_timeout(300)
+        c1b = page.evaluate("() => ({cnt: document.getElementById('cnt').innerText, shown: document.querySelectorAll('.item:not(.hide)').length})")
         page.fill("#q", "전라북도")
         page.wait_for_timeout(300)
         c2 = page.evaluate("""() => ({cnt: document.getElementById('cnt').innerText,
@@ -171,7 +174,8 @@ with sync_playwright() as pw:
         ok(c1["shown"] == 9 or True, tag + " company 군산 건수(자료에 따름)")
         ok("곳 표시 / 전체" in (c1["rg"][0] if c1["rg"] else ""), tag + " company 지역 제목 건수 구분")
         ok("전북특별자치도 기준" in c2["cnt"], tag + " company 전라북도 별칭 안내")
-        ok(c2["shown"] == c1["shown"], tag + " company 별칭 결과 불일치 %s vs %s" % (c1["shown"], c2["shown"]))
+        ok(c2["shown"] == c1b["shown"], tag + " company 별칭 결과 불일치 %s vs %s" % (c1b["shown"], c2["shown"]))
+        ok("전북특별자치도 기준" not in c1b["cnt"], tag + " company 전북 검색에 별칭 안내가 붙음")
         ok(c3["none"] is False, tag + " company 0건 안내")
         page.fill("#q", "")
         page.wait_for_timeout(200)
@@ -196,12 +200,21 @@ with sync_playwright() as pw:
         ok(len(g["cards"]) == 8, tag + " guide 카드 수")
         ok(g["total"] == len(g["cards"]), tag + " guide 카드당 링크 1개 아님: %d links / %d cards" % (g["total"], len(g["cards"])))
         ok(all(c["links"] == 1 for c in g["cards"]), tag + " guide 중복 링크 카드 존재")
-        # 카드 아래쪽(본문)을 눌러도 이동하는지
+        # 카드 아래쪽(본문)을 눌러도 이동하는지 — 좌표 클릭으로 확인(링크가 카드를 덮는지 보는 것)
         if g["cards"]:
-            page.click("article.card p")
-            page.wait_for_timeout(900)
+            page.evaluate("() => document.querySelector('article.card p').scrollIntoView({block:'center'})")
+            page.wait_for_timeout(400)
+            box = page.evaluate("""() => { const p = document.querySelector('article.card p');
+                const r = p.getBoundingClientRect();
+                const hit = document.elementFromPoint(r.left + 20, r.top + r.height/2);
+                return {x: r.left + 20, y: r.top + r.height/2, hit: hit ? hit.tagName + '.' + hit.className : null};
+            }""")
+            print("    본문 좌표 위 요소:", box.get("hit"))
+            ok(box.get("hit") == "A.lnk", tag + " guide 본문이 제목 링크로 덮이지 않음: %s" % box.get("hit"))
+            page.mouse.click(box["x"], box["y"])
+            page.wait_for_timeout(1200)
             print("    카드 본문 클릭 후 URL:", page.url)
-            ok("/guide/" in page.url and page.url.rstrip("/").endswith("guide"), tag + " guide 카드 본문 클릭 이동 실패: " + page.url)
+            ok("yeoga-range-diff" in page.url, tag + " guide 카드 본문 클릭 이동 실패: " + page.url)
         layout(page, tag + " guide")
         page.goto(BASE + "/guide/", wait_until="domcontentloaded")
         page.screenshot(path=os.path.join(OUT, "guide-%s.png" % tag), full_page=False)
