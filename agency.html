@@ -53,6 +53,7 @@ h1{font-size:20px;margin:6px 0 4px;letter-spacing:-.02em}
 .gbar{height:5px;border-radius:99px;background:#e7eef7;margin-top:6px;overflow:hidden}
 .gbar i{display:block;height:100%;background:var(--orange)}
 .tag{font-size:10px;font-weight:800;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 5px;vertical-align:2px}
+.tie{font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:0}
 .sg{font-size:10px;font-weight:900;color:#fff;border:0;border-radius:6px;padding:2px 6px;vertical-align:2px;margin-left:4px;cursor:pointer;font-family:inherit}
 .sg[data-s="3"]{background:var(--blue)}.sg[data-s="2"]{background:var(--mint)}.sg[data-s="2.5"]{background:var(--orange)}.sg[data-s="need"]{background:#8a97a8}.sg[data-s="unknown"]{background:#c0392b}
 .sgb{font-size:11.5px;color:var(--ink2);background:#f7faff;border:1px solid var(--line);border-radius:8px;padding:7px 9px;margin:6px 0 2px;line-height:1.65}
@@ -95,10 +96,15 @@ const SB={"3":"행안부 예규 「지방자치단체 입찰 및 계약집행기
  "unknown":"이름만으로는 유형을 확정하지 못했습니다. 공고문 확인이 필요합니다."};
 const SRTS=[["bids","공고 많은 순"],["p","참여 많은 순"],["posPct","플러스 쪽 순"],["negPct","마이너스 쪽 순"]];
 const KINDS=[["전체","전체"],["교육청","교육청"],["지자체","지자체"],["중앙부처","중앙부처"],["공기업","공기업"]];
+/* 비중 표시 — 반올림한 두 값이 같으면 어느 쪽도 우세로 쓰지 않고 둘 다 적는다. */
+function biasLabel(p,n){
+  const P=Math.round(p), N=Math.round(n);
+  if(P===N) return `+${P}% / −${N}% <span class="tie">(반올림 표시)</span>`;
+  return P>N?`플러스 ${P}%`:`마이너스 ${N}%`;
+}
 function gcard(k,g){
-  const side=g.posPct>=50?"+":"−";
   return `<div class="gcard"><div class="gk">${k}</div>
-    <div class="gv">${g.posPct>=50?`플러스 ${g.posPct}%`:`마이너스 ${g.negPct}%`}</div>
+    <div class="gv">${biasLabel(g.posPct,g.negPct)}</div>
     <div class="gm">+ ${g.posPct}% / − ${g.negPct}% · 최다 ${f2(g.fav)} · 공고 ${g.bids}건</div>
     <div class="gbar"><i style="width:${g.posPct}%"></i></div></div>`;
 }
@@ -114,7 +120,7 @@ function render(){
   const mx=Math.max(...list.map(r=>Math.abs(r.fav)))||1;
   $("#list").innerHTML=list.map((r,i)=>{
     const w=Math.abs(r.fav)/mx*50, pos=r.fav>=0;
-    const bias=r.posPct>=50?`플러스 ${r.posPct}%`:`마이너스 ${r.negPct}%`;
+    const bias=biasLabel(r.posPct,r.negPct);
     const g=SG[r.ag], sc=g?g.scope:null;
     const chip=sc?`<button class="sg" data-s="${sc}" data-i="${i}" title="예가범위 근거 보기">${SL[sc]}</button>`:"";
     const box=sc?`<div class="sgb" id="b${i}" hidden><b>예가범위 ${SL[sc]}${g.note?` · ${g.note}`:""}</b><br>${SB[sc]} <a href="yeoga.html">규정 표·전체 발주처 보기 →</a></div>`:"";
@@ -127,7 +133,7 @@ function render(){
   $("#list").querySelectorAll("button.sg").forEach(b=>b.onclick=()=>{const el=$("#b"+b.dataset.i); if(el) el.hidden=!el.hidden;});
   const sc={}; list.forEach(r=>{const g=SG[r.ag]; const k=g?g.scope:"unknown"; sc[k]=(sc[k]||0)+1;});
   $("#sum").innerHTML=["3","2","2.5","need"].filter(k=>sc[k]).map(k=>`<span>예가범위 <b>${SL[k]}</b> ${sc[k]}곳</span>`).join("")+`<a href="yeoga.html">범위 기준·근거 보기 →</a>`;
-  $("#note").innerHTML=`<b>읽는 법</b> — ‘가장 많이 쓴 편차’는 그 발주처 공고에서 업체들이 제일 자주 쓴 투찰률에서 88%를 뺀 값(소수 둘째 자리)입니다. ‘플러스/마이너스’는 그 발주처에 들어온 참여 가운데 88%(0) 위쪽에 쓴 비중을 가른 것입니다.<br>
+  $("#note").innerHTML=`<b>읽는 법</b> — ‘가장 많이 쓴 편차’는 그 발주처 공고에서 업체들이 제일 자주 쓴 투찰률에서 88%를 뺀 값(소수 둘째 자리)입니다. ‘플러스/마이너스’는 그 발주처에 들어온 참여 가운데 88%(0) 위쪽에 쓴 비중을 가른 것입니다. 두 표시값이 같으면(예: +50% / −50%) 반올림 때문에 갈린 값일 수 있어 한쪽을 우세로 쓰지 않고 두 값을 함께 적습니다.<br>
   사정률 자체(예정가격 ÷ 기초금액)는 기초금액이 공개돼야 역산되므로, 여기서는 공개된 개찰 금액으로 실제 쓴 편차를 셈했습니다.`;
 }
 fetch("data/agency.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(j=>{R=j.rows;G=j.groups||{};render();});
