@@ -76,6 +76,14 @@
     var m = String(s).match(/(\d{4})-(\d{2})-(\d{2})/);
     return m ? m[1] + "." + m[2] + "." + m[3] : s;
   }
+  /* 진단 자료의 수록 기간 — 연수로 단정하지 않고 실제 기준일만 보여 준다 */
+  function periodTxt() {
+    var d = state.data, mt = (d && d.meta) || {};
+    var a = mt.dateFrom ? shortDate(mt.dateFrom) : null;
+    var b = mt.dateTo ? shortDate(mt.dateTo) : null;
+    if (a && b) return a + "~" + b;
+    return b || a || "—";
+  }
 
   /* ───────── 데이터 ───────── */
   function load() {
@@ -205,6 +213,7 @@
     $("#dg-result").hidden = false;
     showHero(false);
     $("#dg-date-to").textContent = shortDate(d.meta.dateTo);
+    var df = $("#dg-date-from"); if (df) df.textContent = shortDate(d.meta.dateFrom);
 
     /* 헤더 */
     $("#dg-co-name").textContent = c.name;
@@ -263,13 +272,14 @@
     var c = info.c, base = info.base;
     var e12 = eok(c.amt12);
     var thin = c.p12 < 3;
+    var per = periodTxt();
     var cards = [
-      { k: "5년 참여", v: fmtInt(c.p), u: "건", s: "최근 12개월 " + fmtInt(c.p12) + "건" },
+      { k: "수록 기간 참여", v: fmtInt(c.p), u: "건", s: "최근 12개월 " + fmtInt(c.p12) + "건 · 수록 " + per },
       { k: "1순위 낙찰", v: fmtInt(c.w), u: "건", s: "최근 12개월 " + fmtInt(c.w12) + "건" },
-      { k: thin ? "성공률(5년)" : "낙찰 성공률",
+      { k: thin ? "성공률(수록 기간)" : "낙찰 성공률",
         v: pct1(thin ? c.wr : info.wrNow), u: "",
-        s: thin ? "5년 참여 " + fmtInt(c.p) + "건 기준" : "같은 규모 평균 " + pct1(info.b.wr.all) },
-      { k: "12개월 낙찰액", v: e12.n, u: e12.u, s: "5년 합 " + eokText(c.amtAll) }
+        s: thin ? "수록 기간 참여 " + fmtInt(c.p) + "건 기준" : "같은 규모 평균 " + pct1(info.b.wr.all) },
+      { k: "12개월 낙찰액", v: e12.n, u: e12.u, s: "수록 기간 합 " + eokText(c.amtAll) }
     ];
     $("#dg-kpis").innerHTML = cards.map(function (x) {
       return '<div class="dg-kpi"><span>' + esc(x.k) + "</span><b>" + esc(x.v) + (x.u ? "<small>" + esc(x.u) + "</small>" : "") +
@@ -285,7 +295,7 @@
     $("#dg-pct-val").textContent = pct1(info.wrNow) + (top != null ? "  ·  " + rankTxt(top) : "");
     if (top == null) {
       $("#dg-pct-bar").hidden = true;
-      $("#dg-pct-foot").innerHTML = "최근 12개월 3건 미만 · 5년 성공률 <b>" + pct1(c.wr) + "</b> (" +
+      $("#dg-pct-foot").innerHTML = "최근 12개월 3건 미만 · 수록 기간 성공률 <b>" + pct1(c.wr) + "</b> (" +
         rankTxt(c.wrTop) + ")" + natNote;
       return;
     }
@@ -665,7 +675,7 @@
       "[입찰터미널 무료 진단 · 상담 신청]",
       "회사명: " + c.name,
       "사업자등록번호: " + bizFmt(c.biz),
-      "진단: 5년 참여 " + fmtInt(c.p) + "건 · 1순위 낙찰 " + fmtInt(c.w) + "건",
+      "진단: 수록 기간 참여 " + fmtInt(c.p) + "건 · 1순위 낙찰 " + fmtInt(c.w) + "건",
       "최근 12개월: 낙찰 " + fmtInt(c.w12) + "건 · " + eokText(c.amt12) + " (성공률 " + pct1(info.wrNow) + ")",
       "위치: " + topTxt + (amtTxt ? " · " + amtTxt : ""),
       "실점: 하한 미달 " + fmtInt(c.u12) + "건 · 2순위 " + fmtInt(c.r212) + "건 (최근 12개월)",
@@ -815,7 +825,7 @@
     var ul = $("#dg-pick-list");
     ul.innerHTML = hits.map(function (h) {
       return '<li><button type="button" data-biz="' + esc(h.biz) + '"><b>' + esc(h.name) + "</b><span>" +
-        esc(bizFmt(h.biz)) + " · 5년 참여 " + fmtInt(h.p) + "건</span></button></li>";
+        esc(bizFmt(h.biz)) + " · 수록 기간 참여 " + fmtInt(h.p) + "건</span></button></li>";
     }).join("");
     $$("#dg-pick-list button").forEach(function (b) {
       b.addEventListener("click", function () { startBiz(b.getAttribute("data-biz")); });

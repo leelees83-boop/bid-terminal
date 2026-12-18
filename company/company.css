@@ -155,6 +155,9 @@ tbody tr:hover td{background:#fbfcfb}
 .finder{position:sticky;top:0;z-index:20;background:var(--paper);padding:12px 0 10px;margin-top:6px}
 .finder input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
 .finder input:focus{outline:2px solid #9ed8ca;outline-offset:1px}
+.finder-cnt{margin:8px 2px 0;font-size:13.5px;font-weight:700;color:var(--muted);line-height:1.5}
+.finder-cnt b{color:var(--ink);font-variant-numeric:tabular-nums}
+.finder-cnt[hidden]{display:none}
 .rg{margin:22px 0 0}
 .rg-h{font-family:var(--disp);font-size:21px;margin:0 0 4px;display:flex;gap:8px;align-items:baseline}
 .rg-h a{color:inherit}

@@ -35,14 +35,15 @@
     { path: "about.html", label: "홈", icon: "home" },
     { path: "index.html", label: "낙찰판", icon: "chart", also: [""] },
     { path: "diagnose.html", label: "무료 진단", icon: "target" },
-    { path: "analysis.html", label: "분석", icon: "analysis" },
+    { path: "analysis.html", label: "사정률 분석", icon: "analysis" },
     { path: "my.html", label: "내공고", icon: "doc" },
     { path: "company/", label: "업체 이력", icon: "building", also: ["company/index.html"] }
   ];
   var SUB = [
     { path: "guide/", label: "가이드" },
     { path: "waste.html", label: "폐기물" },
-    { path: "yeoga.html", label: "여가" },
+    { path: "yeoga.html", label: "예가범위" },
+    { path: "agency.html", label: "발주처별 편차" },
     { path: "admin.html", label: "관리자" }
   ];
   function isHere(it) {
@@ -73,10 +74,11 @@
     ".bt-qnav-item svg{width:16px;height:16px;flex:0 0 auto;opacity:.9}" +
     ".bt-qnav-item[aria-current=\"page\"]{color:#2ee6c5;background:rgba(46,230,197,.1);" +
     "cursor:default;pointer-events:none;opacity:.9}" +
-    ".bt-qnav-sub{display:flex;gap:6px;padding:7px 4px 2px;margin-top:4px;" +
+    ".bt-qnav-sub{display:flex;flex-wrap:wrap;gap:6px;padding:7px 4px 2px;margin-top:4px;" +
     "border-top:1px solid rgba(255,255,255,.09)}" +
-    ".bt-qnav-sub a{flex:1 1 0;text-align:center;min-height:30px;line-height:30px;border-radius:8px;" +
-    "font-size:11.5px;font-weight:700;color:#a9c3bd;text-decoration:none;background:rgba(255,255,255,.05)}" +
+    ".bt-qnav-sub a{flex:1 1 62px;min-width:0;text-align:center;min-height:30px;line-height:30px;border-radius:8px;" +
+    "font-size:11.5px;font-weight:700;color:#a9c3bd;text-decoration:none;background:rgba(255,255,255,.05);" +
+    "white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}" +
     ".bt-qnav-sub a:hover{background:rgba(46,230,197,.14);color:#dffff8}" +
     "@media print{.bt-qnav{display:none !important}}" +
     "@media (prefers-reduced-motion:no-preference){.bt-qnav-card{animation:bt-qn-in .16s ease-out}}" +
