@@ -5,6 +5,7 @@ import json, html, datetime, pathlib
 BASE = str(pathlib.Path(__file__).resolve().parents[2])  # 저장소 루트
 reg = json.load(open(f"{BASE}/data/yeoga.json"))
 g = json.load(open(f"{BASE}/data/yeoga-groups.json"))
+AG = json.load(open(f"{BASE}/data/agency.json"))
 
 E = lambda s: html.escape(str(s), quote=True)
 sm = {s["scope"]: s for s in g["summary"]}
@@ -95,6 +96,15 @@ def checksplit():
         out.append(f'<h4>{E(kind)} <small>{len(sel)}곳 · {sum(x["bids"] for x in sel)}건</small></h4><ul class="orgs">{items}</ul>')
     return "".join(out)
 
+# ---------- 발주처 유형별 플러스/마이너스 비중 (agency.html 카드와 같은 agency.json groups 값)
+def bias(kind):
+    gr = (AG.get("groups") or {}).get(kind, {})
+    p, n = int(round(gr.get("posPct", 0))), int(round(gr.get("negPct", 0)))
+    share = f"플러스 {p}% / 마이너스 {n}%"
+    if p == n:
+        return share, "두 쪽이 비슷"
+    return share, ("플러스 쪽" if p > n else "마이너스 쪽")
+
 # ---------- 기존 투찰률 그래프와의 연결
 def linktable():
     rows = [("±2%", "98.0~102.0%", "86.24~89.76%", "3.5%p"),
@@ -105,6 +115,8 @@ def linktable():
 
 built = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
 s3 = sm.get("3", {}); s2 = sm.get("2", {}); s25 = sm.get("2.5", {}); sn = sm.get("need", {})
+LOC_SHARE, LOC_SIDE = bias("지자체")
+EDU_SHARE, EDU_SIDE = bias("교육청")
 
 HTML = f"""<!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -195,7 +207,7 @@ input[type=search]{{width:100%;border:1px solid var(--line);border-radius:10px;p
   <h2>2. 투찰률 그래프와 이어지는 지점</h2>
   <p class="note">발주처별 투찰 편차 페이지의 0은 <b>투찰률 88%(예정가격 대비)</b>입니다. 예정가격 자체가 기초금액의 97~103%(또는 98~102%) 사이에서 추첨으로 정해지므로, 같은 88%라도 기초금액에 대고 보면 폭이 달라집니다.</p>
   <div class="scroll">{linktable()}</div>
-  <p class="note" style="margin-top:10px">범위가 넓은 ±3에서는 같은 투찰률이라도 기초금액에 대고 보면 <b>5.3%p</b>가 벌어지고, ±2에서는 <b>3.5%p</b>로 좁습니다. 편차가 어느 쪽에 몰리는지는 발주처마다 다릅니다 — 투찰 편차 화면에서 지자체는 마이너스 쪽(60%), 교육청은 플러스 쪽(69%)이 많습니다. 그래서 편차 통계는 그 발주처의 예가범위와 함께 봐야 합니다.</p>
+  <p class="note" style="margin-top:10px">범위가 넓은 ±3에서는 같은 투찰률이라도 기초금액에 대고 보면 <b>5.3%p</b>가 벌어지고, ±2에서는 <b>3.5%p</b>로 좁습니다. 편차가 어느 쪽에 몰리는지는 발주처마다 다릅니다 — 투찰 편차 화면에서 참여 기준으로 지자체는 {LOC_SHARE}로 {LOC_SIDE}, 교육청은 {EDU_SHARE}로 {EDU_SIDE}입니다. 그래서 편차 통계는 그 발주처의 예가범위와 함께 봐야 합니다.</p>
 </div>
 
 <div class="card">
