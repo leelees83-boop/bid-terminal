@@ -4,6 +4,14 @@
   "howto": "about.html 입찰정보 박스가 이 파일을 읽는다. 새 글은 items 배열 맨 앞에 넣으면 최신순으로 노출된다. 필수 필드: id, badge, title, summary, href, date. 상세 팝업을 쓰려면 sections[{h,p,ul[]}]를 넣고, 없으면 카드를 누를 때 href로 바로 이동한다.",
   "items": [
     {
+      "id": "suitability-score-tips",
+      "badge": "적격심사",
+      "title": "적격심사 통과점수 맞추는 요령 — 가격 다음 세 덩어리",
+      "summary": "지자체 기준 추정가격 10억 원 미만은 종합평점 95점, 10~30억 원은 90점, 30억 원 이상은 85점 이상이어야 낙찰자입니다. 입찰가격 외에 수행능력·경영상태·신인도 점수와 서류 7일 기한을 챙기는 순서를 정리했습니다.",
+      "date": "2026-12-18",
+      "href": "guide/suitability-score-tips/"
+    },
+    {
       "id": "yeoga-range-diff",
       "badge": "예가·투찰",
       "title": "예가범위 ±2%와 ±3%, 내 투찰가가 달라지는 진짜 이유",
