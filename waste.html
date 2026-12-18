@@ -371,8 +371,9 @@ document.querySelector('meta[name="viewport"]').setAttribute("content","width=12
       <div class="tbox"><b data-kpi="bidders">–</b><span>참가 업체 수(중앙값 / 최소~최대)</span></div>
     </div>
     <p class="insight">
-      낙찰하한율을 확인한 <b>4건</b>은 모두 하한선 위 <b>0.03~0.83%p</b> 구간에서 낙찰났습니다(군산 조촌동 90.000%→90.260%, 순창 광역지구 85.495%→85.520%, 군산 요죽공원 88.000%→88.830%, 군산 해양쓰레기 86.745%→87.140%).
-      경쟁 업체는 같은 폐기물 용역이라도 <b>2곳</b>만 들어온 단가계약부터 <b>152곳</b>이 몰린 6억대 건까지 벌어졌습니다 — 먼저 볼 것은 “어느 하한율이 적용되는 공고인가”와 “이 지역·업종에 몇 곳이 들어오는가”입니다.
+      낙찰하한율을 확인한 <span data-kpi="floor-known">–</span>건은 모두 하한선 이상에서 낙찰됐고, 그중 <span data-kpi="gap-within">–</span>건은 하한선 위 <b>1%p</b> 안이었습니다(무주 죽천금평지구 85.495%→85.505%·184곳, 순창 광역지구 85.495%→85.521%·152곳, 익산 악취개선 88.000%→88.184%·10곳, 군산 수송동 문화로 90.000%→90.267%·8곳).
+      하한보다 1%p 넘게 벌어진 <span data-kpi="gap-over">–</span>건 가운데 가장 높은 것은 정읍 동학농민혁명기념관 88.000%→99.582%입니다.
+      경쟁 업체는 같은 폐기물 용역이라도 <b>2곳</b>만 들어온 단가계약부터 <b>184곳</b>이 몰린 5.56억 건까지 벌어졌습니다 — 먼저 볼 것은 “어느 하한율이 적용되는 공고인가”와 “이 지역·업종에 몇 곳이 들어오는가”입니다.
     </p>
 
     <div class="table" id="awards">
@@ -380,9 +381,9 @@ document.querySelector('meta[name="viewport"]').setAttribute("content","width=12
       <div class="oempty">불러오는 중…</div>
     </div>
     <p class="caveat">
-      <b>이 숫자의 범위</b> — 전체 낙찰 통계가 아니라 <span data-kpi="count">–</span>건의 공개된 개찰 결과를 직접 확인해 계산한 값입니다(2026-11-03 ~ 12-08).
-      낙찰률이 비어 있거나 숫자로 읽히지 않는 건은 ‘미확인’으로 두고 중앙값·범위에서 뺐습니다<span data-kpi="rate-skip"></span>.
-      단가계약 건은 낙찰률이 단가 기준이라 계약금액과 다릅니다. 표의 각 줄을 누르면 원문을 볼 수 있습니다.
+      <b>이 숫자의 범위</b> — 전체 낙찰 통계가 아니라 <span data-kpi="count">–</span>건의 공개된 개찰 결과를 직접 확인해 계산한 값입니다(<span data-kpi="award-span">–</span>).
+      낙찰률이 비어 있거나 숫자로 읽지 못하는 건은 ‘미확인’으로 두고 중앙값·범위에서 뺐습니다<span data-kpi="rate-skip"></span>.
+      단가계약 건은 낙찰률이 단가 기준이라 계약금액과 다릅니다. 표는 최신 개찰일 순이고, 각 줄을 누르면 원문을 볼 수 있습니다.
       적격심사 결과에 따라 낙찰자가 바뀔 수 있으므로 계약 전 확인이 필요합니다.
     </p>
   </div>
@@ -569,6 +570,13 @@ document.querySelector('meta[name="viewport"]').setAttribute("content","width=12
       renderAwards(awards);
       doneAwards = true;
       setKpi('count', awards.length);
+      var dts = awards.map(function(r){ return r.date; }).filter(Boolean).sort();
+      if(dts.length){ setKpi('award-span', dts[0] + ' ~ ' + dts[dts.length-1]); }
+      var flRows = awards.filter(function(r){ return numOf(r.floor_rate)!=null && numOf(r.rate)!=null; });
+      var gaps = flRows.map(function(r){ return numOf(r.rate) - numOf(r.floor_rate); });
+      setKpi('floor-known', flRows.length);
+      setKpi('gap-within', gaps.filter(function(g){ return g>=0 && g<=1; }).length);
+      setKpi('gap-over', gaps.filter(function(g){ return g>1; }).length);
       var rates = awards.map(function(r){ return numOf(r.rate); }).filter(function(v){ return v!=null; });
       var bids  = awards.map(function(r){ return numOf(r.bidders); }).filter(function(v){ return v!=null; });
       var skipped = awards.length - rates.length;
