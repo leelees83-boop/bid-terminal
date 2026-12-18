@@ -76,7 +76,7 @@
     "cursor:default;pointer-events:none;opacity:.9}" +
     ".bt-qnav-sub{display:flex;flex-wrap:wrap;gap:6px;padding:7px 4px 2px;margin-top:4px;" +
     "border-top:1px solid rgba(255,255,255,.09)}" +
-    ".bt-qnav-sub a{flex:1 1 62px;min-width:0;text-align:center;min-height:30px;line-height:30px;border-radius:8px;" +
+    ".bt-qnav-sub a{flex:1 1 calc(50% - 3px);min-width:0;text-align:center;min-height:30px;line-height:30px;border-radius:8px;" +
     "font-size:11.5px;font-weight:700;color:#a9c3bd;text-decoration:none;background:rgba(255,255,255,.05);" +
     "white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}" +
     ".bt-qnav-sub a:hover{background:rgba(46,230,197,.14);color:#dffff8}" +
