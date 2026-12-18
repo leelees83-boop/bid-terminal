@@ -1090,15 +1090,15 @@ document.querySelector('meta[name="viewport"]').setAttribute("content","width=12
   .bi-empty a{color:#0a5e54;font-weight:700}
 
   /* 실무 정보 카드 */
-  .bi-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:10px}
-  .bi-card{display:flex;flex-direction:column;gap:9px;text-align:left;width:100%;font:inherit;cursor:pointer;
-    background:#fbfcfb;border:1px solid rgba(17,17,17,.13);border-radius:15px;padding:18px 18px 16px;
+  .bi-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+  .bi-card{display:flex;flex-direction:column;justify-content:center;gap:0;text-align:left;width:100%;font:inherit;cursor:pointer;
+    background:#fbfcfb;border:1px solid rgba(17,17,17,.13);border-radius:15px;padding:16px 15px;
     transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
   .bi-card:hover{transform:translateY(-3px);border-color:rgba(10,115,101,.42);box-shadow:0 18px 40px -34px rgba(10,115,101,.55)}
   .bi-card:focus-visible{outline:3px solid rgba(10,115,101,.45);outline-offset:2px}
   .bi-badge{align-self:flex-start;font-size:12.5px;font-weight:800;letter-spacing:.02em;color:#0a5e54;
     background:#e9f5f1;border:1px solid rgba(10,115,101,.24);border-radius:999px;padding:4px 10px}
-  .bi-card .bi-title{display:block;font-size:18.5px;font-weight:800;letter-spacing:-.02em;color:#131519;line-height:1.4;word-break:keep-all}
+  .bi-card .bi-title{display:block;font-size:clamp(15px,1.55vw,25px);font-weight:800;letter-spacing:-.03em;color:#131519;line-height:1.32;word-break:keep-all}
   .bi-card .bi-sum{display:block;font-size:16.5px;color:#3c4650;line-height:1.65;word-break:keep-all;overflow-wrap:break-word}
   .bi-card .bi-more{display:block;margin-top:auto;padding-top:4px;font-size:14.5px;font-weight:700;color:#0a5e54}
   .bi-card .bi-more i{font-style:normal}
@@ -1140,7 +1140,8 @@ document.querySelector('meta[name="viewport"]').setAttribute("content","width=12
     .bi-row .nm,.bi-row .mt{grid-column:2}
     .bi-row .due{grid-column:2;grid-row:auto;justify-self:start;text-align:left;margin-top:4px;font-size:14px;color:#5a6570}
     .bi-head h3{font-size:18.5px}
-    .bi-card .bi-title{font-size:17.5px}
+    .bi-card{padding:14px 12px}
+    .bi-card .bi-title{font-size:clamp(14px,3.9vw,18px)}
     .bi-modal{padding:12px}
     .bi-modal-panel{padding:20px 16px 18px;max-height:90vh}
     .bi-modal-body p,.bi-modal-body li{font-size:16.5px}
@@ -1458,10 +1459,10 @@ document.querySelector('meta[name="viewport"]').setAttribute("content","width=12
       </div>
       <div class="bi-cards" id="bi-cards">
         <noscript>
-          <a class="bi-card" href="waste.html" style="text-decoration:none"><span class="bi-title">폐기물 입찰, 면허 하나로 안 되는 이유</span><span class="bi-sum">분류별 필수 허가와 공동도급 체크포인트.</span></a>
-          <a class="bi-card" href="yeoga.html" style="text-decoration:none"><span class="bi-title">예가 범위 ±2%와 ±3%, 발주처마다 다른 기준</span><span class="bi-sum">국가·공기업 ±2%, 지자체·교육청 ±3%.</span></a>
-          <a class="bi-card" href="analysis.html" style="text-decoration:none"><span class="bi-title">77,671건 개찰로 본 낙찰하한선 함정</span><span class="bi-sum">하한선 미달 42.8%, 낙찰자 75.8%는 하한 +0.5%p 이내.</span></a>
-          <a class="bi-card" href="agency.html" style="text-decoration:none"><span class="bi-title">발주처 유형·지역에 따라 투찰률이 갈립니다</span><span class="bi-sum">발주처 유형별 분포와 적격심사 점수 확인 순서.</span></a>
+          <a class="bi-card" href="waste.html" style="text-decoration:none"><span class="bi-title">폐기물 입찰, 면허 하나로 안 되는 이유</span></a>
+          <a class="bi-card" href="yeoga.html" style="text-decoration:none"><span class="bi-title">예가 범위 ±2%와 ±3%, 발주처마다 다른 기준</span></a>
+          <a class="bi-card" href="analysis.html" style="text-decoration:none"><span class="bi-title">77,671건 개찰로 본 낙찰하한선 함정</span></a>
+          <a class="bi-card" href="agency.html" style="text-decoration:none"><span class="bi-title">발주처 유형·지역에 따라 투찰률이 갈립니다</span></a>
         </noscript>
       </div>
     </div>
@@ -2379,10 +2380,7 @@ document.querySelector('meta[name="viewport"]').setAttribute("content","width=12
       btn.className = 'bi-card';
       btn.setAttribute('aria-haspopup', 'dialog');
       btn.innerHTML =
-        '<span class="bi-badge">' + esc(it.badge || '입찰 정보') + '</span>' +
-        '<span class="bi-title">' + esc(it.title) + '</span>' +
-        '<span class="bi-sum">' + esc(it.summary) + '</span>' +
-        '<span class="bi-more">' + (it.sections && it.sections.length ? '자세히 보기' : '페이지로 이동') + ' <i>→</i></span>';
+        '<span class="bi-title">' + esc(it.title) + '</span>';
       btn.addEventListener('click', function(){ openModal(it); });
       cardsEl.appendChild(btn);
     });
