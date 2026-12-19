@@ -1,19 +1,19 @@
 {
   "meta": {
-    "collected_at": "2026-12-19T07:08:10+09:00",
-    "collected_label": "2026-12-19 07:08",
+    "collected_at": "2026-12-20T07:05:46+09:00",
+    "collected_label": "2026-12-20 07:05",
     "source": "나라장터(국가종합전자조달) 공개 공고",
     "sources_used": [
       "나라장터 입찰공고정보서비스(BidPublicInfoService)",
       "나라장터 개찰결과·낙찰결과정보(ScsbidInfoService)"
     ],
     "scope": "전북특별자치도 · 용역 · 폐기물·건설폐기물",
-    "scan_total": 149,
+    "scan_total": 150,
     "scan_total_note": "수집 시점에 마감 전으로 집계된 전북 용역 공고 수(전 업종). 이 중 폐기물·건설폐기물 20건을 추렸습니다.",
     "note": "공고번호·발주처·추정가격·마감·낙찰하한율은 나라장터 공개 입찰공고에서 확인한 값입니다. 자격·배점·물량은 공고문과 첨부를 봐야 확정됩니다.",
     "hero_note": "홈 상단은 마감이 급한 순으로 열린 공고 7건을 표시합니다.",
-    "open_note": "2026-12-19 07:08 기준 마감 전 공고 중 취소공고를 뺀 건입니다. 같은 공고의 변경공고는 가장 최근 차수를 썼습니다.",
-    "awards_note": "2026-11-04 이후 전북 지역(발주처 소재지·사업지 기준)의 폐기물·건설폐기물 용역 개찰·낙찰 결과입니다. 낙찰률·참가업체 수는 나라장터 낙찰결과(개찰 당일 공개분은 개찰결과) 표기값 그대로이고, 하한율은 입찰공고의 낙찰하한율입니다."
+    "open_note": "2026-12-20 07:05 기준 마감 전 공고 중 취소공고를 뺀 건입니다. 같은 공고의 변경공고는 가장 최근 차수를 썼습니다.",
+    "awards_note": "2026-11-05 이후 전북 지역(발주처 소재지·사업지 기준)의 폐기물·건설폐기물 용역 개찰·낙찰 결과입니다. 낙찰률·참가업체 수는 나라장터 낙찰결과(개찰 당일 공개분은 개찰결과) 표기값 그대로이고, 하한율은 입찰공고의 낙찰하한율입니다."
   },
   "hero": [
     {
@@ -34,7 +34,7 @@
       ],
       "point": "하한 90% · 소액수의견적 · 폐수·하수",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01904143&bidPbancOrd=000",
-      "verified": "나라장터 입찰공고정보서비스(2026-12-19 수집)"
+      "verified": "나라장터 입찰공고정보서비스(2026-12-20 수집)"
     },
     {
       "id": "R26BK01906396-000",
@@ -53,7 +53,7 @@
       ],
       "point": "하한 88% · 소액수의견적 · 슬러지·오니",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01906396&bidPbancOrd=000",
-      "verified": "나라장터 입찰공고정보서비스(2026-12-19 수집)"
+      "verified": "나라장터 입찰공고정보서비스(2026-12-20 수집)"
     },
     {
       "id": "R26BK01880342-001",
@@ -73,7 +73,7 @@
       ],
       "point": "하한 87.745% · 제한적최저가 · 슬러지·오니",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01880342&bidPbancOrd=001",
-      "verified": "나라장터 입찰공고정보서비스(2026-12-19 수집)"
+      "verified": "나라장터 입찰공고정보서비스(2026-12-20 수집)"
     },
     {
       "id": "R26BK01881299-001",
@@ -93,7 +93,7 @@
       ],
       "point": "하한 87.745% · 제한적최저가 · 슬러지·오니",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01881299&bidPbancOrd=001",
-      "verified": "나라장터 입찰공고정보서비스(2026-12-19 수집)"
+      "verified": "나라장터 입찰공고정보서비스(2026-12-20 수집)"
     },
     {
       "id": "R26BK01903345-000",
@@ -112,7 +112,7 @@
       ],
       "point": "하한 87.745% · 적격심사 · 건설폐기물",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01903345&bidPbancOrd=000",
-      "verified": "나라장터 입찰공고정보서비스(2026-12-19 수집)"
+      "verified": "나라장터 입찰공고정보서비스(2026-12-20 수집)"
     },
     {
       "id": "R26BK01907342-000",
@@ -131,7 +131,7 @@
       ],
       "point": "하한 88% · 소액수의견적 · 건설폐기물",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01907342&bidPbancOrd=000",
-      "verified": "나라장터 입찰공고정보서비스(2026-12-19 수집)"
+      "verified": "나라장터 입찰공고정보서비스(2026-12-20 수집)"
     },
     {
       "id": "R26BK01909742-000",
@@ -150,7 +150,7 @@
       ],
       "point": "하한 88% · 소액수의견적 · 건설폐기물",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01909742&bidPbancOrd=000",
-      "verified": "나라장터 입찰공고정보서비스(2026-12-19 수집)"
+      "verified": "나라장터 입찰공고정보서비스(2026-12-20 수집)"
     }
   ],
   "waste_open": [
@@ -168,7 +168,7 @@
       "place": "전북",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01904143&bidPbancOrd=000",
       "status": "재공고",
-      "collected_at": "2026-12-19T07:08:10+09:00"
+      "collected_at": "2026-12-20T07:05:46+09:00"
     },
     {
       "id": "R26BK01906396-000",
@@ -184,7 +184,7 @@
       "place": "완주",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01906396&bidPbancOrd=000",
       "status": "등록공고",
-      "collected_at": "2026-12-19T07:08:10+09:00"
+      "collected_at": "2026-12-20T07:05:46+09:00"
     },
     {
       "id": "R26BK01880342-001",
@@ -200,7 +200,7 @@
       "place": "부안",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01880342&bidPbancOrd=001",
       "status": "변경공고",
-      "collected_at": "2026-12-19T07:08:10+09:00"
+      "collected_at": "2026-12-20T07:05:46+09:00"
     },
     {
       "id": "R26BK01881299-001",
@@ -216,7 +216,7 @@
       "place": "부안",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01881299&bidPbancOrd=001",
       "status": "변경공고",
-      "collected_at": "2026-12-19T07:08:10+09:00"
+      "collected_at": "2026-12-20T07:05:46+09:00"
     },
     {
       "id": "R26BK01903345-000",
@@ -232,7 +232,7 @@
       "place": "전북",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01903345&bidPbancOrd=000",
       "status": "등록공고",
-      "collected_at": "2026-12-19T07:08:10+09:00"
+      "collected_at": "2026-12-20T07:05:46+09:00"
     },
     {
       "id": "R26BK01907342-000",
@@ -248,7 +248,7 @@
       "place": "전주",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01907342&bidPbancOrd=000",
       "status": "등록공고",
-      "collected_at": "2026-12-19T07:08:10+09:00"
+      "collected_at": "2026-12-20T07:05:46+09:00"
     },
     {
       "id": "R26BK01909742-000",
@@ -264,7 +264,7 @@
       "place": "고창",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01909742&bidPbancOrd=000",
       "status": "등록공고",
-      "collected_at": "2026-12-19T07:08:10+09:00"
+      "collected_at": "2026-12-20T07:05:46+09:00"
     },
     {
       "id": "R26BK01908370-000",
@@ -280,7 +280,7 @@
       "place": "고창",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01908370&bidPbancOrd=000",
       "status": "등록공고",
-      "collected_at": "2026-12-19T07:08:10+09:00"
+      "collected_at": "2026-12-20T07:05:46+09:00"
     },
     {
       "id": "R26BK01909520-000",
@@ -296,7 +296,7 @@
       "place": "고창",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01909520&bidPbancOrd=000",
       "status": "등록공고",
-      "collected_at": "2026-12-19T07:08:10+09:00"
+      "collected_at": "2026-12-20T07:05:46+09:00"
     },
     {
       "id": "R26BK01912229-000",
@@ -312,7 +312,7 @@
       "place": "정읍",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01912229&bidPbancOrd=000",
       "status": "등록공고",
-      "collected_at": "2026-12-19T07:08:10+09:00"
+      "collected_at": "2026-12-20T07:05:46+09:00"
     },
     {
       "id": "R26BK01912702-000",
@@ -328,7 +328,7 @@
       "place": "익산",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01912702&bidPbancOrd=000",
       "status": "등록공고",
-      "collected_at": "2026-12-19T07:08:10+09:00"
+      "collected_at": "2026-12-20T07:05:46+09:00"
     },
     {
       "id": "R26BK01912727-000",
@@ -344,7 +344,7 @@
       "place": "익산",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01912727&bidPbancOrd=000",
       "status": "등록공고",
-      "collected_at": "2026-12-19T07:08:10+09:00"
+      "collected_at": "2026-12-20T07:05:46+09:00"
     },
     {
       "id": "R26BK01907866-000",
@@ -360,7 +360,7 @@
       "place": "익산",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01907866&bidPbancOrd=000",
       "status": "등록공고",
-      "collected_at": "2026-12-19T07:08:10+09:00"
+      "collected_at": "2026-12-20T07:05:46+09:00"
     },
     {
       "id": "R26BK01906714-000",
@@ -376,7 +376,7 @@
       "place": "전북",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01906714&bidPbancOrd=000",
       "status": "등록공고",
-      "collected_at": "2026-12-19T07:08:10+09:00"
+      "collected_at": "2026-12-20T07:05:46+09:00"
     },
     {
       "id": "R26BK01914050-000",
@@ -392,7 +392,7 @@
       "place": "군산",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01914050&bidPbancOrd=000",
       "status": "등록공고",
-      "collected_at": "2026-12-19T07:08:10+09:00"
+      "collected_at": "2026-12-20T07:05:46+09:00"
     },
     {
       "id": "R26BK01915023-000",
@@ -408,7 +408,7 @@
       "place": "순창",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01915023&bidPbancOrd=000",
       "status": "등록공고",
-      "collected_at": "2026-12-19T07:08:10+09:00"
+      "collected_at": "2026-12-20T07:05:46+09:00"
     },
     {
       "id": "R26BK01915294-000",
@@ -424,7 +424,7 @@
       "place": "전북",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01915294&bidPbancOrd=000",
       "status": "등록공고",
-      "collected_at": "2026-12-19T07:08:10+09:00"
+      "collected_at": "2026-12-20T07:05:46+09:00"
     },
     {
       "id": "R26BK01915468-000",
@@ -440,7 +440,7 @@
       "place": "정읍",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01915468&bidPbancOrd=000",
       "status": "등록공고",
-      "collected_at": "2026-12-19T07:08:10+09:00"
+      "collected_at": "2026-12-20T07:05:46+09:00"
     },
     {
       "id": "R26BK01914881-000",
@@ -456,7 +456,7 @@
       "place": "전북",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01914881&bidPbancOrd=000",
       "status": "재공고",
-      "collected_at": "2026-12-19T07:08:10+09:00"
+      "collected_at": "2026-12-20T07:05:46+09:00"
     },
     {
       "id": "R26BK01915153-000",
@@ -472,7 +472,7 @@
       "place": "진안",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01915153&bidPbancOrd=000",
       "status": "등록공고",
-      "collected_at": "2026-12-19T07:08:10+09:00"
+      "collected_at": "2026-12-20T07:05:46+09:00"
     }
   ],
   "awards": [
@@ -511,7 +511,7 @@
       "winner": "주식회사 대산건설환경",
       "amount_note": "낙찰 14,415,090원",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01903562&bidPbancOrd=000",
-      "source": "나라장터 개찰결과",
+      "source": "나라장터 낙찰결과",
       "floor_rate": 90.0,
       "gap": 0.007
     },
@@ -592,6 +592,19 @@
       "source": "나라장터 낙찰결과",
       "floor_rate": 88.0,
       "gap": 0.158
+    },
+    {
+      "date": "2026-12-14",
+      "title": "운산 자연재해위험개선지구 정비사업 폐기물(폐콘크리트) 처리용역",
+      "org": "완주군",
+      "rate": 86.946,
+      "bidders": 50,
+      "winner": "(주)글로벌환경",
+      "amount_note": "낙찰 275,362,000원",
+      "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01881968&bidPbancOrd=000",
+      "source": "나라장터 낙찰결과",
+      "floor_rate": 86.745,
+      "gap": 0.201
     },
     {
       "date": "2026-12-14",
@@ -1775,32 +1788,6 @@
       "source": "나라장터 낙찰결과",
       "floor_rate": 88.0,
       "gap": 0.083
-    },
-    {
-      "date": "2026-11-04",
-      "title": "서영여고 통학로 지중화 도로복구공사 건설폐기물처리용역",
-      "org": "정읍시",
-      "rate": 88.081,
-      "bidders": 5,
-      "winner": "주식회사 신성이엔티",
-      "amount_note": "낙찰 34,650,000원",
-      "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01798654&bidPbancOrd=000",
-      "source": "나라장터 낙찰결과",
-      "floor_rate": 88.0,
-      "gap": 0.081
-    },
-    {
-      "date": "2026-11-04",
-      "title": "2026년 재활용불가 영농폐기물 위탁처리용역(단가계약)",
-      "org": "임실군",
-      "rate": 88.034,
-      "bidders": 3,
-      "winner": "이도에코전주 주식회사",
-      "amount_note": "단가계약",
-      "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01798338&bidPbancOrd=000",
-      "source": "나라장터 낙찰결과",
-      "floor_rate": 88.0,
-      "gap": 0.034
     }
   ]
 }
