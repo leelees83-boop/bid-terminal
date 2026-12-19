@@ -1,8 +1,16 @@
 {
   "v": 1,
-  "updated": "2026-12-18",
+  "updated": "2026-12-19",
   "howto": "about.html 입찰정보 박스가 이 파일을 읽는다. 새 글은 items 배열 맨 앞에 넣으면 최신순으로 노출된다. 필수 필드: id, badge, title, summary, href, date. 상세 팝업을 쓰려면 sections[{h,p,ul[]}]를 넣고, 없으면 카드를 누를 때 href로 바로 이동한다.",
   "items": [
+    {
+      "id": "bid-invalid-checklist",
+      "badge": "제출 전 점검",
+      "title": "폐기물 입찰 무효·부적격 피하는 법 — 제출 전 6가지 체크리스트",
+      "summary": "입찰 무효·부적격은 자격, 입찰보증금 5%·지급각서, 공동수급협정서 기한, 같은 IP 중복 투찰, 마감 시각, 개찰 뒤 적격심사 서류 7일에서 갈립니다. 폐기물 업체가 제출 전에 확인할 6가지 체크리스트입니다.",
+      "date": "2026-12-19",
+      "href": "guide/bid-invalid-checklist/"
+    },
     {
       "id": "suitability-score-tips",
       "badge": "적격심사",
