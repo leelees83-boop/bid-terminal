@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>입찰 터미널(입찰터미널) | 건설 · 폐기물 · 입찰 대행</title>
 <meta name="description" content="건설·폐기물 입찰 대행과 전국 폐기물 용역 낙찰판. 공고 스캔부터 자격 진단, 적격심사, 서류 작성, 투찰, 개찰 분석까지 한 창구에서.">
+<script type="importmap">{"imports":{"three":"./assets/js/three/three.module.min.js"}}</script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -15,8 +16,8 @@
   --mint:#2ee6c5;--green:#0e8c78;--blue:#2d5fb4;--violet:#6f5fd0;--orange:#f08a3c;
   --en:"Outfit","Pretendard",system-ui,sans-serif;--kr:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;overflow-x:hidden}
-body{font-family:var(--kr);background:var(--bg);color:var(--txt);-webkit-font-smoothing:antialiased;line-height:1.5;word-break:keep-all;overflow-x:hidden}
+html{scroll-behavior:smooth}
+body{font-family:var(--kr);background:var(--bg);color:var(--txt);-webkit-font-smoothing:antialiased;line-height:1.5;word-break:keep-all;overflow-x:clip}
 a{color:inherit;text-decoration:none}ul{list-style:none}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 img{display:block;max-width:100%}
 .skip{position:absolute;left:-9999px}.skip:focus{left:10px;top:10px;z-index:999;background:#fff;color:#000;padding:8px}
@@ -51,6 +52,10 @@ img{display:block;max-width:100%}
 .bg{position:absolute;inset:0;overflow:hidden}
 .bg .ph{position:absolute;inset:-4%;background-size:cover;background-position:center;opacity:0;transition:opacity 2.2s ease;animation:kb 22s ease-in-out infinite alternate}
 .bg .ph.on{opacity:1}
+.bg .ph{background-image:url(assets/hangar-poster.jpg);animation:kb 30s ease-in-out infinite alternate}
+#hangar{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.2s}
+#hangar.on{opacity:1}
+.grain{position:absolute;inset:0;pointer-events:none;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");box-shadow:inset 0 0 220px rgba(0,0,0,.65)}
 .bg .ph:nth-child(2){animation-duration:26s;animation-direction:alternate-reverse}
 .bg .ph:nth-child(3){animation-duration:24s}
 @keyframes kb{0%{transform:scale(1.02) translate(0,0)}100%{transform:scale(1.14) translate(-2.5%,-1.5%)}}
@@ -232,7 +237,8 @@ footer{margin-top:140px;border-top:1px solid #33373c;padding:46px 0 50px;font-si
   .ft{grid-template-columns:1fr}.fpill{justify-items:start}.fbot{flex-direction:column;align-items:flex-start}.fsns{justify-content:flex-start}.fcopy{text-align:left}
   .ins .l,.ins .r{padding:50px 22px}.fmenu{grid-template-columns:1fr 1fr}
 }
-@media (prefers-reduced-motion:reduce){.bg .ph,.beam{animation:none}}
+@media (prefers-reduced-motion:reduce){.bg .ph{animation:none}}
+@media(max-width:900px){.bg .ph{background-image:url(assets/hangar-poster-m.jpg)}.bg,#hangar,.grain,.shade{bottom:auto;height:100vh}.sticky{background:linear-gradient(180deg,transparent 80vh,var(--bg) 100vh)}}
 </style>
 </head>
 <body>
@@ -259,12 +265,10 @@ footer{margin-top:140px;border-top:1px solid #33373c;padding:46px 0 50px;font-si
 <section class="stage" id="stage">
   <div class="sticky">
     <div class="bg" aria-hidden="true">
-      <div class="ph on" style="background-image:url(assets/hero-bg.jpg)"></div>
-      <div class="ph" style="background-image:url(assets/hero-ss1.jpg)"></div>
-      <div class="ph" style="background-image:url(assets/terminal.jpg)"></div>
+      <div class="ph on"></div>
     </div>
-    <div class="beams" aria-hidden="true"><i class="beam"></i><i class="beam"></i><i class="beam"></i><i class="beam"></i></div>
-    <canvas id="stars" aria-hidden="true"></canvas>
+    <canvas id="hangar" aria-hidden="true"></canvas>
+    <div class="grain" aria-hidden="true"></div>
     <div class="shade"></div>
     <div class="dim" id="dim"></div>
 
@@ -419,19 +423,6 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ease=t=>1-Math.pow(1-t,3);
 const mobile=()=>innerWidth<=900;
 
-/* background crossfade (video-like) */
-const phs=$$('.bg .ph');let pi=0;
-setInterval(()=>{phs[pi].classList.remove('on');pi=(pi+1)%phs.length;phs[pi].classList.add('on')},7000);
-
-/* star / particle field */
-const cv=$('#stars'),cx=cv.getContext('2d');let W,H,pts=[];
-function rs(){W=cv.width=cv.offsetWidth*devicePixelRatio;H=cv.height=cv.offsetHeight*devicePixelRatio;
-  pts=Array.from({length:Math.round(W*H/16000)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.6+.3,v:Math.random()*.25+.05,t:Math.random()*6.28,s:Math.random()*.03+.01}))}
-function draw(){cx.clearRect(0,0,W,H);for(const p of pts){p.y-=p.v*devicePixelRatio;p.t+=p.s;if(p.y<0){p.y=H;p.x=Math.random()*W}
-  cx.globalAlpha=.35+.45*Math.sin(p.t);cx.fillStyle=p.r>1.4?'#2ee6c5':'#fff';cx.beginPath();cx.arc(p.x,p.y,p.r*devicePixelRatio,0,6.28);cx.fill()}
-  requestAnimationFrame(draw)}
-addEventListener('resize',rs);rs();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)draw();
-
 /* layout: place hero texts relative to viewport */
 const hT=$('#hTxt'),hT2=$('#hTxt2'),td=$('#today'),dash=$('#dash'),dim=$('#dim'),pnls=$$('.dash .pnl, .dash .btns'),hd=$('#hd');
 function stage(){
@@ -514,6 +505,18 @@ function maGo(i){const d=MA[i];$$('#mtabs button').forEach((b,j)=>b.classList.to
 $$('#mtabs button').forEach((b,i)=>b.onclick=()=>maGo(i));maGo(0);
 
 stage();
+</script>
+<script type="module">
+import { startHangar } from './assets/js/hangar.js';
+const cv=document.getElementById('hangar'),stg=document.getElementById('stage');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!reduce){
+  const h=startHangar(cv,{space:'assets/hero-bg.jpg'});
+  if(h){ requestAnimationFrame(()=>setTimeout(()=>cv.classList.add('on'),300));
+    // pause rendering once the hero stage is scrolled past
+    new IntersectionObserver(([e])=>e.isIntersecting?h.resume():h.pause(),{threshold:0}).observe(stg);
+  }
+}
 </script>
 </body>
 </html>
