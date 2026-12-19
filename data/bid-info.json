@@ -4,6 +4,14 @@
   "howto": "about.html 입찰정보 박스가 이 파일을 읽는다. 새 글은 items 배열 맨 앞에 넣으면 최신순으로 노출된다. 필수 필드: id, badge, title, summary, href, date. 상세 팝업을 쓰려면 sections[{h,p,ul[]}]를 넣고, 없으면 카드를 누를 때 href로 바로 이동한다.",
   "items": [
     {
+      "id": "regional-performance-limit",
+      "badge": "참가자격·제한",
+      "title": "지역제한·실적제한 걸릴 때 대처법 — 본점 180일·5억 기준 정리",
+      "summary": "최근 12개월 폐기물 용역 개찰 14,700건 중 5억 미만은 91.1%, 전국 공고는 15.3%뿐입니다. 2026.10.25 시행 본점 180일 요건과 실적제한 상한, 중복 제한 금지 원칙을 정리했습니다.",
+      "date": "2026-12-19",
+      "href": "guide/regional-performance-limit/"
+    },
+    {
       "id": "bid-invalid-checklist",
       "badge": "제출 전 점검",
       "title": "폐기물 입찰 무효·부적격 피하는 법 — 제출 전 6가지 체크리스트",
