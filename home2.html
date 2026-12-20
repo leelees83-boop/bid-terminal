@@ -130,6 +130,9 @@ img{display:block;max-width:100%}
 .msg .txt.in{opacity:1;transform:none}
 .msg h2{font-size:clamp(28px,2.8vw,40px);font-weight:600;line-height:1.45;letter-spacing:-.5px}
 .msg p{font-size:16px;line-height:1.8;margin-top:22px;color:#e9ebee}
+.msg .lines span{display:block}.msg .lines span+span{margin-top:4px}
+.msg .lines .hl{color:var(--mint);font-weight:600;margin-top:14px}
+br.m{display:none}
 
 /* ================= COMMON SECTION ================= */
 .sec{padding:84px 0 0}
@@ -241,7 +244,7 @@ footer{margin-top:90px;border-top:1px solid #33373c;padding:46px 0 50px;font-siz
   .dash{position:relative;left:auto;right:auto;bottom:auto;grid-template-columns:1fr;margin:16px 22px 0;pointer-events:auto}
   .pnl,.btns{opacity:1!important;transform:none!important}
   .grp{grid-template-columns:repeat(2,1fr)}
-  .ins,.more{grid-template-columns:1fr}.biz{flex-direction:column;height:auto;min-height:0}.bz{min-height:200px}.bz.on{min-height:460px}.msg{height:140vh}.msg .pin{padding:0 22px}.sec{padding-top:64px}
+  .ins,.more{grid-template-columns:1fr}.biz{flex-direction:column;height:auto;min-height:0}.bz{min-height:200px}.bz.on{min-height:460px}.msg{height:140vh}.msg .pin{padding:0 22px}br.m{display:inline}.msg h2{font-size:27px;line-height:1.4}.msg p{font-size:14px;line-height:1.65;margin-top:18px}.msg .lines span+span{margin-top:12px}.msg .lines .hl{margin-top:16px}.sec{padding-top:64px}
   .cards{grid-template-columns:1fr}.card small{display:none}.w{padding:0 22px}
   .ft{grid-template-columns:1fr}.fpill{justify-items:start}.fbot{flex-direction:column;align-items:flex-start}.fsns{justify-content:flex-start}.fcopy{text-align:left}
   .ins .l,.ins .r{padding:50px 22px}.fmenu{grid-template-columns:1fr 1fr}
@@ -341,8 +344,8 @@ footer{margin-top:90px;border-top:1px solid #33373c;padding:46px 0 50px;font-siz
       <path id="c3" d="M200 -40C320 260 300 620 560 940" stroke="#f08a3c"/>
     </svg>
     <div class="txt" id="msgTxt">
-      <h2>공고부터 개찰까지, 끊지 않고 한 창구에서<br>직접 뛰는 입찰 관제</h2>
-      <p>입찰 터미널은 건설 · 폐기물 · 입찰의 실무를 처음부터 끝까지 직접 해 왔습니다.<br>그 실무로 연간 수주 금액을 300%, 이듬해 600%까지 성장시켰습니다.</p>
+      <h2>공고부터 개찰까지<br class="m"> 직접 뛰는 입찰 관제</h2>
+      <p class="lines"><span>입찰 터미널은 건설 · 폐기물 · 입찰의 실무를<br class="m"> 처음부터 끝까지 직접 해 왔습니다.</span><span>그 실무로 연간 수주 금액을 300%,<br class="m"> 이듬해 600%까지 성장시켰습니다.</span><span class="hl">20년간의 영업 경험으로<br class="m"> 정상으로 가는 궤도를 그려드립니다.</span></p>
     </div>
   </div>
 </section>
