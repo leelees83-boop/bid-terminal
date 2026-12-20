@@ -331,6 +331,61 @@
    "w": 5287,
    "h": 3621,
    "label": "정거장"
+  },
+  {
+   "file": "assets/space/31-dragon.jpg",
+   "thumb": "assets/space/thumb/31-dragon.jpg",
+   "name": "dragon",
+   "title": "The SpaceX Dragon Freedom spacecraft",
+   "nasa_id": "iss072e144451",
+   "cat": "spacecraft",
+   "w": 4928,
+   "h": 2768,
+   "label": "우주선"
+  },
+  {
+   "file": "assets/space/32-soyuz.jpg",
+   "thumb": "assets/space/thumb/32-soyuz.jpg",
+   "name": "soyuz",
+   "title": "Soyuz TMA-15M spacecraft on approach to the ISS",
+   "nasa_id": "iss042e013730",
+   "cat": "spacecraft",
+   "w": 4928,
+   "h": 3280,
+   "label": "우주선"
+  },
+  {
+   "file": "assets/space/33-shuttle.jpg",
+   "thumb": "assets/space/thumb/33-shuttle.jpg",
+   "name": "shuttle",
+   "title": "Space Shuttle Columbia touches down",
+   "nasa_id": "ED06-0045-1",
+   "cat": "spacecraft",
+   "w": 3000,
+   "h": 2400,
+   "label": "우주선"
+  },
+  {
+   "file": "assets/space/34-apollo-cm.jpg",
+   "thumb": "assets/space/thumb/34-apollo-cm.jpg",
+   "name": "apollo-cm",
+   "title": "Apollo 9 Command Module",
+   "nasa_id": "as09-24-3652",
+   "cat": "spacecraft",
+   "w": 4320,
+   "h": 4320,
+   "label": "우주선"
+  },
+  {
+   "file": "assets/space/35-orion-module.jpg",
+   "thumb": "assets/space/thumb/35-orion-module.jpg",
+   "name": "orion-module",
+   "title": "Orion Spacecraft Crew and Service Module",
+   "nasa_id": "GRC-2020-C-00848",
+   "cat": "spacecraft",
+   "w": 6401,
+   "h": 5121,
+   "label": "우주선"
   }
  ]
 }
