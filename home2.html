@@ -52,6 +52,8 @@ img{display:block;max-width:100%}
 .bg .ph{position:absolute;inset:-4%;background-size:cover;background-position:center;opacity:0;transition:opacity 2.2s ease;animation:kb 22s ease-in-out infinite alternate}
 .bg .ph.on{opacity:1}
 .bg .ph{background-image:url(assets/hero-hall.jpg);background-image:image-set(url(assets/hero-hall.webp) type("image/webp"),url(assets/hero-hall.jpg) type("image/jpeg"));background-position:center;animation:kb 30s ease-in-out infinite alternate}
+.bg .ph.s2{background-image:url(assets/hero-arc.jpg);background-image:image-set(url(assets/hero-arc.webp) type("image/webp"),url(assets/hero-arc.jpg) type("image/jpeg"))}
+.bg .ph.s3{background-image:url(assets/hero-tower.jpg);background-image:image-set(url(assets/hero-tower.webp) type("image/webp"),url(assets/hero-tower.jpg) type("image/jpeg"))}
 #hangar{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.2s}
 #hangar.on{opacity:1}
 .grain{position:absolute;inset:0;pointer-events:none;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");box-shadow:inset 0 0 220px rgba(0,0,0,.65)}
@@ -117,11 +119,13 @@ img{display:block;max-width:100%}
 .btns .b1{background:var(--blue)}.btns .b2{background:var(--green)}
 
 /* ================= MESSAGE ================= */
-.msg{position:relative;background:var(--bg2);overflow:hidden}
-.msg .pin{position:relative;padding:110px 24px;display:grid;place-items:center;text-align:center}
+.msg{position:relative;height:160vh}
+.msg h2,.msg p{text-shadow:0 2px 16px rgba(0,0,0,.6)}
+.msg .pin{position:sticky;top:0;height:100vh;overflow:hidden;display:grid;place-items:center;text-align:center;padding:0 24px}
+.msg .pbg{position:absolute;inset:0;background-color:var(--bg2);background-image:url(assets/band-tunnel.jpg);background-image:image-set(url(assets/band-tunnel.webp) type("image/webp"),url(assets/band-tunnel.jpg) type("image/jpeg"));background-size:cover;background-position:center;transform:scale(1.1);will-change:transform}
+.msg .pbg::after{content:"";position:absolute;inset:0;background:rgba(10,12,15,.62)}
 .msg svg.curves{position:absolute;inset:0;width:100%;height:100%}
-.msg svg.curves{opacity:.55}.msg svg.curves path{fill:none;stroke-width:2;stroke-dasharray:3000;stroke-dashoffset:3000;transition:stroke-dashoffset 2.4s ease}
-.msg.in svg.curves path{stroke-dashoffset:0}
+.msg svg.curves path{fill:none;stroke-width:2;stroke-dasharray:3000;stroke-dashoffset:3000}
 .msg .txt{position:relative;z-index:2;opacity:0;transform:translateY(40px);transition:opacity .9s,transform .9s}
 .msg .txt.in{opacity:1;transform:none}
 .msg h2{font-size:clamp(28px,2.8vw,40px);font-weight:600;line-height:1.45;letter-spacing:-.5px}
@@ -158,18 +162,28 @@ img{display:block;max-width:100%}
 .small em{display:block;font-style:normal;font-family:var(--en);font-size:11px;color:var(--orange);margin-top:12px}
 .small b{display:block;font-size:14px;font-weight:600;line-height:1.5;margin-top:4px}
 
-/* business panels (compact cards) */
-.biz{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.bz{position:relative;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:22px 20px;display:flex;flex-direction:column;transition:border-color .3s}
-.bz:hover{border-color:var(--mint)}
-.bz .cat{font-size:15px;font-weight:700;color:var(--mint)}
-.bz .body{margin-top:12px;flex:1}
-.bz .body p{font-size:14px;font-weight:400;line-height:1.7;color:#dfe2e5}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
-.chips a{border:1px solid rgba(255,255,255,.4);border-radius:20px;padding:3px 11px;font-size:11.5px;font-weight:600}
+/* business panels */
+.biz{display:flex;height:min(86vh,760px);min-height:560px}
+.bz{position:relative;flex:1;overflow:hidden;background:#111 center/cover;transition:flex .7s cubic-bezier(.6,0,.2,1)}
+.bz::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,12,15,.75),rgba(10,12,15,.15) 45%,rgba(10,12,15,.55));transition:opacity .5s}
+.bz.on{flex:3.2}
+.bz>*{position:relative}
+.bz .cat{position:absolute;left:28px;top:96px;font-size:13px;font-weight:700}
+.bz .body{position:absolute;left:28px;right:28px;top:136px;opacity:0;transform:translateY(20px);transition:opacity .5s .2s,transform .5s .2s;max-width:560px}
+.bz.on .body{opacity:1;transform:none}
+.bz .body p{font-size:clamp(18px,1.5vw,22px);font-weight:500;line-height:1.6}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.chips a{border:1px solid rgba(255,255,255,.7);border-radius:20px;padding:5px 14px;font-size:12px;font-weight:600}
 .chips a:hover{background:#fff;color:#111}
-.bz .badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
-.bz .badges span{font-family:var(--en);font-weight:600;font-size:10.5px;letter-spacing:.5px;padding:2px 8px;border:1px solid var(--mint);color:var(--mint);border-radius:20px}
+.bz .badges{position:absolute;left:28px;right:28px;bottom:34px;display:flex;gap:22px;flex-wrap:wrap;opacity:0;transition:opacity .5s .3s}
+.bz.on .badges{opacity:1}
+.bz .badges span{font-family:var(--en);font-weight:700;font-size:15px;letter-spacing:.5px;padding:6px 12px;border:1.5px solid var(--mint);color:var(--mint);border-radius:30px}
+
+.bz.p1{background-image:url(assets/biz-launch.jpg);background-image:image-set(url(assets/biz-launch.webp) type("image/webp"),url(assets/biz-launch.jpg) type("image/jpeg"))}
+.bz.p2{background-image:url(assets/biz-red.jpg);background-image:image-set(url(assets/biz-red.webp) type("image/webp"),url(assets/biz-red.jpg) type("image/jpeg"))}
+.bz.p3{background-image:url(assets/biz-kayak.jpg);background-image:image-set(url(assets/biz-kayak.webp) type("image/webp"),url(assets/biz-kayak.jpg) type("image/jpeg"))}
+.bz.p4{background-image:url(assets/biz-city.jpg);background-image:image-set(url(assets/biz-city.webp) type("image/webp"),url(assets/biz-city.jpg) type("image/jpeg"))}
+.bz .cat{top:56px}.bz .body{top:92px}
 
 /* story */
 .story{position:relative;overflow:hidden}
@@ -217,7 +231,6 @@ footer{margin-top:90px;border-top:1px solid #33373c;padding:46px 0 50px;font-siz
 
 /* ================= RESPONSIVE ================= */
 @media(max-width:1200px){
-  .biz{grid-template-columns:1fr 1fr}
   .h-txt,.h-txt2{left:50px}.today{right:50px}.dash{left:50px;right:50px}
   .gnb{gap:28px}.logo{width:300px}
 }
@@ -229,13 +242,13 @@ footer{margin-top:90px;border-top:1px solid #33373c;padding:46px 0 50px;font-siz
   .dash{position:relative;left:auto;right:auto;bottom:auto;grid-template-columns:1fr;margin:16px 22px 0;pointer-events:auto}
   .pnl,.btns{opacity:1!important;transform:none!important}
   .grp{grid-template-columns:repeat(2,1fr)}
-  .ins,.more{grid-template-columns:1fr}.biz{grid-template-columns:1fr}.msg .pin{padding:80px 22px}.sec{padding-top:64px}
+  .ins,.more{grid-template-columns:1fr}.biz{flex-direction:column;height:auto;min-height:0}.bz{min-height:200px}.bz.on{min-height:460px}.msg{height:140vh}.msg .pin{padding:0 22px}.sec{padding-top:64px}
   .cards{grid-template-columns:1fr}.card small{display:none}.w{padding:0 22px}
   .ft{grid-template-columns:1fr}.fpill{justify-items:start}.fbot{flex-direction:column;align-items:flex-start}.fsns{justify-content:flex-start}.fcopy{text-align:left}
   .ins .l,.ins .r{padding:50px 22px}.fmenu{grid-template-columns:1fr 1fr}
 }
 @media (prefers-reduced-motion:reduce){.bg .ph{animation:none}}
-@media(max-width:900px){.bg .ph{background-image:url(assets/hero-hall-m.jpg);background-image:image-set(url(assets/hero-hall-m.webp) type("image/webp"),url(assets/hero-hall-m.jpg) type("image/jpeg"))}.shade{background:linear-gradient(180deg,rgba(0,0,0,.45) 0,rgba(0,0,0,0) 18%,rgba(0,0,0,0) 38%,rgba(4,8,14,.88) 72%)}.bg,.grain,.shade{bottom:auto;height:100vh}.sticky{background:linear-gradient(180deg,transparent 80vh,var(--bg) 100vh)}}
+@media(max-width:900px){.bg .ph{background-image:url(assets/hero-hall-m.jpg);background-image:image-set(url(assets/hero-hall-m.webp) type("image/webp"),url(assets/hero-hall-m.jpg) type("image/jpeg"))}.bg .ph.s2{background-image:url(assets/hero-arc-m.jpg);background-image:image-set(url(assets/hero-arc-m.webp) type("image/webp"),url(assets/hero-arc-m.jpg) type("image/jpeg"))}.bg .ph.s3{background-image:url(assets/hero-tower-m.jpg);background-image:image-set(url(assets/hero-tower-m.webp) type("image/webp"),url(assets/hero-tower-m.jpg) type("image/jpeg"))}.shade{background:linear-gradient(180deg,rgba(0,0,0,.45) 0,rgba(0,0,0,0) 18%,rgba(0,0,0,0) 38%,rgba(4,8,14,.88) 72%)}.bg,.grain,.shade{bottom:auto;height:100vh}.sticky{background:linear-gradient(180deg,transparent 80vh,var(--bg) 100vh)}}
 </style>
 </head>
 <body>
@@ -263,6 +276,8 @@ footer{margin-top:90px;border-top:1px solid #33373c;padding:46px 0 50px;font-siz
   <div class="sticky">
     <div class="bg" aria-hidden="true">
       <div class="ph on"></div>
+      <div class="ph s2"></div>
+      <div class="ph s3"></div>
     </div>
     <div class="grain" aria-hidden="true"></div>
     <div class="shade"></div>
@@ -320,6 +335,7 @@ footer{margin-top:90px;border-top:1px solid #33373c;padding:46px 0 50px;font-siz
 <!-- ================= MESSAGE ================= -->
 <section class="msg" id="msg">
   <div class="pin">
+    <div class="pbg" id="msgBg"></div>
     <svg class="curves" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
       <path id="c1" d="M-50 760C260 700 420 260 760 220S1200 520 1500 120" stroke="#2ee6c5"/>
       <path id="c2" d="M1490 860C1160 820 1040 380 700 330S180 560-60 260" stroke="#6f5fd0"/>
@@ -346,32 +362,32 @@ footer{margin-top:90px;border-top:1px solid #33373c;padding:46px 0 50px;font-siz
 </section>
 
 <!-- ================= SERVICE PANELS ================= -->
-<section class="sec bizsec"><div class="w"><div class="biz" id="biz">
-  <div class="bz">
+<section class="biz" id="biz">
+  <div class="bz p1 on">
     <span class="cat">입찰 대행</span>
     <div class="body"><p>공고를 찾고, 자격을 따지고, 서류를 맞추고, 마감을 지키는 일까지. 대행을 다시 하청으로 넘기지 않고 서류 한 장까지 직접 씁니다.</p>
       <div class="chips"><a href="about.html">공고 스캔</a><a href="about.html">자격 진단</a><a href="about.html">서류 작성</a><a href="about.html">투찰 대행</a><a href="about.html">개찰 보고</a></div></div>
     <div class="badges"><span>SCAN</span><span>QUALIFY</span><span>DOCUMENT</span><span>SUBMIT</span><span>REPORT</span></div>
   </div>
-  <div class="bz">
+  <div class="bz p2">
     <span class="cat">적격심사 컨설팅</span>
     <div class="body"><p>공고 배점표 그대로 신인도·시공경험·경영상태를 계산해 이번 건 예상 점수와 올려야 할 항목을 짚어 드립니다.</p>
       <div class="chips"><a href="guide/suitability-score-tips/">통과점수 요령</a><a href="guide/joint-bid-guide/">공동수급</a><a href="guide/waste-bid-checklist/">처음 확인할 5가지</a></div></div>
     <div class="badges"><span>SCORE</span><span>JOINT BID</span><span>CHECKLIST</span></div>
   </div>
-  <div class="bz">
+  <div class="bz p3">
     <span class="cat">투찰 분석</span>
     <div class="body"><p>같은 조건 공고의 사정률 분포와 업체 실투찰가를 겹쳐 보고, 사람이 덜 몰린 유리 구간을 찾습니다.</p>
       <div class="chips"><a href="analysis.html">사정률 분포</a><a href="agency.html">발주처 편차</a><a href="yeoga.html">예가범위</a><a href="about.html#simulator">투찰가 계산기</a></div></div>
     <div class="badges"><span>ANALYSIS</span><span>AGENCY</span><span>RANGE ±2/3</span></div>
   </div>
-  <div class="bz">
+  <div class="bz p4">
     <span class="cat">낙찰 데이터</span>
     <div class="body"><p>2022~2026년 나라장터 전국 폐기물 용역 개찰 77,671건. 업체를 누르면 낙찰 건별 금액과 낙찰률이 열립니다.</p>
       <div class="chips"><a href="index.html">낙찰판</a><a href="waste.html">폐기물 6분류</a><a href="diagnose.html">무료 진단</a></div></div>
     <div class="badges"><span>77,671</span><span>88.11%</span><span>2022–2026</span></div>
   </div>
-</div></div></section>
+</section>
 
 <!-- ================= MORE ABOUT ================= -->
 <section class="sec">
@@ -429,9 +445,16 @@ function stage(){
 }
 addEventListener('scroll',stage,{passive:true});addEventListener('resize',stage);
 
+/* hero photos: crossfade every 7s */
+const phs=$$('.bg .ph');let pi=0;
+if(phs.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{if(document.hidden)return;phs[pi].classList.remove('on');pi=(pi+1)%phs.length;phs[pi].classList.add('on')},7000);
+
 /* message section: zoom bg, draw curves, reveal text */
-const msg=$('#msg'),mtx=$('#msgTxt');
-new IntersectionObserver(([e])=>{if(e.isIntersecting){msg.classList.add('in');mtx.classList.add('in')}},{threshold:.3}).observe(msg);
+const msg=$('#msg'),mbg=$('#msgBg'),mtx=$('#msgTxt'),curves=$$('.msg svg path');
+function msgFx(){const r=msg.getBoundingClientRect(),p=clamp(-r.top/(r.height-innerHeight));
+  mbg.style.transform=`scale(${1.12-p*.1})`;curves.forEach((c,i)=>c.style.strokeDashoffset=3000*(1-clamp(p*1.6-i*.1)));
+  mtx.classList.toggle('in',p>.12)}
+addEventListener('scroll',msgFx,{passive:true});msgFx();
 
 /* reveal */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
@@ -458,6 +481,7 @@ function insGo(i){const d=INS[i];$$('#itabs button').forEach((b,j)=>b.classList.
 $$('#itabs button').forEach((b,i)=>b.onclick=()=>insGo(i));insGo(0);
 
 /* service panels */
+$$('.bz').forEach(b=>{const on=()=>{$$('.bz').forEach(x=>x.classList.remove('on'));b.classList.add('on')};b.addEventListener('mouseenter',on);b.addEventListener('click',on)});
 
 
 /* more about */
