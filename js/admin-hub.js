@@ -31,6 +31,7 @@ const ICON = {
   stats: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5h16"/><rect x="5.5" y="11" width="3.5" height="6.5" rx="1"/><rect x="10.5" y="7" width="3.5" height="10.5" rx="1"/><rect x="15.5" y="4" width="3.5" height="13.5" rx="1"/></svg>',
   report: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8.5L19 8v12.5H6z"/><path d="M14 3.5V8h4.5"/><path d="M9 12h7M9 15.5h7M9 8.5h3"/></svg>',
   mkt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5v3.2a1.6 1.6 0 0 0 1.6 1.6H8l7 4.2V6.5L8 10.7H5.6A1.6 1.6 0 0 0 4 12.3Z"/><path d="M8 15.3V20"/><path d="M18 9.6c1.3 1.1 1.3 3.7 0 4.8"/></svg>',
+  space: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="8.6" cy="9.6" r="1.5"/><path d="m4 17 5-4.6 4 3.2 3-2.6 4 3.5"/></svg>',
   analysis: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5h16"/><path d="m4.5 15.5 4.5-5 3.5 2.5 6.5-7"/><path d="M15.5 6H20v4.5"/></svg>',
 };
 
@@ -44,6 +45,7 @@ const ADMIN_MENU = [
   { id: 'marketing', label: '마케팅 기획', href: '#marketing', pane: 'marketing', icon: ICON.mkt,    ready: true },
   { id: 'data',      label: '업체·낙찰 데이터', href: '#data', pane: 'data',      icon: ICON.data,   ready: true },
   { id: 'customers', label: '고객 승인',   href: '#customers', pane: 'customers', icon: ICON.cust,   ready: true },
+  { id: 'space',     label: '이미지 소스', href: '#space', pane: 'space', icon: ICON.space, ready: true },
   { id: 'analysis',  label: '분석판',     href: 'analysis.html', pane: null,    icon: ICON.analysis, ready: true, ext: true },
   { id: 'notices',   label: '공고함',     href: '#notices',  pane: null,        icon: ICON.notice, ready: false },
   { id: 'site',      label: '사이트 편집', href: '#site',     pane: null,        icon: ICON.edit,   ready: false },
@@ -163,9 +165,11 @@ function apply(id) {
   const st = $('#pane-stats');
   const rp = $('#pane-reports');
   const mk = $('#pane-marketing');
+  const sp = $('#pane-space');
 
   /* 마케팅 기획만 보이게 하는 줄 — 나머지 화면은 아래 분기에서 각각 감춥니다 */
   if (mk) mk.hidden = pane !== 'marketing';
+  if (sp && pane !== 'space') sp.hidden = true;
 
   if (pane === 'dash') {
     if (pd) pd.hidden = true;
@@ -196,6 +200,16 @@ function apply(id) {
     if (rp) rp.hidden = true;
     if (mk) mk.hidden = false;
     loadMarketing();
+  } else if (pane === 'space') {
+    if (dash) dash.hidden = true;
+    if (st) st.hidden = true;
+    if (rp) rp.hidden = true;
+    if (pd) pd.hidden = true;
+    if (cu) cu.hidden = true;
+    if (mk) mk.hidden = true;
+    if (sp) sp.hidden = false;
+    initSpace();
+    loadSpace();
   } else if (pane === 'data' || pane === 'customers') {
     if (dash) dash.hidden = true;
     if (st) st.hidden = true;
@@ -209,6 +223,51 @@ function apply(id) {
     if (a.dataset.menu === key) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   });
+}
+
+
+/* ---------------- 이미지 소스 (NASA 사진 후보) ---------------- */
+let spaceData = null;
+async function loadSpace(force) {
+  const grid = $('#space-grid');
+  const box = $('#space-filters');
+  if (!grid) return;
+  if (!spaceData || force) {
+    grid.innerHTML = '<div class="rpt-empty">불러오는 중…</div>';
+    try {
+      const res = await fetch('data/space-images.json', { cache: 'no-store' });
+      spaceData = await res.json();
+    } catch (e) {
+      grid.innerHTML = '<div class="rpt-empty">목록을 읽지 못했습니다.</div>';
+      return;
+    }
+  }
+  const items = (spaceData && spaceData.items) || [];
+  const cats = ['전체', ...Array.from(new Set(items.map((i) => i.label)))];
+  if (!box.dataset.cat || !cats.includes(box.dataset.cat)) box.dataset.cat = '전체';
+  box.innerHTML = cats.map((c) =>
+    `<button type="button" data-cat="${esc(c)}" aria-pressed="${c === box.dataset.cat}">${esc(c)}</button>`).join('');
+  const list = items.filter((i) => box.dataset.cat === '전체' || i.label === box.dataset.cat);
+  grid.innerHTML = list.map((i) => `
+    <a class="sp-card" href="${esc(i.file)}" target="_blank" rel="noopener" title="${esc(i.title)}">
+      <img src="${esc(i.thumb)}" alt="${esc(i.label)}" loading="lazy" width="520" height="390">
+      <span class="t">${esc(i.label)}</span>
+      <span class="d">${i.w}×${i.h}</span>
+    </a>`).join('');
+}
+function initSpace() {
+  const box = $('#space-filters');
+  const btn = $('#space-refresh');
+  if (box && !box.dataset.bound) {
+    box.dataset.bound = '1';
+    box.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-cat]');
+      if (!b) return;
+      box.dataset.cat = b.dataset.cat;
+      loadSpace();
+    });
+  }
+  if (btn && !btn.dataset.bound) { btn.dataset.bound = '1'; btn.addEventListener('click', () => loadSpace(true)); }
 }
 
 /* ---------------- 대시보드 ---------------- */

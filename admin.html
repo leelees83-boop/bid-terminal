@@ -88,6 +88,20 @@
 .rpt-note{max-width:860px;margin:16px 0 40px;border:1px solid var(--line);border-left:4px solid var(--amber);
   border-radius:0 10px 10px 0;background:var(--amber-soft);padding:14px 16px;font-size:13px;line-height:1.75;color:var(--ink-2)}
 </style>
+
+<style>
+#pane-space{max-width:1180px}
+.sp-filters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.sp-filters button{font:inherit;font-size:12.5px;font-weight:800;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 12px;cursor:pointer}
+.sp-filters button[aria-pressed="true"]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.sp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin:0 0 26px}
+.sp-card{display:block;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);text-decoration:none;color:inherit}
+.sp-card img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--paper-2)}
+.sp-card .t{padding:9px 11px 0;font-size:14px;font-weight:800;color:var(--ink)}
+.sp-card .d{padding:2px 11px 10px;font-size:11.5px;font-weight:700;color:var(--muted)}
+.sp-card:hover{border-color:var(--mint)}
+@media(max-width:520px){.sp-grid{grid-template-columns:repeat(2,1fr);gap:9px}}
+</style>
 </head>
 <body>
 
@@ -200,6 +214,22 @@
   <!-- ───────── 마케팅 기획 (관리자 전용 · 2주 기획안) ─────────
        내용은 js/admin-marketing.js 가 그립니다(로그인 뒤 이 화면을 처음 열 때만 내려받음) -->
   <div class="wrap" id="pane-marketing" hidden></div>
+
+
+  <!-- ───────── 이미지 소스 (관리자 전용 · NASA 사진) ───────── -->
+  <div class="wrap" id="pane-space" hidden>
+    <section class="hero dash-head" style="padding-top:20px">
+      <div class="hero-kicker">관리자 이미지</div>
+      <div class="dash-headrow">
+        <h1>이미지 소스</h1>
+        <button type="button" class="btn sm" id="space-refresh">다시 읽기</button>
+      </div>
+      <p>사이트에 쓸 사진 후보입니다. NASA 이미지 라이브러리에서 받은 원본 그대로이고, 사진을 누르면 새 창에서 크게 열립니다.</p>
+    </section>
+    <div class="sp-filters" id="space-filters"></div>
+    <div class="sp-grid" id="space-grid"></div>
+    <p class="dash-note">출처 NASA Image Library · public domain · 목록은 <code>data/space-images.json</code></p>
+  </div>
 
   <div class="wrap" id="pane-data">
     <section class="hero" style="padding-top:20px">
