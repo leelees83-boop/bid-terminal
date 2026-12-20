@@ -1,8 +1,16 @@
 {
   "v": 1,
-  "updated": "2026-12-19",
+  "updated": "2026-12-20",
   "howto": "about.html 입찰정보 박스가 이 파일을 읽는다. 새 글은 items 배열 맨 앞에 넣으면 최신순으로 노출된다. 필수 필드: id, badge, title, summary, href, date. 상세 팝업을 쓰려면 sections[{h,p,ul[]}]를 넣고, 없으면 카드를 누를 때 href로 바로 이동한다.",
   "items": [
+    {
+      "id": "floor-rate-by-amount",
+      "badge": "투찰·하한율",
+      "title": "낙찰하한율, 88%만 있는 게 아닙니다 — 금액대별 하한율 정리",
+      "summary": "나라장터 폐기물 용역 개찰 59,040건 중 낙찰하한율 88.000%는 62.3%뿐입니다. 1억 미만은 88%, 1~2억은 87.745%, 2~5억은 86.745%, 5~10억은 85.495%가 가장 많았고, 전북 공고 기준과 하한선 251만 원 차이 계산 예시까지 정리했습니다.",
+      "date": "2026-12-20",
+      "href": "guide/floor-rate-by-amount/"
+    },
     {
       "id": "regional-performance-limit",
       "badge": "참가자격·제한",
