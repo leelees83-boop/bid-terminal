@@ -41,7 +41,7 @@ const EXT_ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:11px
 const ADMIN_MENU = [
   { id: 'dashboard', label: '대시보드',   href: '#dashboard', pane: 'dash',      icon: ICON.dash,   ready: true },
   /* 대시보드 밑에 붙는 하위 메뉴 (2026-12-21 님 요청) — sub 에 부모 id */
-  { id: 'stats',     label: '통계',      href: '#stats',     pane: 'stats',     icon: ICON.stats,  ready: true, sub: 'dashboard' },
+  { id: 'stats',     label: '통계',      href: '#stats',     pane: 'stats',     icon: ICON.stats,  ready: true },
   { id: 'customers', label: '고객 승인',   href: '#customers', pane: 'customers', icon: ICON.cust,   ready: true, sub: 'dashboard' },
   /* 리포트 메뉴는 2026-12-21 님 요청으로 뺐습니다 (화면·코드는 admin.html 에 그대로). */
   { id: 'marketing', label: '마케팅 기획', href: '#marketing', pane: 'marketing', icon: ICON.mkt,    ready: true },
@@ -195,20 +195,16 @@ function apply(id) {
   if (mk) mk.hidden = pane !== 'marketing';
   if (sp && pane !== 'space') sp.hidden = true;
 
-  if (pane === 'dash') {
+  if (pane === 'dash' || pane === 'stats') {
+    /* 대시보드 아래에 통계를 이어 붙인다 (2026-12-21 대표님 요청 — 성격이 비슷한 화면은 한 장에) */
     if (pd) pd.hidden = true;
     if (cu) cu.hidden = true;
-    if (st) st.hidden = true;
     if (rp) rp.hidden = true;
-    if (dash) { dash.hidden = false; }
-    loadDash();
-  } else if (pane === 'stats') {
-    if (pd) pd.hidden = true;
-    if (cu) cu.hidden = true;
-    if (dash) dash.hidden = true;
-    if (rp) rp.hidden = true;
+    if (dash) dash.hidden = false;
     if (st) st.hidden = false;
+    loadDash();
     loadStats();
+    if (pane === 'stats' && st && st.scrollIntoView) st.scrollIntoView({ behavior: 'smooth', block: 'start' });
   } else if (pane === 'reports') {
     if (dash) dash.hidden = true;
     if (st) st.hidden = true;
