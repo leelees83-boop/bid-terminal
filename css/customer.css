@@ -450,3 +450,10 @@ html[data-demo="customers"] #pane-data{display:none!important}
 .cust-head .cno{font-family:var(--mono);font-size:12.5px;font-weight:800;color:var(--mint-deep);
   background:var(--mint-soft);border-radius:7px;padding:2px 7px;margin-right:6px;vertical-align:2px}
 .mno.join{background:var(--paper-2);color:var(--muted)}
+
+/* ── 관리자 '고객 화면' 미리보기 막대 ── */
+.adm-preview{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  justify-content:space-between;background:#16202b;color:#fff;font-size:13px;font-weight:600;
+  padding:9px 16px;padding-top:calc(9px + env(safe-area-inset-top,0px))}
+.adm-preview b{font-weight:800}
+.adm-preview a{color:#7defd0;font-weight:800;text-decoration:none;margin-left:auto}

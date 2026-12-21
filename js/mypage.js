@@ -49,6 +49,7 @@ const state = {
   viewUid: null,          // 지금 보고 있는 고객(관리자는 다른 고객도)
   viewNo: "",             // 고객 번호(가입 순번)
   adminMode: false,
+  asCustomer: false,      // 관리자가 '고객 화면'(?as=1)으로 볼 때 — 실제 고객이 보는 화면 그대로
   permits: null,          // data/permits.json
   awards: null,           // data/company-awards.json
   awardMap: new Map(),    // 내 업체 공고번호 → 개찰 결과
@@ -83,6 +84,20 @@ function show(view) {
     if (el) el.hidden = k !== view;
   });
 }
+/* 관리자 '고객 화면' 미리보기 막대 — 고객이 보는 화면 그대로 위에 붙인다 */
+function paintPreviewBar(c) {
+  let bar = document.getElementById("adm-preview");
+  if (!bar) {
+    bar = document.createElement("div");
+    bar.id = "adm-preview";
+    bar.className = "adm-preview";
+    const main = document.querySelector("main.cu-wrap") || document.body;
+    main.parentNode.insertBefore(bar, main);
+  }
+  bar.innerHTML = `<span>관리자 미리보기 · <b>${esc(c.company || c.email || "")}</b> 고객이 보는 화면</span>
+    <a href="admin.html#custview">고객 목록으로</a>`;
+}
+
 function paintAuth() {
   const who = $("#cu-who"), mail = $("#cu-mail"), out = $("#cu-logout"), login = $("#cu-login");
   if (!who) return;
@@ -478,12 +493,14 @@ async function route() {
   /* 관리자 로그인 시 자동으로 관리자 페이지(admin.html)로 이동 (단, ?uid= 로 다른 고객 공고 조회 중인 경우는 제외) */
   const q = new URLSearchParams(location.search);
   const qUid = q.get("uid");
-  if (state.isAdmin && (!qUid || qUid === state.user.uid)) {
+  const asFlag = q.get("as") === "1";
+  if (state.isAdmin && (!qUid || qUid === state.user.uid) && !asFlag) {
     location.replace("admin.html");
     return;
   }
 
   state.viewNo = q.get("no") || "";
+  state.asCustomer = q.get("as") === "1";
   const other = state.isAdmin && qUid && qUid !== state.user.uid ? qUid : null;
   state.viewUid = other || state.user.uid;
   state.adminMode = !!other;
@@ -506,8 +523,9 @@ async function route() {
     openForm("new"); return;
   }
   state.viewNo = state.viewNo || (state.customer.customerNo ? String(state.customer.customerNo) : "");
+  if (state.adminMode && state.asCustomer) paintPreviewBar(state.customer);
   const st = state.customer.status;
-  if (st === "approved" || state.adminMode) { await openApp(); return; }
+  if (st === "approved" || (state.adminMode && !state.asCustomer)) { await openApp(); return; }
   if (st === "rejected") { renderRejected(); return; }
   renderPending();
 }
@@ -1595,6 +1613,7 @@ async function bootDemo(demo) {
     state.user.email = "leelees83@naver.com"; state.user.displayName = "관리자"; state.isAdmin = true;
     const q = new URLSearchParams(location.search);
     if (q.get("uid") && q.get("uid") !== "demo-uid") { state.adminMode = true; state.viewNo = q.get("no") || "409"; }
+    if (q.get("as") === "1") state.asCustomer = true;
   }
   if (demo === "auth") {
     state.user = null;

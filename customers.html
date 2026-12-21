@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>고객 화면 — 입찰터미널 관리자</title>
+<link rel="stylesheet" href="css/customer.css?v=20261221-1">
+<link rel="stylesheet" href="css/bt-header.css?v=20261221-2">
+<style>
+  .cv-head{padding:22px 0 6px}
+  .cv-head .k{font-family:var(--mono,ui-monospace,monospace);font-size:10.5px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--muted-2,#8a94a6);font-weight:800}
+  .cv-head h1{margin:6px 0 6px;font-size:27px;letter-spacing:-.02em}
+  .cv-head p{margin:0;color:var(--muted,#6b7280);font-size:13.5px}
+  .cv-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0 4px}
+  .cv-tools input{flex:1;min-width:180px;height:40px;border:1px solid var(--line,#e5e8ee);border-radius:11px;
+    padding:0 12px;font-size:14px;background:#fff;color:inherit}
+  .cv-tools .cnt{font-size:12px;font-weight:800;color:var(--muted-2,#8a94a6)}
+  .cv-list{display:grid;gap:8px;margin:12px 0 60px}
+  .cv-item{display:flex;align-items:center;gap:12px;padding:14px 16px;background:#fff;
+    border:1px solid var(--line,#e5e8ee);border-radius:14px;text-decoration:none;color:inherit}
+  .cv-item:hover{border-color:#0fb99b;box-shadow:0 8px 20px rgba(15,185,155,.12)}
+  .cv-no{width:26px;height:26px;flex:none;border-radius:9px;display:grid;place-items:center;
+    background:#16202b;color:#fff;font-size:12px;font-weight:800}
+  .cv-main{flex:1;min-width:0}
+  .cv-name{display:block;font-weight:800;font-size:15px;letter-spacing:-.01em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cv-sub{display:block;font-size:12px;color:var(--muted,#6b7280);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cv-st{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:#f1f3f7;color:#6b7280;flex:none}
+  .cv-st.approved{background:#e2f8f2;color:#0a7f6b}
+  .cv-st.rejected{background:#fde8e8;color:#b42318}
+  .cv-go{font-size:12px;font-weight:800;color:#0a7f6b;flex:none}
+  @media (max-width:520px){.cv-item{gap:10px;padding:12px 13px}.cv-go{display:none}}
+</style>
+</head>
+<body>
+
+<main class="cu-wrap">
+  <div class="cv-head">
+    <div class="k">Admin · Customer view</div>
+    <h1>고객 화면</h1>
+    <p>고객을 누르면 그 고객이 지금 보는 화면이 그대로 열립니다 — 1 공고함 · 2 관리 대상 · 3 지난 공고(접힘).</p>
+  </div>
+
+  <div class="cv-tools">
+    <input id="cv-q" type="search" placeholder="상호 · 사업자번호 · 이메일로 찾기" autocomplete="off">
+    <span class="cnt" id="cv-cnt"></span>
+  </div>
+
+  <div class="cv-list" id="cv-list">
+    <div class="cu-card"><div class="cu-skel" style="width:38%;height:20px"></div><div class="cu-skel"></div></div>
+  </div>
+</main>
+
+<div class="cu-toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+import { getFirebase } from "./js/data.js";
+import { isAdminEmail } from "./js/firebase-config.js";
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+const digits = (v) => String(v ?? "").replace(/\D/g, "");
+const fmtBiz = (v) => String(digits(v)).replace(/(\d{3})(\d{2})(\d{5})/, "$1-$2-$3");
+const tsOf = (v) => (!v ? 0 : typeof v === "number" ? v : v.seconds ? v.seconds * 1000 : (new Date(v).getTime() || 0));
+const LABEL = { pending: "대기", approved: "승인", rejected: "거절" };
+LABEL.pending = "대기";
+
+let rows = [];
+
+function render() {
+  const q = digits($("#cv-q").value) || $("#cv-q").value.trim().toLowerCase();
+  const list = $("#cv-list");
+  const seq = new Map();
+  [...rows].sort((a, b) => tsOf(a.createdAt) - tsOf(b.createdAt))
+    .forEach((r, i) => seq.set(r.uid, r.customerNo || i + 1));
+  const kw = $("#cv-q").value.trim().toLowerCase();
+  const shown = [...rows]
+    .sort((a, b) => (seq.get(a.uid) || 0) - (seq.get(b.uid) || 0))
+    .filter((r) => !kw || [r.company, r.email, r.displayName, r.bizNo, fmtBiz(r.bizNo)]
+      .some((v) => String(v || "").toLowerCase().includes(kw)));
+  $("#cv-cnt").textContent = `전체 ${rows.length}명 · 보기 ${shown.length}명`;
+  list.innerHTML = shown.length ? shown.map((r) => {
+    const no = seq.get(r.uid) || "";
+    const href = `my.html?uid=${encodeURIComponent(r.uid)}&as=1${no ? `&no=${encodeURIComponent(no)}` : ""}`;
+    return `<a class="cv-item" href="${href}">
+      <span class="cv-no">${esc(no || "·")}</span>
+      <span class="cv-main">
+        <span class="cv-name">${esc(r.company || r.displayName || "(상호 없음)")}</span>
+        <span class="cv-sub">${esc(fmtBiz(r.bizNo))}${r.bizNo ? " · " : ""}${esc(r.email || "")}</span>
+      </span>
+      <span class="cv-st ${esc(r.status || "")}">${LABEL[r.status] || "미정"}</span>
+      <span class="cv-go">화면 열기 →</span>
+    </a>`;
+  }).join("") : `<div class="cu-card"><p class="lead" style="margin:0">${rows.length ? "찾는 고객이 없습니다." : "아직 고객이 없습니다."}</p></div>`;
+}
+
+async function boot() {
+  $("#cv-q").addEventListener("input", render);
+  try {
+    const { auth, db, A, F } = await getFirebase();
+    A.onAuthStateChanged(auth, async (u) => {
+      if (!u || !isAdminEmail(u.email)) {
+        $("#cv-list").innerHTML = `<div class="cu-card"><h2>관리자 로그인이 필요합니다</h2>
+          <p class="lead">관리자 계정으로 로그인한 뒤 다시 열어 주세요.</p>
+          <p><a class="cu-btn" href="admin.html">관리자로 가기</a></p></div>`;
+        $("#cv-cnt").textContent = "";
+        return;
+      }
+      try {
+        const snap = await F.getDocs(F.collection(db, "customers"));
+        rows = snap.docs.map((d) => ({ uid: d.id, ...d.data() }));
+      } catch (e) {
+        console.error(e);
+        $("#cv-list").innerHTML = `<div class="cu-card"><p class="lead" style="margin:0">고객 목록을 불러오지 못했습니다 — 권한을 확인해 주세요.</p></div>`;
+        return;
+      }
+      render();
+    });
+  } catch (e) {
+    console.error(e);
+    $("#cv-list").innerHTML = `<div class="cu-card"><p class="lead" style="margin:0">Firebase 설정을 읽지 못했습니다.</p></div>`;
+  }
+}
+boot();
+</script>
+
+<script src="js/bt-header.js?v=20261221-2"></script>
+</body>
+</html>
