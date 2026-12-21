@@ -33,7 +33,117 @@ const TYPES = ["건설폐기물", "생활폐기물", "지정폐기물", "음식�
 const REGIONS = ["전북", "전남", "경기", "서울", "부산", "대구", "인천", "대전",
   "울산", "세종", "강원", "충북", "충남", "경북", "경남", "제주", "전국"];
 
-const state = { rows: [], open: new Set(), bids: new Map(), adminEmail: "", seq: new Map() };
+const state = {
+  rows: [], open: new Set(), bids: new Map(), adminEmail: "", seq: new Map(),
+  permits: null, companyIndex: null, refLoading: null,
+};
+
+/* ---------------- DB 기반 면허·지역 자동 채움 ---------------- */
+const normName = (s) => String(s || "")
+  .replace(/\(주\)|\(유\)|\(합\)|\(명\)|\(자\)|\(사\)|㈜|주식회사|유한회사|합자회사|합명회사|유한책임회사/g, "")
+  .replace(/\s+/g, "");
+
+const SIDO_MAP = [
+  [/^(전북|전라북도)/, "전북"],
+  [/^(전남|전라남도)/, "전남"],
+  [/^(경기|경기도)/, "경기"],
+  [/^(서울|서울특별시)/, "서울"],
+  [/^(부산|부산광역시)/, "부산"],
+  [/^(대구|대구광역시)/, "대구"],
+  [/^(인천|인천광역시)/, "인천"],
+  [/^(대전|대전광역시)/, "대전"],
+  [/^(울산|울산광역시)/, "울산"],
+  [/^(세종|세종특별자치시)/, "세종"],
+  [/^(강원|강원도|강원특별자치도)/, "강원"],
+  [/^(충북|충청북도)/, "충북"],
+  [/^(충남|충청남도)/, "충남"],
+  [/^(경북|경상북도)/, "경북"],
+  [/^(경남|경상남도)/, "경남"],
+  [/^(제주|제주도|제주특별자치도)/, "제주"],
+];
+
+function regionFromAddr(addr) {
+  const s = String(addr || "").trim();
+  if (!s) return "";
+  for (const [re, r] of SIDO_MAP) if (re.test(s)) return r;
+  return "";
+}
+
+function typesFromKinds(kinds) {
+  const s = String(kinds || "");
+  if (!s) return [];
+  const out = [];
+  const add = (t) => { if (!out.includes(t)) out.push(t); };
+  if (/건설폐기물/.test(s)) add("건설폐기물");
+  if (/생활폐기물/.test(s)) add("생활폐기물");
+  if (/지정폐기물/.test(s)) add("지정폐기물");
+  if (/음식물/.test(s)) add("음식물류");
+  if (/의료폐기물/.test(s)) add("의료폐기물");
+  if (/가연성/.test(s)) add("가연성");
+  if (/재활용/.test(s)) add("재활용");
+  if (/사업장/.test(s)) add("사업장폐기물");
+  if (/수집|운반/.test(s)) add("수집·운반");
+  if (!out.length) add("기타(폐기물처리용역 등)");
+  return out;
+}
+
+async function ensureRefDB() {
+  if (state.permits && state.companyIndex) return;
+  if (state.refLoading) { await state.refLoading; return; }
+  state.refLoading = (async () => {
+    const [pRes, cRes] = await Promise.all([
+      fetch("data/permits.json").catch(() => null),
+      fetch("data/company-index.json").catch(() => null),
+    ]);
+    state.permits = pRes && pRes.ok ? ((await pRes.json())?.p || {}) : {};
+    state.companyIndex = cRes && cRes.ok ? ((await cRes.json())?.map || {}) : {};
+  })();
+  await state.refLoading;
+}
+
+function lookupPermit(r) {
+  const p = state.permits || {};
+  const ci = state.companyIndex || {};
+  const biz = digits(r.bizNo);
+  const cands = [];
+  if (biz && ci[biz] && ci[biz][0]) cands.push(ci[biz][0]);
+  if (r.g2bName) cands.push(r.g2bName);
+  if (r.history?.name) cands.push(r.history.name);
+  if (r.company) cands.push(r.company);
+  for (const nm of cands) {
+    const k = normName(nm);
+    if (k && p[k]) return { name: nm, row: p[k] };
+  }
+  return null;
+}
+
+function defaultsFor(r) {
+  const saved = r.conditions || {};
+  const hit = lookupPermit(r);
+  const pKinds = hit ? hit.row[0] : "";
+  const pAddr = hit ? hit.row[5] : "";
+  const pReg = hit ? hit.row[7] : "";
+
+  const savedTypes = Array.isArray(saved.types) ? saved.types.filter(Boolean) : [];
+  const savedRegs = Array.isArray(saved.regions) ? saved.regions.filter(Boolean) : [];
+
+  const dbTypes = typesFromKinds(pKinds);
+  const docAddr = r.address || r.bizAddr || r.addr || r.permitOffice || "";
+  const docReg = regionFromAddr(docAddr);
+  const dbReg = REGIONS.includes(pReg) ? pReg : regionFromAddr(pAddr);
+  const mainRegs = Array.isArray(r.mainRegions) ? r.mainRegions.filter((x) => REGIONS.includes(x)) : [];
+
+  const types = savedTypes.length ? savedTypes : dbTypes;
+  const regions = savedRegs.length ? savedRegs : (docReg ? [docReg] : (dbReg ? [dbReg] : mainRegs));
+
+  const typeSrc = savedTypes.length ? "저장됨" : (dbTypes.length ? `DB 허가: ${pKinds}` : "DB 허가 기록 없음 — 직접 선택");
+  const regSrc = savedRegs.length ? "저장됨"
+    : (docReg ? `사업자 주소: ${docAddr}`
+      : (dbReg ? `DB 사업자 주소: ${pAddr || pReg}`
+        : (mainRegs.length ? "고객 설정 지역" : "사업자 주소 미확인 — 직접 선택")));
+
+  return { types, regions, typeSrc, regSrc };
+}
 
 /* ---------------- 탭 ---------------- */
 function initTabs() {
@@ -112,6 +222,7 @@ async function loadBids(uid) {
 async function load() {
   const list = $("#cust-list");
   try {
+    await ensureRefDB();
     state.rows = await fetchRows();
   } catch (e) {
     console.error(e);
@@ -224,12 +335,18 @@ function customerHTML(r) {
 
 function condEditorHTML(r) {
   const c = r.conditions || {};
-  const types = c.types || [], regs = c.regions || [];
+  const { types, regions, typeSrc, regSrc } = defaultsFor(r);
   const chip = (list, sel, key) => `<div class="cu-chips" data-cchips="${key}">` + list.map((v) =>
     `<button type="button" class="cu-chip sm" data-cval="${esc(v)}" aria-pressed="${sel.includes(v)}">${esc(v)}</button>`).join("") + `</div>`;
   return `
-    <div class="cu-field" style="margin-bottom:12px"><label style="font-size:14px">업종</label>${chip(TYPES, types, "types")}</div>
-    <div class="cu-field" style="margin-bottom:12px"><label style="font-size:14px">지역</label>${chip(REGIONS, regs, "regions")}</div>
+    <div class="cu-field" style="margin-bottom:12px">
+      <label style="font-size:14px">업종 <span class="opt">${esc(typeSrc)}</span></label>
+      ${chip(TYPES, types, "types")}
+    </div>
+    <div class="cu-field" style="margin-bottom:12px">
+      <label style="font-size:14px">지역 <span class="opt">${esc(regSrc)}</span></label>
+      ${chip(REGIONS, regions, "regions")}
+    </div>
     <div class="cu-row" style="max-width:420px">
       <div class="cu-field" style="margin:0"><label style="font-size:14px">최소 (만원)</label>
         <input class="cu-in mono" data-price="min" style="height:48px" value="${c.priceMin ? comma(c.priceMin / 10000) : ""}"></div>
@@ -404,6 +521,7 @@ async function boot() {
   bindList();
   if (DEMO) {
     state.adminEmail = "leelees83@naver.com";
+    await ensureRefDB();
     state.rows = await fetchRows();
     const c = $("#customers");
     if (c) c.hidden = false;
