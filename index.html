@@ -422,6 +422,15 @@ footer{margin-top:90px;border-top:1px solid #33373c;padding:46px 0 50px;font-siz
 .bz .cat{font-size:15px;right:28px}
 .bz .body{top:150px}
 @media(max-width:900px){.bz .cat .en,.bz.on .cat .en{font-size:clamp(24px,7.4vw,30px)}.bz .body{top:170px}}
+/* 모바일 서비스 패널: 제목 → 본문 → 민트 아이콘 순서로 위에서 아래로 쌓아 겹치지 않게 */
+@media(max-width:900px){
+  .bz{display:flex;flex-direction:column;align-items:stretch;padding:52px 22px 30px;min-height:200px}
+  .bz.on{min-height:0}
+  .bz .cat,.bz .body,.bz .badges{position:relative;left:auto;right:auto;top:auto;bottom:auto}
+  .bz .body{margin-top:18px;max-width:none}
+  .bz .badges{margin-top:28px}
+  .bz:not(.on) .body,.bz:not(.on) .badges{display:none}
+}
 </style>
 </head>
 <body>
