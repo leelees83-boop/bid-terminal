@@ -222,6 +222,25 @@ br.m{display:none}
 .mside small{display:block;font-size:11.5px;color:var(--dim);margin-top:6px}
 .mpane{display:none}.mpane.on{display:contents}
 
+/* org marquee */
+.orgs{position:relative;padding:66px 0 58px;border-top:1px solid #2b2f34;background:linear-gradient(180deg,rgba(46,230,197,.045),rgba(29,31,34,0) 72%);overflow:hidden}
+.orgcap{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--dim);letter-spacing:-.1px}
+.orgcap b{color:var(--sub);font-weight:600}
+.orgcap .dt{display:block;width:6px;height:6px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px rgba(46,230,197,.75)}
+.marq{margin-top:26px;display:flex;flex-direction:column;gap:14px;overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 11%,#000 89%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 11%,#000 89%,transparent)}
+.mrow{overflow:hidden}
+.mtrack{display:flex;width:max-content;animation:mq 64s linear infinite;will-change:transform}
+.mrow.rev .mtrack{animation-direction:reverse;animation-duration:74s}
+.marq:hover .mtrack{animation-play-state:paused}
+@keyframes mq{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+.mk{display:flex;align-items:center;gap:11px;margin-right:14px;padding:13px 21px 13px 13px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(255,255,255,.035);white-space:nowrap;transition:border-color .3s,background .3s}
+.mk i{display:grid;place-items:center;width:27px;height:27px;border-radius:8px;background:rgba(46,230,197,.13);color:var(--mint);font-style:normal;font-size:11px;font-weight:700;letter-spacing:-.3px;font-family:var(--en)}
+.mk span{font-size:13.5px;font-weight:500;color:#e2e6ea;letter-spacing:-.25px}
+.mk:hover{border-color:rgba(46,230,197,.34);background:rgba(46,230,197,.06)}
+@media(max-width:900px){.orgs{padding:48px 0 42px}.marq{margin-top:20px;gap:10px}.mk{padding:11px 16px 11px 11px;gap:9px}.mk i{width:24px;height:24px;border-radius:7px}.mk span{font-size:12.5px}}
+@media(prefers-reduced-motion:reduce){.mtrack{animation:none}}
 /* footer */
 footer{margin-top:90px;border-top:1px solid #33373c;padding:46px 0 50px;font-size:13px;color:var(--sub)}
 .ft{display:grid;grid-template-columns:260px 1fr 260px;gap:30px}
@@ -567,6 +586,15 @@ footer{margin-top:90px;border-top:1px solid #33373c;padding:46px 0 50px;font-siz
   </div>
 </div>
 </main>
+
+<!-- ================= ORG MARQUEE ================= -->
+<section class="orgs" aria-label="주요 발주기관">
+  <div class="w"><p class="orgcap"><em class="dt"></em>매일 스캔하는 발주기관 <b>나라장터 · 광역시·도 · 공공기관</b></p></div>
+  <div class="marq" aria-hidden="true">
+    <div class="mrow"><div class="mtrack"><div class="mk"><i>N</i><span>나라장터</span></div><div class="mk"><i>조</i><span>조달청</span></div><div class="mk"><i>LH</i><span>한국토지주택공사</span></div><div class="mk"><i>한</i><span>한국전력공사</span></div><div class="mk"><i>도</i><span>한국도로공사</span></div><div class="mk"><i>환</i><span>한국환경공단</span></div><div class="mk"><i>수</i><span>한국수자원공사</span></div><div class="mk"><i>가</i><span>한국가스공사</span></div><div class="mk"><i>N</i><span>나라장터</span></div><div class="mk"><i>조</i><span>조달청</span></div><div class="mk"><i>LH</i><span>한국토지주택공사</span></div><div class="mk"><i>한</i><span>한국전력공사</span></div><div class="mk"><i>도</i><span>한국도로공사</span></div><div class="mk"><i>환</i><span>한국환경공단</span></div><div class="mk"><i>수</i><span>한국수자원공사</span></div><div class="mk"><i>가</i><span>한국가스공사</span></div></div></div>
+    <div class="mrow rev"><div class="mtrack"><div class="mk"><i>전</i><span>전북특별자치도</span></div><div class="mk"><i>전</i><span>전주시</span></div><div class="mk"><i>군</i><span>군산시</span></div><div class="mk"><i>익</i><span>익산시</span></div><div class="mk"><i>서</i><span>서울특별시</span></div><div class="mk"><i>부</i><span>부산광역시</span></div><div class="mk"><i>경</i><span>경기도</span></div><div class="mk"><i>대</i><span>대전광역시</span></div><div class="mk"><i>전</i><span>전북특별자치도</span></div><div class="mk"><i>전</i><span>전주시</span></div><div class="mk"><i>군</i><span>군산시</span></div><div class="mk"><i>익</i><span>익산시</span></div><div class="mk"><i>서</i><span>서울특별시</span></div><div class="mk"><i>부</i><span>부산광역시</span></div><div class="mk"><i>경</i><span>경기도</span></div><div class="mk"><i>대</i><span>대전광역시</span></div></div></div>
+  </div>
+</section>
 
 <!-- ================= FOOTER ================= -->
 <footer id="ft"><div class="w">
