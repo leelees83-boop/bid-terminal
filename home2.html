@@ -306,6 +306,39 @@ footer{margin-top:90px;border-top:1px solid #33373c;padding:46px 0 50px;font-siz
 }
 @media (prefers-reduced-motion:reduce){.bg .ph{animation:none}}
 @media(max-width:900px){.bg .ph{background-image:url(assets/hero-hall-m.jpg);background-image:image-set(url(assets/hero-hall-m.webp) type("image/webp"),url(assets/hero-hall-m.jpg) type("image/jpeg"))}.bg .ph.s2{background-image:url(assets/hero-arc-m.jpg);background-image:image-set(url(assets/hero-arc-m.webp) type("image/webp"),url(assets/hero-arc-m.jpg) type("image/jpeg"))}.bg .ph.s3{background-image:url(assets/hero-tower-m.jpg);background-image:image-set(url(assets/hero-tower-m.webp) type("image/webp"),url(assets/hero-tower-m.jpg) type("image/jpeg"))}.shade{background:linear-gradient(180deg,rgba(0,0,0,.45) 0,rgba(0,0,0,0) 18%,rgba(0,0,0,0) 38%,rgba(4,8,14,.88) 72%)}.bg,.grain,.shade{bottom:auto;height:100vh}.sticky{background:linear-gradient(180deg,transparent 80vh,var(--bg) 100vh)}}
+
+/* report card: Christmas style from first load, ~3x larger */
+.today.rc{top:clamp(110px,16vh,170px);bottom:auto;width:min(640px,44vw);padding:44px 40px 24px;border-radius:24px;overflow:hidden;
+  background:radial-gradient(120% 90% at 50% 0,#1f6b4d 0,#0f3d2c 50%,#0a2a1f 100%);backdrop-filter:none;
+  box-shadow:0 30px 80px rgba(0,0,0,.5),inset 0 0 0 1px rgba(243,201,105,.45),0 0 46px rgba(243,201,105,.18);
+  animation:rcPop 1.1s cubic-bezier(.2,.9,.3,1.25) .35s backwards}
+.today.rc::after{content:"";position:absolute;left:0;right:0;bottom:0;height:7px;background:repeating-linear-gradient(45deg,#c8202f 0 14px,#f4efe6 14px 28px)}
+.today.rc>*{position:relative;z-index:1}
+.today.rc .rc-snow{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.75;
+  background-image:radial-gradient(2px 2px at 20px 30px,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 90px 80px,#fff 50%,transparent 51%),radial-gradient(2.5px 2.5px at 150px 20px,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 60px 150px,#fff 50%,transparent 51%),radial-gradient(2px 2px at 170px 120px,#fff 50%,transparent 51%),radial-gradient(1px 1px at 120px 180px,#fff 50%,transparent 51%);
+  background-size:200px 200px;animation:rcSnow 14s linear infinite}
+.today.rc .rc-lights{position:absolute;left:0;right:0;top:6px;height:22px;z-index:2;
+  background:linear-gradient(#2a2a2a,#2a2a2a) 0 5px/100% 1px no-repeat,radial-gradient(circle at 10px 13px,#ff4d5e 5px,transparent 6px) 0 0/40px 22px,radial-gradient(circle at 30px 13px,#f3c969 5px,transparent 6px) 0 0/40px 22px;
+  filter:drop-shadow(0 0 6px rgba(255,210,120,.7));animation:rcTw 1.4s steps(1) infinite}
+@keyframes rcTw{50%{background-position:0 5px,20px 0,20px 0}}
+@keyframes rcPop{from{opacity:0;transform:translateY(40px) scale(.88)}}
+@keyframes rcShine{to{background-position:200% 0}}
+@keyframes rcGlow{50%{box-shadow:0 0 0 6px rgba(200,32,47,.25),0 0 26px rgba(243,201,105,.45)}}
+.today.rc .rc-eye{font-family:var(--en);font-size:13px;font-weight:600;letter-spacing:3px;color:#f3c969;margin-top:4px}
+.today.rc h3{font-family:var(--kr);font-size:clamp(26px,2.5vw,38px);font-weight:800;letter-spacing:-.5px;margin-top:6px;
+  background:linear-gradient(90deg,#f3c969 0,#fff6cf 25%,#f3c969 50%,#fff6cf 75%,#f3c969 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rcShine 5s linear infinite}
+.today.rc .rc-lead{font-size:16px;color:#e3efe8;margin:12px 0 18px}
+.today.rc .rc-form{gap:10px}
+.today.rc .rc-form input{height:60px;font-size:17px;border-radius:14px;background:rgba(0,0,0,.35);border-color:rgba(243,201,105,.45)}
+.today.rc .rc-form input::placeholder{font-size:15px;color:#b9cbbf}
+.today.rc .rc-form input:focus{outline-color:#f3c969}
+.today.rc .rc-form button{height:60px;padding:0 24px;border-radius:14px;font-size:16px;background:#c8202f;color:#fff;animation:rcGlow 2.4s ease-in-out infinite}
+.today.rc .rc-err{font-size:13px;min-height:20px;margin-top:4px}
+.today.rc .links{font-size:13.5px;border-top-color:rgba(243,201,105,.3);padding-top:14px}
+.today.rc .links svg{width:16px;height:16px}
+@media(max-width:1200px){.today.rc{right:50px;width:min(560px,46vw)}}
+@media(max-width:900px){.today.rc{top:auto;right:auto;width:auto;margin:14px 16px 0;padding:40px 22px 22px;border-radius:22px}.today.rc .rc-form{flex-direction:column}.today.rc .rc-form button{width:100%}.today.rc h3{font-size:28px}}
+@media (prefers-reduced-motion:reduce){.today.rc,.today.rc .rc-snow,.today.rc .rc-lights,.today.rc h3,.today.rc .rc-form button{animation:none}}
 </style>
 </head>
 <body>
@@ -346,7 +379,9 @@ footer{margin-top:90px;border-top:1px solid #33373c;padding:46px 0 50px;font-siz
     </div>
     <div class="h-txt2" id="hTxt2"><h2><i class="o"></i>NE-ST<i class="o"></i>P BID TERMINAL</h2></div>
 
-    <aside class="today" id="today">
+    <aside class="today rc" id="today">
+      <div class="rc-snow" aria-hidden="true"></div><div class="rc-lights" aria-hidden="true"></div>
+      <div class="rc-eye">MERRY CHRISTMAS · 2026</div>
       <h3>우리회사 입찰 성적표</h3>
       <p class="rc-lead">사업자번호나 업체명을 넣으면 나라장터 폐기물 개찰 기록으로 바로 뽑아 드립니다.</p>
       <form class="rc-form" id="rcForm" autocomplete="off" novalidate>
