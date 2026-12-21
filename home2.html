@@ -339,6 +339,13 @@ footer{margin-top:90px;border-top:1px solid #33373c;padding:46px 0 50px;font-siz
 @media(max-width:1200px){.today.rc{right:50px;width:min(560px,46vw)}}
 @media(max-width:900px){.today.rc{top:auto;right:auto;width:auto;margin:14px 16px 0;padding:40px 22px 22px;border-radius:22px}.today.rc .rc-form{flex-direction:column}.today.rc .rc-form button{width:100%}.today.rc h3{font-size:28px}}
 @media (prefers-reduced-motion:reduce){.today.rc,.today.rc .rc-snow,.today.rc .rc-lights,.today.rc h3,.today.rc .rc-form button{animation:none}}
+
+.rcm-head{display:flex;align-items:center;gap:14px;justify-content:space-between;padding-right:44px;margin-top:6px}
+.rcm-head h3{margin-top:0;padding-right:0}
+.rcm-dl{flex-shrink:0;min-height:60px;padding:8px 18px;border-radius:14px;background:#f3c969;color:#1b1b1b;font-weight:800;font-size:15px;line-height:1.3;box-shadow:0 6px 18px rgba(0,0,0,.35);animation:rcGlow 2.4s ease-in-out infinite}
+.rcm-dl:hover{background:#ffd97f}.rcm-dl:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(max-width:600px){.rcm-head{flex-direction:column;align-items:stretch;padding-right:40px}.rcm-dl{width:100%;min-height:54px}.rcm-dl br{display:none}}
+@media (prefers-reduced-motion:reduce){.rcm-dl{animation:none}}
 </style>
 </head>
 <body>
@@ -646,7 +653,8 @@ stage();
     const ind=(c.inds||[]).slice(0,2).map(x=>esc(inds[x[0]]||'기타')+' (참여 '+num(x[1])+' · 낙찰 '+num(x[2])+')').join(', ');
     const loss=thin?'최근 12개월 참여 기록이 없습니다.':'하한 미달 <b>'+num(c.u12)+'건</b> · 2순위로 아깝게 놓친 건 <b>'+num(c.r212)+'건</b> (최근 12개월)';
     body.innerHTML='<div class="rcm-eye">MERRY CHRISTMAS · 2026 입찰 성적표</div>'+
-      '<h3 id="rcmTitle">'+esc(c.name)+'</h3><p class="rcm-sub">'+esc(bizFmt(c.biz))+(c.act||c.reg?' · '+esc(c.act||c.reg):'')+'</p>'+
+      '<div class="rcm-head"><div><h3 id="rcmTitle">'+esc(c.name)+'</h3><p class="rcm-sub">'+esc(bizFmt(c.biz))+(c.act||c.reg?' · '+esc(c.act||c.reg):'')+'</p></div>'+
+      '<button type="button" class="rcm-dl" id="rcmDl">2026 통계 자료<br>내려받기</button></div>'+
       '<div class="rcm-kpis">'+
       '<div class="rcm-kpi"><span>'+(thin?'수록 기간 참여':'최근 12개월 참여')+'</span><b>'+num(thin?c.p:c.p12)+'<small>건</small></b><em>낙찰 '+num(thin?c.w:c.w12)+'건</em></div>'+
       '<div class="rcm-kpi"><span>낙찰 성공률</span><b>'+pct(wr)+'</b><em>'+esc(rank(wrTop)||'순위 확인 불가')+'</em></div>'+
@@ -657,6 +665,34 @@ stage();
       '<div class="rcm-sec"><h4>아까운 건</h4><p class="rcm-line">'+loss+'</p>'+(ind?'<p class="rcm-line">주력 분야: '+ind+'</p>':'')+'</div>'+
       src()+
       '<div class="rcm-btns"><a class="a1" href="diagnose.html?biz='+encodeURIComponent(c.biz)+'">자세한 진단 보기</a><a class="a2" href="sms:010-9947-0078">문자 상담</a></div>';
+    $('#rcmDl').onclick=()=>download(c);
+  }
+  function download(c){
+    const t=data.meta||{},yrs=t.years||[],inds=t.indList||[],k=yrs.indexOf('2026');
+    const to=day(t.dateTo),un='확인 불가';
+    const v=x=>x==null||x===''?un:x;
+    const rows=[['항목','값','기간·비고'],
+      ['업체명',c.name,''],['사업자번호',bizFmt(c.biz),''],['지역',v(c.act||c.reg),''],
+      ['2026 참여 건수',k>=0?v((c.pYear||[])[k]):un,'2026.01.01~'+to],
+      ['2026 낙찰액(만원)',k>=0?v((c.amtYear||[])[k]):un,'2026.01.01~'+to+' · 단가계약 제외'],
+      ['2026 낙찰 건수',un,'연도별 낙찰 건수는 자료에 없음'],
+      ['최근 12개월 참여 건수',v(c.p12),'최근 12개월(~'+to+')'],
+      ['최근 12개월 낙찰 건수',v(c.w12),'최근 12개월(~'+to+')'],
+      ['최근 12개월 낙찰 성공률(%)',c.p12?v(c.wr12):un,'최근 12개월'],
+      ['최근 12개월 성공률 전국 순위',v(rank(c.wr12Top)),'참여 5건 이상 업체 중'],
+      ['최근 12개월 낙찰액(만원)',v(c.amt12),'최근 12개월'],
+      ['낙찰액 전국 순위',v(rank(c.amtTop)),'최근 12개월 낙찰액 기준'],
+      ['최근 12개월 하한 미달 건수',v(c.u12),'최근 12개월'],
+      ['최근 12개월 2순위 건수',v(c.r212),'최근 12개월'],
+      ['평균 낙찰률(%)',v(c.rateAvg),'수록 기간 낙찰 건 기준'],
+      ['주력 분야',(c.inds||[]).slice(0,2).map(x=>(inds[x[0]]||'기타')+' 참여 '+x[1]+'·낙찰 '+x[2]).join(' / ')||un,'수록 기간']];
+    yrs.forEach((y,i)=>rows.push([y+'년 참여 / 낙찰액(만원)',v((c.pYear||[])[i])+' / '+v((c.amtYear||[])[i]),'연도별']));
+    rows.push(['자료','나라장터 폐기물 용역 개찰결과 · 입찰 터미널 집계',day(t.dateFrom)+'~'+to]);
+    const csv='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+    a.download='입찰성적표_'+String(c.name).replace(/[\\/:*?"<>|\s]+/g,'')+'_2026.csv';
+    document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
   }
   function pick(list){
     body.innerHTML='<div class="rcm-eye">MERRY CHRISTMAS · 2026</div><h3 id="rcmTitle">어느 업체인가요?</h3><p class="rcm-sub">이름이 비슷한 업체가 '+list.length+'곳 있습니다.</p><div class="rcm-pick">'+
