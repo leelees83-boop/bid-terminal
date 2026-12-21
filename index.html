@@ -391,6 +391,8 @@ footer{margin-top:90px;border-top:1px solid #33373c;padding:46px 0 50px;font-siz
   .beam{display:none}
 }
 @media (prefers-reduced-motion:reduce){.beam,.today.rc .rc-lights{animation:none}}
+/* 모바일 터널 선 3개: 스크롤 라인 드로잉을 천천히(구간을 길게, 선마다 차례로) + 선 굵게. 데스크톱은 그대로 */
+@media(max-width:900px){.msg{height:280vh}.msg svg.curves path{stroke-width:7}}
 </style>
 </head>
 <body>
@@ -605,8 +607,9 @@ if(phs.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setInte
 
 /* message section: zoom bg, draw curves, reveal text */
 const msg=$('#msg'),mbg=$('#msgBg'),mtx=$('#msgTxt'),curves=$$('.msg svg path');
+const mobQ=matchMedia('(max-width:900px)');
 function msgFx(){const r=msg.getBoundingClientRect(),p=clamp(-r.top/(r.height-innerHeight));
-  mbg.style.transform=`scale(${1.12-p*.1})`;curves.forEach((c,i)=>c.style.strokeDashoffset=3000*(1-clamp(p*1.6-i*.1)));
+  mbg.style.transform=`scale(${1.12-p*.1})`;const mob=mobQ.matches;curves.forEach((c,i)=>c.style.strokeDashoffset=3000*(1-(mob?clamp((p-i*.15)/.7):clamp(p*1.6-i*.1))));
   mtx.classList.toggle('in',p>.12)}
 addEventListener('scroll',msgFx,{passive:true});msgFx();
 
