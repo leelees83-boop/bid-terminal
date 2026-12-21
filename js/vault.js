@@ -9,9 +9,10 @@
    ============================================================ */
 (function () {
   'use strict';
-  var RX = /\/data\/(analysis-summary|analysis-sajeong|bid-index|agency-class|companies)\.json$|\/data\/detail\/(\d{4}-\d{2})\.json$/;
+  /* 분석판 자료(관리자 전용 adminVault) + 비공개 입찰 자료(privateData: 관리자·승인 고객) */
+  var RX = /\/data\/(analysis-summary|analysis-sajeong|bid-index|agency-class|companies|rate-dist|company-index|company-awards|awards|bar-companies|gap-companies|bid-info|open-notices|yeoga|seed)\.json$|\/data\/detail\/(\d{4}-\d{2})\.json$/;
   var origFetch = window.fetch.bind(window);
-  var loader = null, admin = false, failFast = false, resolveReady, listeners = [], note = '';
+  var loader = null, admin = false, /* admin = 이 화면을 열 자격(관리자 또는 승인 고객) */ failFast = false, resolveReady, listeners = [], note = '';
   var ready = new Promise(function (r) { resolveReady = r; });
   function state() { return { admin: admin, loader: !!loader, ready: !!(loader && admin), note: note }; }
   function emit() {
@@ -29,10 +30,11 @@
       ? Promise.race([ready, new Promise(function (r) { setTimeout(function () { r(null); }, 9000); })])
       : ready;
     return wait.then(async function (load) {
-      if (!load) { note = 'locked'; emit(); return new Response('', { status: 403, statusText: 'locked' }); }
+      if (!load) { note = 'locked'; emit(); return origFetch(input, init).then(function (r) { return r.ok ? r : new Response('', { status: 403, statusText: 'locked' }); }); }
       try {
         var txt = await load(name);
-        if (txt == null) return new Response('', { status: 404 });
+        /* Firebase 에 아직 없으면(옮기기 전) 원래 주소로 — 공개 파일을 지운 뒤에는 404 */
+        if (txt == null) return origFetch(input, init);
         return new Response(txt, { status: 200, headers: { 'content-type': 'application/json' } });
       } catch (e) {
         note = (e && e.code) || 'read_failed'; emit();
@@ -48,5 +50,6 @@
     setLoader: function (fn) { loader = fn; emit(); },
     setNote: function (s) { note = s || ''; emit(); },
     setFailFast: function (on) { failFast = !!on; },
+    deny: function () { resolveReady(null); },
   };
 })();

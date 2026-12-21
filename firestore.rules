@@ -220,6 +220,22 @@ service cloud.firestore {
       allow read, write: if isAdmin();
     }
 
+    // ---- 비공개 입찰 자료 (2026-12-21) ----
+    // 나라장터 API 로 모은 건별 원자료 중 공개 화면에 안 쓰는 것을 gzip 조각으로 보관.
+    //  · tier 'customer' : 관리자 + 승인된 고객(customers/{uid}.status == 'approved')이 읽기
+    //  · tier 'admin'    : 관리자만 읽기
+    //  · 쓰기는 관리자만
+    function isApprovedCustomer() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/customers/$(request.auth.uid))
+        && get(/databases/$(database)/documents/customers/$(request.auth.uid)).data.status == 'approved';
+    }
+    match /privateData/{docId} {
+      allow read: if isAdmin()
+        || (resource.data.tier == 'customer' && isApprovedCustomer());
+      allow write: if isAdmin();
+    }
+
     // 그 밖의 경로는 모두 닫습니다.
     match /{document=**} {
       allow read, write: if false;

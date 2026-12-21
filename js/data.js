@@ -24,7 +24,9 @@ export function getFirebase() {
         import(`${SDK}firebase-firestore.js`),
       ]);
       const { FIREBASE_CONFIG } = await import("./firebase-config.js");
-      const app = appMod.initializeApp(FIREBASE_CONFIG);
+      let app;
+      try { app = appMod.initializeApp(FIREBASE_CONFIG); }
+      catch (e) { app = appMod.getApp(); }   // 다른 모듈(vault-gate.js 등)이 먼저 초기화한 경우
       const auth = authMod.getAuth(app);
       const db = dbMod.getFirestore(app);
       return { app, auth, db, A: authMod, F: dbMod };

@@ -11,13 +11,22 @@ const SDK = `https://www.gstatic.com/firebasejs/${FIREBASE_SDK_VERSION}/`;
 const me = document.querySelector('script[src*="vault-gate.js"]');
 const MODE = (me && me.dataset.mode) || "page";
 const V = window.BTVault;
-const COL = "adminVault";
 const CHUNK = 900000;   // 문서 1개 1MiB 한도 안쪽
 
-/* 한 번 옮기기 — 2026-12-21 잠그기 직전 커밋의 원자료 (옮긴 뒤 이 코드는 지웁니다) */
-const MIGRATE_SRC = "https://raw.githubusercontent.com/leelees83-boop/bid-terminal/471fd21/data/";
-const NAMES = ["analysis-summary", "analysis-sajeong", "bid-index", "agency-class", "companies"];
-for (let y = 2022; y <= 2026; y++) for (let m = 1; m <= 12; m++) NAMES.push(`detail-${y}-${String(m).padStart(2, "0")}`);
+/* 자료 보관 두 곳
+   · adminVault  : 사정률 분석판 원자료 — 관리자만
+   · privateData : 그 밖의 비공개 입찰 자료 — tier 'customer' 는 승인 고객도, 'admin' 은 관리자만
+   옮기기 원본: 잠그기 직전 공개 커밋 (옮긴 뒤 이 코드와 공개 파일은 지웁니다) */
+const RAW = "https://raw.githubusercontent.com/leelees83-boop/bid-terminal/";
+const ANALYSIS = ["analysis-summary", "analysis-sajeong", "bid-index", "agency-class", "companies"];
+for (let y = 2022; y <= 2026; y++) for (let m = 1; m <= 12; m++) ANALYSIS.push(`detail-${y}-${String(m).padStart(2, "0")}`);
+const PRIV_CUSTOMER = ["rate-dist", "company-index", "company-awards", "awards"];
+const PRIV_ADMIN = ["bar-companies", "gap-companies", "bid-info", "open-notices", "yeoga", "seed"];
+const STORES = {
+  adminVault:  { names: ANALYSIS, tierOf: () => "admin", src: "471fd21", label: "분석판 자료" },
+  privateData: { names: PRIV_CUSTOMER.concat(PRIV_ADMIN), tierOf: (n) => (PRIV_CUSTOMER.includes(n) ? "customer" : "admin"), src: "542cace", label: "비공개 입찰 자료" },
+};
+const storeOf = (n) => (STORES.privateData.names.includes(n) ? "privateData" : "adminVault");
 const srcPath = (n) => n.startsWith("detail-") ? `detail/${n.slice(7)}.json` : `${n}.json`;
 
 const css = `
@@ -31,7 +40,8 @@ const css = `
 `;
 const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
-let ctx = null, user = null, lastErr = "", index = undefined, migrating = "", sawLocked = false;
+let ctx = null, user = null, lastErr = "", migrating = "", sawLocked = false, role = "";
+const idx = { adminVault: undefined, privateData: undefined };
 V.onChange((st) => { if (st.note) sawLocked = true; });
 async function init() {
   if (ctx) return ctx;
@@ -51,6 +61,7 @@ async function signIn() {
 }
 async function signOut() { try { const { auth, A } = await init(); await A.signOut(auth); } catch (e) {} }
 const isAdminUser = (u) => !!(u && u.email && u.emailVerified && isAdminEmail(u.email));
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const errText = (e) => (e && e.code === "permission-denied")
   ? "Firebase 보안 규칙이 아직 게시되지 않았어요 (adminVault 읽기 거부)."
   : "Firebase 에서 자료를 읽지 못했어요. 새로고침해 주세요.";
@@ -61,46 +72,52 @@ function unb64(str) { const bin = atob(str); const u = new Uint8Array(bin.length
 async function gz(text) { return new Uint8Array(await new Response(new Blob([text]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer()); }
 async function ungz(bytes) { return await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).text(); }
 
-async function readIndex() {
+async function readIndex(col) {
   const { db, F } = await init();
-  const snap = await F.getDoc(F.doc(db, COL, "__index"));
+  const snap = await F.getDoc(F.doc(db, col, "__index"));
   return snap.exists() ? snap.data() : null;
 }
 const cache = new Map();
 async function load(name) {
+  const col = storeOf(name);
+  if (role !== "admin" && !(col === "privateData" && STORES.privateData.tierOf(name) === "customer")) return null;
   if (cache.has(name)) return cache.get(name);
   const p = (async () => {
     const { db, F } = await init();
-    if (index === undefined) index = await readIndex();
-    const n = index && index.files && index.files[name];
+    if (idx[col] === undefined) idx[col] = await readIndex(col);
+    const n = idx[col] && idx[col].files && idx[col].files[name];
     if (!n) return null;
-    const parts = await Promise.all(Array.from({ length: n }, (_, i) => F.getDoc(F.doc(db, COL, `${name}~${i}`))));
+    const parts = await Promise.all(Array.from({ length: n }, (_, i) => F.getDoc(F.doc(db, col, `${name}~${i}`))));
     return await ungz(unb64(parts.map((s) => (s.exists() ? s.data().z : "")).join("")));
   })();
   cache.set(name, p);
   p.catch(() => cache.delete(name));
   return p;
 }
-
+async function migrateStore(col) {
+  const { db, F } = await init();
+  const S = STORES[col]; const files = {};
+  for (let k = 0; k < S.names.length; k++) {
+    const name = S.names[k]; const tier = S.tierOf(name);
+    migrating = `${S.label} 옮기는 중… ${k + 1}/${S.names.length}`; paint();
+    const r = await fetch(`${RAW}${S.src}/data/${srcPath(name)}`, { cache: "no-store" });
+    if (!r.ok) continue;
+    const z = b64(await gz(await r.text()));
+    const n = Math.ceil(z.length / CHUNK);
+    for (let i = 0; i < n; i++) {
+      await F.setDoc(F.doc(db, col, `${name}~${i}`), { name, i, n, tier, z: z.slice(i * CHUNK, (i + 1) * CHUNK), at: F.serverTimestamp() });
+    }
+    files[name] = n;
+  }
+  await F.setDoc(F.doc(db, col, "__index"), { files, count: Object.keys(files).length, tier: "customer", at: F.serverTimestamp(), src: S.src });
+  idx[col] = await readIndex(col);
+}
 async function migrate() {
   if (migrating) return;
-  const { db, F } = await init();
-  const files = {}; lastErr = "";
+  lastErr = "";
   try {
-    for (let k = 0; k < NAMES.length; k++) {
-      const name = NAMES[k];
-      migrating = `자료 옮기는 중… ${k + 1}/${NAMES.length}`; paint();
-      const r = await fetch(MIGRATE_SRC + srcPath(name), { cache: "no-store" });
-      if (!r.ok) continue;
-      const z = b64(await gz(await r.text()));
-      const n = Math.ceil(z.length / CHUNK);
-      for (let i = 0; i < n; i++) {
-        await F.setDoc(F.doc(db, COL, `${name}~${i}`), { name, i, n, z: z.slice(i * CHUNK, (i + 1) * CHUNK), at: F.serverTimestamp() });
-      }
-      files[name] = n;
-    }
-    await F.setDoc(F.doc(db, COL, "__index"), { files, count: Object.keys(files).length, at: F.serverTimestamp(), src: "471fd21" });
-    index = await readIndex(); migrating = ""; V.setLoader(load);
+    for (const col of Object.keys(STORES)) if (!idx[col]) await migrateStore(col);
+    migrating = ""; V.setLoader(load);
     /* 대시보드 '낙찰 데이터' 칸을 Firebase 자료로 다시 읽기 */
     const rf = document.getElementById("dash-refresh"); if (rf) rf.click();
   } catch (e) { migrating = ""; lastErr = errText(e); }
@@ -109,15 +126,17 @@ async function migrate() {
 
 function paint() {
   const s = V.state();
+  if (MODE === "customer") return;
   if (MODE === "inline") {
     let b = document.getElementById("vgb");
-    const need = isAdminUser(user) && (index === null || lastErr || migrating);
+    const missing = Object.keys(STORES).filter((c) => idx[c] === null).map((c) => STORES[c].label);
+    const need = isAdminUser(user) && (missing.length || lastErr || migrating);
     if (!need) { if (b) b.remove(); return; }
     if (!b) { b = document.createElement("div"); b.id = "vgb"; document.body.prepend(b); }
     b.innerHTML = migrating
       ? `<span>${migrating} 창을 닫지 말아 주세요.</span>`
-      : `<span>분석판 자료가 아직 Firebase 에 없어요. 한 번만 옮기면 관리자 로그인만으로 열려요.</span>
-         <button type="button" id="vgb-go">분석 자료 Firebase로 옮기기</button><span class="err">${lastErr}</span>`;
+      : `<span>${missing.join("·") || "자료"}가 아직 Firebase 에 없어요. 한 번만 옮기면 로그인한 사람만 읽을 수 있어요.</span>
+         <button type="button" id="vgb-go">${missing.length > 1 || !missing.length ? "자료" : esc(missing[0])} Firebase로 옮기기</button><span class="err">${lastErr}</span>`;
     const go = document.getElementById("vgb-go"); if (go) go.onclick = migrate;
     return;
   }
@@ -130,7 +149,7 @@ function paint() {
       <div class="row"><button type="button" id="vg-in">관리자 로그인</button><a class="g" href="./">홈으로</a></div>`;
   else if (!isAdminUser(user)) body = `<p>이 계정은 관리자가 아니에요. 관리자 계정으로 다시 로그인해 주세요.</p>
       <div class="row"><button type="button" id="vg-sw">다른 계정으로 로그인</button></div>`;
-  else if (index === null) body = `<p>분석판 자료가 아직 Firebase 에 없어요. 관리자 화면 맨 위 띠에서 <b>분석 자료 Firebase로 옮기기</b>를 한 번 눌러 주세요.</p>
+  else if (idx.adminVault === null) body = `<p>분석판 자료가 아직 Firebase 에 없어요. 관리자 화면 맨 위 띠에서 <b>분석 자료 Firebase로 옮기기</b>를 한 번 눌러 주세요.</p>
       <div class="row"><a class="g" href="admin.html">관리자 화면</a></div>`;
   else body = `<p>관리자 확인 중…</p>`;
   g.innerHTML = `<div class="bx" role="dialog" aria-modal="true" aria-labelledby="vg-h"><h1 id="vg-h">관리자 전용</h1>${body}<div class="err">${lastErr}</div></div>`;
@@ -139,17 +158,30 @@ function paint() {
   if ($("vg-sw")) $("vg-sw").onclick = async () => { await signOut(); signIn(); };
 }
 
-if (MODE === "inline") V.setFailFast(true);
+if (MODE === "inline" || MODE === "customer") V.setFailFast(true);
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", paint); else paint();
 V.onChange(() => paint());
 if (isFirebaseConfigured()) {
   init().then(({ auth, A }) => {
     A.getRedirectResult(auth).catch(() => {});
     A.onAuthStateChanged(auth, async (u) => {
-      user = u; const ok = isAdminUser(u); V.setAdmin(ok);
-      if (ok) {
-        try { index = await readIndex(); lastErr = ""; if (index) { V.setLoader(load); if (MODE === "inline" && sawLocked) { const rf = document.getElementById("dash-refresh"); if (rf) rf.click(); } } }
-        catch (e) { lastErr = errText(e); }
+      user = u; role = "";
+      if (isAdminUser(u)) role = "admin";
+      else if (u && MODE === "customer") {
+        try { const { db, F } = await init(); const c = await F.getDoc(F.doc(db, "customers", u.uid)); if (c.exists() && c.data().status === "approved") role = "customer"; } catch (e) {}
+      }
+      V.setAdmin(!!role);
+      if (!role && MODE === "customer") { V.deny(); paint(); return; }
+      if (role) {
+        try {
+          if (role === "admin") idx.adminVault = await readIndex("adminVault");
+          try { idx.privateData = await readIndex("privateData"); } catch (e) { if (role === "admin") idx.privateData = null; }
+          lastErr = "";
+          if (idx.adminVault || idx.privateData) {
+            V.setLoader(load);
+            if (MODE === "inline" && sawLocked) { const rf = document.getElementById("dash-refresh"); if (rf) rf.click(); }
+          }
+        } catch (e) { lastErr = errText(e); }
       }
       paint();
     });
