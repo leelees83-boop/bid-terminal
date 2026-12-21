@@ -104,7 +104,7 @@ img{display:block;max-width:100%}
 .dash .col{display:flex;flex-direction:column;gap:16px}
 .pnl{background:var(--panel);backdrop-filter:blur(14px);border-radius:16px;padding:20px 22px;opacity:0;transform:translateY(80px);will-change:transform,opacity}
 .pnl h4{font-size:14px;font-weight:700;margin-bottom:14px}
-.grp{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.grp{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .grp a{display:block;text-align:center;font-size:12.5px;color:#e4e6e9}
 .grp .t{height:58px;border-radius:8px;background:#15181b;border:1px solid var(--line);margin-bottom:8px;position:relative;overflow:hidden;transition:transform .3s,border-color .3s}
 .grp a:hover .t{border-color:var(--mint)}
@@ -392,7 +392,6 @@ footer{margin-top:90px;border-top:1px solid #33373c;padding:46px 0 50px;font-siz
     <li><a href="agency.html">투찰 분석</a><div class="sub"><a href="agency.html">발주처별 투찰 편차</a><a href="yeoga.html">발주처별 예가범위</a><a href="calc.html">투찰가 계산기</a></div></li>
     <li><a href="diagnose.html">무료 진단</a><div class="sub"><a href="diagnose.html">우리 회사 낙찰 분석</a><a href="my.html">내공고</a></div></li>
     <li><a href="guide/">가이드</a><div class="sub"><a href="guide/waste-bid-checklist/">처음 확인할 5가지</a><a href="guide/suitability-score-tips/">적격심사 통과점수</a><a href="guide/base-price-sajeong/">기초금액·사정률</a><a href="guide/">가이드 전체</a></div></li>
-    <li><a href="#ft">회사 소개 <span class="arr">↗</span></a></li>
   </ul>
   <div class="hd-util">
     <a href="board.html" aria-label="검색"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></a>
@@ -440,7 +439,6 @@ footer{margin-top:90px;border-top:1px solid #33373c;padding:46px 0 50px;font-siz
       <div class="col">
         <div class="pnl" data-d="0"><h4>입찰 터미널</h4>
           <div class="grp">
-            <a href="#ft"><div class="t ph"><picture><source srcset="assets/tile/company.webp" type="image/webp"><img src="assets/tile/company.jpg" alt="" width="240" height="150" loading="lazy"></picture></div>회사 소개</a>
             <a href="board.html"><div class="t ph"><picture><source srcset="assets/tile/board.webp" type="image/webp"><img src="assets/tile/board.jpg" alt="" width="240" height="150" loading="lazy"></picture></div>낙찰판</a>
             <a href="diagnose.html"><div class="t ph"><picture><source srcset="assets/tile/diag.webp" type="image/webp"><img src="assets/tile/diag.jpg" alt="" width="240" height="150" loading="lazy"></picture></div>무료 진단</a>
             <a href="guide/"><div class="t ph"><picture><source srcset="assets/tile/guide.webp" type="image/webp"><img src="assets/tile/guide.jpg" alt="" width="240" height="150" loading="lazy"></picture></div>입찰 가이드</a>
@@ -510,19 +508,19 @@ footer{margin-top:90px;border-top:1px solid #33373c;padding:46px 0 50px;font-siz
     <span class="cat">적격심사 컨설팅</span>
     <div class="body"><p>공고 배점표 그대로 신인도·시공경험·경영상태를 계산해 이번 건 예상 점수와 올려야 할 항목을 짚어 드립니다.</p>
       <div class="chips"><a href="guide/suitability-score-tips/">통과점수 요령</a><a href="guide/joint-bid-guide/">공동수급</a><a href="guide/waste-bid-checklist/">처음 확인할 5가지</a></div></div>
-    <div class="badges"><span>SCORE</span><span>JOINT BID</span><span>CHECKLIST</span></div>
+    <div class="badges steps"><span class="st"><i class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 16.5a7.5 7.5 0 1 1 15 0"/><path d="M12 16.5 15.6 10"/><circle cx="12" cy="16.5" r="1.3"/><path d="M6.8 12.2l1.2.7M12 9v1.4M17.2 12.2l-1.2.7" class="sl"/><path d="M4 20.5h16"/></svg></i><b>SCORE</b><small>통과점수</small></span><span class="st"><i class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/><path d="M12 8.1v7.8" class="sl"/></svg></i><b>JOINT BID</b><small>공동수급</small></span><span class="st"><i class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="4.5" width="13" height="16" rx="2"/><path d="M9.5 3.5h5v2.5h-5z"/><path d="m8.6 10.5 1.4 1.4 2.4-2.5M8.6 15.5l1.4 1.4 2.4-2.5"/><path d="M14 11h2M14 16h2"/></svg></i><b>CHECKLIST</b><small>체크리스트</small></span></div>
   </div>
   <div class="bz p3">
     <span class="cat">투찰 분석</span>
     <div class="body"><p>발주처별 투찰 편차와 예가범위를 보고, 사람이 덜 몰린 유리 구간을 찾습니다.</p>
       <div class="chips"><a href="agency.html">발주처 편차</a><a href="yeoga.html">예가범위</a><a href="calc.html">투찰가 계산기</a></div></div>
-    <div class="badges"><span>ANALYSIS</span><span>AGENCY</span><span>RANGE ±2/3</span></div>
+    <div class="badges steps"><span class="st"><i class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20.5h16"/><path d="M4 20.5V4"/><circle cx="8" cy="15" r="1.1"/><circle cx="11" cy="11.5" r="1.1"/><circle cx="14" cy="13.5" r="1.1"/><circle cx="17.5" cy="7.5" r="1.1"/><path d="m7 9 4-3.5 3 2 4.5-3.5"/></svg></i><b>ANALYSIS</b><small>투찰 분석</small></span><span class="st"><i class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5h17"/><path d="M5 20.5V9.5l7-5 7 5v11"/><path d="M8.5 20.5v-6M12 20.5v-6M15.5 20.5v-6"/><path d="M7 11h10"/></svg></i><b>AGENCY</b><small>발주처 편차</small></span><span class="st"><i class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16"/><path d="M7 7.5v9M17 7.5v9"/><path d="m12 9.3 2.2 2.7-2.2 2.7-2.2-2.7z"/></svg></i><b>RANGE ±2/3</b><small>예가범위</small></span></div>
   </div>
   <div class="bz p4">
     <span class="cat">낙찰 데이터</span>
     <div class="body"><p>2022~2026년 나라장터 전국 폐기물 용역 개찰 77,671건. 업체를 누르면 낙찰 건별 금액과 낙찰률이 열립니다.</p>
       <div class="chips"><a href="board.html">낙찰판</a><a href="waste.html">폐기물 6분류</a><a href="diagnose.html">무료 진단</a></div></div>
-    <div class="badges"><span>77,671</span><span>88.11%</span><span>2022–2026</span></div>
+    <div class="badges steps"><span class="st"><i class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6"/><path d="M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></svg></i><b>77,671</b><small>개찰 공고</small></span><span class="st"><i class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2"/><path d="M12 12 19 5"/><path d="M16.2 4.8H19.2v3"/></svg></i><b>88.11%</b><small>낙찰률 중앙값</small></span><span class="st"><i class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="15" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="M8 14h2M12 14h2M16 14h0M8 17h2M12 17h2" class="sl"/></svg></i><b>2022–2026</b><small>5개년</small></span></div>
   </div>
 </section>
 
@@ -551,7 +549,7 @@ footer{margin-top:90px;border-top:1px solid #33373c;padding:46px 0 50px;font-siz
 <footer id="ft"><div class="w">
   <div class="ft">
     <a class="logo" href="./"><img src="assets/brand.svg" alt=""><span><b>입찰 터미널</b><small>BID TERMINAL</small></span></a>
-    <div class="fmenu"><a class="b" href="#policy">콘텐츠 이용 정책</a><a href="#ft">회사 소개</a><a href="board.html">낙찰판</a><a href="guide/">입찰 가이드</a><a href="diagnose.html">무료 진단 <span class="arr">↗</span></a><a href="my.html">내공고 · 로그인</a><a href="admin.html">관리자 로그인</a></div>
+    <div class="fmenu"><a class="b" href="#policy">콘텐츠 이용 정책</a><a href="board.html">낙찰판</a><a href="guide/">입찰 가이드</a><a href="diagnose.html">무료 진단 <span class="arr">↗</span></a><a href="my.html">내공고 · 로그인</a><a href="admin.html">관리자 로그인</a></div>
     <div class="fpill">
       <a href="tel:010-9947-0078">대표전화 상담 <span>+</span></a>
       <a href="mailto:leelees83@naver.com">메일 문의 <span>+</span></a>
@@ -634,7 +632,7 @@ const MA=[
  {big:['ONE-STOP<br>BID TERMINAL','건설 · 폐기물 · 입찰, 대신 뛰겠습니다','입찰 대행','#biz','hero-bg.jpg'],
   side:[['우리 회사 낙찰, 어디서 새고 있나 — 사업자번호만으로 무료 진단','무료 진단','diagnose.html','service.jpg'],['전국 폐기물 용역 낙찰판 — 2022~2026 개찰 77,671건','낙찰판','board.html','hero-ss1.jpg'],['발주처별 투찰 편차 — 군산·전북 발주처 낙찰 기록','분석 도구','agency.html','terminal.jpg']]},
  {big:['DIRECT<br>OPERATOR','맡는 사람이 곧 실무자입니다 — 대행을 다시 넘기지 않습니다','입찰 대행','#biz','contact.jpg'],
-  side:[['공고 스캔 · 자격 진단 · 적격심사 · 서류 작성 · 개찰 분석','서비스','#biz','band.jpg'],['접수 → 검토 → 도킹 → 투찰 → 개찰, 진행 방식','진행 방식','#biz','hero-bg.jpg'],['직접 실무로 입찰 규모를 600% 성장시킨 경험','회사 소개','#biz','service.jpg']]},
+  side:[['공고 스캔 · 자격 진단 · 적격심사 · 서류 작성 · 개찰 분석','서비스','#biz','band.jpg'],['접수 → 검토 → 도킹 → 투찰 → 개찰, 진행 방식','진행 방식','#biz','hero-bg.jpg']]},
  {big:['ANALYSIS<br>TOOLS','발주처 편차 · 예가범위 · 투찰가 계산기','분석 도구','agency.html','terminal.jpg'],
   side:[['발주처별 투찰 편차 — 군산·전북 발주처 낙찰 기록','분석 도구','agency.html','band.jpg'],['발주처별 예가범위·근거','분석 도구','yeoga.html','hero-ss1.jpg'],['투찰가, 얼마가 안전할까 — 투찰가 계산기','계산기','calc.html','contact.jpg']]},
  {big:['ASK<br>BEFORE YOU BID','입찰 대행은 어디까지 해 주나요? 공고 찾기부터 개찰 확인까지입니다','FAQ','#biz','service.jpg'],
