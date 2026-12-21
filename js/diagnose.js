@@ -497,82 +497,29 @@
   }
 
   function renderSteps(info) {
-    var c = info.c, b = info.b, pts = info.pts, nt = info.natTier;
-    var steps = [];
-
-    if (c.p12 < 3) {
-      $("#dg-steps").innerHTML = '<li class="dg-step"><div class="dg-step-h"><span class="when">기록 부족</span>' +
-        "<h4>목표선은 내지 않았습니다</h4></div><p>최근 12개월 참여 " + fmtInt(c.p12) + "건 — 상담에서 같이 정합니다.</p></li>";
-      return;
-    }
-
-    steps.push({
-      when: "1개월",
-      t: "하한 미달 0건",
-      d: c.u12 > 0
-        ? fmtInt(c.u12) + "건이 성공률을 가렸습니다 · 빼고 보면 " + pct1(info.wrValid) + " 낙찰"
-        : "이미 0건 — 유지",
-      tar: [{ k: "하한 미달", v: fmtInt(c.u12) + " → 0건" }]
-    });
-
-    steps.push({
-      when: "3개월",
-      t: "2순위를 1순위로",
-      d: c.r212 > 0
-        ? fmtInt(c.r212) + "건이 아까웠습니다" + (c.gapR2 != null ? " · 평균 " + Math.abs(c.gapR2).toFixed(1) + "% 높음" : "")
-        : "아깝게 놓친 건 없음 — 다음 단계로",
-      tar: c.r212 > 0
-        ? [{ k: "낙찰", v: fmtInt(c.w12) + " → " + fmtInt(c.w12 + c.r212) + "건" }]
-        : [{ k: "낙찰", v: fmtInt(c.w12) + "건 유지" }]
-    });
-
-    if (nt) {
-      if (nt.next === "p5") {
-        steps.push({
-          when: "6~12개월",
-          t: "전국 상위 5% 무대",
-          d: "그룹 평균 " + eokText(nt.p5.mean) + " · 진입선 " + eokText(nt.p5.min),
-          tar: [{ k: "연 낙찰액", v: eokText(c.amt12) + " → " + eokText(nt.p5.mean) }]
-        });
-      } else if (nt.next === "p1") {
-        steps.push({
-          when: "6~12개월",
-          t: "전국 상위 1% 무대",
-          d: "그룹 평균 " + eokText(nt.p1.mean) + " · 진입선 " + eokText(nt.p1.min),
-          tar: [{ k: "연 낙찰액", v: eokText(c.amt12) + " → " + eokText(nt.p1.mean) }]
-        });
-      } else {
-        steps.push({
-          when: "유지",
-          t: "전국 최상위권 방어",
-          d: "이미 상위 1% 평균(" + eokText(nt.p1.mean) + ")을 넘었습니다",
-          tar: [{ k: "연 낙찰액", v: eokText(c.amt12) + " 유지" }]
-        });
+    var STEPS = [
+      {
+        badge: "업무 이관", icon: "\uD83D\uDCCB", tone: "mint",
+        t: "입찰을 실무에서 떼어내기",
+        d: "공고 찾고 투찰하는 일은 맡기고, 회사 일에 집중하세요."
+      },
+      {
+        badge: "참여 확장", icon: "\uD83E\uDDED", tone: "sky",
+        t: "수주 기회 넓히기",
+        d: "같은 실력으로 참여할 수 있는 공고를 더 넓힙니다. 지금 하는 면허·지역 안에서만 고르지 않습니다."
+      },
+      {
+        badge: "실적 증명", icon: "\uD83C\uDFC5", tone: "amber",
+        t: "신생 업체를 낙찰액 상위 10%로",
+        d: "창업 초기 업체를 도내 낙찰액 상위 10%까지 끌어올린 적이 있습니다. 처음 하는 회사는 규모가 아니라 어디에 넣느냐에서 갈립니다."
       }
-    } else if (info.rateTop) {
-      steps.push({
-        when: "6~12개월",
-        t: "건당 계약 키우기",
-        d: "성공률은 이미 상위 25% · 같은 규모 상위 25% 평균은 " + eokText(b.amt12.p25),
-        tar: [{ k: "연 낙찰액", v: eokText(c.amt12) + " → " + eokText(b.amt12.p25) }]
-      });
-    } else {
-      steps.push({
-        when: "6~12개월",
-        t: "같은 규모 상위 25%",
-        d: "성공률 " + pct1(b.wr.p25) + " · 상위 10%는 " + pct1(b.wr.p10),
-        tar: [
-          { k: "성공률", v: pct1(info.wrNow) + " → " + pct1(b.wr.p25) },
-          { k: "연 낙찰액(그룹 평균)", v: eokText(b.amt12.p25) }
-        ]
-      });
-    }
-
-    $("#dg-steps").innerHTML = steps.map(function (s) {
-      return '<li class="dg-step"><div class="dg-step-h"><span class="when">' + esc(s.when) + "</span><h4>" + esc(s.t) + "</h4></div>" +
-        "<p>" + esc(s.d) + '</p><div class="tar">' +
-        s.tar.map(function (t) { return "<span><i>" + esc(t.k) + "</i>" + esc(t.v) + "</span>"; }).join("") +
-        "</div></li>";
+    ];
+    $("#dg-steps").innerHTML = STEPS.map(function (s, i) {
+      return '<li class="dg-step tone-' + s.tone + '">' +
+        '<div class="dg-step-h"><span class="when">' + (i + 1) + "단계</span>" +
+          '<span class="bdg"><span class="bdg-i">' + s.icon + "</span>" + esc(s.badge) + "</span></div>" +
+        "<h4>" + esc(s.t) + "</h4>" +
+        "<p>" + esc(s.d) + "</p></li>";
     }).join("");
   }
 
