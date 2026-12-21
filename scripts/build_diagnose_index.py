@@ -26,8 +26,8 @@ from datetime import datetime, timedelta, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-DATA = os.path.join(ROOT, "data")
-OUT = os.path.join(DATA, "diagnose-index.json")
+DATA = os.environ.get("BT_DATA") or os.path.join(ROOT, "data")
+OUT = os.environ.get("BT_OUT") or os.path.join(DATA, "diagnose-index.json")
 KST = timezone(timedelta(hours=9))
 
 
@@ -61,6 +61,7 @@ def main():
     org_stat = defaultdict(lambda: defaultdict(lambda: [0, 0, 0.0, 0]))
     reg_act = defaultdict(lambda: defaultdict(int))
     year_part = defaultdict(lambda: defaultdict(int))
+    year_win = defaultdict(lambda: defaultdict(int))
     last_part = {}
     nbid = 0
     npart = 0
@@ -106,6 +107,7 @@ def main():
                 if is_win:
                     st[1] += 1
                     win[bz] += 1
+                    year_win[bz][year] += 1
                     if recent:
                         win12[bz] += 1
                 o = org_stat[bz][org]
@@ -365,10 +367,12 @@ def main():
         "buckets": [{k: v for k, v in b.items() if k != "wrs"} for b in bstat],
         "nat": nat,
     }
+    for r in rows:
+        r.append([year_win[r[0]].get(y, 0) for y in YEARS])          # 연도별 낙찰 건수
     doc = {"v": 2, "meta": meta, "base": base, "field": [
         "biz", "name", "reg", "act", "p", "p12", "w", "w12", "u", "u12", "o", "r2", "r212",
         "amt12", "amtAll", "amtYear", "rateAvg", "pYear", "inds", "orgs", "gapR2", "gapU", "last",
-        "wr", "wrTop", "wr12", "wr12Top", "amtTop", "uRatio", "bIdx", "bwrTop", "bamtTop"], "c": rows}
+        "wr", "wrTop", "wr12", "wr12Top", "amtTop", "uRatio", "bIdx", "bwrTop", "bamtTop", "wYear"], "c": rows}
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(doc, f, ensure_ascii=False, separators=(",", ":"))
     sz = os.path.getsize(OUT)

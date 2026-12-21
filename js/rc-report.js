@@ -5,6 +5,7 @@
      + 그 업체의 공개 업체 페이지(company/{사업자번호}/)에 있는 낙찰 내역 표.
      사정률 분석·관리자 자료·Firebase 비공개 자료는 쓰지 않습니다.
    · 그래프 5개는 브라우저 캔버스로 그려 그림으로 넣습니다(엑셀 도구가 차트를 직접 못 만듦).
+   · 그래프 6개(연도별 건수·연도별 금액·결과 구성·업종별·발주처별·전국 비교)
    · 시트: 요약(그래프) / 연도별 / 결과 구성 / 업종별 / 발주처별 / 전국 비교 / 낙찰 내역 / 자료 설명
    ============================================================ */
 (function (root) {
@@ -35,7 +36,7 @@
     var avgWin = c.w12 ? c.amt12 / c.w12 : null;
     return {
       period: day(m.dateFrom) + ' ~ ' + day(m.dateTo), to: day(m.dateTo), cut12: day(m.cut12),
-      years: yrs.map(function (y, i) { return { y: y, p: (c.pYear || [])[i], a: (c.amtYear || [])[i] }; }),
+      years: yrs.map(function (y, i) { return { y: y, p: (c.pYear || [])[i], w: c.wYear ? c.wYear[i] : null, a: (c.amtYear || [])[i] }; }),
       mix: [{ k: '낙찰', n: w12, col: C.mint }, { k: '2순위(아깝게 놓침)', n: r2, col: C.gold },
             { k: '하한 미달', n: u, col: C.red }, { k: '그 밖의 순위', n: other, col: C.gray }],
       mixTotal: p12,
@@ -73,26 +74,53 @@
     items.forEach(function (it) { x.fillStyle = it[1]; roundRect(x, cx, ay - 16, 22, 22, 5); x.fillStyle = C.ink; x.fillText(it[0], cx + 32, ay + 2); cx += 52 + x.measureText(it[0]).width; });
   }
 
-  function chartYears(doc, f) {
-    var g = canvas(doc), x = g.x; head(x, '연도별 참여와 낙찰액', '막대 = 참여 건수 · 선 = 낙찰액(원)');
-    var L = 110, R = W - 120, T = 170, B = H - 90, ys = f.years;
-    var mp = niceMax(Math.max.apply(null, ys.map(function (y) { return y.p || 0; }).concat([1])));
-    var ma = niceMax(Math.max.apply(null, ys.map(function (y) { return y.a || 0; }).concat([1])));
+  function yLabel(x, y, f, cx, B) { x.fillStyle = C.sub; x.textAlign = 'center'; x.font = '700 24px ' + FONT; x.fillText(y.y + (y.y === '2026' ? ' (~' + f.to.slice(5) + ')' : ''), cx, B + 36); }
+  function ticks(m) { var l = Math.round(m / Math.pow(10, Math.floor(Math.log10(m))) * 10) / 10; return l === 2 ? 4 : 5; }
+  function grid(x, L, R, T, B, n, left, right) {
     x.strokeStyle = C.line; x.lineWidth = 2; x.font = '500 20px ' + FONT;
-    for (var i = 0; i <= 4; i++) { var yy = B - (B - T) * i / 4; x.beginPath(); x.moveTo(L, yy); x.lineTo(R, yy); x.stroke();
-      x.fillStyle = C.sub; x.textAlign = 'right'; x.fillText(nf(mp * i / 4), L - 14, yy + 7); x.textAlign = 'left'; x.fillText(won(ma * i / 4), R + 14, yy + 7); }
+    for (var i = 0; i <= n; i++) { var yy = B - (B - T) * i / n; x.beginPath(); x.moveTo(L, yy); x.lineTo(R, yy); x.stroke();
+      x.fillStyle = C.sub; x.textAlign = 'right'; x.fillText(left(i / n), L - 14, yy + 7);
+      if (right) { x.textAlign = 'left'; x.fillText(right(i / n), R + 14, yy + 7); } }
+  }
+  /* 그래프 1: 막대 = 낙찰 건수(왼쪽 눈금) · 선 = 입찰 참여 건수(오른쪽 눈금) */
+  function chartYears(doc, f) {
+    var g = canvas(doc), x = g.x; head(x, '연도별 입찰 참여와 낙찰 건수', '막대 = 낙찰 건수 · 선 = 입찰 참여 건수');
+    legend(x, [['낙찰 건수', C.mint2], ['입찰 참여 건수', C.green]], W - 470, 118);
+    var L = 110, R = W - 120, T = 190, B = H - 90, ys = f.years;
+    var mw = niceMax(Math.max.apply(null, ys.map(function (y) { return y.w || 0; }).concat([1])));
+    var mp = niceMax(Math.max.apply(null, ys.map(function (y) { return y.p || 0; }).concat([1])));
+    grid(x, L, R, T, B, ticks(mw), function (t) { return nf(mw * t); }, function (t) { return nf(mp * t); });
+    x.save(); x.fillStyle = C.sub; x.font = '600 18px ' + FONT; x.textAlign = 'left'; x.fillText('낙찰(건)', L - 90, T - 22); x.textAlign = 'right'; x.fillText('참여(건)', R + 100, T - 22); x.restore();
     var bw = (R - L) / ys.length, pts = [];
     ys.forEach(function (y, i) {
-      var cx = L + bw * i + bw / 2, h = (B - T) * (y.p || 0) / mp;
-      x.fillStyle = C.mint2; roundRect(x, cx - bw * 0.26, B - h, bw * 0.52, h, 10);
-      x.fillStyle = C.ink; x.textAlign = 'center'; x.font = '800 24px ' + FONT; x.fillText(nf(y.p) + '건', cx, B - h - 14);
-      x.fillStyle = C.sub; x.font = '700 24px ' + FONT; x.fillText(y.y + (y.y === '2026' ? ' (~' + f.to.slice(5) + ')' : ''), cx, B + 36);
-      pts.push([cx, B - (B - T) * (y.a || 0) / ma, y.a]);
+      var cx = L + bw * i + bw / 2, h = y.w == null ? 0 : (B - T) * y.w / mw;
+      x.fillStyle = C.mint2; if (h > 0) roundRect(x, cx - bw * 0.26, B - h, bw * 0.52, h, 10);
+      var inside = h >= 56; x.fillStyle = y.w == null ? C.sub : (inside ? '#0B3D2E' : C.ink); x.textAlign = 'center'; x.font = '800 28px ' + FONT;
+      x.fillText(y.w == null ? UN : '낙찰 ' + nf(y.w) + '건', cx, inside ? B - h + 40 : B - h - 14);
+      yLabel(x, y, f, cx, B);
+      if (y.p != null) pts.push([cx, B - (B - T) * y.p / mp, y.p]);
     });
     x.strokeStyle = C.green; x.lineWidth = 6; x.beginPath(); pts.forEach(function (p, i) { i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]); }); x.stroke();
     pts.forEach(function (p) { x.fillStyle = '#fff'; x.beginPath(); x.arc(p[0], p[1], 11, 0, 7); x.fill(); x.strokeStyle = C.green; x.lineWidth = 5; x.stroke();
-      var tx = won(p[2]) + '원'; x.font = '800 22px ' + FONT; var tw = x.measureText(tx).width; x.fillStyle = 'rgba(255,255,255,.92)'; roundRect(x, p[0] - tw / 2 - 8, p[1] - 58, tw + 16, 32, 8); x.fillStyle = C.green; x.fillText(tx, p[0], p[1] - 34); });
-    x.textAlign = 'left'; foot(x, '자료: 나라장터 폐기물 용역 개찰결과 ' + f.period + ' · 낙찰액은 단가계약 제외');
+      var tx = '참여 ' + nf(p[2]) + '건'; x.font = '800 22px ' + FONT; var tw = x.measureText(tx).width; x.fillStyle = 'rgba(255,255,255,.92)'; roundRect(x, p[0] - tw / 2 - 8, p[1] - 58, tw + 16, 32, 8); x.fillStyle = C.green; x.textAlign = 'center'; x.fillText(tx, p[0], p[1] - 34); });
+    x.textAlign = 'left'; foot(x, '자료: 나라장터 폐기물 용역 개찰결과 ' + f.period + ' · 낙찰 = 1순위 낙찰');
+    return g.cv;
+  }
+  /* 그래프 2: 막대 = 낙찰 금액 */
+  function chartAmt(doc, f) {
+    var g = canvas(doc), x = g.x; head(x, '연도별 낙찰 금액', '막대 = 그해 낙찰 금액 합계(원)');
+    var L = 130, R = W - 70, T = 170, B = H - 90, ys = f.years;
+    var ma = niceMax(Math.max.apply(null, ys.map(function (y) { return y.a || 0; }).concat([1])));
+    grid(x, L, R, T, B, ticks(ma), function (t) { return won(ma * t); });
+    var bw = (R - L) / ys.length;
+    ys.forEach(function (y, i) {
+      var cx = L + bw * i + bw / 2, h = y.a == null ? 0 : (B - T) * y.a / ma;
+      x.fillStyle = C.green; if (h > 0) roundRect(x, cx - bw * 0.28, B - h, bw * 0.56, h, 10);
+      x.fillStyle = y.a == null ? C.sub : C.green; x.textAlign = 'center'; x.font = '800 26px ' + FONT;
+      x.fillText(y.a == null ? UN : won(y.a) + '원', cx, B - h - 14);
+      yLabel(x, y, f, cx, B);
+    });
+    x.textAlign = 'left'; foot(x, '자료: 나라장터 낙찰정보 ' + f.period + ' · 단가계약 제외');
     return g.cv;
   }
 
@@ -215,16 +243,16 @@
       var v = ws.getCell(6, c1); v.value = k[1]; v.font = { size: 15, bold: true, color: { argb: G } }; v.alignment = { horizontal: 'center' };
       [a, v].forEach(function (z) { z.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: MINT } }; }); });
     ws.getRow(6).height = 28;
-    var charts = [chartYears(doc, f), chartMix(doc, f),
+    var charts = [chartYears(doc, f), chartAmt(doc, f), chartMix(doc, f),
       hbar(doc, '업종별 참여와 낙찰', '수록 기간 ' + f.period, f.inds, '업종 = 공고 이름으로 나눈 입찰 터미널 분류'),
       hbar(doc, '주요 발주처별 참여와 낙찰', '참여가 많은 발주처 순', f.orgs, '발주처 = 공고를 낸 기관'),
       chartBench(doc, f, c)];
-    var pos = [['B8', 'I24'], ['J8', 'Q24'], ['B26', 'I42'], ['J26', 'Q42'], ['B44', 'I60']];
+    var pos = [['B8', 'I24'], ['J8', 'Q24'], ['B26', 'I42'], ['J26', 'Q42'], ['B44', 'I60'], ['J44', 'Q60']];
     charts.forEach(function (cv, i) { var id = wb.addImage({ base64: toPng(cv), extension: 'png' }); ws.addImage(id, pos[i][0] + ':' + pos[i][1]); });
-    ws.mergeCells('J44:Q50'); var nt = ws.getCell('J44');
+    ws.mergeCells('B62:Q66'); var nt = ws.getCell('B62');
     nt.value = '읽는 법\n· 참여 = 개찰결과에 이름이 있는 공고 수\n· 낙찰 = 1순위로 낙찰된 공고 수\n· 하한 미달 = 투찰가가 낙찰하한선 아래\n· 그래프 밑 자료는 시트 탭(연도별·결과 구성·업종별·발주처별·전국 비교·낙찰 내역)에 있습니다';
     nt.alignment = { wrapText: true, vertical: 'top' }; nt.font = { size: 10, color: { argb: 'FF34444C' } };
-    ws.mergeCells('B62:Q62'); ws.getCell('B62').value = src; ws.getCell('B62').font = { size: 9, color: { argb: 'FF7A868C' } };
+    ws.mergeCells('B68:Q68'); ws.getCell('B68').value = src; ws.getCell('B68').font = { size: 9, color: { argb: 'FF7A868C' } };
 
     /* 백데이터 시트들 */
     function sheet(name, cols, t, head, rows, fmts, extra) {
@@ -235,8 +263,8 @@
       if (extra) extra(s, r);
       return s;
     }
-    sheet('연도별', [14, 14, 16, 30], '연도별 참여와 낙찰액', ['연도', '참여 건수', '낙찰액(만원)', '비고'],
-      f.years.map(function (y) { return [y.y + '년', y.p, y.a, y.y === '2026' ? '2026.01.01~' + f.to : '']; }));
+    sheet('연도별', [14, 14, 14, 16, 16, 30], '연도별 입찰 참여 · 낙찰 건수 · 낙찰 금액', ['연도', '참여 건수', '낙찰 건수', '낙찰 비율(%)', '낙찰액(만원)', '비고'],
+      f.years.map(function (y) { return [y.y + '년', y.p, y.w, y.p && y.w != null ? Math.round(1000 * y.w / y.p) / 10 : null, y.a, y.y === '2026' ? '2026.01.01~' + f.to : '']; }), [null, '#,##0', '#,##0', '0.0', '#,##0']);
     sheet('결과 구성', [22, 14, 12, 34], '최근 12개월 참여 결과 (' + f.cut12 + ' ~ ' + f.to + ')', ['결과', '건수', '비율(%)', '설명'],
       f.mix.map(function (m) { return [m.k, m.n, f.mixTotal ? Math.round(1000 * m.n / f.mixTotal) / 10 : null,
         { '낙찰': '1순위 낙찰', '2순위(아깝게 놓침)': '1순위 바로 다음', '하한 미달': '투찰가가 낙찰하한선 아래', '그 밖의 순위': '3순위 이하 등' }[m.k] || '']; })
@@ -267,5 +295,5 @@
     return await wb.xlsx.writeBuffer();
   }
 
-  root.BTReport = { build: build, parseAwards: parseAwards, facts: facts, charts: { chartYears: chartYears, chartMix: chartMix, hbar: hbar, chartBench: chartBench } };
+  root.BTReport = { build: build, parseAwards: parseAwards, facts: facts, charts: { chartYears: chartYears, chartAmt: chartAmt, chartMix: chartMix, hbar: hbar, chartBench: chartBench } };
 })(typeof window !== 'undefined' ? window : globalThis);

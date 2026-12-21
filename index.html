@@ -660,7 +660,7 @@ stage();
   function load(){
     if(data)return Promise.resolve(data);
     if(loading)return loading;
-    loading=fetch('data/diagnose-index.json',{cache:'force-cache'}).then(r=>{if(!r.ok)throw new Error('data '+r.status);return r.json()}).then(d=>{
+    loading=fetch('data/diagnose-index.json?v=20261221w',{cache:'force-cache'}).then(r=>{if(!r.ok)throw new Error('data '+r.status);return r.json()}).then(d=>{
       const by=Object.create(null),names=[];
       for(const r of d.c){by[r[0]]=r;names.push([r[0],norm(r[1]),r[1],r[4]])}
       d._by=by;d._names=names;data=d;return d}).catch(e=>{loading=null;throw e});
@@ -710,13 +710,13 @@ stage();
     return {to,from,un,n,yrs,inds,k,
       y26:[['참여 건수',k>=0?n((c.pYear||[])[k]):un,'건','2026.01.01~'+to],
            ['낙찰액',k>=0?n((c.amtYear||[])[k]):un,'만원','단가계약 제외'],
-           ['낙찰 건수',un,'건','연도별 낙찰 건수는 자료에 없음']],
+           ['낙찰 건수',k>=0&&c.wYear?n(c.wYear[k]):un,'건','2026.01.01~'+to]],
       r12:[['참여 건수',n(c.p12),'건',''],['낙찰 건수',n(c.w12),'건',''],
            ['낙찰 성공률',c.p12?n(c.wr12):un,'%',n(rank(c.wr12Top))==un?'':'전국 '+rank(c.wr12Top)],
            ['낙찰액',n(c.amt12),'만원',n(rank(c.amtTop))==un?'':'낙찰액 '+rank(c.amtTop)],
            ['하한 미달',n(c.u12),'건','투찰가가 하한선 아래'],['2순위',n(c.r212),'건','아깝게 놓친 건'],
            ['평균 낙찰률',n(c.rateAvg),'%','수록 기간 낙찰 건 기준']],
-      years:yrs.map((y,i)=>[y,n((c.pYear||[])[i]),n((c.amtYear||[])[i])]),
+      years:yrs.map((y,i)=>[y,n((c.pYear||[])[i]),c.wYear?n(c.wYear[i]):un,n((c.amtYear||[])[i])]),
       fields:(c.inds||[]).map(x=>[inds[x[0]]||'기타',x[1],x[2]])};
   }
   const fname=(c,ext)=>'입찰성적표_'+String(c.name).replace(/[\\/:*?"<>|\s]+/g,'')+'_2026.'+ext;
@@ -725,7 +725,7 @@ stage();
   function csv(c){
     const f=facts(c),rows=[['구분','항목','값','단위','비고'],['기본','업체명',c.name,'',''],['기본','사업자번호',bizFmt(c.biz),'',''],['기본','지역',f.n(c.act||c.reg),'','']];
     f.y26.forEach(r=>rows.push(['2026년',...r]));f.r12.forEach(r=>rows.push(['최근 12개월',...r]));
-    f.years.forEach(r=>rows.push(['연도별',r[0]+'년','참여 '+r[1]+' / 낙찰액 '+r[2],'건 / 만원','']));
+    f.years.forEach(r=>rows.push(['연도별',r[0]+'년','참여 '+r[1]+' / 낙찰 '+r[2]+' / 낙찰액 '+r[3],'건 / 건 / 만원','']));
     f.fields.forEach(r=>rows.push(['주력 분야',r[0],'참여 '+r[1]+' / 낙찰 '+r[2],'건','']));
     rows.push(['자료','나라장터 폐기물 용역 개찰결과 · 입찰 터미널 집계',f.from+'~'+f.to,'','']);
     save(new Blob(['\ufeff'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),fname(c,'csv'));
@@ -739,7 +739,7 @@ stage();
   async function download(c){
     const btn=$('#rcmDl');if(btn){btn.disabled=true;btn.dataset.t=btn.innerHTML;btn.innerHTML='엑셀 만드는 중…<small>그래프 5개 · 자료 시트</small>'}
     try{
-      await Promise.all([loadXL(),loadJS('js/rc-report.js?v=20261221-1',()=>!!window.BTReport)]);
+      await Promise.all([loadXL(),loadJS('js/rc-report.js?v=20261221-2',()=>!!window.BTReport)]);
       const awards=await companyAwards(c.biz);
       const buf=await BTReport.build({ExcelJS:window.ExcelJS,c,data,awards});
       save(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),fname(c,'xlsx'));
