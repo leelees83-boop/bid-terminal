@@ -718,7 +718,7 @@ function renderPending() {
         연락드립니다.</p>
       ${summaryHTML(c)}
       <div class="cu-acts">
-        <a class="cu-btn primary big wide" href="index.html">낙찰판 보기 →</a>
+        <a class="cu-btn primary big wide" href="board.html">낙찰판 보기 →</a>
         <button type="button" class="cu-btn wide" id="btn-edit">적은 내용 고치기</button>
       </div>
     </div>`;
@@ -736,7 +736,7 @@ function renderRejected() {
       ${summaryHTML(c)}
       <div class="cu-acts">
         <button type="button" class="cu-btn primary big wide" id="btn-reedit">내용 고쳐 다시 신청</button>
-        <a class="cu-btn wide" href="index.html">낙찰판 보기 →</a>
+        <a class="cu-btn wide" href="board.html">낙찰판 보기 →</a>
       </div>
     </div>`;
   $("#btn-reedit").addEventListener("click", () => openForm("edit"));

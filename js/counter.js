@@ -73,12 +73,13 @@
     if (/(^|\/)company(\/[^/]*)?\/?(index\.html)?$/.test(p)) return 'company';
     /* 가이드 페이지: /guide/ · /guide/index.html · /guide/<slug>/ (index.html 포함) */
     if (/(^|\/)guide(\/[^/]*)?\/?(index\.html)?$/.test(p)) return 'guide';
-    /* 폴더 주소·index.html 은 낙찰판(홈) */
-    if (/\/$/.test(p) || /\/index\.html?$/.test(p)) return 'index';
+    /* 폴더 주소·index.html 은 메인 홈페이지(2026-12-21부터), 낙찰판은 board.html */
+    if (/\/$/.test(p) || /\/index\.html?$/.test(p)) return 'about';
     var m = p.match(/\/([a-z0-9_-]+)\.html?$/);
     var key = m ? m[1] : '';
     switch (key) {
       case 'index':    return 'index';
+      case 'board':    return 'index';
       case 'analysis': return 'analysis';
       case 'scope':    return 'scope';
       case 'my':       return 'my';

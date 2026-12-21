@@ -33,7 +33,7 @@
 
   var ITEMS = [
     { path: "about.html", label: "홈", icon: "home" },
-    { path: "index.html", label: "낙찰판", icon: "chart", also: [""] },
+    { path: "board.html", label: "낙찰판", icon: "chart" },
     { path: "diagnose.html", label: "무료 진단", icon: "target" },
     { path: "analysis.html", label: "사정률 분석", icon: "analysis" },
     { path: "my.html", label: "내공고", icon: "doc" },

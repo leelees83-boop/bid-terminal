@@ -1,344 +1,727 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>/*PC판 보기 — 휴대폰에서 PC판을 고른 상태면 viewport 를 1280px 판 + 화면에 맞춘 배율로
-바꿔 페이지가 화면 밖으로 잘리지 않게 한다(이 배율은 페이지가 그려지기 전에 정해져야 해서 head 에서 바로 처리).*/
-try{var t=Math.min(screen.width||0,screen.height||0),ph=t<=900||(navigator.maxTouchPoints>1&&Math.min(innerWidth,innerHeight)<=900);
-if(ph&&localStorage.getItem("bt.view.v2")==="pc"){var v=Math.min(1,Math.max(.25,(Math.min(screen.width,screen.height)||360)/1280));v=Math.round(v*1000)/1000;
-document.querySelector('meta[name="viewport"]').setAttribute("content","width=1280, initial-scale="+v+", minimum-scale="+v);}}catch(e){}</script>
-<script src="js/view-mode.js?v=20261214-1"></script>
-<title>입찰 터미널(입찰터미널) · 전국 건설폐기물·폐기물 용역 낙찰판</title>
-<meta name="description" content="2022~2026년 나라장터에 등록된 전국 건설폐기물·폐기물 용역 낙찰 68,944건을 입찰 범위·지역·업체·기관·기간으로 찾아보는 낙찰 데이터 포털. 군산의 입찰 터미널(입찰터미널)이 직접 모으고 가공합니다.">
-<link rel="canonical" href="https://leelees83-boop.github.io/bid-terminal/">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="index,follow,max-image-preview:large">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="입찰터미널">
-<meta property="og:title" content="입찰 터미널(입찰터미널) · 전국 건설폐기물·폐기물 용역 낙찰판">
-<meta property="og:description" content="2022~2026년 나라장터에 등록된 전국 건설폐기물·폐기물 용역 낙찰 68,944건을 입찰 범위·지역·업체·기관·기간으로 찾아보는 낙찰 데이터 포털. 군산의 입찰 터미널(입찰터미널)이 직접 모으고 가공합니다.">
+<link rel="canonical" href="https://leelees83-boop.github.io/bid-terminal/">
 <meta property="og:url" content="https://leelees83-boop.github.io/bid-terminal/">
-<meta property="og:image" content="https://leelees83-boop.github.io/bid-terminal/assets/og/home.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="입찰터미널 · 입찰 터미널">
-<meta property="og:locale" content="ko_KR">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="입찰 터미널(입찰터미널) · 전국 건설폐기물·폐기물 용역 낙찰판">
-<meta name="twitter:description" content="2022~2026년 나라장터에 등록된 전국 건설폐기물·폐기물 용역 낙찰 68,944건을 입찰 범위·지역·업체·기관·기간으로 찾아보는 낙찰 데이터 포털. 군산의 입찰 터미널(입찰터미널)이 직접 모으고 가공합니다.">
-<meta name="twitter:image" content="https://leelees83-boop.github.io/bid-terminal/assets/og/home.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://leelees83-boop.github.io/bid-terminal/#organization","name":"입찰터미널","alternateName":["입찰 터미널","Bid Terminal"],"brand":{"@type":"Brand","name":"입찰터미널","alternateName":["입찰 터미널","Bid Terminal"]},"slogan":"공고는 흔들려도, 항로는 그대로","foundingDate":"2026-12-01","url":"https://leelees83-boop.github.io/bid-terminal/","logo":"https://leelees83-boop.github.io/bid-terminal/assets/brand.svg","image":"https://leelees83-boop.github.io/bid-terminal/assets/hero-bg.jpg","telephone":"+82-10-9947-0078","description":"건설폐기물·폐기물 용역 입찰 대행과 적격심사 점수 컨설팅. 공고 수집부터 투찰·개찰 확인까지 실무자가 직접 맡습니다.","areaServed":{"@type":"AdministrativeArea","name":"전북특별자치도 군산시"},"address":{"@type":"PostalAddress","addressRegion":"전북특별자치도","addressLocality":"군산시","addressCountry":"KR"},"knowsAbout":["건설폐기물 입찰","폐기물 용역 입찰","적격심사","투찰가 분석","나라장터 낙찰 데이터"]},{"@type":"WebSite","@id":"https://leelees83-boop.github.io/bid-terminal/#website","url":"https://leelees83-boop.github.io/bid-terminal/","name":"입찰 터미널","alternateName":["입찰터미널","Bid Terminal"],"inLanguage":"ko-KR","publisher":{"@id":"https://leelees83-boop.github.io/bid-terminal/#organization"},"description":"나라장터 폐기물 용역 낙찰 68,944건(2022~2026)을 지역·업체·기관·기간으로 찾아보는 낙찰 데이터 포털"},{"@type":"WebPage","@id":"https://leelees83-boop.github.io/bid-terminal/#webpage","url":"https://leelees83-boop.github.io/bid-terminal/","name":"입찰 터미널(입찰터미널) · 전국 건설폐기물·폐기물 용역 낙찰판","description":"2022~2026년 나라장터에 등록된 전국 건설폐기물·폐기물 용역 낙찰 68,944건을 입찰 범위·지역·업체·기관·기간으로 찾아보는 낙찰 데이터 포털. 군산의 입찰 터미널(입찰터미널)이 직접 모으고 가공합니다.","inLanguage":"ko-KR","isPartOf":{"@id":"https://leelees83-boop.github.io/bid-terminal/#website"},"about":{"@id":"https://leelees83-boop.github.io/bid-terminal/#organization"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://leelees83-boop.github.io/bid-terminal/assets/og/home.png"}}]}</script>
-<meta name="theme-color" content="#08131b">
-<link rel="icon" type="image/svg+xml" href="assets/brand.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Gasoek+One&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261215-1">
-<link rel="stylesheet" href="css/policy.css?v=20261212-1">
-<style>/* 낙찰판 텍스트 보호 — 본문 글자는 긁어가기 어렵게, 입력칸은 그대로 쓸 수 있게 */
-body{-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;-webkit-touch-callout:none}
-input,textarea,select,[contenteditable="true"]{-webkit-user-select:text;-moz-user-select:text;-ms-user-select:text;user-select:text;-webkit-touch-callout:default}
+<meta property="og:title" content="입찰 터미널(입찰터미널) | 건설 · 폐기물 · 입찰 대행">
+<meta property="og:type" content="website">
+<title>입찰 터미널(입찰터미널) | 건설 · 폐기물 · 입찰 대행</title>
+<meta name="description" content="건설·폐기물 입찰 대행과 전국 폐기물 용역 낙찰판. 공고 스캔부터 자격 진단, 적격심사, 서류 작성, 투찰, 개찰 분석까지 한 창구에서.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--bg:#1d1f22;--bg2:#25282c;--panel:rgba(29,31,34,.86);--line:rgba(255,255,255,.14);--txt:#fff;--sub:#c9ccd1;--dim:#8e949b;
+  --mint:#2ee6c5;--green:#0e8c78;--blue:#2d5fb4;--violet:#6f5fd0;--orange:#f08a3c;
+  --en:"Outfit","Pretendard",system-ui,sans-serif;--kr:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--kr);background:var(--bg);color:var(--txt);-webkit-font-smoothing:antialiased;line-height:1.5;word-break:keep-all;overflow-x:clip}
+a{color:inherit;text-decoration:none}ul{list-style:none}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+img{display:block;max-width:100%}
+.skip{position:absolute;left:-9999px}.skip:focus{left:10px;top:10px;z-index:999;background:#fff;color:#000;padding:8px}
+.en{font-family:var(--en)}
+/* geometric circled O */
+.o{display:inline-block;width:.74em;height:.74em;border:.115em solid currentColor;border-radius:50%;vertical-align:-.02em;margin:0 .02em}
+.arr{display:inline-block;font-size:.8em;transform:translateY(-.1em);margin-left:3px}
+
+/* ================= HEADER ================= */
+#hd{position:fixed;top:0;left:0;right:0;z-index:50;height:90px;transition:background .35s,height .35s}
+#hd.scrolled{background:rgba(29,31,34,.92);backdrop-filter:blur(10px);height:74px}
+#hd .in{height:100%;display:flex;align-items:center;padding:0 50px}
+.logo{display:flex;align-items:center;gap:10px;width:420px}
+.logo img{width:46px;height:34px}
+.logo b{font-size:16px;font-weight:700;letter-spacing:-.3px}
+.logo small{display:block;font-family:var(--en);font-size:10px;letter-spacing:2px;color:var(--sub);font-weight:500;margin-top:-1px}
+.gnb{display:flex;gap:50px;flex:1;height:100%}
+.gnb>li{position:relative;display:flex;align-items:center}
+.gnb>li>a{font-size:14.5px;font-weight:700;position:relative;padding:8px 0}
+.gnb>li>a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--mint);transform:scaleX(0);transition:transform .3s}
+.gnb>li:hover>a::after{transform:scaleX(1)}
+.sub{position:absolute;top:100%;left:-24px;min-width:210px;background:var(--panel);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:14px;padding:14px 0;opacity:0;visibility:hidden;transform:translateY(-6px);transition:.25s}
+.gnb>li:hover .sub{opacity:1;visibility:visible;transform:none}
+.sub a{display:block;padding:7px 24px;font-size:13.5px;color:var(--sub)}.sub a:hover{color:#fff}
+.hd-util{display:flex;align-items:center;gap:20px}
+.hd-util svg{width:22px;height:22px}
+.burger{display:none}
+
+/* ================= HERO STAGE ================= */
+.stage{position:relative;height:calc(100vh + 480px);min-height:1180px}
+.sticky{position:sticky;top:0;height:100vh;min-height:700px;overflow:hidden}
+.bg{position:absolute;inset:0;overflow:hidden}
+.bg .ph{position:absolute;inset:-4%;background-size:cover;background-position:center;opacity:0;transition:opacity 2.2s ease;animation:kb 22s ease-in-out infinite alternate}
+.bg .ph.on{opacity:1}
+.bg .ph{background-image:url(assets/hero-hall.jpg);background-image:image-set(url(assets/hero-hall.webp) type("image/webp"),url(assets/hero-hall.jpg) type("image/jpeg"));background-position:center;animation:kb 30s ease-in-out infinite alternate}
+.bg .ph.s2{background-image:url(assets/hero-arc.jpg);background-image:image-set(url(assets/hero-arc.webp) type("image/webp"),url(assets/hero-arc.jpg) type("image/jpeg"))}
+.bg .ph.s3{background-image:url(assets/hero-tower.jpg);background-image:image-set(url(assets/hero-tower.webp) type("image/webp"),url(assets/hero-tower.jpg) type("image/jpeg"))}
+#hangar{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.2s}
+#hangar.on{opacity:1}
+.grain{position:absolute;inset:0;pointer-events:none;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");box-shadow:inset 0 0 220px rgba(0,0,0,.65)}
+.bg .ph:nth-child(2){animation-duration:26s;animation-direction:alternate-reverse}
+.bg .ph:nth-child(3){animation-duration:24s}
+@keyframes kb{0%{transform:scale(1.02) translate(0,0)}100%{transform:scale(1.14) translate(-2.5%,-1.5%)}}
+.beams{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:.55}
+.beam{position:absolute;bottom:-10%;width:3px;height:120%;transform-origin:bottom center;background:linear-gradient(0deg,rgba(46,230,197,0),rgba(46,230,197,.55) 40%,rgba(255,255,255,0));filter:blur(2px);animation:sweep 9s ease-in-out infinite alternate}
+.beam:nth-child(1){left:18%;--a:-28deg;--b:-8deg}
+.beam:nth-child(2){left:38%;--a:18deg;--b:-14deg;animation-duration:11s;background:linear-gradient(0deg,rgba(111,95,208,0),rgba(140,125,255,.55) 40%,rgba(255,255,255,0))}
+.beam:nth-child(3){left:63%;--a:-12deg;--b:24deg;animation-duration:8s}
+.beam:nth-child(4){left:84%;--a:22deg;--b:4deg;animation-duration:12s;background:linear-gradient(0deg,rgba(255,255,255,0),rgba(255,255,255,.45) 40%,rgba(255,255,255,0))}
+@keyframes sweep{0%{transform:rotate(var(--a))}100%{transform:rotate(var(--b))}}
+#stars{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.5) 0,rgba(0,0,0,0) 20%,rgba(0,0,0,0) 46%,rgba(4,8,14,.82) 100%),linear-gradient(90deg,rgba(4,8,14,.62) 0,rgba(4,8,14,.25) 38%,rgba(4,8,14,0) 62%)}
+.h-txt h1,.h-txt p{text-shadow:0 2px 18px rgba(0,0,0,.55)}
+.h-txt .sub{text-shadow:0 2px 14px rgba(0,0,0,.7)}
+.dim{position:absolute;inset:0;background:#0e1013;opacity:0;pointer-events:none}
+
+.h-txt{position:absolute;left:calc(115px + (50vw - 435px)*.3);bottom:calc(-34px + 12vh);z-index:3;will-change:transform,opacity}
+.h-txt h1{font-family:var(--kr);font-weight:700;font-size:clamp(40px,4.2vw,62px);line-height:1.2;letter-spacing:-1px}
+.h-txt .sub{font-size:clamp(18px,1.6vw,24px);font-weight:600;color:var(--mint);margin:16px 0 30px;letter-spacing:-.3px}
+.h-txt .sub+p{margin-top:14px}
+.h-txt h1 .up{text-transform:uppercase;letter-spacing:.2px;display:block}
+.h-txt p{font-size:15px;color:#e3e5e8;margin:22px 0 26px;max-width:640px;line-height:1.7}
+.h-txt2{position:absolute;left:115px;top:0;z-index:3;opacity:0;will-change:transform,opacity;pointer-events:none}
+.h-txt2 h2{font-family:var(--en);font-weight:600;font-size:clamp(26px,2.3vw,34px);letter-spacing:.3px;text-transform:uppercase}
+
+.today{position:absolute;right:115px;bottom:-26px;width:395px;z-index:4;background:var(--panel);backdrop-filter:blur(14px);border-radius:16px 16px 0 0;padding:20px 24px 16px;will-change:transform,opacity}
+.today h3{font-family:var(--en);font-size:15px;font-weight:600;letter-spacing:.5px}
+.today .item{display:flex;gap:16px;align-items:center;margin:14px 0 12px}
+.today .thumb{width:126px;height:68px;border-radius:8px;background-size:cover;background-position:center;flex-shrink:0;position:relative;overflow:hidden}
+.today .thumb::after{content:"NEW";position:absolute;left:6px;top:6px;font-family:var(--en);font-size:10px;font-weight:600;background:var(--mint);color:#0b1420;padding:1px 6px;border-radius:4px}
+.today .item::before{content:"NEW";flex-shrink:0;font-family:var(--en);font-size:10px;font-weight:600;background:var(--mint);color:#0b1420;padding:1px 6px;border-radius:4px;align-self:flex-start;margin-top:2px}
+.today .item b{font-size:13.5px;font-weight:600;line-height:1.4;display:block}
+.today .item span{font-size:11px;color:#ddd}
+.today .links{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:12px;font-size:12px;font-weight:600}
+.today .links a{display:flex;align-items:center;gap:6px}
+.today .links svg{width:14px;height:14px}
+
+/* dashboard */
+.dash{position:absolute;left:115px;right:115px;bottom:40px;z-index:4;display:grid;grid-template-columns:1fr 395px;gap:16px;align-items:end;pointer-events:none}
+.dash.live{pointer-events:auto}
+.dash .col{display:flex;flex-direction:column;gap:16px}
+.pnl{background:var(--panel);backdrop-filter:blur(14px);border-radius:16px;padding:20px 22px;opacity:0;transform:translateY(80px);will-change:transform,opacity}
+.pnl h4{font-size:14px;font-weight:700;margin-bottom:14px}
+.grp{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.grp a{display:block;text-align:center;font-size:12.5px;color:#e4e6e9}
+.grp .t{height:58px;border-radius:8px;background:#15181b;border:1px solid var(--line);margin-bottom:8px;position:relative;overflow:hidden;transition:transform .3s,border-color .3s}
+.grp a:hover .t{border-color:var(--mint)}
+.grp a:hover .t{transform:scale(1.03)}
+.grp .t.logo-t{display:grid;place-items:center;background:#15181b}
+.grp .t.logo-t img{width:40px}
+.grp .t span{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--en);font-weight:700;font-size:15px;letter-spacing:.5px;color:var(--mint)}
+.news li{display:flex;justify-content:space-between;gap:14px;padding:6px 0;font-size:12px;color:#e4e6e9;line-height:1.45}
+.news li a:hover{color:var(--mint)}
+.news time{flex-shrink:0;font-size:10.5px;color:var(--dim);font-family:var(--en)}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tools a{display:flex;align-items:center;justify-content:center;height:40px;border-radius:8px;background:#15181b;border:1px solid var(--line);font-size:12px;color:#e4e6e9}
+.tools a:hover{border-color:var(--mint)}
+.tools .t{height:74px;border-radius:8px;background:#111 center/cover;margin-bottom:8px}
+.tlinks{display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:12px;padding-top:10px;font-size:11.5px;font-weight:600}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;opacity:0;transform:translateY(80px)}
+.btns a{height:46px;border-radius:10px;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 16px;font-size:13px;font-weight:700}
+.btns a i{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center;font-style:normal;font-size:12px}
+.btns .b1{background:var(--blue)}.btns .b2{background:var(--green)}
+
+/* ================= MESSAGE ================= */
+.msg{position:relative;height:160vh}
+.msg h2,.msg p{text-shadow:0 2px 16px rgba(0,0,0,.6)}
+.msg .pin{position:sticky;top:0;height:100vh;overflow:hidden;display:grid;place-items:center;text-align:center;padding:0 24px}
+.msg .pbg{position:absolute;inset:0;background-color:var(--bg2);background-image:url(assets/band-tunnel.jpg);background-image:image-set(url(assets/band-tunnel.webp) type("image/webp"),url(assets/band-tunnel.jpg) type("image/jpeg"));background-size:cover;background-position:center;transform:scale(1.1);will-change:transform}
+.msg .pbg::after{content:"";position:absolute;inset:0;background:rgba(10,12,15,.62)}
+.msg svg.curves{position:absolute;inset:0;width:100%;height:100%}
+.msg svg.curves path{fill:none;stroke-width:2;stroke-dasharray:3000;stroke-dashoffset:3000}
+.msg .txt{position:relative;z-index:2;opacity:0;transform:translateY(40px);transition:opacity .9s,transform .9s}
+.msg .txt.in{opacity:1;transform:none}
+.msg h2{font-size:clamp(28px,2.8vw,40px);font-weight:600;line-height:1.45;letter-spacing:-.5px}
+.msg p{font-size:16px;line-height:1.8;margin-top:22px;color:#e9ebee}
+.msg .lines span{display:block}.msg .lines span+span{margin-top:4px}
+.msg .lines .hl{color:var(--mint);font-weight:600;margin-top:14px}
+br.m{display:none}
+
+/* ================= COMMON SECTION ================= */
+.sec{padding:84px 0 0}
+.w{max-width:1210px;margin:0 auto;padding:0 50px}
+.stitle{font-family:var(--en);font-size:clamp(28px,2.4vw,36px);font-weight:600;letter-spacing:.3px;text-transform:uppercase;margin-bottom:26px}
+.reveal{opacity:0;transform:translateY(50px);transition:opacity .9s ease,transform .9s ease}
+.reveal.in{opacity:1;transform:none}
+
+/* insights */
+.ins{display:grid;grid-template-columns:1fr 1fr}
+.ins .l{background:#e9ecef;color:#111;position:relative;padding:56px 50px;display:flex;flex-direction:column;overflow:hidden}
+.ins .l .stitle{color:#111;margin-bottom:18px}
+.itabs{display:flex;gap:0;border-bottom:1px solid #c7ccd1;margin-bottom:24px}
+.itabs button{flex:1;text-align:left;font-family:var(--en);font-size:12px;font-weight:600;letter-spacing:.5px;color:#7a828a;padding:8px 0;border-bottom:2px solid transparent;margin-bottom:-1px;text-transform:uppercase}
+.itabs button.on{color:var(--green);border-color:var(--green)}
+.ins .art{flex:1;border-radius:14px;background:linear-gradient(135deg,#0e8c78,#163a5c);position:relative;min-height:220px;display:flex;align-items:flex-end;overflow:hidden}
+.ins .art div{position:relative;color:#fff;padding:28px}
+.ins .art em{font-style:normal;font-family:var(--en);font-size:12px;color:#bff7ec;font-weight:600}
+.ins .art b{display:block;font-size:24px;line-height:1.35;margin-top:6px}
+.ins .art p{font-size:14px;color:#dfe2e5;margin-top:8px;line-height:1.7}
+.ins .r{padding:56px 50px;display:grid;grid-template-rows:auto auto;gap:24px;align-content:center}
+.big{display:block;border-radius:14px;overflow:hidden;position:relative;background:var(--bg2);border:1px solid var(--line);padding:24px}
+.big:hover{border-color:var(--mint)}
+.big .play{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:62px;height:62px;border-radius:50%;background:rgba(255,255,255,.2);backdrop-filter:blur(6px);display:grid;place-items:center;font-size:20px}
+.big div{position:relative}
+.big em{font-style:normal;font-family:var(--en);font-size:12px;color:var(--mint)}
+.big b{display:block;font-size:20px;margin-top:4px}
+.small{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.small a{display:block;border-top:1px solid var(--line);padding-top:4px}.small a:hover b{color:var(--mint)}
+.small em{display:block;font-style:normal;font-family:var(--en);font-size:11px;color:var(--orange);margin-top:12px}
+.small b{display:block;font-size:14px;font-weight:600;line-height:1.5;margin-top:4px}
+
+/* business panels */
+.biz{display:flex;height:min(86vh,760px);min-height:560px}
+.bz{position:relative;flex:1;overflow:hidden;background:#111 center/cover;transition:flex .7s cubic-bezier(.6,0,.2,1)}
+.bz::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,12,15,.75),rgba(10,12,15,.15) 45%,rgba(10,12,15,.55));transition:opacity .5s}
+.bz.on{flex:3.2}
+.bz>*{position:relative}
+.bz .cat{position:absolute;left:28px;top:96px;font-size:13px;font-weight:700}
+.bz .body{position:absolute;left:28px;right:28px;top:136px;opacity:0;transform:translateY(20px);transition:opacity .5s .2s,transform .5s .2s;max-width:560px}
+.bz.on .body{opacity:1;transform:none}
+.bz .body p{font-size:clamp(18px,1.5vw,22px);font-weight:500;line-height:1.6}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.chips a{border:1px solid rgba(255,255,255,.7);border-radius:20px;padding:5px 14px;font-size:12px;font-weight:600}
+.chips a:hover{background:#fff;color:#111}
+.bz .badges{position:absolute;left:28px;right:28px;bottom:34px;display:flex;gap:22px;flex-wrap:wrap;opacity:0;transition:opacity .5s .3s}
+.bz.on .badges{opacity:1}
+.bz .badges span{font-family:var(--en);font-weight:700;font-size:15px;letter-spacing:.5px;padding:6px 12px;border:1.5px solid var(--mint);color:var(--mint);border-radius:30px}
+
+.biz{background-color:#0b2a3a;background-image:url(assets/biz-one.jpg);background-image:image-set(url(assets/biz-one.webp) type("image/webp"),url(assets/biz-one.jpg) type("image/jpeg"));background-size:cover;background-position:center}
+.bz{background:none}.bz+.bz{border-left:1px solid rgba(255,255,255,.14)}
+.bz:not(.on)::before{background:linear-gradient(180deg,rgba(10,12,15,.78),rgba(10,12,15,.45))}
+.bz .cat{top:56px}.bz .body{top:92px}
+
+/* story */
+.story{position:relative;overflow:hidden}
+.story .line{position:absolute;right:-10%;top:-120px;width:70%;height:800px;pointer-events:none}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:0 40px}
+.card{display:flex;gap:16px;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--line)}
+.card .t{flex-shrink:0;width:74px}
+.card .t span{font-family:var(--en);font-weight:700;font-size:13px;color:var(--mint);letter-spacing:.3px}
+.card:hover b{color:var(--mint)}
+.card b{display:block;flex:1;font-size:14.5px;font-weight:600;line-height:1.5}
+.card small{flex-shrink:0;font-size:11.5px;color:var(--dim)}
+
+/* more about */
+.more{display:grid;grid-template-columns:140px 1fr 370px;gap:24px;align-items:start}
+.mtabs li{border-top:1px solid #555}
+.mtabs li:last-child{border-bottom:1px solid #555}
+.mtabs button{width:100%;text-align:left;font-size:13px;padding:13px 2px;color:var(--sub)}
+.mtabs button.on{color:#fff;font-weight:700}
+.mbig .t{border-radius:12px;background:linear-gradient(135deg,#163a5c,#1d1f22);border:1px solid var(--line);display:flex;align-items:flex-end;padding:26px;min-height:170px;position:relative;overflow:hidden}
+.mbig .t h3{position:relative;font-family:var(--en);font-size:36px;line-height:1.05;font-weight:700;text-transform:uppercase}
+.mbig b{display:block;font-size:17px;margin-top:16px;line-height:1.5}
+.mbig small{display:block;font-size:12px;color:var(--dim);margin-top:6px}
+.mside{display:grid;gap:14px}
+.mside a{display:block;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.mside a:hover b{color:var(--mint)}
+.mside b{font-size:13.5px;font-weight:600;line-height:1.5;display:block}
+.mside small{display:block;font-size:11.5px;color:var(--dim);margin-top:6px}
+.mpane{display:none}.mpane.on{display:contents}
+
+/* footer */
+footer{margin-top:90px;border-top:1px solid #33373c;padding:46px 0 50px;font-size:13px;color:var(--sub)}
+.ft{display:grid;grid-template-columns:260px 1fr 260px;gap:30px}
+.ft .logo{width:auto}
+.fmenu{display:grid;grid-template-columns:repeat(2,180px);gap:14px 40px}
+.fmenu a.b{color:#fff;font-weight:700}
+.fmenu a:hover{color:#fff}
+.fpill{display:grid;gap:10px;justify-items:end}
+.fpill a,.fpill button{width:180px;height:40px;border-radius:20px;background:#2c3035;display:flex;align-items:center;justify-content:space-between;padding:0 18px;color:#fff;font-size:13px}
+.fbot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:40px;gap:30px}
+.finfo{font-size:12px;line-height:1.9;color:var(--dim)}
+.fsns{display:flex;gap:12px;justify-content:flex-end;margin-bottom:12px}
+.fsns a{width:26px;height:26px;border-radius:6px;display:grid;place-items:center;font-size:10px;font-weight:800;color:#fff}
+.fcopy{font-size:11.5px;color:var(--dim);text-align:right}
+.fpol{margin-top:26px;padding-top:20px;border-top:1px solid #2c3035;font-size:11.5px;color:#6f767e;line-height:1.8}
+
+
+/* ================= REPORT CARD (우리회사 입찰 성적표) ================= */
+.today .rc-lead{font-size:12.5px;color:#d6d9dd;line-height:1.55;margin:8px 0 12px}
+.rc-form{display:flex;gap:8px;margin-bottom:6px}
+.rc-form input{flex:1;min-width:0;height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.35);color:#fff;padding:0 12px;font:inherit;font-size:16px}
+.rc-form input::placeholder{color:#9aa0a6;font-size:13px}
+.rc-form input:focus{outline:2px solid var(--mint);outline-offset:1px}
+.rc-form button{height:44px;padding:0 14px;border-radius:10px;background:var(--mint);color:#0b1420;font-weight:700;font-size:13.5px;white-space:nowrap}
+.rc-form button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.rc-err{min-height:16px;font-size:12px;color:#ffb4a8;margin-bottom:6px}
+.rcm{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px}
+.rcm[hidden]{display:none}
+.rcm-bg{position:absolute;inset:0;background:rgba(4,8,12,.72);backdrop-filter:blur(4px)}
+.rcm-box{position:relative;width:min(560px,100%);max-height:88vh;overflow:auto;border-radius:20px;color:#fff;
+  background:radial-gradient(120% 80% at 50% -10%,#1f6b4d 0,#0f3d2c 45%,#0a2a1f 100%);
+  box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 0 0 1px rgba(243,201,105,.35)}
+.rcm-box::before{content:"";position:sticky;top:0;display:block;height:8px;margin-bottom:-8px;z-index:2;
+  background:repeating-linear-gradient(45deg,#c8202f 0 14px,#f4efe6 14px 28px)}
+.rcm-snow{position:absolute;inset:0;pointer-events:none;opacity:.8;
+  background-image:radial-gradient(2px 2px at 20px 30px,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 90px 80px,#fff 50%,transparent 51%),radial-gradient(2.5px 2.5px at 150px 20px,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 60px 150px,#fff 50%,transparent 51%),radial-gradient(2px 2px at 170px 120px,#fff 50%,transparent 51%),radial-gradient(1px 1px at 120px 180px,#fff 50%,transparent 51%);
+  background-size:200px 200px;animation:rcSnow 14s linear infinite}
+@keyframes rcSnow{to{background-position:30px 400px}}
+.rcm-x{position:absolute;right:12px;top:16px;z-index:3;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.3);font-size:24px;line-height:1;color:#fff}
+.rcm-x:focus-visible{outline:2px solid #f3c969}
+.rcm-body{position:relative;z-index:1;padding:30px 26px 24px}
+.rcm-eye{font-family:var(--en);font-size:12px;font-weight:600;letter-spacing:2px;color:#f3c969}
+.rcm-body h3{font-size:24px;font-weight:700;line-height:1.3;margin-top:6px;padding-right:40px;word-break:keep-all}
+.rcm-sub{font-size:13px;color:#cfe3d8;margin-top:4px}
+.rcm-kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.rcm-kpi{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:12px 14px}
+.rcm-kpi span{display:block;font-size:12px;color:#cfe3d8}
+.rcm-kpi b{display:block;font-size:22px;font-weight:700;margin-top:2px;font-family:var(--en)}
+.rcm-kpi b small{font-size:13px;font-weight:600;margin-left:2px;font-family:var(--kr)}
+.rcm-kpi em{display:block;font-style:normal;font-size:12px;color:#f3c969;margin-top:2px}
+.rcm-sec{margin-top:18px}
+.rcm-sec h4{font-size:13px;font-weight:700;color:#f3c969;margin-bottom:8px}
+.rcm-yr{display:grid;grid-template-columns:44px 1fr auto;gap:8px;align-items:center;font-size:12.5px;margin:6px 0}
+.rcm-yr i{display:block;height:8px;border-radius:4px;background:linear-gradient(90deg,#f3c969,#e5484d)}
+.rcm-yr .bar{background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden}
+.rcm-yr small{color:#cfe3d8;white-space:nowrap}
+.rcm-line{font-size:13px;color:#e7efe9;line-height:1.7}
+.rcm-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.rcm-btns a{height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.rcm-btns .a1{background:#c8202f}.rcm-btns .a2{background:#f3c969;color:#1b1b1b}
+.rcm-src{font-size:11px;color:#a9c3b6;margin-top:14px;line-height:1.6}
+.rcm-pick{display:grid;gap:8px;margin-top:16px}
+.rcm-pick button{text-align:left;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);font-size:14px}
+.rcm-pick button:hover,.rcm-pick button:focus-visible{border-color:#f3c969}
+.rcm-pick i{display:block;font-style:normal;font-size:12px;color:#cfe3d8;margin-top:2px}
+@media(max-width:600px){.rcm{padding:10px;place-items:end center}.rcm-box{max-height:90vh;border-radius:18px}.rcm-body{padding:26px 18px 20px}.rcm-body h3{font-size:21px}.rcm-kpi b{font-size:19px}}
+@media (prefers-reduced-motion:reduce){.rcm-snow{animation:none}}
+
+/* ================= RESPONSIVE ================= */
+@media(max-width:1200px){
+  .h-txt,.h-txt2{left:50px}.h-txt{left:calc(50px + (50vw - 370px)*.3)}.today{right:50px}.dash{left:50px;right:50px}
+  .gnb{gap:28px}.logo{width:300px}
+}
+@media(max-width:900px){
+  #hd .in{padding:0 20px}.gnb{display:none}.burger{display:block}.logo{width:auto;flex:1}
+  .stage{height:auto;min-height:0}.sticky{position:relative;height:auto;min-height:100vh;padding-bottom:30px}
+  .h-txt{position:relative;left:auto;bottom:auto;padding:44vh 22px 0 calc(22px + (50vw - 22px)*.08)}.h-txt2{display:none}
+  .today{position:relative;right:auto;bottom:auto;width:auto;margin:10px 22px 0;border-radius:16px}
+  .dash{position:relative;left:auto;right:auto;bottom:auto;grid-template-columns:1fr;margin:16px 22px 0;pointer-events:auto}
+  .pnl,.btns{opacity:1!important;transform:none!important}
+  .grp{grid-template-columns:repeat(2,1fr)}
+  .ins,.more{grid-template-columns:1fr}.biz{flex-direction:column;height:auto;min-height:0}.bz{min-height:200px}.bz.on{min-height:460px}.msg{height:140vh}.msg .pin{padding:0 22px}.h-txt h1{font-size:34px;letter-spacing:-.8px}.h-txt .sub{font-size:17px;margin-top:12px}br.m{display:inline}.msg h2{font-size:27px;line-height:1.4}.msg p{font-size:14px;line-height:1.65;margin-top:18px}.msg .lines span+span{margin-top:12px}.msg .lines .hl{margin-top:16px}.sec{padding-top:64px}
+  .cards{grid-template-columns:1fr}.card small{display:none}.w{padding:0 22px}
+  .ft{grid-template-columns:1fr}.fpill{justify-items:start}.fbot{flex-direction:column;align-items:flex-start}.fsns{justify-content:flex-start}.fcopy{text-align:left}
+  .ins .l,.ins .r{padding:50px 22px}.fmenu{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){.bg .ph{animation:none}}
+@media(max-width:900px){.bg .ph{background-image:url(assets/hero-hall-m.jpg);background-image:image-set(url(assets/hero-hall-m.webp) type("image/webp"),url(assets/hero-hall-m.jpg) type("image/jpeg"))}.bg .ph.s2{background-image:url(assets/hero-arc-m.jpg);background-image:image-set(url(assets/hero-arc-m.webp) type("image/webp"),url(assets/hero-arc-m.jpg) type("image/jpeg"))}.bg .ph.s3{background-image:url(assets/hero-tower-m.jpg);background-image:image-set(url(assets/hero-tower-m.webp) type("image/webp"),url(assets/hero-tower-m.jpg) type("image/jpeg"))}.shade{background:linear-gradient(180deg,rgba(0,0,0,.45) 0,rgba(0,0,0,0) 18%,rgba(0,0,0,0) 38%,rgba(4,8,14,.88) 72%)}.bg,.grain,.shade{bottom:auto;height:100vh}.sticky{background:linear-gradient(180deg,transparent 80vh,var(--bg) 100vh)}}
+
+/* report card: Christmas style from first load, ~3x larger */
+.today.rc{top:clamp(110px,16vh,170px);bottom:auto;width:min(640px,44vw);padding:44px 40px 24px;border-radius:24px;overflow:hidden;
+  background:radial-gradient(120% 90% at 50% 0,#1f6b4d 0,#0f3d2c 50%,#0a2a1f 100%);backdrop-filter:none;
+  box-shadow:0 30px 80px rgba(0,0,0,.5),inset 0 0 0 1px rgba(243,201,105,.45),0 0 46px rgba(243,201,105,.18);
+  animation:rcPop 1.1s cubic-bezier(.2,.9,.3,1.25) .35s backwards}
+.today.rc::after{content:"";position:absolute;left:0;right:0;bottom:0;height:7px;background:repeating-linear-gradient(45deg,#c8202f 0 14px,#f4efe6 14px 28px)}
+.today.rc>*{position:relative;z-index:1}
+.today.rc .rc-snow{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.75;
+  background-image:radial-gradient(2px 2px at 20px 30px,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 90px 80px,#fff 50%,transparent 51%),radial-gradient(2.5px 2.5px at 150px 20px,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 60px 150px,#fff 50%,transparent 51%),radial-gradient(2px 2px at 170px 120px,#fff 50%,transparent 51%),radial-gradient(1px 1px at 120px 180px,#fff 50%,transparent 51%);
+  background-size:200px 200px;animation:rcSnow 14s linear infinite}
+.today.rc .rc-lights{position:absolute;left:0;right:0;top:6px;height:22px;z-index:2;
+  background:linear-gradient(#2a2a2a,#2a2a2a) 0 5px/100% 1px no-repeat,radial-gradient(circle at 10px 13px,#ff4d5e 5px,transparent 6px) 0 0/40px 22px,radial-gradient(circle at 30px 13px,#f3c969 5px,transparent 6px) 0 0/40px 22px;
+  filter:drop-shadow(0 0 6px rgba(255,210,120,.7));animation:rcTw 1.4s steps(1) infinite}
+@keyframes rcTw{50%{background-position:0 5px,20px 0,20px 0}}
+@keyframes rcPop{from{opacity:0;transform:translateY(40px) scale(.88)}}
+@keyframes rcShine{to{background-position:200% 0}}
+@keyframes rcGlow{50%{box-shadow:0 0 0 6px rgba(200,32,47,.25),0 0 26px rgba(243,201,105,.45)}}
+.today.rc .rc-eye{font-family:var(--en);font-size:13px;font-weight:600;letter-spacing:3px;color:#f3c969;margin-top:4px}
+.today.rc h3{font-family:var(--kr);font-size:clamp(26px,2.5vw,38px);font-weight:800;letter-spacing:-.5px;margin-top:6px;
+  background:linear-gradient(90deg,#f3c969 0,#fff6cf 25%,#f3c969 50%,#fff6cf 75%,#f3c969 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:rcShine 5s linear infinite}
+.today.rc .rc-lead{font-size:16px;color:#e3efe8;margin:12px 0 18px}
+.today.rc .rc-form{gap:10px}
+.today.rc .rc-form input{height:60px;font-size:17px;border-radius:14px;background:rgba(0,0,0,.35);border-color:rgba(243,201,105,.45)}
+.today.rc .rc-form input::placeholder{font-size:15px;color:#b9cbbf}
+.today.rc .rc-form input:focus{outline-color:#f3c969}
+.today.rc .rc-form button{height:60px;padding:0 24px;border-radius:14px;font-size:16px;background:#c8202f;color:#fff;animation:rcGlow 2.4s ease-in-out infinite}
+.today.rc .rc-err{font-size:13px;min-height:20px;margin-top:4px}
+.today.rc .links{font-size:13.5px;border-top-color:rgba(243,201,105,.3);padding-top:14px}
+.today.rc .links svg{width:16px;height:16px}
+@media(max-width:1200px){.today.rc{right:50px;width:min(560px,46vw)}}
+@media(max-width:900px){.today.rc{top:auto;right:auto;width:auto;margin:14px 16px 0;padding:40px 22px 22px;border-radius:22px}.today.rc .rc-form{flex-direction:column}.today.rc .rc-form button{width:100%}.today.rc h3{font-size:28px}}
+@media (prefers-reduced-motion:reduce){.today.rc,.today.rc .rc-snow,.today.rc .rc-lights,.today.rc h3,.today.rc .rc-form button{animation:none}}
+
+.rcm-head{display:flex;align-items:center;gap:14px;justify-content:space-between;padding-right:44px;margin-top:6px}
+.rcm-head h3{margin-top:0;padding-right:0}
+.rcm-dl{flex-shrink:0;min-height:60px;padding:8px 18px;border-radius:14px;background:#f3c969;color:#1b1b1b;font-weight:800;font-size:15px;line-height:1.3;box-shadow:0 6px 18px rgba(0,0,0,.35);animation:rcGlow 2.4s ease-in-out infinite}
+.rcm-dl:hover{background:#ffd97f}.rcm-dl:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(max-width:600px){.rcm-head{flex-direction:column;align-items:stretch;padding-right:40px}.rcm-dl{width:100%;min-height:54px}.rcm-dl br{display:none}}
+@media (prefers-reduced-motion:reduce){.rcm-dl{animation:none}}
 </style>
 </head>
-<body class="home-bay">
+<body>
+<button class="skip" onclick="document.getElementById('main').focus()">본문 바로가기</button>
 
-<!-- ───────── 상단 바 ───────── -->
-<header class="topbar">
-  <div class="topbar-in">
-    <a class="brand" href="about.html" aria-label="입찰터미널 홈">
-      <svg class="brand-mark" viewBox="0 0 564 416" role="img" aria-hidden="true">
-        <g fill="none" stroke="#2EE6C5" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="17.5" y="17.5" width="529" height="381" rx="98.5" stroke-width="35"/>
-          <line x1="205" y1="187.5" x2="359" y2="187.5" stroke-width="40"/>
-          <line x1="282.5" y1="192" x2="282.5" y2="327" stroke-width="48"/>
-        </g>
-      </svg>
-      <span class="brand-txt">
-        <span class="brand-ko">입찰 터미널</span>
-        <span class="brand-sub">Bid Terminal · Award Data</span>
-      </span>
-    </a>
-    <span class="topbar-spacer"></span>
-    <span class="conn" id="conn" title="데이터 연결 상태"><i></i><span>불러오는 중</span></span>
-    <nav class="topnav" aria-label="주요 메뉴">
-      <a href="./" class="on hide-sm" aria-current="page">낙찰판</a>
-      <a href="company/" class="hide-sm">업체</a>
-      <a href="diagnose.html" class="dg-nav-hot">무료진단</a>
-      <a href="about.html" class="hide-sm">소개</a>
-      <a href="guide/" class="hide-sm">가이드</a>
-      <a href="admin.html" id="admin-link" hidden>관리자</a>
-    </nav>
-    <span class="authchip" id="authchip">
-      <span class="authwho" id="auth-who" hidden><i aria-hidden="true"></i><b id="auth-mail" data-short="내 계정">—</b></span>
-      <button type="button" class="authbtn" id="auth-login">로그인</button>
-      <button type="button" class="authbtn ghost" id="auth-logout" hidden>로그아웃</button>
-    </span>
+<!-- ================= HEADER ================= -->
+<header id="hd"><div class="in">
+  <a class="logo" href="./"><img src="assets/brand.svg" alt=""><span><b>입찰 터미널</b><small>BID TERMINAL</small></span></a>
+  <ul class="gnb">
+    <li><a href="board.html">낙찰판</a><div class="sub"><a href="board.html">전국 폐기물 용역 낙찰판</a><a href="board.html">업체별 낙찰 이력</a><a href="waste.html">폐기물 입찰 6분류</a></div></li>
+    <li><a href="agency.html">투찰 분석</a><div class="sub"><a href="agency.html">발주처별 투찰 편차</a><a href="yeoga.html">발주처별 예가범위</a><a href="about.html#simulator">투찰가 계산기</a></div></li>
+    <li><a href="diagnose.html">무료 진단</a><div class="sub"><a href="diagnose.html">우리 회사 낙찰 분석</a><a href="my.html">내공고</a></div></li>
+    <li><a href="guide/">가이드</a><div class="sub"><a href="guide/waste-bid-checklist/">처음 확인할 5가지</a><a href="guide/suitability-score-tips/">적격심사 통과점수</a><a href="guide/base-price-sajeong/">기초금액·사정률</a><a href="guide/">가이드 전체</a></div></li>
+    <li><a href="about.html">회사 소개 <span class="arr">↗</span></a></li>
+  </ul>
+  <div class="hd-util">
+    <a href="board.html" aria-label="검색"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></a>
+    <a class="burger" href="#ft" aria-label="메뉴"><svg viewBox="0 0 24 24" stroke="#fff" stroke-width="1.8"><path d="M3 6h18M3 12h18M3 18h18"/></svg></a>
   </div>
-</header>
+</div></header>
 
-<!-- 승인 전 고객에게만 보이는 조용한 띠 -->
-<div class="gatebar" id="gate-bar" hidden>
-  <div class="wrap">
-    <span class="gatebar-k">승인 전</span>
-    <span>지금은 낙찰판까지 볼 수 있습니다. 계약·승인 후 내공고가 열립니다.</span>
-    <a href="my.html">사업자등록번호 등록 →</a>
+<main id="main" tabindex="-1">
+<!-- ================= HERO STAGE ================= -->
+<section class="stage" id="stage">
+  <div class="sticky">
+    <div class="bg" aria-hidden="true">
+      <div class="ph on"></div>
+      <div class="ph s2"></div>
+      <div class="ph s3"></div>
+    </div>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="shade"></div>
+    <div class="dim" id="dim"></div>
+
+    <div class="h-txt" id="hTxt">
+      <h1>건설·폐기물 입찰,<br>함께 뛰겠습니다.</h1>
+      <p class="sub">낙찰까지의 궤도를 그립니다.</p>
+    </div>
+    <div class="h-txt2" id="hTxt2"><h2><i class="o"></i>NE-ST<i class="o"></i>P BID TERMINAL</h2></div>
+
+    <aside class="today rc" id="today">
+      <div class="rc-snow" aria-hidden="true"></div><div class="rc-lights" aria-hidden="true"></div>
+      <div class="rc-eye">MERRY CHRISTMAS · 2026</div>
+      <h3>우리회사 입찰 성적표</h3>
+      <p class="rc-lead">사업자번호나 업체명을 넣으면 나라장터 폐기물 개찰 기록으로 바로 뽑아 드립니다.</p>
+      <form class="rc-form" id="rcForm" autocomplete="off" novalidate>
+        <input id="rcQ" type="text" placeholder="사업자번호 10자리 또는 업체명" aria-label="사업자번호 또는 업체명" maxlength="40">
+        <button type="submit">성적표 보기</button>
+      </form>
+      <p class="rc-err" id="rcErr" role="alert"></p>
+      <div class="links">
+        <a href="board.html"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.4"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M2 6h12"/></svg>낙찰판 <span class="arr">↗</span></a>
+        <a href="diagnose.html"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.4"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>무료 진단 <span class="arr">↗</span></a>
+        <a href="sms:010-9947-0078"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.4"><path d="M2 3h12v8H7l-3 2.5V11H2z"/></svg>문자 상담 <span class="arr">↗</span></a>
+      </div>
+    </aside>
+
+    <div class="dash" id="dash">
+      <div class="col">
+        <div class="pnl" data-d="0"><h4>입찰 터미널</h4>
+          <div class="grp">
+            <a href="about.html"><div class="t logo-t"><img src="assets/brand.svg" alt=""></div>회사 소개</a>
+            <a href="board.html"><div class="t"><span>AWARD</span></div>낙찰판</a>
+            <a href="diagnose.html"><div class="t"><span>FREE</span></div>무료 진단</a>
+            <a href="guide/"><div class="t"><span>GUIDE</span></div>입찰 가이드</a>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="pnl" data-d="1"><h4>최신 가이드</h4>
+          <ul class="news">
+            <li><a href="guide/suitability-score-tips/">적격심사 통과점수 맞추는 요령 — 가격 다음 세 덩어리</a><time>NEW</time></li>
+            <li><a href="guide/year-end-bid-prep/">폐기물 입찰은 3월에 몰립니다 — 연말연초에 정리할 4가지</a><time>GUIDE</time></li>
+            <li><a href="guide/after-award-steps/">낙찰 받은 뒤가 진짜 시작 — 계약 10일·착수계·인계서 2일</a><time>GUIDE</time></li>
+            <li><a href="guide/bid-competition/">폐기물 입찰 한 건에 평균 19곳 — 우리 지역은 29곳</a><time>GUIDE</time></li>
+          </ul>
+        </div>
+        <div class="pnl" data-d="2"><h4>분석 도구</h4>
+          <div class="tools">
+            <a href="agency.html">발주처별 투찰 편차</a>
+            <a href="yeoga.html">발주처별 예가범위</a>
+          </div>
+          <div class="tlinks"><a href="about.html#simulator">투찰가 계산기 <span class="arr">↗</span></a><a href="diagnose.html">무료 진단 <span class="arr">↗</span></a></div>
+        </div>
+        <div class="btns" data-d="3"><a class="b1" href="diagnose.html">무료 진단 <i>→</i></a><a class="b2" href="sms:010-9947-0078">상담 신청 <i>→</i></a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MESSAGE ================= -->
+<section class="msg" id="msg">
+  <div class="pin">
+    <div class="pbg" id="msgBg"></div>
+    <svg class="curves" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+      <path id="c1" d="M-50 760C260 700 420 260 760 220S1200 520 1500 120" stroke="#2ee6c5"/>
+      <path id="c2" d="M1490 860C1160 820 1040 380 700 330S180 560-60 260" stroke="#6f5fd0"/>
+      <path id="c3" d="M200 -40C320 260 300 620 560 940" stroke="#f08a3c"/>
+    </svg>
+    <div class="txt" id="msgTxt">
+      <h2>공고부터 개찰까지<br class="m"> 직접 뛰는 입찰 관제</h2>
+      <p class="lines"><span>입찰 터미널은 건설 · 폐기물 · 입찰의 실무를<br class="m"> 처음부터 끝까지 직접 해 왔습니다.</span><span>그 실무로 연간 수주 금액을 300%,<br class="m"> 이듬해 600%까지 성장시켰습니다.</span><span class="hl">20년간의 영업 경험으로<br class="m"> 정상으로 가는 궤도를 그려드립니다.</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= INSIGHTS ================= -->
+<section class="ins" id="ins">
+  <div class="l">
+    <h2 class="stitle">Bid Insights</h2>
+    <div class="itabs" id="itabs"><button class="on">Waste</button><button>Price</button><button>Score</button><button>Contract</button></div>
+    <a class="art" id="iArt" href="#"><div><em id="iEm"></em><b id="iB"></b><p id="iP"></p></div></a>
+  </div>
+  <div class="r">
+    <a class="big reveal" id="iBig" href="#"><div><em id="iBigEm"></em><b id="iBigB"></b></div></a>
+    <div class="small reveal" id="iSmall"></div>
+  </div>
+</section>
+
+<!-- ================= SERVICE PANELS ================= -->
+<section class="biz" id="biz">
+  <div class="bz p1 on">
+    <span class="cat">입찰 대행</span>
+    <div class="body"><p>공고를 찾고, 자격을 따지고, 서류를 맞추고, 마감을 지키는 일까지. 대행을 다시 하청으로 넘기지 않고 서류 한 장까지 직접 씁니다.</p>
+      <div class="chips"><a href="about.html">공고 스캔</a><a href="about.html">자격 진단</a><a href="about.html">서류 작성</a><a href="about.html">투찰 대행</a><a href="about.html">개찰 보고</a></div></div>
+    <div class="badges"><span>SCAN</span><span>QUALIFY</span><span>DOCUMENT</span><span>SUBMIT</span><span>REPORT</span></div>
+  </div>
+  <div class="bz p2">
+    <span class="cat">적격심사 컨설팅</span>
+    <div class="body"><p>공고 배점표 그대로 신인도·시공경험·경영상태를 계산해 이번 건 예상 점수와 올려야 할 항목을 짚어 드립니다.</p>
+      <div class="chips"><a href="guide/suitability-score-tips/">통과점수 요령</a><a href="guide/joint-bid-guide/">공동수급</a><a href="guide/waste-bid-checklist/">처음 확인할 5가지</a></div></div>
+    <div class="badges"><span>SCORE</span><span>JOINT BID</span><span>CHECKLIST</span></div>
+  </div>
+  <div class="bz p3">
+    <span class="cat">투찰 분석</span>
+    <div class="body"><p>발주처별 투찰 편차와 예가범위를 보고, 사람이 덜 몰린 유리 구간을 찾습니다.</p>
+      <div class="chips"><a href="agency.html">발주처 편차</a><a href="yeoga.html">예가범위</a><a href="about.html#simulator">투찰가 계산기</a></div></div>
+    <div class="badges"><span>ANALYSIS</span><span>AGENCY</span><span>RANGE ±2/3</span></div>
+  </div>
+  <div class="bz p4">
+    <span class="cat">낙찰 데이터</span>
+    <div class="body"><p>2022~2026년 나라장터 전국 폐기물 용역 개찰 77,671건. 업체를 누르면 낙찰 건별 금액과 낙찰률이 열립니다.</p>
+      <div class="chips"><a href="board.html">낙찰판</a><a href="waste.html">폐기물 6분류</a><a href="diagnose.html">무료 진단</a></div></div>
+    <div class="badges"><span>77,671</span><span>88.11%</span><span>2022–2026</span></div>
+  </div>
+</section>
+
+<!-- ================= MORE ABOUT ================= -->
+<section class="sec">
+  <div class="w">
+    <h2 class="stitle reveal">More About Bid Terminal</h2>
+    <div class="more reveal">
+      <ul class="mtabs" id="mtabs"><li><button class="on" data-k="0">전체</button></li><li><button data-k="1">입찰 대행</button></li><li><button data-k="2">분석 도구</button></li><li><button data-k="3">자주 묻는 질문</button></li></ul>
+      <div class="mbig" id="mbig"></div>
+      <div class="mside" id="mside"></div>
+    </div>
+  </div>
+</section>
+<div class="rcm" id="rcm" hidden role="dialog" aria-modal="true" aria-labelledby="rcmTitle">
+  <div class="rcm-bg" data-close></div>
+  <div class="rcm-box">
+    <div class="rcm-snow" aria-hidden="true"></div>
+    <button class="rcm-x" type="button" aria-label="닫기" data-close>&times;</button>
+    <div class="rcm-body" id="rcmBody"></div>
   </div>
 </div>
-
-<main>
- <div class="bay-band">
-  <div class="wrap bay-deck">
-  <!-- ───────── 히어로 ───────── -->
-  <section class="hero bay-panel bay-hero">
-    <div class="bay-strip" aria-hidden="true">
-      <span class="bs-txt">DECK 01 // AWARD TERMINAL</span>
-      <span class="bs-sys"><i></i>SYS · PWR</span>
-    </div>
-    <div class="hero-kicker">전국 · 폐기물 용역 · 2022~2026</div>
-    <div class="direct-line"><b>직접실무</b><span>모든 업무의 실무를 직접 맡아 왔습니다. 대행을 다시 넘기지 않습니다.</span></div>
-    <h1>전국 · 도 · 시·군, 어디까지 열린 입찰인지</h1>
-    <p>2022~2026년 나라장터에 낙찰결과가 등록된 전국 폐기물 용역을 <b>입찰 범위</b>(전국 / 도·광역 / 시·군·구)·폐기물 유형·지역·업체·기관·기간으로 찾아봅니다. 업체를 누르면 낙찰 건별 금액과 낙찰률이 열리고, <b>분석</b>을 누르면 그 업체의 전국 낙찰 기록을 그래프로 볼 수 있습니다.</p>
-    <div class="hero-meta">
-      <span>집계 기간 <b id="period">—</b></span>
-      <span>업체 <b id="company-count">—</b></span>
-      <span>낙찰 <b id="bid-count">—</b></span>
-      <span id="updated">최근 갱신 <b>—</b></span>
-    </div>
-    <div class="hero-cta">
-      <a class="btn-mint" href="diagnose.html">무료로 진단하기</a>
-    </div>
-    <div class="bay-scale" aria-hidden="true"></div>
-  </section>
-
-  <!-- ───────── 기간·연도 (기본 최근 1년) ───────── -->
-  <section class="periodbar bay-panel" aria-label="기간과 연도 선택">
-    <div class="rb-top">
-      <span class="rb-k">기간 · 연도</span>
-      <span class="pb-cur" id="pb-cur">—</span>
-    </div>
-    <div class="pseg-row">
-      <span class="pseg-lab">기간</span>
-      <div class="pseg" id="pseg-range" role="group" aria-label="빠른 기간">
-        <button type="button" data-range="1">최근 1개월</button>
-        <button type="button" data-range="3">최근 3개월</button>
-        <button type="button" data-range="6">최근 6개월</button>
-        <button type="button" data-range="12" class="on" aria-pressed="true">최근 1년</button>
-        <button type="button" data-range="36">최근 3년</button>
-        <button type="button" data-range="all">전체</button>
-      </div>
-    </div>
-    <div class="pseg-row">
-      <span class="pseg-lab">연도</span>
-      <div class="pseg years" id="pseg-year" role="group" aria-label="연도별"></div>
-    </div>
-    <p class="rb-note">
-      첫 화면은 <b>최근 1년</b>(자료 기준일에서 12개월)입니다. <b>연도</b> 버튼은 그 해 <b>1월 1일 ~ 12월 31일</b>로 잡습니다. 고른 기간에 따라 아래 순위·건수·금액이 다시 계산됩니다.
-    </p>
-  </section>
-
-  <!-- ───────── 입찰 범위 ───────── -->
-  <section class="regionbar scopebar bay-panel" aria-label="입찰 범위 선택">
-    <div class="rb-top">
-      <span class="rb-k">입찰 범위</span>
-      <span class="tb-est" title="나라장터 용역 공고 API에는 지역제한 지역명 필드가 없습니다. 공고의 지역제한 유무 신호와 발주기관 급으로 나눈 추정값입니다.">공고 지역제한 기준 · 추정 분류</span>
-    </div>
-    <div class="rtabs stabs" id="stabs" role="tablist" aria-label="입찰 범위별 낙찰 건수와 금액"></div>
-    <div class="rtabs stabs dobars" id="stabs-do" role="tablist" aria-label="도·광역 단위 입찰의 시·도별 낙찰" hidden></div>
-    <p class="rb-note" id="sb-note">
-      입찰 범위는 <b>그 공고에 어디 업체까지 참가할 수 있었는지</b>입니다. <b>전국</b>은 지역제한이 없는 공고,
-      <b>도·광역</b>은 참가가능지역이 시·도(광역) 단위인 공고(도청이 낸 입찰과, 시·군이 냈지만 참가범위를 도 전체로 연 입찰 모두), <b>시·군·구</b>는 그 시·군·구로 좁힌 공고입니다.
-      <b>시·군·구는 집계에 넣지 않고 참고로만</b> 보여 줍니다.
-    </p>
-  </section>
-
-  <!-- ───────── 폐기물 유형 ───────── -->
-  <section class="typebar bay-panel" aria-label="폐기물 유형 선택">
-    <div class="rb-top">
-      <span class="rb-k">폐기물 유형</span>
-      <span class="tb-est" title="나라장터 낙찰정보에는 업종·면허 코드가 없습니다. 공고명 글자로 나눈 추정값입니다.">공고명 기준 추정 분류</span>
-      <button type="button" class="tb-toggle" id="tb-toggle" hidden aria-expanded="false" aria-controls="ttabs">유형 더 보기</button>
-    </div>
-    <div class="rtabs ttabs" id="ttabs" role="tablist" aria-label="폐기물 유형별 낙찰 건수와 금액"></div>
-    <p class="rb-note" id="tb-note">
-      유형은 나라장터의 <b>면허·업종 코드가 아니라</b> 공고명 글자로 나눈 <b>추정 분류</b>입니다.
-      공고명에 유형이 안 적힌 건 <b id="tb-oth">—</b>이 <b>기타</b>로 남고, 공사·철거 같은 건설 현장 폐기물처리용역은 <b>건설폐기물</b>로 묶었습니다.
-      위 지역 탭과 함께 걸립니다(지역 + 유형). 탭의 건수·금액은 2022~2026년 전체 기준이고, 금액은 단가계약을 뺀 값입니다.
-    </p>
-  </section>
-
-  <!-- ───────── 지역 탭 ───────── -->
-  <section class="regionbar bay-panel" aria-label="지역 선택">
-    <div class="rb-top">
-      <span class="rb-k">지역</span>
-      <div class="rb-basis" role="group" aria-label="지역 기준">
-        <button type="button" data-basis="bidder" class="on" aria-pressed="true">낙찰업체 소재지</button>
-        <button type="button" data-basis="org" aria-pressed="false">수요기관(발주지)</button>
-      </div>
-    </div>
-    <div class="rtabs" id="rtabs" role="tablist" aria-label="지역별 낙찰 건수와 금액"></div>
-    <p class="rb-note" id="rb-note">
-      지역은 <b>낙찰업체 주소</b>의 시·도를 나라장터 낙찰정보 그대로 씁니다. 발주 기관 소재지와는 다를 수 있어 위 버튼으로 기준을 바꿔 볼 수 있습니다. 탭의 건수·금액은 2022~2026년 전체 기준이고, 금액은 단가계약을 뺀 값입니다.
-    </p>
-  </section>
-
-  <!-- ───────── 요약 수치 ───────── -->
-  <section class="stats" aria-label="요약">
-    <div class="stat bay-panel"><i class="sx" aria-hidden="true">01</i><div class="k">표시된 업체</div><div class="v" id="stat-companies">—</div></div>
-    <div class="stat bay-panel"><i class="sx" aria-hidden="true">02</i><div class="k">낙찰 건수</div><div class="v" id="stat-bids">—</div></div>
-    <div class="stat accent bay-panel"><i class="sx" aria-hidden="true">03</i><div class="k">낙찰 금액 합계</div><div class="v" id="stat-amount">—</div><div class="d" id="stat-amount-note"></div></div>
-    <div class="stat bay-panel"><i class="sx" aria-hidden="true">04</i><div class="k">평균 낙찰률</div><div class="v" id="stat-rate">—</div></div>
-  </section>
-  </div><!-- /bay-deck -->
- </div><!-- /bay-band -->
-
- <div class="wrap">
-  <!-- ───────── 필터 ───────── -->
-  <section class="filters" aria-label="검색과 기간 필터">
-    <div class="filters-in">
-      <div class="search">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
-        <label class="sr" for="q">업체명·대표자·공고명·수요기관 검색</label>
-        <input id="q" type="search" inputmode="search" placeholder="업체명 · 대표자 · 공고명 · 수요기관" autocomplete="off">
-        <button class="clear" id="qclear" hidden aria-label="검색어 지우기">×</button>
-      </div>
-      <div class="date-range">
-        <label for="from">기간</label>
-        <input id="from" type="date" min="2023-01-01" max="2030-12-31" aria-label="시작일">
-        <span class="dash">–</span>
-        <input id="to" type="date" min="2023-01-01" max="2030-12-31" aria-label="종료일">
-      </div>
-      <label class="sr" for="sort">정렬</label>
-      <select class="sortsel" id="sort">
-        <option value="amount">낙찰 금액순</option>
-        <option value="count">낙찰 건수순</option>
-        <option value="rate">평균 낙찰률순</option>
-        <option value="name">업체명순</option>
-      </select>
-    </div>
-  </section>
-
-  <!-- ───── 폐기물 허가 필터 ───── -->
-  <section class="permitbar" aria-label="허가 필터">
-    <button type="button" class="chip pfilter" id="permit-only" aria-pressed="false">허가업체만</button>
-    <span class="pfilter-note">업체명이 일치하는 <b>폐기물 처리업 허가</b> 기록이 있는 업체만 봅니다(영업 정상 기준 · 지역·유형 필터와 함께 걸립니다)</span>
-  </section>
-
-  <!-- ───────── 결과 ───────── -->
-  <div class="resultbar" id="resultbar"><span>불러오는 중…</span></div>
-
-  <div class="tablecard" id="tablecard">
-    <table class="grid">
-      <thead>
-        <tr>
-          <th class="c" style="width:52px">순위</th>
-          <th>업체 · 대표</th>
-          <th class="r" style="width:74px">낙찰</th>
-          <th class="r" style="width:112px">낙찰 합계</th>
-          <th class="r" style="width:92px">평균 낙찰률</th>
-          <th class="r hide-md" style="width:76px">단가계약</th>
-          <th style="width:28px"><span class="sr">상세</span></th>
-        </tr>
-      </thead>
-      <tbody id="rows">
-        <tr><td colspan="7" style="padding:18px"><div class="skeleton"></div></td></tr>
-      </tbody>
-    </table>
-    <div style="padding:8px 12px 10px;font-size:11px;color:var(--muted);border-top:1px solid var(--line-soft)">
-      낙찰 합계는 <b>단가계약(단가 금액) 건을 뺀 값</b> · 낙찰률은 나라장터 값(없으면 낙찰금액÷예정가격) · 평균은 70~130%만 · 위 <b>기간·입찰 범위</b>와 함께 걸립니다
-    </div>
-  </div>
-
-  <div class="cards" id="cards" aria-live="polite"></div>
-  <div class="morewrap"><button class="more" id="more" hidden>더 보기</button></div>
-
-  <p class="note permitnote" style="margin-top:12px">
-    <b>허가 배지</b> — <span class="pbadge ok demo">허가</span>는 전국 폐기물처리업소 표준데이터·건설폐기물 인허가 기록에서 <b>업체명이 일치</b>하고 영업이 정상이며 허가시설이 같은 시·도에 있는 경우,
-    <span class="pbadge near demo">허가·타지역</span>은 영업은 정상이나 허가시설이 낙찰 소재지와 다른 시·도,
-    <span class="pbadge off demo">영업중지</span>는 폐업·휴업 등으로 영업 정상 상태가 아닌 경우입니다.
-    배지에 마우스를 올리거나 눌러 업종·영업상태·허가일·관리기관·전화·허가시설 주소를 볼 수 있습니다.
-    나라장터에는 사업자번호가 있어도 허가 자료에는 없어 <b>업체명으로만</b> 붙였습니다 — 같은 이름의 다른 회사일 수 있습니다.
-  </p>
-
-  <p class="note" style="margin-top:14px" id="scope-note">
-    <b>입찰 범위는 추정 분류입니다.</b> 나라장터 용역 공고 API에는 <b>지역제한 지역명 필드가 없습니다</b>.
-    그래서 공고의 <b>공동수급 지역제한 여부</b>와 <b>지역제한 판단기준</b>, <b>발주기관 급(도·광역 / 시·군·구)</b>으로 나눴습니다.
-    나라장터 공고 상세의 <b>참가가능지역</b> 문구를 표본 <b>10건</b> 열어 대조해 보니 <b>9건 일치</b>했고, 1건은 “지역제한: 공고서참조”로만 적혀 기계적으로 알 수 없었습니다.
-    분류가 안 되는 건은 <b>분류 불명</b>으로 따로 남깁니다. 참가가능지역이 서울·경기·인천처럼 <b>여러 시·도</b>인 경우는 발주 시·도로 묶었습니다.
-  </p>
-
-  <p class="note" style="margin-top:14px">
-    <b>읽는 법</b> — 목록은 <b>업체</b> 단위이고, 표시된 기간·범위·지역 안의 낙찰만 더합니다.
-    지역 기준을 <b>수요기관(발주지)</b>로 바꾸면 “우리 지역 업체가 다른 지역 공고를 딴 건”과 “다른 지역 업체가 우리 지역 공고를 딴 건”을 나눠 볼 수 있습니다.
-    업체 이름이 같아도 사업자번호가 다르면 다른 업체로 셉니다.
-  </p>
- </div><!-- /wrap -->
 </main>
 
-<footer class="foot">
-  <div class="wrap foot-in">
-    <div>
-      <b>입찰 터미널(입찰터미널)</b> · 건설 · 폐기물 · 입찰 대행<br>
-      <span class="sig">BID TERMINAL · AWARD DATA PORTAL</span>
-    </div>
-    <div>
-      <b>데이터 출처</b>
-      <ul id="notes"><li>—</li></ul>
-    </div>
-    <div style="text-align:right">
-      <a href="about.html">회사 소개</a> · <a href="admin.html">관리자 로그인</a><br>
-      <span class="dim">자료 갱신은 나라장터 API 수집 후 변환 스크립트로</span>
+<!-- ================= FOOTER ================= -->
+<footer id="ft"><div class="w">
+  <div class="ft">
+    <a class="logo" href="./"><img src="assets/brand.svg" alt=""><span><b>입찰 터미널</b><small>BID TERMINAL</small></span></a>
+    <div class="fmenu"><a class="b" href="#policy">콘텐츠 이용 정책</a><a href="about.html">회사 소개</a><a href="board.html">낙찰판</a><a href="guide/">입찰 가이드</a><a href="diagnose.html">무료 진단 <span class="arr">↗</span></a><a href="my.html">내공고 · 로그인</a><a href="admin.html">관리자 로그인</a></div>
+    <div class="fpill">
+      <a href="tel:010-9947-0078">대표전화 상담 <span>+</span></a>
+      <a href="mailto:leelees83@naver.com">메일 문의 <span>+</span></a>
     </div>
   </div>
-  <div class="wrap" style="margin-top:12px;line-height:1.9">
-    <b>입찰 실무 자료</b>: <a href="guide/">입찰 가이드</a> · <a href="waste.html">폐기물 입찰</a> · <a href="analysis.html">사정률 분석</a> · <a href="agency.html">발주처별 투찰 편차</a> · <a href="yeoga.html">발주처별 예가범위</a> · <a href="diagnose.html">무료 진단</a> · <a href="company/">업체별 낙찰 이력</a>
+  <div class="fbot">
+    <div class="finfo">상호 입찰 터미널 &nbsp;|&nbsp; 대표 이강영 &nbsp;|&nbsp; 사업자등록번호 304-39-01444<br>소재지 전북특별자치도 군산시 &nbsp;|&nbsp; 대표전화 010-9947-0078 &nbsp;|&nbsp; 이메일 leelees83@naver.com</div>
+    <div><div class="fsns"><a href="sms:010-9947-0078" style="background:#0e8c78" aria-label="문자">SMS</a><a href="tel:010-9947-0078" style="background:#2d5fb4" aria-label="전화">TEL</a><a href="mailto:leelees83@naver.com" style="background:#6f5fd0" aria-label="메일">@</a></div>
+      <div class="fcopy">© 입찰 터미널 · 건설 · 폐기물 · 입찰 대행</div></div>
   </div>
-  <div class="wrap">
-    <div class="pol">
-      <p class="pol-lead">이 페이지는 입찰 터미널이 나라장터 공공데이터를 가공·편집해 제공합니다.</p>
-      <p>출처를 밝힌 인용과 검색엔진·AI 검색 서비스의 수집은 허용하며, 사전 허락 없는 자동화 대량 수집, 접근 차단의 우회, 재배포·재판매, AI 학습용 이용은 허용하지 않습니다.</p>
-      <p class="pol-en" lang="en">Automated bulk collection, circumvention of access controls, redistribution, resale, or use for AI training without prior written permission is prohibited.</p>
-      <p class="pol-lbl"><b>콘텐츠 이용 정책</b> · Content Policy</p>
-    </div>
-  </div>
-</footer>
+  <div class="fpol" id="policy">이 페이지는 입찰 터미널이 나라장터 공공데이터를 가공·편집해 제공합니다. 출처를 밝힌 인용과 검색엔진·AI 검색 서비스의 수집은 허용하며, 사전 허락 없는 자동화 대량 수집, 접근 차단의 우회, 재배포·재판매, AI 학습용 이용은 허용하지 않습니다.<br>Automated bulk collection, circumvention of access controls, redistribution, resale, or use for AI training without prior written permission is prohibited.</div>
+</div></footer>
 
-<!-- ───────── 상세 드로어 ───────── -->
-<div class="scrim" id="scrim"></div>
-<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
-  <div class="drawer-head">
-    <div class="t">
-      <div class="kick" id="drawer-kick">업체 상세</div>
-      <h2 id="drawer-title">—</h2>
-      <div class="sub" id="drawer-sub">—</div>
-    </div>
-    <button class="drawer-close" aria-label="닫기">×</button>
-  </div>
-  <div class="drawer-body" id="drawer-body"></div>
-</aside>
-
-<div class="toast" id="toast"></div>
-
-<script type="module" src="js/app.js?v=20261216-1"></script>
-<script type="module" src="js/auth.js?v=20261214-1"></script>
-
-<script src="js/quick-nav.js?v=20261218-1" defer></script>
-<script src="js/counter.js" defer></script>
-
-<!-- 낙찰판 텍스트 보호 — 입력칸 바깥에서는 드래그·복사·우클릭을 막는다 -->
 <script>
-(function(){
-  var FIELD = 'input, textarea, select, [contenteditable="true"], [contenteditable=""]';
-  function inField(t){
-    var el = t && t.nodeType === 3 ? t.parentElement : t;
-    return !!(el && el.closest && el.closest(FIELD));
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ease=t=>1-Math.pow(1-t,3);
+const mobile=()=>innerWidth<=900;
+
+/* layout: place hero texts relative to viewport */
+const hT=$('#hTxt'),hT2=$('#hTxt2'),td=$('#today'),dash=$('#dash'),dim=$('#dim'),pnls=$$('.dash .pnl, .dash .btns'),hd=$('#hd');
+function stage(){
+  const y=scrollY;hd.classList.toggle('scrolled',y>20);
+  if(mobile()){hT.style.cssText='';hT2.style.cssText='';td.style.cssText='';return}
+  const vh=innerHeight,p=clamp(y/440);                // 0 → 1 over first 440px
+  const e=ease(p);
+  // first headline: sits at bottom, slides up & fades
+  hT.style.transform=`translateY(${-e*160}px)`;hT.style.opacity=1-clamp(p*1.8);
+  // today card: slides down & fades
+  td.style.transform=`translateY(${e*120}px)`;td.style.opacity=1-clamp(p*2);
+  // second headline: comes in at upper area
+  const p2=clamp((p-.35)/.65);hT2.style.opacity=p2;hT2.style.transform=`translateY(${vh*0.24+(1-ease(p2))*80}px)`;
+  // dashboard panels stagger in
+  pnls.forEach(el=>{const d=+el.dataset.d||0;const q=ease(clamp((p-.25-d*.08)/.5));el.style.opacity=q;el.style.transform=`translateY(${(1-q)*90}px)`});
+  dash.classList.toggle('live',p>.6);
+  dim.style.opacity=e*.35;
+}
+addEventListener('scroll',stage,{passive:true});addEventListener('resize',stage);
+
+/* hero photos: crossfade every 7s */
+const phs=$$('.bg .ph');let pi=0;
+if(phs.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{if(document.hidden)return;phs[pi].classList.remove('on');pi=(pi+1)%phs.length;phs[pi].classList.add('on')},7000);
+
+/* message section: zoom bg, draw curves, reveal text */
+const msg=$('#msg'),mbg=$('#msgBg'),mtx=$('#msgTxt'),curves=$$('.msg svg path');
+function msgFx(){const r=msg.getBoundingClientRect(),p=clamp(-r.top/(r.height-innerHeight));
+  mbg.style.transform=`scale(${1.12-p*.1})`;curves.forEach((c,i)=>c.style.strokeDashoffset=3000*(1-clamp(p*1.6-i*.1)));
+  mtx.classList.toggle('in',p>.12)}
+addEventListener('scroll',msgFx,{passive:true});msgFx();
+
+/* reveal */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+$$('.reveal').forEach(el=>io.observe(el));
+
+/* insights tabs */
+const INS=[
+ {art:['WASTE · 폐기물 6분류','폐기물 입찰, 면허 하나로 안 되는 이유','공고마다 필요한 허가가 다릅니다. 6분류별 필요 허가와 지금 열린 공고를 정리했습니다.','waste.html','hero-ss1.jpg'],
+  big:['GUIDE · 처음 입찰','폐기물 용역 입찰, 처음 들어갈 때 이 5가지만 먼저','guide/waste-bid-checklist/','hero-bg.jpg'],
+  sm:[['GUIDE','폐기물 입찰 한 건에 평균 19곳 — 우리 지역은 29곳','guide/bid-competition/','service.jpg'],['GUIDE','폐기물 입찰은 3월에 몰립니다 — 연말연초 정리 4가지','guide/year-end-bid-prep/','contact.jpg']]},
+ {art:['PRICE · 예가범위','발주처별 예가범위·근거','발주처마다 다른 예가범위(±2%·±3%)와 그 근거를 정리했습니다.','yeoga.html','terminal.jpg'],
+  big:['GUIDE · 기초금액','기초금액·예정가격·사정률, 한 번에 이해하기','guide/base-price-sajeong/','band.jpg'],
+  sm:[['GUIDE','예가범위 ±2%와 ±3%, 내 투찰가가 달라지는 이유','guide/yeoga-range-diff/','hero-ss1.jpg'],['GUIDE','입찰하한선 아래로 떨어지는 가장 흔한 3가지 이유','guide/bid-floor-mistakes/','service.jpg']]},
+ {art:['SCORE · 적격심사','배점표 그대로 계산하는 예상 점수','신인도·시공경험·경영상태를 항목별로 계산하고 부족한 항목을 메울 방법을 정리합니다.','about.html','band.jpg'],
+  big:['GUIDE · 적격심사','적격심사 통과점수 맞추는 요령 — 가격 다음 세 덩어리','guide/suitability-score-tips/','terminal.jpg'],
+  sm:[['GUIDE','면허 하나 부족할 때, 분담이행 공동수급','guide/joint-bid-guide/','contact.jpg'],['TOOL','우리 회사 낙찰, 어디서 새고 있나 — 무료 진단','diagnose.html','hero-bg.jpg']]},
+ {art:['CONTRACT · 낙찰 이후','낙찰 받은 뒤가 진짜 시작입니다','계약 10일, 착수계, 올바로 인계서 2일. 놓치기 쉬운 순서를 정리했습니다.','guide/after-award-steps/','contact.jpg'],
+  big:['GUIDE · 계약','낙찰 후 계약 10일 · 착수계 · 인계서 2일','guide/after-award-steps/','service.jpg'],
+  sm:[['TOOL','발주처별 투찰 편차 — 유형·지역에 따라 갈리는 투찰률','agency.html','band.jpg'],['TOOL','발주처별 예가범위·근거','yeoga.html','terminal.jpg']]}];
+function insGo(i){const d=INS[i];$$('#itabs button').forEach((b,j)=>b.classList.toggle('on',j===i));
+  const a=$('#iArt');a.href=d.art[3];$('#iEm').textContent=d.art[0];$('#iB').textContent=d.art[1];$('#iP').textContent=d.art[2];
+  const b=$('#iBig');b.href=d.big[2];$('#iBigEm').textContent=d.big[0];$('#iBigB').textContent=d.big[1];
+  $('#iSmall').innerHTML=d.sm.map(s=>`<a href="${s[2]}"><em>${s[0]}</em><b>${s[1]}</b></a>`).join('')}
+$$('#itabs button').forEach((b,i)=>b.onclick=()=>insGo(i));insGo(0);
+
+/* service panels */
+$$('.bz').forEach(b=>{const on=()=>{$$('.bz').forEach(x=>x.classList.remove('on'));b.classList.add('on')};b.addEventListener('mouseenter',on);b.addEventListener('click',on)});
+
+
+/* more about */
+const MA=[
+ {big:['ONE-STOP<br>BID TERMINAL','건설 · 폐기물 · 입찰, 대신 뛰겠습니다','입찰 대행','about.html','hero-bg.jpg'],
+  side:[['우리 회사 낙찰, 어디서 새고 있나 — 사업자번호만으로 무료 진단','무료 진단','diagnose.html','service.jpg'],['전국 폐기물 용역 낙찰판 — 2022~2026 개찰 77,671건','낙찰판','board.html','hero-ss1.jpg'],['발주처별 투찰 편차 — 군산·전북 발주처 낙찰 기록','분석 도구','agency.html','terminal.jpg']]},
+ {big:['DIRECT<br>OPERATOR','맡는 사람이 곧 실무자입니다 — 대행을 다시 넘기지 않습니다','입찰 대행','about.html','contact.jpg'],
+  side:[['공고 스캔 · 자격 진단 · 적격심사 · 서류 작성 · 개찰 분석','서비스','about.html','band.jpg'],['접수 → 검토 → 도킹 → 투찰 → 개찰, 진행 방식','진행 방식','about.html','hero-bg.jpg'],['직접 실무로 입찰 규모를 600% 성장시킨 경험','회사 소개','about.html','service.jpg']]},
+ {big:['ANALYSIS<br>TOOLS','발주처 편차 · 예가범위 · 투찰가 계산기','분석 도구','agency.html','terminal.jpg'],
+  side:[['발주처별 투찰 편차 — 군산·전북 발주처 낙찰 기록','분석 도구','agency.html','band.jpg'],['발주처별 예가범위·근거','분석 도구','yeoga.html','hero-ss1.jpg'],['투찰가, 얼마가 안전할까 — 투찰가 계산기','계산기','about.html#simulator','contact.jpg']]},
+ {big:['ASK<br>BEFORE YOU BID','입찰 대행은 어디까지 해 주나요? 공고 찾기부터 개찰 확인까지입니다','FAQ','about.html','service.jpg'],
+  side:[['면허가 없어도 응찰할 수 있나요? 갖고 계신 허가로 가능한 공고만 추립니다','FAQ','about.html','hero-bg.jpg'],['비용은 어떻게 되나요? 건별 수수료와 월 단위 관리 방식이 있습니다','FAQ','about.html','terminal.jpg'],['지방 공고도 되나요? 군산·전북을 비롯해 전국 공고를 봅니다','FAQ','about.html','band.jpg']]}];
+function maGo(i){const d=MA[i];$$('#mtabs button').forEach((b,j)=>b.classList.toggle('on',j===i));
+  $('#mbig').innerHTML=`<a href="${d.big[3]}"><div class="t"><h3>${d.big[0]}</h3></div><b>${d.big[1]}</b><small>${d.big[2]}</small></a>`;
+  $('#mside').innerHTML=d.side.map(s=>`<a href="${s[2]}"><div><b>${s[0]}</b><small>${s[1]}</small></div></a>`).join('')}
+$$('#mtabs button').forEach((b,i)=>b.onclick=()=>maGo(i));maGo(0);
+
+stage();
+
+/* ================= 우리회사 입찰 성적표 ================= */
+(()=>{
+  const form=$('#rcForm'),q=$('#rcQ'),errEl=$('#rcErr'),m=$('#rcm'),body=$('#rcmBody');
+  if(!form||!m)return;
+  let data=null,loading=null,lastFocus=null;
+  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const norm=s=>String(s||'').replace(/\s/g,'').replace(/주식회사|\(주\)|㈜|유한회사|\(유\)|합자회사|\(합\)|\(사\)|사단법인|재단법인/g,'');
+  const num=n=>n==null?'—':Number(n).toLocaleString('ko-KR');
+  const pct=n=>n==null?'—':Number(n).toFixed(1)+'%';
+  const won=n=>{if(n==null)return '—';if(n>=10000)return (n/10000).toFixed(n>=100000?0:1)+'억 원';return num(n)+'만 원'};
+  const rank=v=>v==null?null:(v<1?'상위 1%':(v>=99.5?'최하위권':'상위 '+Math.round(v)+'%'));
+  const bizFmt=b=>b.length===10?b.slice(0,3)+'-'+b.slice(3,5)+'-'+b.slice(5):b;
+  const day=s=>{const x=String(s||'').match(/(\d{4})-(\d{2})-(\d{2})/);return x?x[1]+'.'+x[2]+'.'+x[3]:'—'};
+  function load(){
+    if(data)return Promise.resolve(data);
+    if(loading)return loading;
+    loading=fetch('data/diagnose-index.json',{cache:'force-cache'}).then(r=>{if(!r.ok)throw new Error('data '+r.status);return r.json()}).then(d=>{
+      const by=Object.create(null),names=[];
+      for(const r of d.c){by[r[0]]=r;names.push([r[0],norm(r[1]),r[1],r[4]])}
+      d._by=by;d._names=names;data=d;return d}).catch(e=>{loading=null;throw e});
+    return loading;
   }
-  ['selectstart','copy','contextmenu'].forEach(function(type){
-    document.addEventListener(type, function(e){
-      if(inField(e.target)) return;
-      e.preventDefault();
-    }, true);
+  const obj=r=>{const o={};data.field.forEach((k,i)=>o[k]=r[i]);return o};
+  function open(){lastFocus=document.activeElement;m.hidden=false;document.documentElement.style.overflow='hidden';setTimeout(()=>$('.rcm-x').focus(),30)}
+  function close(){m.hidden=true;document.documentElement.style.overflow='';if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+  m.addEventListener('click',e=>{if(e.target.closest('[data-close]'))close()});
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&!m.hidden)close()});
+  const src=()=>{const t=data&&data.meta||{};return '<p class="rcm-src">자료: 나라장터 폐기물 용역 개찰결과 '+esc(day(t.dateFrom))+'~'+esc(day(t.dateTo))+' · 입찰 터미널 집계. 기록이 없는 값은 확인 불가로 둡니다.</p>'};
+  function msg(title,text){body.innerHTML='<div class="rcm-eye">MERRY CHRISTMAS · 2026</div><h3 id="rcmTitle">'+esc(title)+'</h3><p class="rcm-line" style="margin-top:10px">'+text+'</p>'+(data?src():'')+
+    '<div class="rcm-btns"><a class="a1" href="diagnose.html">무료 진단 페이지</a><a class="a2" href="sms:010-9947-0078">문자 상담</a></div>'}
+  function card(c){
+    const t=data.meta||{},yrs=t.years||[],inds=t.indList||[];
+    const thin=!c.p12;
+    const wr=thin?c.wr:c.wr12,wrTop=thin?c.wrTop:c.wr12Top;
+    const maxA=Math.max(1,...(c.amtYear||[0]));
+    const yr=yrs.map((y,i)=>{const a=(c.amtYear||[])[i]||0,p=(c.pYear||[])[i]||0;
+      return '<div class="rcm-yr"><b>'+esc(y)+'</b><span class="bar"><i style="width:'+Math.max(2,Math.round(100*a/maxA))+'%"></i></span><small>참여 '+num(p)+'건 · '+esc(a?won(a):'낙찰 없음')+'</small></div>'}).join('');
+    const ind=(c.inds||[]).slice(0,2).map(x=>esc(inds[x[0]]||'기타')+' (참여 '+num(x[1])+' · 낙찰 '+num(x[2])+')').join(', ');
+    const loss=thin?'최근 12개월 참여 기록이 없습니다.':'하한 미달 <b>'+num(c.u12)+'건</b> · 2순위로 아깝게 놓친 건 <b>'+num(c.r212)+'건</b> (최근 12개월)';
+    body.innerHTML='<div class="rcm-eye">MERRY CHRISTMAS · 2026 입찰 성적표</div>'+
+      '<div class="rcm-head"><div><h3 id="rcmTitle">'+esc(c.name)+'</h3><p class="rcm-sub">'+esc(bizFmt(c.biz))+(c.act||c.reg?' · '+esc(c.act||c.reg):'')+'</p></div>'+
+      '<button type="button" class="rcm-dl" id="rcmDl">2026 통계 자료<br>내려받기</button></div>'+
+      '<div class="rcm-kpis">'+
+      '<div class="rcm-kpi"><span>'+(thin?'수록 기간 참여':'최근 12개월 참여')+'</span><b>'+num(thin?c.p:c.p12)+'<small>건</small></b><em>낙찰 '+num(thin?c.w:c.w12)+'건</em></div>'+
+      '<div class="rcm-kpi"><span>낙찰 성공률</span><b>'+pct(wr)+'</b><em>'+esc(rank(wrTop)||'순위 확인 불가')+'</em></div>'+
+      '<div class="rcm-kpi"><span>최근 12개월 낙찰액</span><b>'+esc(c.amt12?won(c.amt12):'0원')+'</b><em>'+esc(rank(c.amtTop)?'낙찰액 '+rank(c.amtTop):'순위 확인 불가')+'</em></div>'+
+      '<div class="rcm-kpi"><span>평균 낙찰률</span><b>'+(c.rateAvg!=null?pct(c.rateAvg):'확인 불가')+'</b><em>낙찰 건 기준</em></div>'+
+      '</div>'+
+      '<div class="rcm-sec"><h4>연도별 기록</h4>'+yr+'</div>'+
+      '<div class="rcm-sec"><h4>아까운 건</h4><p class="rcm-line">'+loss+'</p>'+(ind?'<p class="rcm-line">주력 분야: '+ind+'</p>':'')+'</div>'+
+      src()+
+      '<div class="rcm-btns"><a class="a1" href="diagnose.html?biz='+encodeURIComponent(c.biz)+'">자세한 진단 보기</a><a class="a2" href="sms:010-9947-0078">문자 상담</a></div>';
+    $('#rcmDl').onclick=()=>download(c);
+  }
+  function download(c){
+    const t=data.meta||{},yrs=t.years||[],inds=t.indList||[],k=yrs.indexOf('2026');
+    const to=day(t.dateTo),un='확인 불가';
+    const v=x=>x==null||x===''?un:x;
+    const rows=[['항목','값','기간·비고'],
+      ['업체명',c.name,''],['사업자번호',bizFmt(c.biz),''],['지역',v(c.act||c.reg),''],
+      ['2026 참여 건수',k>=0?v((c.pYear||[])[k]):un,'2026.01.01~'+to],
+      ['2026 낙찰액(만원)',k>=0?v((c.amtYear||[])[k]):un,'2026.01.01~'+to+' · 단가계약 제외'],
+      ['2026 낙찰 건수',un,'연도별 낙찰 건수는 자료에 없음'],
+      ['최근 12개월 참여 건수',v(c.p12),'최근 12개월(~'+to+')'],
+      ['최근 12개월 낙찰 건수',v(c.w12),'최근 12개월(~'+to+')'],
+      ['최근 12개월 낙찰 성공률(%)',c.p12?v(c.wr12):un,'최근 12개월'],
+      ['최근 12개월 성공률 전국 순위',v(rank(c.wr12Top)),'참여 5건 이상 업체 중'],
+      ['최근 12개월 낙찰액(만원)',v(c.amt12),'최근 12개월'],
+      ['낙찰액 전국 순위',v(rank(c.amtTop)),'최근 12개월 낙찰액 기준'],
+      ['최근 12개월 하한 미달 건수',v(c.u12),'최근 12개월'],
+      ['최근 12개월 2순위 건수',v(c.r212),'최근 12개월'],
+      ['평균 낙찰률(%)',v(c.rateAvg),'수록 기간 낙찰 건 기준'],
+      ['주력 분야',(c.inds||[]).slice(0,2).map(x=>(inds[x[0]]||'기타')+' 참여 '+x[1]+'·낙찰 '+x[2]).join(' / ')||un,'수록 기간']];
+    yrs.forEach((y,i)=>rows.push([y+'년 참여 / 낙찰액(만원)',v((c.pYear||[])[i])+' / '+v((c.amtYear||[])[i]),'연도별']));
+    rows.push(['자료','나라장터 폐기물 용역 개찰결과 · 입찰 터미널 집계',day(t.dateFrom)+'~'+to]);
+    const csv='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+    a.download='입찰성적표_'+String(c.name).replace(/[\\/:*?"<>|\s]+/g,'')+'_2026.csv';
+    document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+  }
+  function pick(list){
+    body.innerHTML='<div class="rcm-eye">MERRY CHRISTMAS · 2026</div><h3 id="rcmTitle">어느 업체인가요?</h3><p class="rcm-sub">이름이 비슷한 업체가 '+list.length+'곳 있습니다.</p><div class="rcm-pick">'+
+      list.map(x=>'<button type="button" data-biz="'+esc(x.biz)+'">'+esc(x.name)+'<i>'+esc(bizFmt(x.biz))+' · '+esc(x.act||'지역 확인 불가')+' · 참여 '+num(x.p)+'건</i></button>').join('')+'</div>';
+    $$('.rcm-pick button').forEach(b=>b.onclick=()=>card(obj(data._by[b.dataset.biz])));
+  }
+  form.addEventListener('submit',e=>{
+    e.preventDefault();errEl.textContent='';
+    const v=q.value.trim(),digits=v.replace(/[^0-9]/g,'');
+    const isBiz=/^[0-9\-\s]+$/.test(v);
+    if(isBiz&&digits.length!==10){errEl.textContent='사업자번호는 숫자 10자리로 넣어 주세요.';return}
+    if(!isBiz&&norm(v).length<2){errEl.textContent='업체명을 두 글자 이상 넣어 주세요.';return}
+    body.innerHTML='<div class="rcm-eye">MERRY CHRISTMAS · 2026</div><h3 id="rcmTitle">성적표를 뽑는 중입니다…</h3><p class="rcm-line" style="margin-top:10px">전국 폐기물 개찰 기록에서 찾고 있습니다.</p>';
+    open();
+    load().then(d=>{
+      if(isBiz){const r=d._by[digits];if(!r)return msg('기록을 찾지 못했습니다','사업자번호 <b>'+esc(bizFmt(digits))+'</b>로는 수록 기간 폐기물 용역 개찰 기록이 없어 성적표를 만들 수 없습니다(확인 불가). 다른 업종으로 참여하셨다면 아직 자료에 없습니다.');return card(obj(r))}
+      const n=norm(v),out=[];
+      for(const it of d._names){if(it[1].indexOf(n)!==-1)out.push({biz:it[0],name:it[2],p:it[3],act:(obj(d._by[it[0]]).act||obj(d._by[it[0]]).reg)})}
+      out.sort((a,b)=>b.p-a.p);
+      if(!out.length)return msg('기록을 찾지 못했습니다','<b>'+esc(v)+'</b>(으)로 찾은 업체가 수록 기간 폐기물 용역 개찰 기록에 없습니다(확인 불가). 사업자번호로 다시 찾아보세요.');
+      if(out.length===1)return card(obj(d._by[out[0].biz]));
+      pick(out.slice(0,8));
+    }).catch(()=>msg('자료를 불러오지 못했습니다','잠시 뒤 다시 시도해 주세요.'));
   });
+  q.addEventListener('focus',()=>{load().catch(()=>{})},{once:true});
 })();
 </script>
 </body>

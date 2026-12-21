@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+<url><loc>https://leelees83-boop.github.io/bid-terminal/board.html</loc><lastmod>2026-12-21</lastmod><priority>0.9</priority></url>
 <url><loc>https://leelees83-boop.github.io/bid-terminal/</loc><lastmod>2026-12-16</lastmod><priority>1.0</priority><image:image><image:loc>https://leelees83-boop.github.io/bid-terminal/assets/og/home.png</image:loc><image:title>입찰터미널 — 폐기물 용역 낙찰 데이터 포털</image:title></image:image></url>
 <url><loc>https://leelees83-boop.github.io/bid-terminal/about.html</loc><lastmod>2026-12-16</lastmod><priority>0.8</priority><image:image><image:loc>https://leelees83-boop.github.io/bid-terminal/assets/og/about.png</image:loc><image:title>입찰터미널 — 건설·폐기물 입찰 대행</image:title></image:image></url>
 <url><loc>https://leelees83-boop.github.io/bid-terminal/diagnose.html</loc><lastmod>2026-12-16</lastmod><priority>0.9</priority><image:image><image:loc>https://leelees83-boop.github.io/bid-terminal/assets/og/diagnose.png</image:loc><image:title>무료 진단 — 우리 회사 낙찰 분석</image:title></image:image></url>

@@ -1244,7 +1244,7 @@ document.querySelector('meta[name="viewport"]').setAttribute("content","width=12
         <a class="side-link" href="diagnose.html">무료 진단 →</a>
         <a class="side-link" href="waste.html">폐기물 입찰 →</a>
         <a class="side-link" href="guide/">가이드 →</a>
-        <a class="side-link login" href="./">낙찰판 →</a>
+        <a class="side-link login" href="board.html">낙찰판 →</a>
         <a class="side-link auth" href="my.html">로그인</a>
       </div>
     </div>
@@ -1447,7 +1447,7 @@ document.querySelector('meta[name="viewport"]').setAttribute("content","width=12
       <div class="bi-head">
         <h3>지금 열린 주요 공고</h3>
         <div class="bi-links">
-          <a href="index.html">전체 낙찰판 보기</a>
+          <a href="board.html">전체 낙찰판 보기</a>
           <a href="my.html">내공고</a>
         </div>
       </div>
@@ -2303,7 +2303,7 @@ document.querySelector('meta[name="viewport"]').setAttribute("content","width=12
 
     var rows = live.slice(0, 4);
     if(!rows.length){
-      listEl.innerHTML = '<li class="bi-empty">마감 전 공고 목록을 갱신 중입니다. <a href="index.html">전체 낙찰판에서 보기 →</a></li>';
+      listEl.innerHTML = '<li class="bi-empty">마감 전 공고 목록을 갱신 중입니다. <a href="board.html">전체 낙찰판에서 보기 →</a></li>';
       return;
     }
     var today = kstDay(now);
@@ -2324,7 +2324,7 @@ document.querySelector('meta[name="viewport"]').setAttribute("content","width=12
     listEl.innerHTML = html;
   }
   function failOpen(){
-    listEl.innerHTML = '<li class="bi-empty">공고 목록을 불러오지 못했습니다. <a href="index.html">전체 낙찰판에서 보기 →</a></li>';
+    listEl.innerHTML = '<li class="bi-empty">공고 목록을 불러오지 못했습니다. <a href="board.html">전체 낙찰판에서 보기 →</a></li>';
     if(stampEl) stampEl.textContent = '불러오기 실패';
   }
   if(listEl){
