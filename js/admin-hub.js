@@ -466,15 +466,7 @@ async function loadDash() {
       </div>
     </article>
 
-    <!-- 빠른 이동 -->
-    <article class="dcard">
-      <header class="dc-h"><h2>바로 가기</h2></header>
-      <div class="dc-links col">
-        ${QUICK_LINKS.map((l) => `<a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('')}
-        <a href="admin.html#data">업체·낙찰 데이터 편집</a>
-        <a href="admin.html#customers">고객 승인</a>
-      </div>
-    </article>`;
+`;
 
   grid.dataset.ready = '1';
   grid.removeAttribute('aria-busy');
