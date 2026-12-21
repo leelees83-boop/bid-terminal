@@ -380,6 +380,17 @@ footer{margin-top:90px;border-top:1px solid #33373c;padding:46px 0 50px;font-siz
   .today.rc .rc-form input::placeholder{font-size:16.5px}
   .today.rc .rc-form button{min-height:62px;font-size:18px}
 }
+/* 모바일 깜빡임 없애기: 화면 전체를 다시 그리게 만드는 움직임(눈 배경 이동·전구 깜빡임·글씨 반짝임·버튼 빛)과 흐림 효과를 작은 화면에서 멈춤. 눈은 그대로 보이되 움직이지 않음 */
+@media(max-width:900px){
+  #hd,#hd.scrolled{backdrop-filter:none;-webkit-backdrop-filter:none;transform:translateZ(0)}
+  #hd.scrolled{background:rgba(29,31,34,.97)}
+  .today,.pnl,.rcm-bg{backdrop-filter:none;-webkit-backdrop-filter:none}
+  .today:not(.rc),.pnl{background:rgba(29,31,34,.95)}
+  .today.rc .rc-snow,.rcm-snow,.today.rc .rc-lights,.today.rc h3,.today.rc .rc-form button,.rcm-dl,.beam{animation:none}
+  .today.rc .rc-lights{filter:none}
+  .beam{display:none}
+}
+@media (prefers-reduced-motion:reduce){.beam,.today.rc .rc-lights{animation:none}}
 </style>
 </head>
 <body>
