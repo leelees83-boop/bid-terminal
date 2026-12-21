@@ -737,9 +737,9 @@ stage();
       const r=await fetch('company/'+slug,{cache:'force-cache'});return r.ok?BTReport.parseAwards(await r.text()):[]}catch(e){return []}
   }
   async function download(c){
-    const btn=$('#rcmDl');if(btn){btn.disabled=true;btn.dataset.t=btn.innerHTML;btn.innerHTML='엑셀 만드는 중…<small>그래프 5개 · 자료 시트</small>'}
+    const btn=$('#rcmDl');if(btn){btn.disabled=true;btn.dataset.t=btn.innerHTML;btn.innerHTML='엑셀 만드는 중…<small>그래프 6개 · 자료 시트</small>'}
     try{
-      await Promise.all([loadXL(),loadJS('js/rc-report.js?v=20261221-2',()=>!!window.BTReport)]);
+      await Promise.all([loadXL(),loadJS('js/rc-report.js?v=20261221-3',()=>!!window.BTReport)]);
       const awards=await companyAwards(c.biz);
       const buf=await BTReport.build({ExcelJS:window.ExcelJS,c,data,awards});
       save(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),fname(c,'xlsx'));

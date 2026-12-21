@@ -96,7 +96,7 @@
       var cx = L + bw * i + bw / 2, h = y.w == null ? 0 : (B - T) * y.w / mw;
       x.fillStyle = C.mint2; if (h > 0) roundRect(x, cx - bw * 0.26, B - h, bw * 0.52, h, 10);
       var inside = h >= 56; x.fillStyle = y.w == null ? C.sub : (inside ? '#0B3D2E' : C.ink); x.textAlign = 'center'; x.font = '800 28px ' + FONT;
-      x.fillText(y.w == null ? UN : '낙찰 ' + nf(y.w) + '건', cx, inside ? B - h + 40 : B - h - 14);
+      x.fillText(y.w == null ? UN : '낙찰 ' + nf(y.w) + '건', cx, inside ? B - 22 : B - h - 14);
       yLabel(x, y, f, cx, B);
       if (y.p != null) pts.push([cx, B - (B - T) * y.p / mp, y.p]);
     });
