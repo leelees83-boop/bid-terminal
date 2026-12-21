@@ -29,7 +29,7 @@
       ? Promise.race([ready, new Promise(function (r) { setTimeout(function () { r(null); }, 9000); })])
       : ready;
     return wait.then(async function (load) {
-      if (!load) return new Response('', { status: 403, statusText: 'locked' });
+      if (!load) { note = 'locked'; emit(); return new Response('', { status: 403, statusText: 'locked' }); }
       try {
         var txt = await load(name);
         if (txt == null) return new Response('', { status: 404 });

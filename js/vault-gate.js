@@ -31,7 +31,8 @@ const css = `
 `;
 const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
-let ctx = null, user = null, lastErr = "", index = undefined, migrating = "";
+let ctx = null, user = null, lastErr = "", index = undefined, migrating = "", sawLocked = false;
+V.onChange((st) => { if (st.note) sawLocked = true; });
 async function init() {
   if (ctx) return ctx;
   const [appMod, A, F] = await Promise.all([
@@ -100,6 +101,8 @@ async function migrate() {
     }
     await F.setDoc(F.doc(db, COL, "__index"), { files, count: Object.keys(files).length, at: F.serverTimestamp(), src: "471fd21" });
     index = await readIndex(); migrating = ""; V.setLoader(load);
+    /* 대시보드 '낙찰 데이터' 칸을 Firebase 자료로 다시 읽기 */
+    const rf = document.getElementById("dash-refresh"); if (rf) rf.click();
   } catch (e) { migrating = ""; lastErr = errText(e); }
   paint();
 }
@@ -145,7 +148,7 @@ if (isFirebaseConfigured()) {
     A.onAuthStateChanged(auth, async (u) => {
       user = u; const ok = isAdminUser(u); V.setAdmin(ok);
       if (ok) {
-        try { index = await readIndex(); lastErr = ""; if (index) V.setLoader(load); }
+        try { index = await readIndex(); lastErr = ""; if (index) { V.setLoader(load); if (MODE === "inline" && sawLocked) { const rf = document.getElementById("dash-refresh"); if (rf) rf.click(); } } }
         catch (e) { lastErr = errText(e); }
       }
       paint();
