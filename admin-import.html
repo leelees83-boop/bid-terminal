@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>전국 낙찰 원본 올리기 — 입찰터미널</title>
+<style>
+  :root{--ink:#111827;--ink2:#4b5563;--line:#e5e7eb;--bg:#f8f9fb;--brand:#6d5bd0;--ok:#0f9c6b;--warn:#b45309}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Malgun Gothic",sans-serif}
+  .wrap{max-width:760px;margin:0 auto;padding:28px 18px 80px}
+  h1{font-size:20px;margin:0 0 6px}
+  p.lead{color:var(--ink2);margin:0 0 22px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+  button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:11px 16px;background:var(--brand);color:#fff;cursor:pointer}
+  button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  button:disabled{opacity:.45;cursor:default}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .num{font-variant-numeric:tabular-nums;font-weight:700}
+  .bar{height:10px;background:#eceef3;border-radius:99px;overflow:hidden;margin:12px 0}
+  .bar i{display:block;height:100%;width:0;background:var(--brand);transition:width .3s}
+  #log{font:12.5px/1.55 ui-monospace,Menlo,monospace;color:var(--ink2);max-height:220px;overflow:auto;white-space:pre-wrap}
+  .ok{color:var(--ok)}.warn{color:var(--warn)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>전국 낙찰 원본 올리기</h1>
+  <p class="lead">data/national/bids.json의 68,944건을 <b>한 건씩 원본 그대로</b> Firestore <code>nationalBids</code>에 넣습니다. 진행 위치를 저장하므로 중간에 끊겨도 이어서 올라갑니다.</p>
+
+  <div class="card">
+    <div class="row">
+      <button id="btn-login">관리자 로그인</button>
+      <span id="who" class="num">—</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <button id="btn-start" disabled>올리기 시작 / 이어서</button>
+      <button id="btn-stop" class="ghost" disabled>멈춤</button>
+      <span id="state" class="num">대기</span>
+    </div>
+    <div class="bar"><i id="fill"></i></div>
+    <div class="row" style="justify-content:space-between">
+      <span>올린 건 <b id="done" class="num">0</b> / <b id="total" class="num">68,944</b></span>
+      <span>남은 건 <b id="left" class="num">—</b></span>
+    </div>
+  </div>
+
+  <div class="card"><div id="log">로그가 여기에 쌓입니다.</div></div>
+</div>
+
+<script type="module">
+import { FIREBASE_CONFIG, isAdminEmail, FIREBASE_SDK_VERSION } from "./js/firebase-config.js";
+
+const SDK = `https://www.gstatic.com/firebasejs/${FIREBASE_SDK_VERSION}/`;
+const BIDS_URL = "data/national/bids.json";
+const COL = "nationalBids";
+const PROG = ["meta", "bidsImport"];
+const CHUNK = 400;          // 한 번에 커밋하는 문서 수
+
+const $ = (s) => document.querySelector(s);
+const logEl = $("#log");
+let logOnce = true;
+function log(m, cls = "") {
+  if (logOnce) { logEl.textContent = ""; logOnce = false; }
+  const line = document.createElement("div");
+  if (cls) line.className = cls;
+  line.textContent = m;
+  logEl.append(line);
+  logEl.scrollTop = logEl.scrollHeight || logEl.scrollHeight;
+}
+
+let FB = null;      // { app, auth, db, A, F }
+let USER = null;
+let DATA = null;    // bids.json
+let FLAT = [];      // [{companyIdx, bidIdx, doc}]
+let CURSOR = 0;
+let RUN = false;
+
+async function loadSdk() {
+  const [appMod, authMod, dbMod] = await Promise.all([
+    import(`${SDK}firebase-app.js`),
+    import(`${SDK}firebase-auth.js`),
+    import(`${SDK}firebase-firestore.js`),
+  ]);
+  let app;
+  try { app = appMod.initializeApp(FIREBASE_CONFIG); } catch (e) { app = appMod.getApp(); }
+  return { app, auth: authMod.getAuth(app), db: dbMod.getFirestore(app), A: authMod, F: dbMod };
+}
+
+function decode(data) {
+  const orgs = data.orgNames || [], types = data.types || [], regions = data.regions || [], orgRegs = data.orgRegionNames || [];
+  const out = [];
+  (data.companies || []).forEach((c, ci) => {
+    (c.bids || []).forEach((b, bi) => {
+      out.push({
+        id: `c${ci}b${bi}`,
+        doc: {
+          company: c.n || "",
+          ceo: c.c || "",
+          region: c.r || "",
+          name: b[0] || "",
+          org: orgs[b[1]] || "",
+          date: b[2] || "",
+          amount: typeof b[3] === "number" ? b[3] : null,
+          base: typeof b[4] === "number" ? b[4] : null,
+          rate: typeof b[5] === "number" ? b[5] : null,
+          type: types[b[6]] || "",
+          reg: (regions[b[7]] || {}).k || "",
+          orgReg: orgRegs[b[8]] || "",
+          unit: b[9] ?? null,
+          notice: b[10] || "",
+          raw: b,
+        },
+      });
+    });
+  });
+  return out;
+}
+
+async function login() {
+  FB = FB || await loadSdk();
+  const { auth, A } = FB;
+  const provider = new A.GoogleAuthProvider();
+  const res = await A.signInWithPopup(auth, provider);
+  const u = res.user;
+  if (!isAdminEmail(u.email)) { log(`관리자 계정이 아닙니다: ${u.email}`, "warn"); return; }
+  USER = u;
+  $("#who").textContent = u.email;
+  $("#btn-start").disabled = false;
+  log(`로그인 완료 — ${u.email}`, "ok");
+}
+
+async function loadData() {
+  if (DATA) return;
+  log(`원본 읽는 중 — ${BIDS_URL}`);
+  const res = await fetch(BIDS_URL, { cache: "no-store" });
+  if (!res.ok) throw new Error(`bids.json ${res.status}`);
+  DATA = await res.json();
+  FLAT = decode(DATA);
+  $("#total").textContent = FLAT.length.toLocaleString();
+  log(`원본 ${FLAT.length.toLocaleString()}건 준비 완료`, "ok");
+}
+
+async function readProgress() {
+  const { db, F } = FB;
+  try {
+    const snap = await F.getDoc(F.doc(db, PROG[0], PROG[1]));
+    if (snap.exists()) return Number(snap.data().cursor || 0);
+  } catch (e) { log("진행 위치를 읽지 못했습니다: " + e.message, "warn"); }
+  return 0;
+}
+
+async function saveProgress(cursor) {
+  const { db, F } = FB;
+  await F.setDoc(F.doc(db, PROG[0], PROG[1]), {
+    cursor, total: FLAT.length, updatedAt: F.serverTimestamp(), updatedBy: USER.email,
+  }, { merge: true });
+}
+
+function paint(done, total) {
+  $("#done").textContent = done.toLocaleString();
+  $("#left").textContent = Math.max(0, total - done).toLocaleString();
+  $("#fill").style.width = `${(done / total) * 100}%`;
+}
+
+async function run() {
+  if (RUN) return;
+  RUN = true;
+  $("#btn-start").disabled = true; $("#btn-stop").disabled = false; $("#state").textContent = "올리는 중";
+  try {
+    await loadData();
+    const { db, F } = FB;
+    CURSOR = await readProgress();
+    log(`이어서 시작 — ${CURSOR.toLocaleString()}번째부터`);
+    paint(CURSOR, FLAT.length);
+
+    while (RUN && CURSOR < FLAT.length) {
+      const slice = FLAT.slice(CURSOR, CURSOR + CHUNK);
+      const batch = F.writeBatch(db);
+      for (const it of slice) batch.set(F.doc(db, COL, it.id), it.doc);
+      await batch.commit();
+      CURSOR += slice.length;
+      paint(CURSOR, FLAT.length);
+      if (CURSOR % (CHUNK * 5) === 0) {
+        await saveProgress(CURSOR);
+        log(`${CURSOR.toLocaleString()}건 저장`);
+      }
+      await new Promise((r) => setTimeout(r, 120));
+    }
+    await saveProgress(CURSOR);
+    if (CURSOR >= FLAT.length) { log(`완료 — ${CURSOR.toLocaleString()}건`, "ok"); $("#state").textContent = "완료"; }
+    else { log("멈춤 — 다음에 이어서 올립니다.", "warn"); $("#state").textContent = "멈춤"; }
+  } catch (e) {
+    console.error(e);
+    log("실패: " + (e?.message || e), "warn");
+    if (/quota|RESOURCE_EXHAUSTED|exhausted/i.test(e?.message || "")) log("오늘 무료 한도를 다 썼습니다. 내일 이어서 누르면 이어 올라갑니다.", "warn");
+    $("#state").textContent = "멈춤";
+    try { await saveProgress(CURSOR); } catch (err) { console.warn(err); }
+  } finally {
+    RUN = false;
+    $("#btn-start").disabled = false; $("#btn-stop").disabled = true;
+  }
+}
+
+$("#btn-login").onclick = () => login().catch((e) => log("로그인 실패: " + e.message, "warn"));
+$("#btn-start").onclick = () => run();
+$("#btn-stop").onclick = () => { RUN = false; $("#state").textContent = "멈추는 중"; };
+</script>
+</body>
+</html>

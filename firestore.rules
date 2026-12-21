@@ -39,6 +39,15 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // ---- 전국 낙찰 원본 (낙찰 1건 = 문서 1개) ----
+    // 목록 훑기(list)는 관리자만, 화면에 필요한 것은 집계 문서에서 읽습니다.
+    // 이름·금액 같은 개별 값이 필요할 때는 문서 id로 직접 가져옵니다(get: 누구나).
+    match /nationalBids/{bidId} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow write: if isAdmin();
+    }
+
     // 갱신 시점·건수·기간 같은 운영 정보
     match /meta/{docId} {
       allow read: if true;
