@@ -391,8 +391,12 @@ footer{margin-top:90px;border-top:1px solid #33373c;padding:46px 0 50px;font-siz
   .beam{display:none}
 }
 @media (prefers-reduced-motion:reduce){.beam,.today.rc .rc-lights{animation:none}}
-/* 모바일 터널 선 3개: 스크롤 라인 드로잉을 천천히(구간을 길게, 선마다 차례로) + 선 굵게. 데스크톱은 그대로 */
-@media(max-width:900px){.msg{height:280vh}.msg svg.curves path{stroke-width:7}}
+/* 터널 선 3개 라인 드로잉: 스크롤 속도와 상관없이 구간에 들어올 때마다 시간에 맞춰 천천히 차례로 그림. 구간을 완전히 벗어나면 지워졌다가 다시 들어오면 또 천천히 */
+.msg svg.curves path{transition:none}
+.msg.draw svg.curves path{stroke-dashoffset:0;transition:stroke-dashoffset 2.8s cubic-bezier(.45,0,.2,1)}
+.msg.draw svg.curves path:nth-of-type(2){transition-delay:.6s}.msg.draw svg.curves path:nth-of-type(3){transition-delay:1.2s}
+@media(max-width:900px){.msg{height:200vh}.msg svg.curves path{stroke-width:7}.msg.draw svg.curves path{transition-duration:3.4s}.msg.draw svg.curves path:nth-of-type(2){transition-delay:.8s}.msg.draw svg.curves path:nth-of-type(3){transition-delay:1.6s}}
+@media (prefers-reduced-motion:reduce){.msg.draw svg.curves path{transition:none}}
 </style>
 </head>
 <body>
@@ -607,9 +611,8 @@ if(phs.length>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setInte
 
 /* message section: zoom bg, draw curves, reveal text */
 const msg=$('#msg'),mbg=$('#msgBg'),mtx=$('#msgTxt'),curves=$$('.msg svg path');
-const mobQ=matchMedia('(max-width:900px)');
 function msgFx(){const r=msg.getBoundingClientRect(),p=clamp(-r.top/(r.height-innerHeight));
-  mbg.style.transform=`scale(${1.12-p*.1})`;const mob=mobQ.matches;curves.forEach((c,i)=>c.style.strokeDashoffset=3000*(1-(mob?clamp((p-i*.15)/.7):clamp(p*1.6-i*.1))));
+  mbg.style.transform=`scale(${1.12-p*.1})`;if(r.top<innerHeight*.35&&r.bottom>innerHeight*.65)msg.classList.add('draw');else if(r.bottom<0||r.top>innerHeight)msg.classList.remove('draw');
   mtx.classList.toggle('in',p>.12)}
 addEventListener('scroll',msgFx,{passive:true});msgFx();
 
