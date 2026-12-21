@@ -131,6 +131,8 @@ async function login() {
   $("#who").textContent = u.email;
   $("#btn-start").disabled = false;
   log(`로그인 완료 — ${u.email}`, "ok");
+  log("이어서 올리기를 자동으로 시작합니다. 멈추려면 '멈춤'을 누르세요.");
+  run();
 }
 
 async function loadData() {
