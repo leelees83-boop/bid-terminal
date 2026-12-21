@@ -48,6 +48,9 @@
 #hd.bt-hd .authbtn:hover{background:rgba(255,255,255,.14)}
 #hd.bt-hd .authwho{color:var(--bt-dim)}
 
+/* 공통 헤더 안의 hidden 속성 항상 우선 */
+#hd.bt-hd [hidden]{display:none !important}
+
 /* 모바일 */
 #hd.bt-hd .bt-burger{display:none;width:40px;height:40px;border:1px solid var(--bt-line);border-radius:10px;
   background:transparent;align-items:center;justify-content:center;cursor:pointer}
