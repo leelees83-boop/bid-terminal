@@ -466,28 +466,6 @@ async function loadDash() {
       </div>
     </article>
 
-    <!-- 갱신 필요 -->
-    <article class="dcard">
-      <header class="dc-h"><h2>갱신이 필요한 자료</h2></header>
-      ${todo.length
-        ? `<ul class="dtodo">${todo.map((t) => `<li class="tone-${t.tone}"><a href="${esc(t.href)}" target="_blank" rel="noopener">${esc(t.text)}</a></li>`).join('')}</ul>`
-        : '<p class="dnone">지금은 갱신할 자료가 없습니다.</p>'}
-      ${errNote.length ? `<p class="dc-err">읽지 못한 파일: ${esc(errNote.join(' · '))}</p>` : ''}
-    </article>
-
-    <!-- 오늘 방문 -->
-    <article class="dcard" id="dash-visit">
-      <header class="dc-h">
-        <h2>오늘 방문</h2>
-        <a class="dc-go" href="#stats">통계 ↗</a>
-      </header>
-      <div class="dc-kpis tight">
-        <div class="kpi"><div class="k">방문자</div><div class="v" id="dv-uv">—</div></div>
-        <div class="kpi"><div class="k">조회수</div><div class="v" id="dv-pv">—</div></div>
-      </div>
-      <p class="dc-foot" id="dv-note">불러오는 중…</p>
-    </article>
-
 `;
 
   grid.dataset.ready = '1';
@@ -495,7 +473,7 @@ async function loadDash() {
   dashBusy = false;
   const stamp = $('#dash-stamp');
   if (stamp) stamp.textContent = `확인 ${kstLabel(new Date().toISOString())}`;
-  fillVisitCard();
+  if ($('#dash-visit')) fillVisitCard();
 }
 
 /* ============================================================
