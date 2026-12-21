@@ -449,24 +449,17 @@ async function loadDash() {
       </div>
     </article>
 
-    <!-- 사이트 상태 -->
-    <article class="dcard span2">
-      <header class="dc-h">
-        <h2>사이트 상태</h2>
-        <span class="dc-sub">${statuses.filter((x) => x.r.ok).length}/${statuses.length} 정상 · 지금 확인</span>
-      </header>
-      <div class="dstat">
-        ${statuses.map((x) => `
-          <a class="drow" href="${esc(x.path)}" target="_blank" rel="noopener">
-            <span class="nm">${esc(x.label)}</span>
-            <span class="url mono">${esc(x.path)}</span>
-            <span class="badge ${x.r.ok ? 'ok' : 'hot'}">${x.r.ok ? 'HTTP ' + x.r.status : '실패'}</span>
-            <span class="ms mono">${x.r.ms}ms</span>
-          </a>`).join('')}
-      </div>
-    </article>
-
 `;
+
+  /* 사이트 상태 — 카드 대신 대시보드 제목 오른쪽 한 줄 (2026-12-21 대표님 요청) */
+  const stline = $('#dash-status');
+  if (stline) {
+    stline.innerHTML = statuses.map((x) => `
+      <a class="dsi ${x.r.ok ? 'ok' : 'hot'}" href="${esc(x.path)}" target="_blank" rel="noopener"
+         title="${esc(x.label)} — ${x.r.ok ? 'HTTP ' + x.r.status : '응답 실패'} · ${x.r.ms}ms">
+        <i></i><span>${esc(x.label)}</span></a>`).join('')
+      + `<span class="dsi-sum ${failed.length ? 'hot' : 'ok'}">${statuses.length - failed.length}/${statuses.length}</span>`;
+  }
 
   grid.dataset.ready = '1';
   grid.removeAttribute('aria-busy');
