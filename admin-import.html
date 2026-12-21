@@ -110,7 +110,7 @@ function decode(data) {
           type: types[b[6]] || "",
           reg: (regions[b[7]] || {}).k || "",
           orgReg: orgRegs[b[8]] || "",
-          unit: b[9] ?? null,
+          unit: (b[9] === undefined ? null : b[9]),
           notice: b[10] || "",
           raw: b,
         },
