@@ -566,11 +566,10 @@ const anaBidHref = (b) => {
   if (b.orgReg) p.set("reg", b.orgReg);
   if (b.base) p.set("base", String(b.base));
   if (b.date) p.set("date", b.date);
-  return "analysis.html?" + p.toString();
+  return "admin-analysis.html?" + p.toString();
 };
-const anaBidBtn = (b) => b.notice
-  ? `<a class="anab" href="${escapeAttr(anaBidHref(b))}" title="이 공고의 사정률 분포 분석">분석</a>`
-  : "";
+/* 사정률 분포 분석은 관리자 전용(2026-12-21) — 공개 낙찰판에서는 버튼을 그리지 않습니다 */
+const anaBidBtn = () => "";
 /* 업체 페이지(company/{사업자번호}/)가 있으면 이름을 그 링크로 */
 const coPageHref = (c) => (COPAGES && c.biz && COPAGES[c.biz]) ? `company/${COPAGES[c.biz]}` : "";
 const coNameHtml = (c) => {

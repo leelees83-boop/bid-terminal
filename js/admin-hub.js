@@ -14,8 +14,8 @@
      아래 ADMIN_MENU 배열에 한 줄만 넣으면 위 메뉴 바에 그대로 나타납니다.
        { id:'키', label:'보일 이름', href:'#해시', pane:'dash|data|customers', ready:true }
      아직 화면이 없는 메뉴는 ready:false 로 두면 '준비 중'으로 표시되고 눌러도 이동하지 않습니다.
-     다른 페이지로 나가는 메뉴(예: 분석판 analysis.html)는 pane 대신 ext:true 로 둡니다.
-       { id:'analysis', label:'분석판', href:'analysis.html', pane:null, ready:true, ext:true }
+     다른 페이지로 나가는 메뉴(예: 분석판 admin-analysis.html)는 pane 대신 ext:true 로 둡니다.
+       { id:'analysis', label:'분석판', href:'admin-analysis.html', pane:null, ready:true, ext:true }
        → 패널을 열지 않고 새 창에서 그 페이지를 엽니다(#adminh-jump 바로가기와 같은 톤).
    ============================================================ */
 
@@ -40,28 +40,29 @@ const EXT_ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:11px
 
 const ADMIN_MENU = [
   { id: 'dashboard', label: '대시보드',   href: '#dashboard', pane: 'dash',      icon: ICON.dash,   ready: true },
-  { id: 'stats',     label: '통계',      href: '#stats',     pane: 'stats',     icon: ICON.stats,  ready: true },
-  { id: 'reports',   label: '리포트',     href: '#reports',   pane: 'reports',   icon: ICON.report, ready: true },
+  /* 대시보드 밑에 붙는 하위 메뉴 (2026-12-21 님 요청) — sub 에 부모 id */
+  { id: 'stats',     label: '통계',      href: '#stats',     pane: 'stats',     icon: ICON.stats,  ready: true, sub: 'dashboard' },
+  { id: 'customers', label: '고객 승인',   href: '#customers', pane: 'customers', icon: ICON.cust,   ready: true, sub: 'dashboard' },
+  /* 리포트 메뉴는 2026-12-21 님 요청으로 뺐습니다 (화면·코드는 admin.html 에 그대로). */
   { id: 'marketing', label: '마케팅 기획', href: '#marketing', pane: 'marketing', icon: ICON.mkt,    ready: true },
   { id: 'data',      label: '업체·낙찰 데이터', href: '#data', pane: 'data',      icon: ICON.data,   ready: true },
-  { id: 'customers', label: '고객 승인',   href: '#customers', pane: 'customers', icon: ICON.cust,   ready: true },
   { id: 'space',     label: '이미지 소스', href: '#space', pane: 'space', icon: ICON.space, ready: true },
-  { id: 'analysis',  label: '분석판',     href: 'analysis.html', pane: null,    icon: ICON.analysis, ready: true, ext: true },
-  { id: 'notices',   label: '공고함',     href: '#notices',  pane: null,        icon: ICON.notice, ready: false },
+  { id: 'analysis',  label: '분석판',     href: 'admin-analysis.html', pane: null,    icon: ICON.analysis, ready: true, ext: true },
+  { id: 'notices',   label: '공고함',     href: 'admin-analysis.html#notices', pane: null, icon: ICON.notice, ready: true, ext: true },
   { id: 'site',      label: '사이트 편집', href: '#site',     pane: null,        icon: ICON.edit,   ready: false },
 ];
 
 /* 사이트 바로가기 — 새 창으로 엽니다. 분석판은 위 ADMIN_MENU 로 옮겨 여기서는 뺐습니다. */
 const SITE_LINKS = [
-  { label: '낙찰판',    href: './' },
+  { label: '낙찰판',    href: 'board.html' },
   { label: '업체 이력', href: 'scope.html' },
   { label: '고객 화면', href: 'my.html' },
-  { label: '홈페이지',  href: 'about.html' },
+  { label: '홈페이지',  href: './' },
 ];
 
 /* 대시보드 ‘바로 가기’ 카드 — 메뉴에서 빠진 분석판까지 한 줄로 */
 const QUICK_LINKS = [
-  { label: '분석판', href: 'analysis.html' },
+  { label: '분석판', href: 'admin-analysis.html' },
   ...SITE_LINKS,
 ];
 
@@ -72,11 +73,11 @@ const SRC = {
   notices: 'data/customer-notices.json',
 };
 const SITE_PAGES = [
-  { label: '낙찰판',        path: './' },
-  { label: '분석판',        path: 'analysis.html' },
+  { label: '낙찰판',        path: 'board.html' },
+  { label: '분석판',        path: 'admin-analysis.html' },
   { label: '업체 낙찰 이력', path: 'scope.html' },
   { label: '고객 화면',      path: 'my.html' },
-  { label: '홈페이지',       path: 'about.html' },
+  { label: '홈페이지',       path: './' },
 ];
 const KST = 'Asia/Seoul';
 const nf = new Intl.NumberFormat('ko-KR');
@@ -101,16 +102,39 @@ function toast(msg, isErr = false) {
 function renderNav() {
   const menu = $('#adminh-menu');
   if (!menu) return;
-  menu.innerHTML = ADMIN_MENU.map((it) => {
+  const item = (it) => {
     const inner = `${it.icon ? `<span class="ah-ico">${it.icon}</span>` : ''}<span class="ah-tx">${esc(it.label)}</span>${it.ready ? '' : '<span class="ah-soon">준비 중</span>'}`;
     if (it.ext) {
       /* 패널을 여는 대신 다른 페이지를 새 창으로 엽니다 (data-menu 가 없어 클릭 가로채기를 타지 않음) */
-      return `<li><a href="${esc(it.href)}" target="_blank" rel="noopener" data-ext="${esc(it.id)}" title="${esc(it.label)} — 새 창으로 열기">${inner}${EXT_ARROW}</a></li>`;
+      return `<a href="${esc(it.href)}" target="_blank" rel="noopener" data-ext="${esc(it.id)}" title="${esc(it.label)} — 새 창으로 열기">${inner}${EXT_ARROW}</a>`;
     }
     return it.ready
-      ? `<li><a href="${esc(it.href)}" data-menu="${esc(it.id)}">${inner}</a></li>`
-      : `<li><button type="button" class="soon" data-soon="${esc(it.label)}" title="준비 중입니다">${inner}</button></li>`;
+      ? `<a href="${esc(it.href)}" data-menu="${esc(it.id)}">${inner}</a>`
+      : `<button type="button" class="soon" data-soon="${esc(it.label)}" title="준비 중입니다">${inner}</button>`;
+  };
+  menu.innerHTML = ADMIN_MENU.filter((it) => !it.sub).map((it) => {
+    const kids = ADMIN_MENU.filter((k) => k.sub === it.id);
+    if (!kids.length) return `<li>${item(it)}</li>`;
+    return `<li class="ah-has-sub">${item(it)}<button type="button" class="ah-caret" aria-expanded="false" aria-label="${esc(it.label)} 하위 메뉴 열기">▾</button>`
+      + `<ul class="ah-sub">${kids.map((k) => `<li>${item(k)}</li>`).join('')}</ul></li>`;
   }).join('');
+  menu.querySelectorAll('.ah-caret').forEach((b) => {
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const li = b.closest('.ah-has-sub'); const on = !li.classList.contains('open');
+      menu.querySelectorAll('.ah-has-sub.open').forEach((x) => { x.classList.remove('open'); x.querySelector('.ah-caret').setAttribute('aria-expanded', 'false'); });
+      if (on) {
+        const r = li.getBoundingClientRect(); const sub = li.querySelector('.ah-sub');
+        sub.style.top = `${Math.round(r.bottom + 4)}px`; sub.style.left = `${Math.round(Math.max(8, r.left))}px`;
+        li.classList.add('open'); b.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+  const closeSubs = () => menu.querySelectorAll('.ah-has-sub.open').forEach((x) => { x.classList.remove('open'); x.querySelector('.ah-caret').setAttribute('aria-expanded', 'false'); });
+  menu.parentElement.addEventListener('scroll', closeSubs, { passive: true });
+  window.addEventListener('scroll', closeSubs, { passive: true });
+  document.addEventListener('click', (e) => { if (!e.target.closest('.ah-has-sub')) menu.querySelectorAll('.ah-has-sub.open').forEach((x) => x.classList.remove('open')); });
+  menu.addEventListener('click', (e) => { if (e.target.closest('.ah-sub a[data-menu]')) menu.querySelectorAll('.ah-has-sub.open').forEach((x) => x.classList.remove('open')); });
 
   const jump = $('#adminh-jump');
   if (jump) {
@@ -377,8 +401,8 @@ async function loadDash() {
 
   /* 갱신이 필요한 자료 한 줄 목록 */
   const todo = [];
-  if (nt && noticeDays != null && noticeDays >= 2) todo.push({ tone: ageTone(noticeDays), text: `공고함 자료 ${ageText(noticeDays)} → 새로 받기 필요`, href: 'analysis.html' });
-  if (s && summaryDays != null && summaryDays >= 2) todo.push({ tone: ageTone(summaryDays), text: `낙찰 분석 요약 ${ageText(summaryDays)} → 낙찰 수집·분석 다시 돌리기`, href: 'analysis.html' });
+  if (nt && noticeDays != null && noticeDays >= 2) todo.push({ tone: ageTone(noticeDays), text: `공고함 자료 ${ageText(noticeDays)} → 새로 받기 필요`, href: 'admin-analysis.html' });
+  if (s && summaryDays != null && summaryDays >= 2) todo.push({ tone: ageTone(summaryDays), text: `낙찰 분석 요약 ${ageText(summaryDays)} → 낙찰 수집·분석 다시 돌리기`, href: 'admin-analysis.html' });
   if (pg && pagesDays != null && pagesDays >= 7) todo.push({ tone: ageTone(pagesDays), text: `업체 페이지 색인 ${ageText(pagesDays)} → 다시 만들기`, href: 'scope.html' });
   failed.forEach((f) => todo.push({ tone: 'hot', text: `${f.label} 응답 실패 (${f.r.status || '연결 오류'})`, href: f.path }));
 
@@ -393,7 +417,7 @@ async function loadDash() {
     <article class="dcard">
       <header class="dc-h">
         <h2>낙찰 데이터</h2>
-        <a class="dc-go" href="analysis.html" target="_blank" rel="noopener">분석판 ↗</a>
+        <a class="dc-go" href="admin-analysis.html" target="_blank" rel="noopener">분석판 ↗</a>
       </header>
       <div class="dc-kpis">
         <div class="kpi"><div class="k">전체 낙찰</div><div class="v">${fmt(bids)}<small>건</small></div></div>
@@ -405,7 +429,7 @@ async function loadDash() {
         · 자료 ${esc(kstLabel(s?.meta?.builtAt))}
         <span class="age ${ageTone(summaryDays)}">${ageText(summaryDays)}</span></p>
       <div class="dc-links">
-        <a href="analysis.html" target="_blank" rel="noopener">사정률 분석</a>
+        <a href="admin-analysis.html" target="_blank" rel="noopener">사정률 분석</a>
         <a href="scope.html" target="_blank" rel="noopener">업체 낙찰 이력</a>
         <a href="./" target="_blank" rel="noopener">낙찰판</a>
       </div>
@@ -415,7 +439,7 @@ async function loadDash() {
     <article class="dcard">
       <header class="dc-h">
         <h2>공고함</h2>
-        <a class="dc-go" href="analysis.html" target="_blank" rel="noopener">열기 ↗</a>
+        <a class="dc-go" href="admin-analysis.html" target="_blank" rel="noopener">열기 ↗</a>
       </header>
       <div class="dc-kpis tight">
         <div class="kpi"><div class="k">마감 전</div><div class="v">${fmt(openN)}<small>건</small></div></div>
@@ -424,7 +448,7 @@ async function loadDash() {
       <p class="dc-foot">자료 ${esc(kstLabel(nt?.builtAt))}
         <span class="age ${ageTone(noticeDays)}">${ageText(noticeDays)}</span></p>
       <div class="dc-links">
-        <a href="analysis.html" target="_blank" rel="noopener">분석판에서 보기</a>
+        <a href="admin-analysis.html" target="_blank" rel="noopener">분석판에서 보기</a>
         <a href="my.html" target="_blank" rel="noopener">고객 화면</a>
       </div>
     </article>

@@ -4,3 +4,14 @@ artifacts/
 *.csv
 *.jsonl.gz
 raw/
+
+# 관리자 전용 분석판 자료 — 평문은 절대 올리지 않는다 (2026-12-21).
+# 잠근 파일(data/vault/*.bin)만 배포. 작업용으로 풀 때: node scripts/vault-decrypt.mjs <열쇠파일>
+# 다시 잠글 때: node scripts/vault-encrypt.mjs <열쇠파일>  (열쇠 파일은 저장소 밖에 둔다)
+data/analysis-summary.json
+data/analysis-sajeong.json
+data/bid-index.json
+data/agency-class.json
+data/companies.json
+data/detail/
+*vault-key*

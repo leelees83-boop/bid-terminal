@@ -624,3 +624,11 @@
   .mkt-dl div{flex-direction:column;gap:2px}
   .mkt-dl dd{text-align:left}
 }
+
+/* 대시보드 하위 메뉴 (통계 · 고객 승인) — 2026-12-21 */
+.adminh-menu .ah-has-sub{position:relative;display:inline-flex;align-items:center}
+.adminh-menu .ah-caret{height:32px;width:26px;padding:0;justify-content:center;margin-left:-4px;font-size:11px;border:1px solid transparent;border-radius:8px;background:none;color:var(--muted,#667);cursor:pointer}
+.adminh-menu .ah-sub{display:none;position:fixed;z-index:60;min-width:150px;margin:0;padding:6px;list-style:none;background:var(--card,#fff);border:1px solid var(--line,#dde);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.adminh-menu .ah-sub li{display:block}
+.adminh-menu .ah-sub a{display:flex;width:100%;box-sizing:border-box}
+.adminh-menu .ah-has-sub.open .ah-sub{display:block}
