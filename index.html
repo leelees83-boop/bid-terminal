@@ -730,45 +730,21 @@ stage();
     rows.push(['자료','나라장터 폐기물 용역 개찰결과 · 입찰 터미널 집계',f.from+'~'+f.to,'','']);
     save(new Blob(['\ufeff'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),fname(c,'csv'));
   }
+  const loadJS=(src,test)=>new Promise((ok,no)=>{if(test())return ok();const sc=document.createElement('script');sc.src=src;
+    sc.onload=()=>test()?ok():no(new Error('load'));sc.onerror=()=>no(new Error('load'));document.head.appendChild(sc)});
+  async function companyAwards(biz){
+    try{const pg=await (await fetch('data/company-pages.json',{cache:'force-cache'})).json();const slug=pg&&pg.p&&pg.p[biz];if(!slug)return [];
+      const r=await fetch('company/'+slug,{cache:'force-cache'});return r.ok?BTReport.parseAwards(await r.text()):[]}catch(e){return []}
+  }
   async function download(c){
-    const btn=$('#rcmDl');if(btn){btn.disabled=true}
+    const btn=$('#rcmDl');if(btn){btn.disabled=true;btn.dataset.t=btn.innerHTML;btn.innerHTML='엑셀 만드는 중…<small>그래프 5개 · 자료 시트</small>'}
     try{
-      const XL=await loadXL(),f=facts(c),wb=new XL.Workbook();
-      wb.creator='입찰 터미널';wb.created=new Date();
-      const ws=wb.addWorksheet('2026 성적표',{views:[{showGridLines:false}],pageSetup:{paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0}});
-      ws.columns=[{width:4},{width:24},{width:20},{width:15},{width:34}];
-      const G='FF0B3D2E',GOLD='FFF3C969',MINT='FFE3F6F1',LINE='FFD5DDE1';
-      const box=cell=>{cell.border={top:{style:'thin',color:{argb:LINE}},bottom:{style:'thin',color:{argb:LINE}},left:{style:'thin',color:{argb:LINE}},right:{style:'thin',color:{argb:LINE}}}};
-      let r=1;
-      ws.mergeCells(r,2,r,5);let c1=ws.getCell(r,2);c1.value='입찰 터미널 · 2026 입찰 성적표';
-      c1.font={bold:true,size:18,color:{argb:'FFFFFFFF'}};c1.fill={type:'pattern',pattern:'solid',fgColor:{argb:G}};c1.alignment={vertical:'middle',indent:1};ws.getRow(r).height=38;r++;
-      ws.mergeCells(r,2,r,5);c1=ws.getCell(r,2);c1.value=c.name;c1.font={bold:true,size:15,color:{argb:'FF1B1B1B'}};
-      c1.fill={type:'pattern',pattern:'solid',fgColor:{argb:GOLD}};c1.alignment={vertical:'middle',indent:1};ws.getRow(r).height=28;r++;
-      [['사업자번호',bizFmt(c.biz)],['지역',f.n(c.act||c.reg)],['자료 기간',f.from+' ~ '+f.to],['만든 날',new Date().toLocaleDateString('ko-KR')]].forEach(([k,v])=>{
-        ws.getCell(r,2).value=k;ws.getCell(r,2).font={bold:true,color:{argb:'FF55636B'}};ws.mergeCells(r,3,r,5);ws.getCell(r,3).value=v;r++});
-      r++;
-      const section=(title,head,rows)=>{
-        ws.mergeCells(r,2,r,5);const h=ws.getCell(r,2);h.value=title;h.font={bold:true,size:13,color:{argb:G}};
-        h.border={bottom:{style:'medium',color:{argb:G}}};ws.getRow(r).height=24;r++;
-        head.forEach((t,i)=>{const x=ws.getCell(r,2+i);x.value=t;x.font={bold:true,color:{argb:'FFFFFFFF'}};x.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF1F5C48'}};x.alignment={horizontal:i?'center':'left',vertical:'middle'};box(x)});r++;
-        rows.forEach((row,ri)=>{row.forEach((v,i)=>{const x=ws.getCell(r,2+i);x.value=v;box(x);
-          if(ri%2)x.fill={type:'pattern',pattern:'solid',fgColor:{argb:MINT}};
-          if(typeof v==='number'){x.numFmt=row[2]==='%'?'0.0':'#,##0';x.alignment={horizontal:'right'};x.font={bold:i===1}}
-          else if(v===f.un){x.font={color:{argb:'FF9AA5AB'},italic:true};x.alignment={horizontal:'right'}}
-          else if(i>0&&i<3)x.alignment={horizontal:'center'}});r++});
-        r++;
-      };
-      section('2026년 실적 (2026.01.01 ~ '+f.to+')',['항목','값','단위','비고'],f.y26);
-      section('최근 12개월 요약',['항목','값','단위','비고'],f.r12);
-      section('연도별 기록',['연도','참여 건수','낙찰액(만원)',''],f.years.map(y=>[y[0]+'년',y[1],y[2],'']));
-      if(f.fields.length)section('주력 분야 (수록 기간)',['분야','참여 건수','낙찰 건수',''],f.fields.map(x=>[x[0],x[1],x[2],'']));
-      ws.mergeCells(r,2,r,5);c1=ws.getCell(r,2);
-      c1.value='자료: 나라장터 폐기물 용역 개찰결과 '+f.from+'~'+f.to+' · 입찰 터미널 집계. 기록이 없는 값은 "확인 불가"로 표시했습니다. 문의 010-9947-0078';
-      c1.font={size:9,color:{argb:'FF7A868C'}};c1.alignment={wrapText:true};ws.getRow(r).height=30;
-      const buf=await wb.xlsx.writeBuffer();
+      await Promise.all([loadXL(),loadJS('js/rc-report.js?v=20261221-1',()=>!!window.BTReport)]);
+      const awards=await companyAwards(c.biz);
+      const buf=await BTReport.build({ExcelJS:window.ExcelJS,c,data,awards});
       save(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),fname(c,'xlsx'));
-    }catch(e){csv(c)}
-    finally{if(btn)btn.disabled=false}
+    }catch(e){console.warn(e);csv(c)}
+    finally{if(btn){btn.disabled=false;if(btn.dataset.t)btn.innerHTML=btn.dataset.t}}
   }
   function pick(list){
     body.innerHTML='<div class="rcm-eye">MERRY CHRISTMAS · 2026</div><h3 id="rcmTitle">어느 업체인가요?</h3><p class="rcm-sub">이름이 비슷한 업체가 '+list.length+'곳 있습니다.</p><div class="rcm-pick">'+
