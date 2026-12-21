@@ -111,6 +111,25 @@ document.querySelector('meta[name="viewport"]').setAttribute("content","width=12
   .card dt{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#6f7c93;font-weight:700}
   .card dd{font-size:13.2px;color:#c2ccdd;line-height:1.65}
   .card dd b{color:#eef1f8;font-weight:700}
+  /* 6분류 아래 — 허가 밑에 또 붙는 것들 */
+  .also{margin-top:38px;padding:26px 26px 24px;border:1px solid rgba(255,255,255,.1);border-radius:16px;
+    background:linear-gradient(180deg,rgba(111,227,200,.06),rgba(255,255,255,.015))}
+  .also h3{font-size:19px;letter-spacing:-.01em;margin:0}
+  .also .sub{margin-top:8px;font-size:13px;color:#9fabbf;line-height:1.7}
+  .layers{margin:20px 0 0;padding:0;list-style:none;counter-reset:ly}
+  .layers li{position:relative;display:grid;grid-template-columns:30px 132px 1fr;gap:12px;align-items:baseline;
+    padding:12px 0 12px 0;border-top:1px solid rgba(255,255,255,.07)}
+  .layers li:first-child{border-top:1px solid rgba(255,255,255,.16)}
+  .layers li .d{font-family:var(--en,monospace);font-size:11px;color:#6fe3c8;border:1px solid rgba(111,227,200,.4);
+    border-radius:20px;text-align:center;line-height:18px;height:20px}
+  .layers li b{font-size:13.5px;color:#e8eefc;font-weight:700}
+  .layers li .t{font-size:13px;color:#aeb9cc;line-height:1.65}
+  .layers li.dim .d{color:#8593a8;border-color:rgba(133,147,168,.4)}
+  @media(max-width:720px){
+    .also{padding:20px 16px;margin-top:28px}
+    .layers li{grid-template-columns:26px 1fr;gap:8px 10px}
+    .layers li .t{grid-column:2}
+  }
   .card .ex{display:block;margin-top:12px;padding-top:11px;border-top:1px dashed rgba(255,255,255,.1);
     font-size:11.8px;color:#8f9cb4}
   .card .ex a{color:#7ff0dc;text-decoration:none;border-bottom:1px solid rgba(60,224,200,.35)}
@@ -335,6 +354,18 @@ document.querySelector('meta[name="viewport"]').setAttribute("content","width=12
         </dl>
         <span class="ex">확인된 공고 — <a href="https://gongong.kr/notice/R26BK01867547" target="_blank" rel="noopener noreferrer">군산 2026 해양쓰레기 정화사업 1차(971톤, 3.5억 · 12.8 개찰 87.14%·10개사)</a></span>
       </article>
+    </div>
+
+    <div class="also">
+      <h3>이런 것도 고려해야 됩니다</h3>
+      <p class="sub">허가 하나 있다고 끝이 아닙니다. 허가 아래에 업종코드와 영업대상 품목, 시설·장비 기준이 붙고, 그 위에 공고마다 다른 자격 조건이 얹힙니다. 입찰은 이 다섯 층을 다 통과해야 들어갑니다.</p>
+      <ol class="layers">
+        <li><span class="d">1</span><b>허가</b><span class="t">폐기물처리업 허가 — 수집·운반 / 중간·최종처분 / 재활용 중 어디까지인지</span></li>
+        <li><span class="d">2</span><b>업종코드</b><span class="t">1253 건설폐기물 중간처리 · 6728 수집운반 · 6770/6778/6786 재활용 · 1227 사업장배출시설계 · 1257 중간처분(소각전문) — 공고문이 지정합니다</span></li>
+        <li><span class="d">3</span><b>영업대상 품목</b><span class="t">허가증에 그 폐기물이 적혀 있어야 합니다 — 폐콘크리트·폐아스콘·폐합성수지·하수준설토·유기성오니 등. 품목이 없으면 그 공고는 참가 불가입니다</span></li>
+        <li><span class="d">4</span><b>시설·장비·능력</b><span class="t">처리용량(톤/일) · 수탁처리능력 확인서 · [별표2]·[별표7] 차량기준 · 보유 장비</span></li>
+        <li class="dim"><span class="d">5</span><b>공고별 자격 조건</b><span class="t">지역제한(전북·시군) · 실적 인정범위 · 적격심사 통과점수 · 마감 전 제출서류 — 같은 허가로도 입찰마다 다릅니다</span></li>
+      </ol>
     </div>
   </div>
 </section>
