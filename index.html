@@ -397,6 +397,12 @@ footer{margin-top:90px;border-top:1px solid #33373c;padding:46px 0 50px;font-siz
 .msg.draw svg.curves path:nth-of-type(2){transition-delay:.6s}.msg.draw svg.curves path:nth-of-type(3){transition-delay:1.2s}
 @media(max-width:900px){.msg{height:200vh}.msg svg.curves path{stroke-width:7}.msg.draw svg.curves path{transition-duration:3.4s}.msg.draw svg.curves path:nth-of-type(2){transition-delay:.8s}.msg.draw svg.curves path:nth-of-type(3){transition-delay:1.6s}}
 @media (prefers-reduced-motion:reduce){.msg.draw svg.curves path{transition:none}}
+/* 서비스 패널: 한글 제목 위에 큰 영어 제목 */
+.bz .cat .en{display:block;font-family:var(--en);font-weight:800;font-size:22px;line-height:1.08;letter-spacing:.4px;margin-bottom:10px;transition:font-size .5s}
+.bz.on .cat .en{font-size:clamp(30px,2.8vw,46px)}
+.bz .cat{font-size:15px;right:28px}
+.bz .body{top:150px}
+@media(max-width:900px){.bz .cat .en,.bz.on .cat .en{font-size:30px}.bz .body{top:132px}}
 </style>
 </head>
 <body>
@@ -517,24 +523,24 @@ footer{margin-top:90px;border-top:1px solid #33373c;padding:46px 0 50px;font-siz
 <!-- ================= SERVICE PANELS ================= -->
 <section class="biz" id="biz">
   <div class="bz p1 on">
-    <span class="cat">입찰 대행</span>
+    <span class="cat"><b class="en">BID AGENCY</b>입찰 대행</span>
     <div class="body"><p>공고를 찾고, 자격을 따지고, 서류를 맞추고, 마감을 지키는 일까지. 대행을 다시 하청으로 넘기지 않고 서류 한 장까지 직접 씁니다.</p></div>
     <div class="badges steps"><span class="st"><i class="ic"><em class="n">01</em><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h7l4 4v8"/><path d="M14 3.5v4h4"/><path d="M7 3.5v13"/><path d="M4 11.5h16" class="sl"/><circle cx="15.5" cy="16.5" r="3.2"/><path d="m18 19 2.5 2.5"/></svg></i><small>공고 스캔</small></span><span class="st"><i class="ic"><em class="n">02</em><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.3 7.5 9.5 4.3-1.2 7.5-4.9 7.5-9.5V6z"/><path d="m8.6 12.2 2.4 2.4 4.6-4.8"/></svg></i><small>자격 진단</small></span><span class="st"><i class="ic"><em class="n">03</em><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8.5L18 7v6"/><path d="M14.5 3.5V7H18"/><path d="M6 3.5v17h6"/><path d="M8.8 9.5h5M8.8 12.5h3.2"/><path d="m14.2 20.5.6-2.9 5-5a1.5 1.5 0 0 1 2.1 2.1l-5 5z"/></svg></i><small>서류 작성</small></span><span class="st"><i class="ic"><em class="n">04</em><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3.5 3.5 10.6l6.6 2.6 2.6 6.6z"/><path d="m21 3.5-10.9 9.7"/><path d="M4 20.5l3-3" class="sl"/></svg></i><small>투찰 대행</small></span><span class="st"><i class="ic"><em class="n">05</em><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20.5h16"/><path d="M6.5 20.5v-5M11 20.5v-8.5M15.5 20.5V9"/><path d="m5.5 11.5 4.2-4 3 2.4 6.3-6.4"/><path d="M15.8 3.5H19v3.2"/></svg></i><small>개찰 보고</small></span></div>
   </div>
   <div class="bz p2">
-    <span class="cat">적격심사 컨설팅</span>
+    <span class="cat"><b class="en">QUALIFICATION CONSULTING</b>적격심사 컨설팅</span>
     <div class="body"><p>공고 배점표 그대로 신인도·시공경험·경영상태를 계산해 이번 건 예상 점수와 올려야 할 항목을 짚어 드립니다.</p>
       <div class="chips"><a href="guide/suitability-score-tips/">통과점수 요령</a><a href="guide/joint-bid-guide/">공동수급</a><a href="guide/waste-bid-checklist/">처음 확인할 5가지</a></div></div>
     <div class="badges steps"><span class="st"><i class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 16.5a7.5 7.5 0 1 1 15 0"/><path d="M12 16.5 15.6 10"/><circle cx="12" cy="16.5" r="1.3"/><path d="M6.8 12.2l1.2.7M12 9v1.4M17.2 12.2l-1.2.7" class="sl"/><path d="M4 20.5h16"/></svg></i><small>통과점수</small></span><span class="st"><i class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/><path d="M12 8.1v7.8" class="sl"/></svg></i><small>공동수급</small></span><span class="st"><i class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="4.5" width="13" height="16" rx="2"/><path d="M9.5 3.5h5v2.5h-5z"/><path d="m8.6 10.5 1.4 1.4 2.4-2.5M8.6 15.5l1.4 1.4 2.4-2.5"/><path d="M14 11h2M14 16h2"/></svg></i><small>체크리스트</small></span></div>
   </div>
   <div class="bz p3">
-    <span class="cat">투찰 분석</span>
+    <span class="cat"><b class="en">BID ANALYSIS</b>투찰 분석</span>
     <div class="body"><p>발주처별 투찰 편차와 예가범위를 보고, 사람이 덜 몰린 유리 구간을 찾습니다.</p>
       <div class="chips"><a href="agency.html">발주처 편차</a><a href="yeoga.html">예가범위</a><a href="calc.html">투찰가 계산기</a></div></div>
     <div class="badges steps"><span class="st"><i class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20.5h16"/><path d="M4 20.5V4"/><circle cx="8" cy="15" r="1.1"/><circle cx="11" cy="11.5" r="1.1"/><circle cx="14" cy="13.5" r="1.1"/><circle cx="17.5" cy="7.5" r="1.1"/><path d="m7 9 4-3.5 3 2 4.5-3.5"/></svg></i><small>투찰 분석</small></span><span class="st"><i class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 20.5h17"/><path d="M5 20.5V9.5l7-5 7 5v11"/><path d="M8.5 20.5v-6M12 20.5v-6M15.5 20.5v-6"/><path d="M7 11h10"/></svg></i><small>발주처 편차</small></span><span class="st"><i class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16"/><path d="M7 7.5v9M17 7.5v9"/><path d="m12 9.3 2.2 2.7-2.2 2.7-2.2-2.7z"/></svg></i><small>예가범위</small></span></div>
   </div>
   <div class="bz p4">
-    <span class="cat">낙찰 데이터</span>
+    <span class="cat"><b class="en">AWARD DATA</b>낙찰 데이터</span>
     <div class="body"><p>2022~2026년 나라장터 전국 폐기물 용역 개찰 77,671건. 업체를 누르면 낙찰 건별 금액과 낙찰률이 열립니다.</p>
       <div class="chips"><a href="board.html">낙찰판</a><a href="waste.html">폐기물 6분류</a><a href="diagnose.html">무료 진단</a></div></div>
     <div class="badges steps"><span class="st"><i class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6"/><path d="M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></svg></i><b class="num">77,671</b><small>개찰 공고</small></span><span class="st"><i class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2"/><path d="M12 12 19 5"/><path d="M16.2 4.8H19.2v3"/></svg></i><b class="num">88.11%</b><small>낙찰률 중앙값</small></span><span class="st"><i class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="15" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><path d="M8 14h2M12 14h2M16 14h0M8 17h2M12 17h2" class="sl"/></svg></i><b class="num">2022–2026</b><small>5개년</small></span></div>
