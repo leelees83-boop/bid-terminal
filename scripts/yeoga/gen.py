@@ -11,7 +11,11 @@ E = lambda s: html.escape(str(s), quote=True)
 sm = {s["scope"]: s for s in g["summary"]}
 sma = {s["scope"]: s for s in g["summaryAg"]}
 tot_b = g["sample"]["bids"]; tot_o = g["sample"]["orgs"]
+DATE_FROM = g["sample"]["dateFrom"]; DATE_TO = g["sample"]["dateTo"]
 pct = lambda a, b: f"{a / b * 100:.1f}"
+# 개찰결과 편차로 ±2·±3을 확정한 발주처 수(이름 기준 분류를 데이터가 바꾼 곳)
+n3d = sum(1 for r in g["orgs"] if r["scope"] == "3" and r["basis"] == "개찰결과 예정가격 편차 역산")
+n2d = sum(1 for r in g["orgs"] if r["scope"] == "2" and r["basis"] == "개찰결과 예정가격 편차 역산")
 
 COLOR = {"3": "#2f6df6", "2": "#0fb99b", "25": "#e08a1e", "check": "#8a97a8", "unknown": "#c0392b"}
 SCOPE_KEY = {"3": "3", "2": "2", "2.5": "25", "need": "check", "unknown": "unknown"}
@@ -74,7 +78,7 @@ def regrows():
 def orglist(scope):
     rows = [r for r in g["orgs"] if r["scope"] == scope]
     if not rows:
-        return '<p class="empty">이 표본(2026-11-11~12-10 개찰 1,041건)에는 해당 발주처가 없습니다.</p>'
+        return f'<p class="empty">이 표본({DATE_FROM}~{DATE_TO} 개찰 {tot_b:,}건)에는 해당 발주처가 없습니다.</p>'
     items = []
     silent = {"기초금액 ±3%·15개(7/8)", "기초금액 ±2%·15개", "공고문 최종", "지방계약법 적용", "국가기관"}
     for r in rows:
@@ -93,7 +97,7 @@ def checksplit():
         items = "".join(
             f'<li data-n="{E(r["name"])}"><span class="nm">{E(r["name"])}</span><span class="nt">{E(r["note"])}</span><span class="ct">{r["bids"]:,}건</span></li>'
             for r in sorted(sel, key=lambda x: (-x["bids"], x["name"])))
-        out.append(f'<h4>{E(kind)} <small>{len(sel)}곳 · {sum(x["bids"] for x in sel)}건</small></h4><ul class="orgs">{items}</ul>')
+        out.append(f'<h4>{E(kind)} <small>{len(sel):,}곳 · {sum(x["bids"] for x in sel):,}건</small></h4><ul class="orgs">{items}</ul>')
     return "".join(out)
 
 # ---------- 발주처 유형별 플러스/마이너스 비중 (agency.html 카드와 같은 agency.json groups 값)
@@ -200,7 +204,7 @@ input[type=search]{{width:100%;border:1px solid var(--line);border-radius:10px;p
   {bar('bids', tot_b, '공고 건수 비중')}
   {bar('orgs', tot_o, '발주처 수 비중')}
   <p class="note" style="margin-top:12px">표본에서 <b>±3(지방계약)이 {s3.get('bids',0):,}건({pct(s3.get('bids',0),tot_b)}%)</b>로 가장 많고, ±2(국가·공기업)가 {s2.get('bids',0):,}건({pct(s2.get('bids',0),tot_b)}%), 확인필요가 {sn.get('bids',0):,}건({pct(sn.get('bids',0),tot_b)}%)입니다.
-  <b>±2.5는 {s25.get('bids',0)}건</b> — 한국수자원공사·국가철도공단이 이 표본(건설폐기물 용역 1,041건)에 한 건도 없기 때문이며, 규정이 없는 것이 아닙니다.</p>
+  <b>±2.5는 {s25.get('bids',0)}건</b> — 한국수자원공사·국가철도공단이 이 표본({DATE_FROM}~{DATE_TO} 개찰 {tot_b:,}건)에 한 건도 없기 때문이며, 규정이 없는 것이 아닙니다.</p>
 </div>
 
 <div class="card">
@@ -221,32 +225,32 @@ input[type=search]{{width:100%;border:1px solid var(--line);border-radius:10px;p
   </div>
   <h3>4. 예외 — 전자입찰은 기관 기준을 따를 수 있습니다</h3>
   <p class="note">국가계약 예규 <b>제44조의4 제2항</b>(2018.12.31. 신설)은 나라장터나 기관 자체 전자조달시스템으로 전자입찰할 때는 제44조의3(±2%)을 적용하지 않고 <b>“해당 기관이 정하는 기준”</b>에 따라 예정가격을 정할 수 있게 했습니다. 한국수자원공사·국가철도공단의 ±2.5, 공기업의 ±2, 지방공기업·출자출연기관의 자체 기준은 이 조항을 근거로 한 <b>기관별 운영값</b>입니다. 법령 원문에 숫자로 박혀 있는 것은 국가 ±2(제44조의3②), 군 ±2(국방부 훈령 제7조②), 지방 ±3(행안부 예규 제2장 제3절 4) 세 가지입니다.</p>
-  <p class="note">출처에 따라 값이 갈리는 <b>한국가스공사·한국수력원자력·인천국제공항공사·한국공항공사</b>는 ±2와 ±2.5 중 어느 쪽으로도 단정하지 않고 <b>확인필요</b>로 두었습니다.</p>
+  <p class="note">출처에 따라 값이 갈리는 <b>한국가스공사·한국수력원자력·인천국제공항공사·한국공항공사</b> 가운데, 개찰결과가 충분한 <b>한국공항공사 김포·제주공항은 ±2</b>로 확인했고, <b>인천국제공항공사·한국공항공사 김해공항 등은 표본이 적어 확인필요</b>로 두었습니다. 한국가스공사·한국수력원자력은 이 표본에 개찰 상세가 없어 판정하지 못했습니다.</p>
 </div>
 
 <div class="card">
   <h2>5. 발주처 {tot_o:,}곳 분류 목록</h2>
   <div class="seg" id="tabs">
-    <button data-k="3" aria-pressed="true">±3 ({s3.get('orgs',0)}곳)</button>
-    <button data-k="2" aria-pressed="false">±2 ({s2.get('orgs',0)}곳)</button>
-    <button data-k="2.5" aria-pressed="false">±2.5 ({s25.get('orgs',0)}곳)</button>
-    <button data-k="need" aria-pressed="false">확인필요 ({sn.get('orgs',0)}곳)</button>
-    <button data-k="unknown" aria-pressed="false">미분류 ({sm.get('unknown',{}).get('orgs',0)}곳)</button>
+    <button data-k="3" aria-pressed="true">±3 ({s3.get('orgs',0):,}곳)</button>
+    <button data-k="2" aria-pressed="false">±2 ({s2.get('orgs',0):,}곳)</button>
+    <button data-k="2.5" aria-pressed="false">±2.5 ({s25.get('orgs',0):,}곳)</button>
+    <button data-k="need" aria-pressed="false">확인필요 ({sn.get('orgs',0):,}곳)</button>
+    <button data-k="unknown" aria-pressed="false">미분류 ({sm.get('unknown',{}).get('orgs',0):,}곳)</button>
   </div>
   <input type="search" id="q" placeholder="발주처 이름으로 찾기 (예: 군산, 교육지원청, 도시공사)">
-  <div class="grp on" data-k="3"><h3><i style="background:{COLOR['3']}"></i>±3% — 지방자치단체·교육청 <small style="color:var(--muted);font-weight:700">{s3.get('orgs',0)}곳 · {s3.get('bids',0):,}건</small></h3>
-    <p class="note" style="margin:0">시·도 본청과 소속기관(도로관리사업소·상수도사업본부·건설본부 등), 시·군·구, 교육청·교육지원청과 그 산하 학교. 근거: 행안부 예규 제2장 제3절 4(±3%).</p>
+  <div class="grp on" data-k="3"><h3><i style="background:{COLOR['3']}"></i>±3% — 지방자치단체·교육청 + 개찰결과 ±3 판정 <small style="color:var(--muted);font-weight:700">{s3.get('orgs',0):,}곳 · {s3.get('bids',0):,}건</small></h3>
+    <p class="note" style="margin:0">시·도 본청과 소속기관(도로관리사업소·상수도사업본부·건설본부 등), 시·군·구, 교육청·교육지원청과 그 산하 학교. 근거: 행안부 예규 제2장 제3절 4(±3%). 그 밖에 개찰결과 편차로 ±3을 확인한 지방공기업·공기업·대학·연구원 등 {n3d}곳을 포함합니다.</p>
     {orglist('3')}</div>
-  <div class="grp" data-k="2"><h3><i style="background:{COLOR['2']}"></i>±2% — 국가기관·군·공기업 <small style="color:var(--muted);font-weight:700">{s2.get('orgs',0)}곳 · {s2.get('bids',0):,}건</small></h3>
-    <p class="note" style="margin:0">중앙부처와 지방청·관리사무소, 국립대학, 군부대(1원 미만 절사), 공기업·준정부기관(자체 기준). 근거: 예정가격 작성기준 제44조의3②(국가), 국방부 훈령 제7조②④(군), 제44조의4②(공기업).</p>
+  <div class="grp" data-k="2"><h3><i style="background:{COLOR['2']}"></i>±2% — 국가기관·군·공기업 <small style="color:var(--muted);font-weight:700">{s2.get('orgs',0):,}곳 · {s2.get('bids',0):,}건</small></h3>
+    <p class="note" style="margin:0">중앙부처와 지방청·관리사무소, 국립대학, 군부대(1원 미만 절사), 공기업·준정부기관(자체 기준). 근거: 예정가격 작성기준 제44조의3②(국가), 국방부 훈령 제7조②④(군), 제44조의4②(공기업). 개찰결과 편차로 ±2를 확인한 기관 {n2d}곳이 이 분류에 들어 있습니다.</p>
     {orglist('2')}</div>
-  <div class="grp" data-k="2.5"><h3><i style="background:{COLOR['25']}"></i>±2.5% — 수자원공사·국가철도공단 <small style="color:var(--muted);font-weight:700">{s25.get('orgs',0)}곳 · {s25.get('bids',0):,}건</small></h3>
-    <p class="note" style="margin:0">한국수자원공사, 국가철도공단(구 철도시설공단) — 97.5~102.5%, 1원 미만 절사. 이 표본에는 공고가 없습니다.</p>
+  <div class="grp" data-k="2.5"><h3><i style="background:{COLOR['25']}"></i>±2.5% — 수자원공사·국가철도공단 <small style="color:var(--muted);font-weight:700">{s25.get('orgs',0):,}곳 · {s25.get('bids',0):,}건</small></h3>
+    <p class="note" style="margin:0">한국수자원공사, 국가철도공단(구 철도시설공단) — 97.5~102.5%, 1원 미만 절사. 이 표본({DATE_FROM}~{DATE_TO} 개찰 {tot_b:,}건)에는 공고가 없습니다.</p>
     {orglist('2.5')}</div>
-  <div class="grp" data-k="need"><h3><i style="background:{COLOR['check']}"></i>확인필요 <small style="color:var(--muted);font-weight:700">{sn.get('orgs',0)}곳 · {sn.get('bids',0):,}건</small></h3>
-    <p class="note" style="margin:0">지방공사·지방공단 등 지방공기업, 지자체 출자·출연기관(지방의료원·재단·진흥원), 민간·특수법인. 자체 계약규정을 따를 수 있어 ±2나 ±3으로 단정하지 않았습니다. 공고문의 예가범위를 확인하세요.</p>
+  <div class="grp" data-k="need"><h3><i style="background:{COLOR['check']}"></i>확인필요 <small style="color:var(--muted);font-weight:700">{sn.get('orgs',0):,}곳 · {sn.get('bids',0):,}건</small></h3>
+    <p class="note" style="margin:0">개찰결과 유효 표본이 3건 미만이거나, 편차 분포가 ±2·±3 어느 쪽으로도 단정하기 어렵거나, 편차가 한쪽으로 치우쳐 기초금액(배정예산액) 불일치가 의심되는 곳입니다. 공고문의 예가범위를 확인하세요.</p>
     {checksplit()}</div>
-  <div class="grp" data-k="unknown"><h3><i style="background:{COLOR['unknown']}"></i>미분류 <small style="color:var(--muted);font-weight:700">{sm.get('unknown',{}).get('orgs',0)}곳</small></h3>
+  <div class="grp" data-k="unknown"><h3><i style="background:{COLOR['unknown']}"></i>미분류 <small style="color:var(--muted);font-weight:700">{sm.get('unknown',{}).get('orgs',0):,}곳</small></h3>
     {orglist('unknown')}</div>
 </div>
 
@@ -255,8 +259,9 @@ input[type=search]{{width:100%;border:1px solid var(--line);border-radius:10px;p
   <ul class="note" style="margin:0;padding-left:18px">
     {''.join(f'<li>{E(s["name"])} <span style="color:var(--muted)">{E(s["ver"])}</span> — <a href="{E(s["url"])}" target="_blank" rel="noopener">원문</a></li>' for s in reg["sources"])}
   </ul>
-  <p class="foot">분류 규칙: 이름에 ‘수자원공사·국가철도공단’ → ±2.5 / ‘교육청’ → ±3 / 시·도·시·군·구 본청과 소속기관 → ±3 / 국방부·부대 → ±2(절사) / 중앙부처·청 → ±2 / 공기업 → ±2 / 지방공사·공단·출자출연·민간법인 → 확인필요 / 그 밖 → 미분류.
-  분류는 발주처 <b>이름</b>만 보고 한 것이며, 실제 공고의 예가범위를 개찰 데이터에서 확인한 것은 아닙니다. 갱신 {built} · 데이터 기준 {g['sample']['builtAt']}.</p>
+  <p class="foot">판정: 개찰 상세의 예정가격÷기초금액 편차로 발주처별 최대 편차와 분포를 계산해 ±2·±3을 판정했습니다(표본 3건 미만·애매·치우침은 이름 기준 유지).
+  이름 규칙(수자원공사·국가철도공단 → ±2.5 / 교육청·지자체 → ±3 / 국방부·중앙부처·공기업 → ±2 / 지방공사·공단·출자출연·민간법인 → 확인필요 / 그 밖 → 미분류)은 개찰 표본이 부족할 때 쓰는 기본값입니다.
+  데이터 기준 {DATE_FROM}~{DATE_TO} 개찰 {tot_b:,}건 · 갱신 {built} · 데이터 생성 {g['sample']['builtAt']}.</p>
 </div>
 </div>
 <script>
