@@ -29,8 +29,8 @@
 .dg-field{margin-top:16px}
 .dg-field label{display:block;font-size:14px;font-weight:800;color:var(--ink-2);margin-bottom:8px}
 .dg-field input{width:100%;max-width:100%;box-sizing:border-box;font-family:var(--font);
-  font-size:22px;font-weight:800;letter-spacing:.02em;padding:15px 16px;border-radius:14px;
-  border:2px solid var(--line);background:var(--paper);color:var(--ink);min-height:60px}
+  font-size:24px;font-weight:800;letter-spacing:.02em;padding:16px 16px;border-radius:14px;
+  border:2px solid var(--line);background:var(--paper);color:var(--ink);min-height:66px}
 .dg-field input::placeholder{color:var(--muted-2);font-weight:600}
 .dg-field input:focus{outline:none;border-color:var(--mint);background:var(--card)}
 .dg-hint{margin:8px 0 0;font-size:14px;color:var(--muted)}
@@ -305,3 +305,12 @@
 .dg-loss-foot{margin:12px 0 0;font-size:14px;color:var(--ink-2);line-height:1.65;background:var(--paper);
   border-radius:10px;padding:11px 13px}
 .dg-loss-foot b{color:var(--ink)}
+
+/* 모바일: 사업자등록번호 입력란·진단 버튼 키우기 (2026-12-21 대표님 요청) */
+@media (max-width:640px){
+  .dg-field{margin-top:20px}
+  .dg-field label{font-size:15.5px;margin-bottom:10px}
+  .dg-field input{font-size:29px;min-height:82px;padding:20px 18px;border-radius:16px;letter-spacing:.03em}
+  .dg-field input::placeholder{font-size:26px}
+  .dg-go{min-height:72px;font-size:21px}
+}
