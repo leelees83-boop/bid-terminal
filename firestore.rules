@@ -141,6 +141,20 @@ service cloud.firestore {
 
         allow delete: if isOwner(uid) || isAdmin();
       }
+
+      // ---- 입찰터미널 제공가 (공고 1건 = 문서 1개 · 2026-12-21) ----
+      // 사정률 분석에서 나온 가격이라 공개 파일·저장소에는 두지 않습니다.
+      // 그 고객 본인과 관리자만 읽고, 관리자만 쓰고 지웁니다.
+      match /prices/{noticeNo} {
+        allow read: if isOwner(uid) || isAdmin();
+        allow create, update: if isAdmin()
+          && request.resource.data.keys().hasOnly(['noticeNo', 'noticeName', 'price', 'note', 'setAt', 'by'])
+          && request.resource.data.noticeNo == noticeNo
+          && request.resource.data.price is number
+          && request.resource.data.price > 0
+          && request.resource.data.price < 1000000000000;
+        allow delete: if isAdmin();
+      }
     }
 
     // ---- 사업자번호 1개 = 문서 1개 (회사당 1계정) ----

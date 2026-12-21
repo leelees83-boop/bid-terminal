@@ -38,6 +38,7 @@ const state = {
   customer: null,
   notices: null,          // { open:[], closed:[] }
   sggMap: {},             // 시·도 → 시·군·구 목록
+  prices: new Map(),      // 공고번호 → { price, note } 입찰터미널 제공가
   bids: new Map(),        // 공고번호 → { amount, savedAt, updatedAt, analysisDone, bid, stage ... }
   rateDist: null,         // 과거 낙찰률 분포 (data/rate-dist.json)
   draft: null,
@@ -197,6 +198,14 @@ function firebaseStore() {
       const snap = await F.getDocs(F.collection(db, "customers", uid, "bids"));
       return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     },
+    /* 입찰터미널 제공가 — 관리자가 넣고, 이 고객과 관리자만 읽는다 */
+    async listPrices(uid) {
+      const { db, F } = await getFirebase();
+      try {
+        const snap = await F.getDocs(F.collection(db, "customers", uid, "prices"));
+        return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      } catch (e) { return []; }   // 규칙 게시 전이면 조용히 빈 목록
+    },
     async saveBid(uid, bid) {
       const { db, F } = await getFirebase();
       await F.setDoc(F.doc(db, "customers", uid, "bids", bid.noticeNo), {
@@ -291,6 +300,7 @@ function demoStore() {
       const c = { ...(read(CK, {}) || {}), ...patch };
       write(CK, c);
     },
+    async listPrices() { return []; },
     async listBids(uid) {
       const all = seeded();
       return Object.entries(all[uid] || {}).map(([id, v]) => ({ id, ...v }));
@@ -478,7 +488,7 @@ async function doGoogle() {
 }
 async function doSignOut() {
   try { const { auth, A } = await getFirebase(); await A.signOut(auth); } catch (e) { /* noop */ }
-  state.user = null; state.customer = null; state.bids = new Map();
+  state.user = null; state.customer = null; state.bids = new Map(); state.prices = new Map();
   state.viewUid = null; state.adminMode = false; state.viewNo = "";
   paintAuth(); show("auth");
   if (state.demo) location.replace("my.html?demo=auth");
@@ -1167,6 +1177,8 @@ function rowHTML(r, col) {
     : (dstr ? `개찰 <b>${esc(String(dstr).slice(0, 10).replace(/-/g, "."))}</b>` : "");
   const myAmt = r.amount || r.doc?.amount || r.res?.amt || 0;
   const label = col === 3 ? lostLabel(r) : "";
+  const bt = state.prices.get(String(r.no)) || null;
+  const btAmt = bt && Number(bt.price) > 0 ? Number(bt.price) : 0;
   const titleLink = r.url
     ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.nm)}</a>`
     : esc(r.nm);
@@ -1186,6 +1198,7 @@ function rowHTML(r, col) {
         price != null ? (r.win ? "추정 " : "") + "<b>" + fmtWon(price) + "</b>" : "",
         r.win ? "낙찰 <b>" + fmtWon(r.win) + "</b>" : "", when,
         myAmt ? "내 투찰 " + nf.format(myAmt) + "원" : ""].filter(Boolean).join(" · ")}</p>
+      ${btAmt ? `<p class="mr-bt"><span class="k">입찰터미널 제공가</span><b>${nf.format(btAmt)}원</b>${bt.note ? `<span class="n">${esc(bt.note)}</span>` : ""}${col === 1 && myAmt !== btAmt ? `<button type="button" class="mlink" data-act="use-bt">이 금액으로 넣기</button>` : ""}</p>` : ""}
       ${col === 1 ? `<p class="mr-a"><button type="button" class="mlink" data-act="amt">${myAmt ? "투찰가 " + nf.format(myAmt) + "원" : "투찰가 적기"}</button>
         ${myAmt ? `<button type="button" class="mlink" data-act="graph">낙찰률 위치</button>` : ""}</p>
         <div class="mamt" hidden>
@@ -1496,6 +1509,13 @@ async function onAppClick(e) {
     }
     return;
   }
+  if (act === "use-bt") {
+    const bt = state.prices.get(String(r.no));
+    const box = art.querySelector(".mamt");
+    const input = art.querySelector("[data-amount]");
+    if (bt && box && input) { box.hidden = false; input.value = nf.format(Number(bt.price) || 0); input.focus(); }
+    return;
+  }
   if (act === "amt" || act === "amt-cancel") {
     const box = art.querySelector(".mamt");
     if (box) box.hidden = true;
@@ -1586,6 +1606,8 @@ async function openApp() {
     await loadPermits();
     const bids = await state.store.listBids(state.viewUid);
     state.bids = new Map(bids.map((b) => [b.id || b.noticeNo, b]));
+    const prices = state.store.listPrices ? await state.store.listPrices(state.viewUid) : [];
+    state.prices = new Map(prices.map((p) => [p.id || p.noticeNo, p]));
   } catch (e) {
     console.error(e);
   }

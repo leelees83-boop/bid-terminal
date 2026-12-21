@@ -218,6 +218,30 @@ async function loadBids(uid) {
   }
 }
 
+/* 입찰터미널 제공가 — customers/{uid}/prices/{공고번호} (관리자만 쓰기, 고객 본인·관리자만 읽기) */
+async function loadPrices(uid, force) {
+  if (!state.prices) state.prices = new Map();
+  if (!force && state.prices.has(uid)) return state.prices.get(uid);
+  let m = new Map();
+  if (!DEMO) {
+    try {
+      const { db, F } = await getFirebase();
+      const snap = await F.getDocs(F.collection(db, "customers", uid, "prices"));
+      m = new Map(snap.docs.map((d) => [d.id, d.data()]));
+    } catch (e) { console.error(e); }
+  }
+  state.prices.set(uid, m);
+  return m;
+}
+async function savePrice(uid, noticeNo, noticeName, price, note) {
+  const { db, F } = await getFirebase();
+  const ref = F.doc(db, "customers", uid, "prices", noticeNo);
+  if (!price) { await F.deleteDoc(ref); return; }
+  const { auth } = await getFirebase();
+  await F.setDoc(ref, { noticeNo, noticeName: noticeName || "", price, note: note || "",
+    setAt: F.serverTimestamp(), by: auth.currentUser?.email || "" });
+}
+
 /* ---------------- 그리기 ---------------- */
 async function load() {
   const list = $("#cust-list");
@@ -309,7 +333,7 @@ function customerHTML(r) {
       <h5>희망 조건 <span style="font-weight:600;color:var(--muted-2)">— 승인할 때 고쳐 저장할 수 있습니다</span></h5>
       <div id="cond-${esc(r.uid)}">${condEditorHTML(r)}</div>
 
-      ${st === "approved" ? `<h5>고객이 넣은 투찰가 <span style="font-weight:600;color:var(--muted-2)">— 읽기 전용</span></h5>
+      ${st === "approved" ? `<h5>내공고 투찰가 · 입찰터미널 제공가 <span style="font-weight:600;color:var(--muted-2)">— 고객 투찰가는 읽기 전용, 제공가는 여기서 넣기</span></h5>
         <div id="bids-${esc(r.uid)}"><p class="cu-note">불러오는 중…</p></div>` : ""}
 
       ${st === "rejected" && r.adminNote ? `<h5>거절 사유</h5><p class="cu-note" style="font-size:15px">${esc(r.adminNote)}</p>` : ""}
@@ -358,20 +382,35 @@ function condEditorHTML(r) {
 async function renderBids(uid) {
   const box = $("#bids-" + uid);
   if (!box) return;
-  const rows = await loadBids(uid);
-  if (!rows.length) { box.innerHTML = `<p class="cu-note">아직 넣은 투찰가가 없습니다.</p>`; return; }
-  const max = Math.max(...rows.map((b) => Number(b.amount) || 0)) || 1;
-  box.innerHTML = `<table class="cbidlist">
-    <thead><tr><th>공고</th><th class="r">투찰가</th><th style="width:88px">크기</th><th class="r">저장</th></tr></thead>
-    <tbody>${rows.map((b) => {
+  const [rows, prices] = await Promise.all([loadBids(uid), loadPrices(uid)]);
+  const max = Math.max(1, ...rows.map((b) => Number(b.amount) || 0));
+  const extra = [...prices.keys()].filter((no) => !rows.some((b) => (b.noticeNo || b.id) === no))
+    .map((no) => ({ noticeNo: no, noticeName: prices.get(no).noticeName || "", amount: 0, _priceOnly: true }));
+  const all = rows.concat(extra);
+  const priceCell = (no, name) => {
+    const p = prices.get(no);
+    return `<div class="bt-edit" data-bt-no="${esc(no)}" data-bt-name="${esc(name || "")}">
+      <input class="cu-in mono" data-bt inputmode="numeric" style="height:40px;width:150px" value="${p ? nf.format(p.price) : ""}" placeholder="제공가(원)">
+      <button type="button" class="cu-btn sm primary" data-act="bt-save">저장</button></div>`;
+  };
+  box.innerHTML = `${all.length ? `<table class="cbidlist">
+    <thead><tr><th>공고</th><th class="r">고객 투찰가</th><th style="width:88px">크기</th><th>입찰터미널 제공가</th></tr></thead>
+    <tbody>${all.map((b) => {
+      const no = b.noticeNo || b.id || "";
       const amt = Number(b.amount) || 0;
       return `<tr>
-        <td>${esc(b.noticeName || b.noticeNo || "")}<div class="cu-note" style="margin:0;font-size:12px">${esc(b.noticeNo || "")}</div></td>
-        <td class="r mono">${nf.format(amt)}원</td>
-        <td><div class="kbar" style="height:8px"><i style="width:${Math.round((amt / max) * 100)}%"></i></div></td>
-        <td class="r">${esc(fmtDT(b.updatedAt || b.savedAt))}</td>
+        <td>${esc(b.noticeName || no)}<div class="cu-note" style="margin:0;font-size:12px">${esc(no)}</div></td>
+        <td class="r mono">${amt ? nf.format(amt) + "원" : "—"}</td>
+        <td>${amt ? `<div class="kbar" style="height:8px"><i style="width:${Math.round((amt / max) * 100)}%"></i></div>` : ""}</td>
+        <td>${priceCell(no, b.noticeName)}</td>
       </tr>`;
-    }).join("")}</tbody></table>`;
+    }).join("")}</tbody></table>` : `<p class="cu-note">아직 넣은 투찰가가 없습니다.</p>`}
+    <div class="bt-edit bt-new" data-bt-new style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center">
+      <input class="cu-in mono" data-bt-newno style="height:40px;width:190px" placeholder="공고번호 (예: R26BK01909720-000)">
+      <input class="cu-in mono" data-bt inputmode="numeric" style="height:40px;width:150px" placeholder="제공가(원)">
+      <button type="button" class="cu-btn sm" data-act="bt-save">공고 추가해 저장</button>
+    </div>
+    <p class="cu-note">제공가는 이 고객의 내공고에만 보입니다. 칸을 비우고 저장하면 지웁니다.</p>`;
 }
 
 function render() {
@@ -493,10 +532,33 @@ function bindList() {
     const act = e.target.closest("[data-act]");
     if (!act) return;
     const uid = act.closest(".cust").dataset.uid;
+    if (act.dataset.act === "bt-save") {
+      const wrap = act.closest(".bt-edit");
+      const no = wrap.hasAttribute("data-bt-new")
+        ? (wrap.querySelector("[data-bt-newno]").value || "").trim()
+        : wrap.dataset.btNo;
+      const price = +digits(wrap.querySelector("[data-bt]").value || "");
+      if (!no) { toast("공고번호를 적어 주세요.", true); return; }
+      if (!/^[A-Za-z0-9-]{4,40}$/.test(no)) { toast("공고번호 형식을 확인해 주세요.", true); return; }
+      act.disabled = true;
+      try {
+        await savePrice(uid, no, wrap.dataset.btName || "", price, "");
+        await loadPrices(uid, true);
+        toast(price ? "제공가를 저장했습니다." : "제공가를 지웠습니다.");
+        renderBids(uid);
+      } catch (err) {
+        console.error(err);
+        toast("저장하지 못했습니다 — Firebase 규칙 게시를 확인해 주세요.", true);
+        act.disabled = false;
+      }
+      return;
+    }
     if (act.dataset.act === "approve") await approve(uid);
     if (act.dataset.act === "reject") await reject(uid);
   });
   list.addEventListener("input", (e) => {
+    const bt = e.target.closest("[data-bt]");
+    if (bt) { const raw = digits(bt.value).slice(0, 12); bt.value = raw ? nf.format(+raw) : ""; return; }
     const el = e.target.closest("[data-price]");
     if (!el) return;
     const raw = digits(el.value).slice(0, 9);

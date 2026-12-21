@@ -457,3 +457,9 @@ html[data-demo="customers"] #pane-data{display:none!important}
   padding:9px 16px;padding-top:calc(9px + env(safe-area-inset-top,0px))}
 .adm-preview b{font-weight:800}
 .adm-preview a{color:#7defd0;font-weight:800;text-decoration:none;margin-left:auto}
+
+/* 입찰터미널 제공가 (2026-12-21) */
+.mr-bt{margin:6px 0 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px}
+.mr-bt .k{font-weight:800;color:#fff;background:var(--mint-deep,#0e8c78);border-radius:6px;padding:2px 8px;font-size:11.5px}
+.mr-bt b{font-size:15px;font-weight:800;color:var(--ink,#0b1420)}
+.mr-bt .n{color:var(--muted);font-size:12px}
