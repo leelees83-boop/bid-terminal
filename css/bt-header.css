@@ -1,0 +1,69 @@
+/* ===== 입찰 터미널 공통 헤더 (홈페이지 뼈대 · CJ형 GNB) =====
+   모든 페이지가 같은 헤더를 쓴다. 홈(index.html)과 같은 톤:
+   다크 바 + 로고 + 4개 GNB + 마우스 오버 서브메뉴 패널. */
+:root{--bt-mint:#2ee6c5;--bt-bar:rgba(29,31,34,.94);--bt-line:rgba(255,255,255,.12);--bt-sub:#c9ccd1;--bt-dim:#8e949b}
+
+#hd.bt-hd{position:sticky;top:0;left:0;right:0;z-index:70;height:74px;
+  background:var(--bt-bar);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--bt-line);padding-top:env(safe-area-inset-top)}
+#hd.bt-hd+*{scroll-margin-top:74px}
+#hd.bt-hd .in{height:100%;max-width:1320px;margin:0 auto;padding:0 28px;
+  display:flex;align-items:center;gap:40px}
+
+/* 로고 */
+#hd.bt-hd .logo{display:flex;align-items:center;gap:11px;flex:0 0 auto;text-decoration:none;color:#fff}
+#hd.bt-hd .logo:hover{text-decoration:none}
+#hd.bt-hd .logo img{width:44px;height:32px;display:block;filter:drop-shadow(0 0 8px rgba(46,230,197,.28))}
+#hd.bt-hd .logo b{display:block;font-size:16.5px;font-weight:800;letter-spacing:-.3px;color:#fff;line-height:1.1}
+#hd.bt-hd .logo small{display:block;font-family:var(--mono,ui-monospace,monospace);font-size:9px;
+  letter-spacing:.28em;color:var(--bt-dim);margin-top:3px;text-transform:uppercase}
+
+/* GNB */
+#hd.bt-hd .gnb{display:flex;align-items:stretch;gap:38px;flex:1 1 auto;height:100%;margin:0;padding:0;list-style:none}
+#hd.bt-hd .gnb>li{position:relative;display:flex;align-items:center}
+#hd.bt-hd .gnb>li>a{position:relative;display:inline-flex;align-items:center;height:100%;
+  font-size:14.5px;font-weight:700;color:#eef2f4;text-decoration:none;letter-spacing:-.2px;padding:0 2px}
+#hd.bt-hd .gnb>li>a:hover{color:#fff;text-decoration:none}
+#hd.bt-hd .gnb>li>a::after{content:"";position:absolute;left:0;right:0;bottom:22px;height:2px;
+  background:var(--bt-mint);transform:scaleX(0);transform-origin:left;transition:transform .28s}
+#hd.bt-hd .gnb>li:hover>a::after,#hd.bt-hd .gnb>li>a.on::after{transform:scaleX(1)}
+#hd.bt-hd .gnb>li>a.on{color:var(--bt-mint)}
+
+/* 서브메뉴 패널 */
+#hd.bt-hd .sub{position:absolute;top:100%;left:-22px;min-width:216px;
+  background:#22262a;border:1px solid var(--bt-line);border-radius:14px;padding:12px 0;
+  box-shadow:0 22px 50px rgba(0,0,0,.45);
+  opacity:0;visibility:hidden;transform:translateY(-6px);transition:.22s}
+#hd.bt-hd .gnb>li:hover .sub,#hd.bt-hd .gnb>li:focus-within .sub{opacity:1;visibility:visible;transform:none}
+#hd.bt-hd .sub a{display:block;padding:8px 22px;font-size:13.5px;color:var(--bt-sub);text-decoration:none}
+#hd.bt-hd .sub a:hover{color:#fff;background:rgba(255,255,255,.05);text-decoration:none}
+
+/* 우측 유틸(연결 상태·로그인) */
+#hd.bt-hd .hd-util{display:flex;align-items:center;gap:12px;flex:0 0 auto}
+#hd.bt-hd .conn{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10.5px;
+  letter-spacing:.08em;color:var(--bt-dim);padding:5px 9px;border-radius:999px;
+  border:1px solid var(--bt-line);white-space:nowrap}
+#hd.bt-hd .authbtn{background:rgba(255,255,255,.08);border:1px solid var(--bt-line);color:#eef2f4;
+  font-size:12px;font-weight:700;padding:6px 13px;border-radius:999px;cursor:pointer}
+#hd.bt-hd .authbtn:hover{background:rgba(255,255,255,.14)}
+#hd.bt-hd .authwho{color:var(--bt-dim)}
+
+/* 모바일 */
+#hd.bt-hd .bt-burger{display:none;width:40px;height:40px;border:1px solid var(--bt-line);border-radius:10px;
+  background:transparent;align-items:center;justify-content:center;cursor:pointer}
+#hd.bt-hd .bt-burger svg{width:20px;height:20px;stroke:#fff;stroke-width:1.9;fill:none}
+#hd.bt-hd .bt-mnav{display:none}
+
+@media(max-width:980px){
+  #hd.bt-hd{height:62px}
+  #hd.bt-hd .in{padding:0 16px;gap:12px}
+  #hd.bt-hd .gnb{display:none}
+  #hd.bt-hd .bt-burger{display:inline-flex}
+  #hd.bt-hd.open .bt-mnav{display:block;position:absolute;left:0;right:0;top:100%;
+    background:#1d1f22;border-bottom:1px solid var(--bt-line);padding:8px 0 16px;max-height:78vh;overflow:auto}
+  #hd.bt-hd.open .bt-mnav .g{display:block;padding:11px 20px 5px;font-family:var(--mono);font-size:10px;
+    letter-spacing:.22em;color:var(--bt-dim);text-transform:uppercase}
+  #hd.bt-hd.open .bt-mnav a{display:block;padding:9px 20px;font-size:14px;color:#e8eced;text-decoration:none}
+  #hd.bt-hd.open .bt-mnav a.on{color:var(--bt-mint)}
+  #hd.bt-hd .conn{display:none}
+}
