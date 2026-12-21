@@ -234,6 +234,58 @@ footer{margin-top:90px;border-top:1px solid #33373c;padding:46px 0 50px;font-siz
 .fcopy{font-size:11.5px;color:var(--dim);text-align:right}
 .fpol{margin-top:26px;padding-top:20px;border-top:1px solid #2c3035;font-size:11.5px;color:#6f767e;line-height:1.8}
 
+
+/* ================= REPORT CARD (우리회사 입찰 성적표) ================= */
+.today .rc-lead{font-size:12.5px;color:#d6d9dd;line-height:1.55;margin:8px 0 12px}
+.rc-form{display:flex;gap:8px;margin-bottom:6px}
+.rc-form input{flex:1;min-width:0;height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.35);color:#fff;padding:0 12px;font:inherit;font-size:16px}
+.rc-form input::placeholder{color:#9aa0a6;font-size:13px}
+.rc-form input:focus{outline:2px solid var(--mint);outline-offset:1px}
+.rc-form button{height:44px;padding:0 14px;border-radius:10px;background:var(--mint);color:#0b1420;font-weight:700;font-size:13.5px;white-space:nowrap}
+.rc-form button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.rc-err{min-height:16px;font-size:12px;color:#ffb4a8;margin-bottom:6px}
+.rcm{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px}
+.rcm[hidden]{display:none}
+.rcm-bg{position:absolute;inset:0;background:rgba(4,8,12,.72);backdrop-filter:blur(4px)}
+.rcm-box{position:relative;width:min(560px,100%);max-height:88vh;overflow:auto;border-radius:20px;color:#fff;
+  background:radial-gradient(120% 80% at 50% -10%,#1f6b4d 0,#0f3d2c 45%,#0a2a1f 100%);
+  box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 0 0 1px rgba(243,201,105,.35)}
+.rcm-box::before{content:"";position:sticky;top:0;display:block;height:8px;margin-bottom:-8px;z-index:2;
+  background:repeating-linear-gradient(45deg,#c8202f 0 14px,#f4efe6 14px 28px)}
+.rcm-snow{position:absolute;inset:0;pointer-events:none;opacity:.8;
+  background-image:radial-gradient(2px 2px at 20px 30px,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 90px 80px,#fff 50%,transparent 51%),radial-gradient(2.5px 2.5px at 150px 20px,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 60px 150px,#fff 50%,transparent 51%),radial-gradient(2px 2px at 170px 120px,#fff 50%,transparent 51%),radial-gradient(1px 1px at 120px 180px,#fff 50%,transparent 51%);
+  background-size:200px 200px;animation:rcSnow 14s linear infinite}
+@keyframes rcSnow{to{background-position:30px 400px}}
+.rcm-x{position:absolute;right:12px;top:16px;z-index:3;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.3);font-size:24px;line-height:1;color:#fff}
+.rcm-x:focus-visible{outline:2px solid #f3c969}
+.rcm-body{position:relative;z-index:1;padding:30px 26px 24px}
+.rcm-eye{font-family:var(--en);font-size:12px;font-weight:600;letter-spacing:2px;color:#f3c969}
+.rcm-body h3{font-size:24px;font-weight:700;line-height:1.3;margin-top:6px;padding-right:40px;word-break:keep-all}
+.rcm-sub{font-size:13px;color:#cfe3d8;margin-top:4px}
+.rcm-kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.rcm-kpi{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:12px 14px}
+.rcm-kpi span{display:block;font-size:12px;color:#cfe3d8}
+.rcm-kpi b{display:block;font-size:22px;font-weight:700;margin-top:2px;font-family:var(--en)}
+.rcm-kpi b small{font-size:13px;font-weight:600;margin-left:2px;font-family:var(--kr)}
+.rcm-kpi em{display:block;font-style:normal;font-size:12px;color:#f3c969;margin-top:2px}
+.rcm-sec{margin-top:18px}
+.rcm-sec h4{font-size:13px;font-weight:700;color:#f3c969;margin-bottom:8px}
+.rcm-yr{display:grid;grid-template-columns:44px 1fr auto;gap:8px;align-items:center;font-size:12.5px;margin:6px 0}
+.rcm-yr i{display:block;height:8px;border-radius:4px;background:linear-gradient(90deg,#f3c969,#e5484d)}
+.rcm-yr .bar{background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden}
+.rcm-yr small{color:#cfe3d8;white-space:nowrap}
+.rcm-line{font-size:13px;color:#e7efe9;line-height:1.7}
+.rcm-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.rcm-btns a{height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.rcm-btns .a1{background:#c8202f}.rcm-btns .a2{background:#f3c969;color:#1b1b1b}
+.rcm-src{font-size:11px;color:#a9c3b6;margin-top:14px;line-height:1.6}
+.rcm-pick{display:grid;gap:8px;margin-top:16px}
+.rcm-pick button{text-align:left;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);font-size:14px}
+.rcm-pick button:hover,.rcm-pick button:focus-visible{border-color:#f3c969}
+.rcm-pick i{display:block;font-style:normal;font-size:12px;color:#cfe3d8;margin-top:2px}
+@media(max-width:600px){.rcm{padding:10px;place-items:end center}.rcm-box{max-height:90vh;border-radius:18px}.rcm-body{padding:26px 18px 20px}.rcm-body h3{font-size:21px}.rcm-kpi b{font-size:19px}}
+@media (prefers-reduced-motion:reduce){.rcm-snow{animation:none}}
+
 /* ================= RESPONSIVE ================= */
 @media(max-width:1200px){
   .h-txt,.h-txt2{left:50px}.today{right:50px}.dash{left:50px;right:50px}
@@ -295,8 +347,13 @@ footer{margin-top:90px;border-top:1px solid #33373c;padding:46px 0 50px;font-siz
     <div class="h-txt2" id="hTxt2"><h2><i class="o"></i>NE-ST<i class="o"></i>P BID TERMINAL</h2></div>
 
     <aside class="today" id="today">
-      <h3>Today's Highlight</h3>
-      <a class="item" href="guide/suitability-score-tips/"><span><b>적격심사 통과점수 맞추는 요령 — 가격 다음 세 덩어리</b><span>입찰 가이드 · 새 글</span></span></a>
+      <h3>우리회사 입찰 성적표</h3>
+      <p class="rc-lead">사업자번호나 업체명을 넣으면 나라장터 폐기물 개찰 기록으로 바로 뽑아 드립니다.</p>
+      <form class="rc-form" id="rcForm" autocomplete="off" novalidate>
+        <input id="rcQ" type="text" placeholder="사업자번호 10자리 또는 업체명" aria-label="사업자번호 또는 업체명" maxlength="40">
+        <button type="submit">성적표 보기</button>
+      </form>
+      <p class="rc-err" id="rcErr" role="alert"></p>
       <div class="links">
         <a href="index.html"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.4"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M2 6h12"/></svg>낙찰판 <span class="arr">↗</span></a>
         <a href="diagnose.html"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.4"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>무료 진단 <span class="arr">↗</span></a>
@@ -405,6 +462,14 @@ footer{margin-top:90px;border-top:1px solid #33373c;padding:46px 0 50px;font-siz
     </div>
   </div>
 </section>
+<div class="rcm" id="rcm" hidden role="dialog" aria-modal="true" aria-labelledby="rcmTitle">
+  <div class="rcm-bg" data-close></div>
+  <div class="rcm-box">
+    <div class="rcm-snow" aria-hidden="true"></div>
+    <button class="rcm-x" type="button" aria-label="닫기" data-close>&times;</button>
+    <div class="rcm-body" id="rcmBody"></div>
+  </div>
+</div>
 </main>
 
 <!-- ================= FOOTER ================= -->
@@ -505,6 +570,84 @@ function maGo(i){const d=MA[i];$$('#mtabs button').forEach((b,j)=>b.classList.to
 $$('#mtabs button').forEach((b,i)=>b.onclick=()=>maGo(i));maGo(0);
 
 stage();
+
+/* ================= 우리회사 입찰 성적표 ================= */
+(()=>{
+  const form=$('#rcForm'),q=$('#rcQ'),errEl=$('#rcErr'),m=$('#rcm'),body=$('#rcmBody');
+  if(!form||!m)return;
+  let data=null,loading=null,lastFocus=null;
+  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const norm=s=>String(s||'').replace(/\s/g,'').replace(/주식회사|\(주\)|㈜|유한회사|\(유\)|합자회사|\(합\)|\(사\)|사단법인|재단법인/g,'');
+  const num=n=>n==null?'—':Number(n).toLocaleString('ko-KR');
+  const pct=n=>n==null?'—':Number(n).toFixed(1)+'%';
+  const won=n=>{if(n==null)return '—';if(n>=10000)return (n/10000).toFixed(n>=100000?0:1)+'억 원';return num(n)+'만 원'};
+  const rank=v=>v==null?null:(v<1?'상위 1%':(v>=99.5?'최하위권':'상위 '+Math.round(v)+'%'));
+  const bizFmt=b=>b.length===10?b.slice(0,3)+'-'+b.slice(3,5)+'-'+b.slice(5):b;
+  const day=s=>{const x=String(s||'').match(/(\d{4})-(\d{2})-(\d{2})/);return x?x[1]+'.'+x[2]+'.'+x[3]:'—'};
+  function load(){
+    if(data)return Promise.resolve(data);
+    if(loading)return loading;
+    loading=fetch('data/diagnose-index.json',{cache:'force-cache'}).then(r=>{if(!r.ok)throw new Error('data '+r.status);return r.json()}).then(d=>{
+      const by=Object.create(null),names=[];
+      for(const r of d.c){by[r[0]]=r;names.push([r[0],norm(r[1]),r[1],r[4]])}
+      d._by=by;d._names=names;data=d;return d}).catch(e=>{loading=null;throw e});
+    return loading;
+  }
+  const obj=r=>{const o={};data.field.forEach((k,i)=>o[k]=r[i]);return o};
+  function open(){lastFocus=document.activeElement;m.hidden=false;document.documentElement.style.overflow='hidden';setTimeout(()=>$('.rcm-x').focus(),30)}
+  function close(){m.hidden=true;document.documentElement.style.overflow='';if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+  m.addEventListener('click',e=>{if(e.target.closest('[data-close]'))close()});
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&!m.hidden)close()});
+  const src=()=>{const t=data&&data.meta||{};return '<p class="rcm-src">자료: 나라장터 폐기물 용역 개찰결과 '+esc(day(t.dateFrom))+'~'+esc(day(t.dateTo))+' · 입찰 터미널 집계. 기록이 없는 값은 확인 불가로 둡니다.</p>'};
+  function msg(title,text){body.innerHTML='<div class="rcm-eye">MERRY CHRISTMAS · 2026</div><h3 id="rcmTitle">'+esc(title)+'</h3><p class="rcm-line" style="margin-top:10px">'+text+'</p>'+(data?src():'')+
+    '<div class="rcm-btns"><a class="a1" href="diagnose.html">무료 진단 페이지</a><a class="a2" href="sms:010-9947-0078">문자 상담</a></div>'}
+  function card(c){
+    const t=data.meta||{},yrs=t.years||[],inds=t.indList||[];
+    const thin=!c.p12;
+    const wr=thin?c.wr:c.wr12,wrTop=thin?c.wrTop:c.wr12Top;
+    const maxA=Math.max(1,...(c.amtYear||[0]));
+    const yr=yrs.map((y,i)=>{const a=(c.amtYear||[])[i]||0,p=(c.pYear||[])[i]||0;
+      return '<div class="rcm-yr"><b>'+esc(y)+'</b><span class="bar"><i style="width:'+Math.max(2,Math.round(100*a/maxA))+'%"></i></span><small>참여 '+num(p)+'건 · '+esc(a?won(a):'낙찰 없음')+'</small></div>'}).join('');
+    const ind=(c.inds||[]).slice(0,2).map(x=>esc(inds[x[0]]||'기타')+' (참여 '+num(x[1])+' · 낙찰 '+num(x[2])+')').join(', ');
+    const loss=thin?'최근 12개월 참여 기록이 없습니다.':'하한 미달 <b>'+num(c.u12)+'건</b> · 2순위로 아깝게 놓친 건 <b>'+num(c.r212)+'건</b> (최근 12개월)';
+    body.innerHTML='<div class="rcm-eye">MERRY CHRISTMAS · 2026 입찰 성적표</div>'+
+      '<h3 id="rcmTitle">'+esc(c.name)+'</h3><p class="rcm-sub">'+esc(bizFmt(c.biz))+(c.act||c.reg?' · '+esc(c.act||c.reg):'')+'</p>'+
+      '<div class="rcm-kpis">'+
+      '<div class="rcm-kpi"><span>'+(thin?'수록 기간 참여':'최근 12개월 참여')+'</span><b>'+num(thin?c.p:c.p12)+'<small>건</small></b><em>낙찰 '+num(thin?c.w:c.w12)+'건</em></div>'+
+      '<div class="rcm-kpi"><span>낙찰 성공률</span><b>'+pct(wr)+'</b><em>'+esc(rank(wrTop)||'순위 확인 불가')+'</em></div>'+
+      '<div class="rcm-kpi"><span>최근 12개월 낙찰액</span><b>'+esc(c.amt12?won(c.amt12):'0원')+'</b><em>'+esc(rank(c.amtTop)?'낙찰액 '+rank(c.amtTop):'순위 확인 불가')+'</em></div>'+
+      '<div class="rcm-kpi"><span>평균 낙찰률</span><b>'+(c.rateAvg!=null?pct(c.rateAvg):'확인 불가')+'</b><em>낙찰 건 기준</em></div>'+
+      '</div>'+
+      '<div class="rcm-sec"><h4>연도별 기록</h4>'+yr+'</div>'+
+      '<div class="rcm-sec"><h4>아까운 건</h4><p class="rcm-line">'+loss+'</p>'+(ind?'<p class="rcm-line">주력 분야: '+ind+'</p>':'')+'</div>'+
+      src()+
+      '<div class="rcm-btns"><a class="a1" href="diagnose.html?biz='+encodeURIComponent(c.biz)+'">자세한 진단 보기</a><a class="a2" href="sms:010-9947-0078">문자 상담</a></div>';
+  }
+  function pick(list){
+    body.innerHTML='<div class="rcm-eye">MERRY CHRISTMAS · 2026</div><h3 id="rcmTitle">어느 업체인가요?</h3><p class="rcm-sub">이름이 비슷한 업체가 '+list.length+'곳 있습니다.</p><div class="rcm-pick">'+
+      list.map(x=>'<button type="button" data-biz="'+esc(x.biz)+'">'+esc(x.name)+'<i>'+esc(bizFmt(x.biz))+' · '+esc(x.act||'지역 확인 불가')+' · 참여 '+num(x.p)+'건</i></button>').join('')+'</div>';
+    $$('.rcm-pick button').forEach(b=>b.onclick=()=>card(obj(data._by[b.dataset.biz])));
+  }
+  form.addEventListener('submit',e=>{
+    e.preventDefault();errEl.textContent='';
+    const v=q.value.trim(),digits=v.replace(/[^0-9]/g,'');
+    const isBiz=/^[0-9\-\s]+$/.test(v);
+    if(isBiz&&digits.length!==10){errEl.textContent='사업자번호는 숫자 10자리로 넣어 주세요.';return}
+    if(!isBiz&&norm(v).length<2){errEl.textContent='업체명을 두 글자 이상 넣어 주세요.';return}
+    body.innerHTML='<div class="rcm-eye">MERRY CHRISTMAS · 2026</div><h3 id="rcmTitle">성적표를 뽑는 중입니다…</h3><p class="rcm-line" style="margin-top:10px">전국 폐기물 개찰 기록에서 찾고 있습니다.</p>';
+    open();
+    load().then(d=>{
+      if(isBiz){const r=d._by[digits];if(!r)return msg('기록을 찾지 못했습니다','사업자번호 <b>'+esc(bizFmt(digits))+'</b>로는 수록 기간 폐기물 용역 개찰 기록이 없어 성적표를 만들 수 없습니다(확인 불가). 다른 업종으로 참여하셨다면 아직 자료에 없습니다.');return card(obj(r))}
+      const n=norm(v),out=[];
+      for(const it of d._names){if(it[1].indexOf(n)!==-1)out.push({biz:it[0],name:it[2],p:it[3],act:(obj(d._by[it[0]]).act||obj(d._by[it[0]]).reg)})}
+      out.sort((a,b)=>b.p-a.p);
+      if(!out.length)return msg('기록을 찾지 못했습니다','<b>'+esc(v)+'</b>(으)로 찾은 업체가 수록 기간 폐기물 용역 개찰 기록에 없습니다(확인 불가). 사업자번호로 다시 찾아보세요.');
+      if(out.length===1)return card(obj(d._by[out[0].biz]));
+      pick(out.slice(0,8));
+    }).catch(()=>msg('자료를 불러오지 못했습니다','잠시 뒤 다시 시도해 주세요.'));
+  });
+  q.addEventListener('focus',()=>{load().catch(()=>{})},{once:true});
+})();
 </script>
 </body>
 </html>
