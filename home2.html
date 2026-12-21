@@ -356,7 +356,7 @@ footer{margin-top:90px;border-top:1px solid #33373c;padding:46px 0 50px;font-siz
   <a class="logo" href="./"><img src="assets/brand.svg" alt=""><span><b>입찰 터미널</b><small>BID TERMINAL</small></span></a>
   <ul class="gnb">
     <li><a href="index.html">낙찰판</a><div class="sub"><a href="index.html">전국 폐기물 용역 낙찰판</a><a href="index.html">업체별 낙찰 이력</a><a href="waste.html">폐기물 입찰 6분류</a></div></li>
-    <li><a href="analysis.html">투찰 분석</a><div class="sub"><a href="analysis.html">사정률 분포 분석</a><a href="agency.html">발주처별 투찰 편차</a><a href="yeoga.html">발주처별 예가범위</a><a href="about.html#simulator">투찰가 계산기</a></div></li>
+    <li><a href="agency.html">투찰 분석</a><div class="sub"><a href="agency.html">발주처별 투찰 편차</a><a href="yeoga.html">발주처별 예가범위</a><a href="about.html#simulator">투찰가 계산기</a></div></li>
     <li><a href="diagnose.html">무료 진단</a><div class="sub"><a href="diagnose.html">우리 회사 낙찰 분석</a><a href="my.html">내공고</a></div></li>
     <li><a href="guide/">가이드</a><div class="sub"><a href="guide/waste-bid-checklist/">처음 확인할 5가지</a><a href="guide/suitability-score-tips/">적격심사 통과점수</a><a href="guide/base-price-sajeong/">기초금액·사정률</a><a href="guide/">가이드 전체</a></div></li>
     <li><a href="about.html">회사 소개 <span class="arr">↗</span></a></li>
@@ -425,10 +425,10 @@ footer{margin-top:90px;border-top:1px solid #33373c;padding:46px 0 50px;font-siz
         </div>
         <div class="pnl" data-d="2"><h4>분석 도구</h4>
           <div class="tools">
-            <a href="analysis.html">사정률 분포 분석</a>
             <a href="agency.html">발주처별 투찰 편차</a>
+            <a href="yeoga.html">발주처별 예가범위</a>
           </div>
-          <div class="tlinks"><a href="yeoga.html">예가범위 <span class="arr">↗</span></a><a href="about.html#simulator">투찰가 계산기 <span class="arr">↗</span></a></div>
+          <div class="tlinks"><a href="about.html#simulator">투찰가 계산기 <span class="arr">↗</span></a><a href="diagnose.html">무료 진단 <span class="arr">↗</span></a></div>
         </div>
         <div class="btns" data-d="3"><a class="b1" href="diagnose.html">무료 진단 <i>→</i></a><a class="b2" href="sms:010-9947-0078">상담 신청 <i>→</i></a></div>
       </div>
@@ -481,8 +481,8 @@ footer{margin-top:90px;border-top:1px solid #33373c;padding:46px 0 50px;font-siz
   </div>
   <div class="bz p3">
     <span class="cat">투찰 분석</span>
-    <div class="body"><p>같은 조건 공고의 사정률 분포와 업체 실투찰가를 겹쳐 보고, 사람이 덜 몰린 유리 구간을 찾습니다.</p>
-      <div class="chips"><a href="analysis.html">사정률 분포</a><a href="agency.html">발주처 편차</a><a href="yeoga.html">예가범위</a><a href="about.html#simulator">투찰가 계산기</a></div></div>
+    <div class="body"><p>발주처별 투찰 편차와 예가범위를 보고, 사람이 덜 몰린 유리 구간을 찾습니다.</p>
+      <div class="chips"><a href="agency.html">발주처 편차</a><a href="yeoga.html">예가범위</a><a href="about.html#simulator">투찰가 계산기</a></div></div>
     <div class="badges"><span>ANALYSIS</span><span>AGENCY</span><span>RANGE ±2/3</span></div>
   </div>
   <div class="bz p4">
@@ -577,7 +577,7 @@ const INS=[
  {art:['WASTE · 폐기물 6분류','폐기물 입찰, 면허 하나로 안 되는 이유','공고마다 필요한 허가가 다릅니다. 6분류별 필요 허가와 지금 열린 공고를 정리했습니다.','waste.html','hero-ss1.jpg'],
   big:['GUIDE · 처음 입찰','폐기물 용역 입찰, 처음 들어갈 때 이 5가지만 먼저','guide/waste-bid-checklist/','hero-bg.jpg'],
   sm:[['GUIDE','폐기물 입찰 한 건에 평균 19곳 — 우리 지역은 29곳','guide/bid-competition/','service.jpg'],['GUIDE','폐기물 입찰은 3월에 몰립니다 — 연말연초 정리 4가지','guide/year-end-bid-prep/','contact.jpg']]},
- {art:['PRICE · 사정률','예정가격이 어디로 떨어지는가','같은 조건 공고의 실예가와 실투찰가 분포를 겹쳐, 덜 몰린 유리 구간을 찾습니다.','analysis.html','terminal.jpg'],
+ {art:['PRICE · 예가범위','발주처별 예가범위·근거','발주처마다 다른 예가범위(±2%·±3%)와 그 근거를 정리했습니다.','yeoga.html','terminal.jpg'],
   big:['GUIDE · 기초금액','기초금액·예정가격·사정률, 한 번에 이해하기','guide/base-price-sajeong/','band.jpg'],
   sm:[['GUIDE','예가범위 ±2%와 ±3%, 내 투찰가가 달라지는 이유','guide/yeoga-range-diff/','hero-ss1.jpg'],['GUIDE','입찰하한선 아래로 떨어지는 가장 흔한 3가지 이유','guide/bid-floor-mistakes/','service.jpg']]},
  {art:['SCORE · 적격심사','배점표 그대로 계산하는 예상 점수','신인도·시공경험·경영상태를 항목별로 계산하고 부족한 항목을 메울 방법을 정리합니다.','about.html','band.jpg'],
@@ -599,10 +599,10 @@ $$('.bz').forEach(b=>{const on=()=>{$$('.bz').forEach(x=>x.classList.remove('on'
 /* more about */
 const MA=[
  {big:['ONE-STOP<br>BID TERMINAL','건설 · 폐기물 · 입찰, 대신 뛰겠습니다','입찰 대행','about.html','hero-bg.jpg'],
-  side:[['우리 회사 낙찰, 어디서 새고 있나 — 사업자번호만으로 무료 진단','무료 진단','diagnose.html','service.jpg'],['전국 폐기물 용역 낙찰판 — 2022~2026 개찰 77,671건','낙찰판','index.html','hero-ss1.jpg'],['예정가격이 어디로 떨어지는가 — 사정률 분포 분석','분석 도구','analysis.html','terminal.jpg']]},
+  side:[['우리 회사 낙찰, 어디서 새고 있나 — 사업자번호만으로 무료 진단','무료 진단','diagnose.html','service.jpg'],['전국 폐기물 용역 낙찰판 — 2022~2026 개찰 77,671건','낙찰판','index.html','hero-ss1.jpg'],['발주처별 투찰 편차 — 군산·전북 발주처 낙찰 기록','분석 도구','agency.html','terminal.jpg']]},
  {big:['DIRECT<br>OPERATOR','맡는 사람이 곧 실무자입니다 — 대행을 다시 넘기지 않습니다','입찰 대행','about.html','contact.jpg'],
   side:[['공고 스캔 · 자격 진단 · 적격심사 · 서류 작성 · 개찰 분석','서비스','about.html','band.jpg'],['접수 → 검토 → 도킹 → 투찰 → 개찰, 진행 방식','진행 방식','about.html','hero-bg.jpg'],['직접 실무로 입찰 규모를 600% 성장시킨 경험','회사 소개','about.html','service.jpg']]},
- {big:['ANALYSIS<br>TOOLS','사정률 · 발주처 편차 · 예가범위 · 투찰가 계산기','분석 도구','analysis.html','terminal.jpg'],
+ {big:['ANALYSIS<br>TOOLS','발주처 편차 · 예가범위 · 투찰가 계산기','분석 도구','agency.html','terminal.jpg'],
   side:[['발주처별 투찰 편차 — 군산·전북 발주처 낙찰 기록','분석 도구','agency.html','band.jpg'],['발주처별 예가범위·근거','분석 도구','yeoga.html','hero-ss1.jpg'],['투찰가, 얼마가 안전할까 — 투찰가 계산기','계산기','about.html#simulator','contact.jpg']]},
  {big:['ASK<br>BEFORE YOU BID','입찰 대행은 어디까지 해 주나요? 공고 찾기부터 개찰 확인까지입니다','FAQ','about.html','service.jpg'],
   side:[['면허가 없어도 응찰할 수 있나요? 갖고 계신 허가로 가능한 공고만 추립니다','FAQ','about.html','hero-bg.jpg'],['비용은 어떻게 되나요? 건별 수수료와 월 단위 관리 방식이 있습니다','FAQ','about.html','terminal.jpg'],['지방 공고도 되나요? 군산·전북을 비롯해 전국 공고를 봅니다','FAQ','about.html','band.jpg']]}];
