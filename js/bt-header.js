@@ -69,7 +69,7 @@
   hd.innerHTML =
     '<div class="in">' +
       '<a class="logo" href="' + abs('') + '">' +
-        '<img src="' + abs('assets/brand.svg') + '" alt="">' +
+        '<img src="' + abs('assets/logo-dark.svg?v=3') + '" alt="">' +
         '<span><b>입찰 터미널</b><small>Bid Terminal</small></span>' +
       '</a>' +
       '<ul class="gnb">' + gnb + '<li id="hd-admin-slot" hidden>' + (adminLink ? adminLink.outerHTML : '') + '</li></ul>' +
