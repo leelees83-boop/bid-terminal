@@ -1,8 +1,16 @@
 {
   "v": 1,
-  "updated": "2026-12-20",
+  "updated": "2026-12-21",
   "howto": "about.html 입찰정보 박스가 이 파일을 읽는다. 새 글은 items 배열 맨 앞에 넣으면 최신순으로 노출된다. 필수 필드: id, badge, title, summary, href, date. 상세 팝업을 쓰려면 sections[{h,p,ul[]}]를 넣고, 없으면 카드를 누를 때 href로 바로 이동한다.",
   "items": [
+    {
+      "id": "daily-bid-routine",
+      "badge": "수주 전략",
+      "title": "연간 수주 건수 늘리는 입찰 루틴 — 폐기물 업체 하루 30분 정리법",
+      "summary": "최근 12개월 폐기물 용역 개찰 14,700건 중 1억 미만이 72.2%, 전북+전국 대상만 3,123건입니다. 아침 거르기·오전 마감 재확인·하한선 계산·주간 복기 4단계 루틴으로 정리했습니다.",
+      "date": "2026-12-21",
+      "href": "guide/daily-bid-routine/"
+    },
     {
       "id": "jeonbuk-agency-flow",
       "badge": "수주 전략",
