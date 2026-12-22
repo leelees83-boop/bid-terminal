@@ -1,0 +1,36 @@
+{
+  "updated": "2026-12-21",
+  "note": "공공누리 제1유형(출처표시)으로만 확인된 기관 로고 목록. 띠에 넣을 만한 주요 발주기관(조달청·LH·한전·도로공사·수자원공사·가스공사·환경공단·인천공항 및 광역·기초 지자체)은 모두 제외되어 0개이며, 아래 2건은 공공누리 원문에서 제1유형이 확인된 기초자치단체 마크다. 흰 바탕 기준만 통과. 사이트 코드·배포는 건드리지 않았다.",
+  "items": [
+    {
+      "id": "jincheon",
+      "name": "진천군",
+      "nameEn": "Jincheon-gun",
+      "file": "assets/org-logos/jincheon.png",
+      "width": 771,
+      "height": 261,
+      "license": "공공누리 제1유형(출처표시)",
+      "licenseUrl": "https://www.jincheon.go.kr/home/sub.do?menukey=265",
+      "licenseUrl2": "https://www.kogl.or.kr/recommend/recommendDivView.do?oc=&recommendIdx=139268&division=img",
+      "sourceUrl": "https://www.jincheon.go.kr/oldData/editor/content/main/info/symbol.zip",
+      "background": "투명",
+      "credit": "본 저작물은 충청북도 진천군이 공공누리 제1유형(출처표시)으로 개방한 '진천군마크'를 이용하였습니다. (https://www.kogl.or.kr/recommend/recommendDivView.do?oc=&recommendIdx=139268&division=img)",
+      "note": "진천군청 공식 CI 파일(jincheon_ci.ai)에서 국문 가로 시그니처 조합만 잘라 300dpi 투명 PNG로 추출했다. 색·형태 변형 없음."
+    },
+    {
+      "id": "wando",
+      "name": "완도군",
+      "nameEn": "Wando-gun",
+      "file": "assets/org-logos/wando.png",
+      "width": 320,
+      "height": 320,
+      "license": "공공누리 제1유형(출처표시)",
+      "licenseUrl": "https://www.wando.go.kr/wando/sub.cs?m=651",
+      "licenseUrl2": "https://www.kogl.or.kr/recommend/recommendDivView.do?oc=&recommendIdx=85317&division=img",
+      "sourceUrl": "https://www.wando.go.kr/contents/4178/logo_jpg.zip",
+      "background": "흰배경",
+      "credit": "본 저작물은 전남광주통합특별시 완도군이 공공누리 제1유형(출처표시)으로 개방한 '완도군 심볼 마크'를 이용하였습니다. (https://www.kogl.or.kr/recommend/recommendDivView.do?oc=&recommendIdx=85317&division=img)",
+      "note": "완도군 공식 CI 묶음의 '완도군 CI - 심볼마크.jpg'(1238x1238, 흰 바탕)를 비율 그대로 320px PNG로 줄였다. 시그니처(심볼+완도군) 원본도 같은 묶음에 있음."
+    }
+  ]
+}

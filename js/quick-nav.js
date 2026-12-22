@@ -42,8 +42,7 @@
     { path: "guide/", label: "가이드" },
     { path: "waste.html", label: "폐기물" },
     { path: "yeoga.html", label: "예가범위" },
-    { path: "agency.html", label: "발주처별 편차" },
-    { path: "admin.html", label: "관리자" }
+    { path: "agency.html", label: "발주처별 편차" }
   ];
   function isHere(it) {
     if (REL === it.path) return true;
