@@ -199,6 +199,7 @@ html[data-pg="analysis"] .tg-tags span.r3{background:rgba(240,163,92,.16);color:
 html[data-pg="analysis"] .tg-tags span.ind{background:rgba(46,230,197,.14);color:#2ee6c5;border-color:transparent}
 html[data-pg="analysis"] button.b.all[aria-pressed="true"],html[data-pg="analysis"] button.s[aria-pressed="true"],html[data-pg="analysis"] .m2x-btn.go.on,html[data-pg="analysis"] button.tg-box[aria-expanded="true"]{color:#08131b}
 html[data-pg="analysis"] button.g.etc[aria-pressed="true"]{background:#5a6068;color:#fff}
+html[data-pg="analysis"] button.b[aria-pressed="true"] i,html[data-pg="analysis"] button.g[aria-pressed="true"] i,html[data-pg="analysis"] button.s[aria-pressed="true"] i{color:#08131b;opacity:.7}
 
 /* ============ 관리자 · 수집 관제실 (admin-collect.html) — 어두운 화면 고정 ============ */
 html[data-pg="collect"]{--bg:#1d1f22;--bg-2:#1d1f22;--panel:#25282c;--panel-2:#2b2e33;--line:#3a3e44;--line-2:#30343a;
