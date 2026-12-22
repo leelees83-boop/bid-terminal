@@ -1,0 +1,54 @@
+/* ============================================================
+   입찰터미널 공통 테마 — 메인 홈페이지(index.html) 스타일 (2026-12-22 님 요청: "전부 다 바꾸자")
+   · 바탕 #1d1f22 · 카드 #25282c · 선 #3a3e44 · 글자 #fff/#c9ccd1/#8e949b · 민트 #2ee6c5
+   · 영문 제목 Outfit · 본문 Pretendard
+   · 각 페이지 CSS 뒤에 불러와 색 변수만 덮어씁니다. 기능·배치는 그대로.
+   ============================================================ */
+:root,:root[data-pg]{
+  /* style.css 계열 */
+  --paper:#1d1f22;--paper-2:#1d1f22;--card:#25282c;
+  --ink:#ffffff;--ink-2:#e6e8eb;--muted:#c9ccd1;--muted-2:#8e949b;
+  --line:#3a3e44;--line-soft:#30343a;
+  --mint:#2ee6c5;--mint-deep:#2ee6c5;--mint-bright:#2ee6c5;--mint-soft:rgba(46,230,197,.12);
+  --violet:#a99bff;--violet-soft:rgba(111,95,208,.18);
+  --hot:#ff8f72;--hot-soft:rgba(240,138,60,.14);
+  --amber:#f2c462;--amber-soft:rgba(242,196,98,.12);
+  --bar:#1d1f22;--bar-ink:#fff;--bar-muted:#8e949b;
+  --shadow-sm:none;--shadow-md:0 18px 44px rgba(0,0,0,.5);
+  /* 개별 페이지 계열 (분석·여가·가져오기 등) */
+  --ink2:#c9ccd1;--bg:#1d1f22;--mint-d:#2ee6c5;
+  --blue:#6ea0ff;--orange:#f0a35c;--red:#ff8f72;--brand:#a99bff;--ok:#2ee6c5;--warn:#f2c462;
+  --en:"Outfit","Pretendard Variable",Pretendard,system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{background:#1d1f22;color:#fff}
+body{-webkit-font-smoothing:antialiased}
+::selection{background:rgba(46,230,197,.35);color:#fff}
+input,select,textarea{color-scheme:dark}
+
+/* ---- 공통 영문 제목 글꼴 ---- */
+.hero-kicker,.k,.eyebrow{letter-spacing:.14em}
+
+/* ============ 낙찰판 (board.html · .home-bay) ============ */
+.home-bay{--bay-ink:#fff;--bay-neon:#2ee6c5;--bay-neon-deep:#2ee6c5;--bay-hair:rgba(255,255,255,.10)}
+.home-bay .bay-band{
+  --card:#25282c;--ink:#fff;--ink-2:#e6e8eb;--muted:#c9ccd1;--muted-2:#8e949b;
+  --line:#3a3e44;--line-soft:#30343a;--paper:#1d1f22;--paper-2:#1d1f22;
+  background:linear-gradient(180deg,#22252a 0%,#1d1f22 100%)!important;
+  border-bottom-color:rgba(46,230,197,.35)!important;box-shadow:none!important}
+.home-bay .bay-band::before{opacity:.18}
+.home-bay .bay-panel::before{filter:drop-shadow(0 0 14px rgba(46,230,197,.14))!important}
+.home-bay .bay-panel::after,.home-bay .bay-hero::after{
+  background:linear-gradient(180deg,#2a2d32 0%,#25282c 100%)!important;box-shadow:none!important}
+.home-bay .bay-deck .stat.accent::after{background:linear-gradient(158deg,#1f3a35 0%,#25282c 70%)!important}
+.home-bay .bay-hero h1{font-family:var(--en),var(--font)}
+.home-bay .bay-hero p{color:#c9ccd1}
+.home-bay .bay-hero .hero-meta{color:#8e949b}
+.home-bay .bay-scale{background:repeating-linear-gradient(90deg,rgba(255,255,255,.25) 0 1px,transparent 1px 7px)}
+.home-bay .bay-deck .tb-est{color:#8e949b;border-color:#3a3e44;background:transparent}
+.home-bay .bay-deck .rb-basis{background:#1d1f22;border-color:#3a3e44}
+.home-bay .bay-deck .rtab{background:#25282c;border-color:#3a3e44;box-shadow:none}
+.home-bay .bay-deck .rtab:hover{background:#2b2e33;border-color:rgba(46,230,197,.55)}
+.home-bay .bay-deck .rtab.on,.home-bay .bay-deck .dobars .rtab.on{background:rgba(46,230,197,.14);border-color:#2ee6c5}
+.home-bay .bay-deck .stat .k{color:#8e949b}
+.home-bay table.grid th{background:#2b2e33;color:#c9ccd1}
