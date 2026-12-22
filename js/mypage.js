@@ -1085,14 +1085,21 @@ async function resultOf(no, closeStr) {
 }
 
 /* ---------------- 그리기 : 머리(면허·번호·세 칸 요약) ---------------- */
+/* 면허 정보 — 관리자가 넣은 c.license 가 먼저, 없으면 예전에 고객이 적은 값 (2026-12-22: 관리자만 고침) */
+function licOf(c) {
+  const l = c.license || {};
+  return { no: l.no ?? c.permitNo ?? "", office: l.office ?? c.permitOffice ?? "",
+    codes: Array.isArray(l.codes) ? l.codes : [], end: l.end ?? c.conditions?.permitEnd ?? "" };
+}
 function permitBlock(c) {
   const hit = state.permits?.[normName(c.company || "")];
   const kinds = hit ? String(hit[0] || "").split("|").filter(Boolean) : [];
   const own = [];
-  if (c.permitNo) own.push("허가 " + esc(c.permitNo));
-  if (c.permitOffice) own.push(esc(c.permitOffice));
-  const end = c.conditions?.permitEnd;
-  if (end) own.push("유효 " + esc(String(end).replace(/-/g, ".")));
+  const L = licOf(c);
+  if (L.no) own.push("허가 " + esc(L.no));
+  if (L.office) own.push(esc(L.office));
+  if (L.codes.length) own.push("업종코드 " + esc(L.codes.join("·")));
+  if (L.end) own.push("유효 " + esc(String(L.end).replace(/-/g, ".")));
 
   if (!kinds.length && !own.length) {
     return `<div class="mlic">
@@ -1268,14 +1275,15 @@ function settingsHTML(c) {
 
     <h4>보유 면허</h4>
     <div class="cu-field"><label>업종</label>${chip(FIELDS, fields)}</div>
-    <div class="cu-row">
-      <div class="cu-field"><label for="s-permit">허가번호</label>
-        <input class="cu-in mono" id="s-permit" value="${esc(c.permitNo || "")}" placeholder="예) 2012-0001"></div>
-      <div class="cu-field"><label for="s-office">허가관청</label>
-        <input class="cu-in" id="s-office" value="${esc(c.permitOffice || "")}" placeholder="예) 군산시청"></div>
+    ${(() => { const L = licOf(c); const v = (x) => x ? esc(x) : "—"; return `<div class="cu-row">
+      <div class="cu-field"><label>허가번호</label><div class="cu-in mono" style="display:flex;align-items:center;background:#f5f7f9">${v(L.no)}</div></div>
+      <div class="cu-field"><label>허가관청</label><div class="cu-in" style="display:flex;align-items:center;background:#f5f7f9">${v(L.office)}</div></div>
     </div>
-    <div class="cu-field"><label for="s-end">유효기간</label>
-      <input class="cu-in" id="s-end" type="date" value="${esc(cond.permitEnd || "")}"></div>
+    <div class="cu-row">
+      <div class="cu-field"><label>업종 코드</label><div class="cu-in mono" style="display:flex;align-items:center;background:#f5f7f9">${v(L.codes.join(", "))}</div></div>
+      <div class="cu-field"><label>유효기간</label><div class="cu-in mono" style="display:flex;align-items:center;background:#f5f7f9">${v(String(L.end || "").replace(/-/g, "."))}</div></div>
+    </div>
+    <p class="cu-note" style="margin-top:-4px">허가번호·허가관청·업종 코드·유효기간은 입찰터미널이 서류를 확인해 넣습니다. 바뀐 게 있으면 담당자에게 알려 주세요.</p>`; })()}
 
     <h4>주력지역</h4>
     <div class="cu-field"><label>시·도</label>${chip(REGIONS.map((r) => r[0]), regions)}</div>
@@ -1313,8 +1321,8 @@ async function saveSettings() {
   const patch = {
     company: get("#s-company")?.value.trim() || c.company || "",
     phone: get("#s-phone")?.value.trim() || "",
-    permitNo: get("#s-permit")?.value.trim() || "",
-    permitOffice: get("#s-office")?.value.trim() || "",
+    permitNo: c.permitNo || "",          // 면허 칸은 관리자만 고친다 — 예전 값 그대로 둔다
+    permitOffice: c.permitOffice || "",
     fields,
     mainRegions: regions,
     conditions: {
@@ -1324,7 +1332,7 @@ async function saveSettings() {
       sggs: cond.sggs || [],
       priceMin: digits(get("#s-min")?.value) * 10000 || 0,
       priceMax: digits(get("#s-max")?.value) * 10000 || 0,
-      permitEnd: get("#s-end")?.value || "",
+      permitEnd: cond.permitEnd || "",
     },
   };
   btn.disabled = true;

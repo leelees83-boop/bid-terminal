@@ -331,6 +331,9 @@ function customerHTML(r) {
       <div class="kbar" style="margin:10px 0 0;height:10px"><i style="width:${Math.round((histN / maxHist) * 100)}%"></i></div>
       <p class="cu-note">막대 = 낙찰 이력 건수(목록에서 가장 많은 고객 기준). 이력이 없다고 가입을 막지는 않고, 관리자가 서류로 확인합니다.</p>
 
+      <h5>면허 정보 <span style="font-weight:600;color:var(--muted-2)">— 관리자만 고칠 수 있습니다 · 고객 내공고에 그대로 보입니다</span></h5>
+      <div id="lic-${esc(r.uid)}">${licenseHTML(r, false)}</div>
+
       <h5>희망 조건 <span style="font-weight:600;color:var(--muted-2)">— 승인할 때 고쳐 저장할 수 있습니다</span></h5>
       <div id="cond-${esc(r.uid)}">${condEditorHTML(r)}</div>
 
@@ -356,6 +359,64 @@ function customerHTML(r) {
            </div>`}
     </div>` : ""}
   </article>`;
+}
+
+/* 면허 정보 — customers/{uid}.license (관리자만 쓰기, 고객·관리자 읽기). 비어 있으면 고객이 설정에 적어 둔 옛 값을 먼저 보여 준다. */
+function licenseOf(r) {
+  const l = r.license || {};
+  return {
+    no: l.no ?? r.permitNo ?? "",
+    office: l.office ?? r.permitOffice ?? "",
+    codes: Array.isArray(l.codes) ? l.codes : [],
+    end: l.end ?? r.conditions?.permitEnd ?? "",
+    by: l.by || "", at: l.at || null, saved: !!r.license,
+  };
+}
+function licenseHTML(r, edit) {
+  const L = licenseOf(r);
+  if (!edit) {
+    const v = (x) => x ? esc(x) : `<span style="color:var(--muted-2)">—</span>`;
+    return `<div class="cust-grid">
+        <div class="kv"><dt>허가 번호</dt><dd class="mono">${v(L.no)}</dd></div>
+        <div class="kv"><dt>허가 관청</dt><dd>${v(L.office)}</dd></div>
+        <div class="kv"><dt>업종 코드</dt><dd class="mono">${v(L.codes.join(", "))}</dd></div>
+        <div class="kv"><dt>유효기간</dt><dd class="mono">${v(String(L.end || "").replace(/-/g, "."))}</dd></div>
+      </div>
+      <p class="cu-note" style="margin:8px 0 0">${L.saved ? `관리자 저장 ${esc(fmtDT(L.at))}${L.by ? " · " + esc(L.by) : ""}` : "아직 관리자가 저장한 값이 없습니다 (고객이 설정에 적은 값이 있으면 그 값을 보여 줍니다)."}</p>
+      <div class="cust-actions" style="margin-top:10px"><button type="button" class="cu-btn sm" data-act="lic-edit">수정</button></div>`;
+  }
+  return `<div class="cu-row" style="max-width:640px">
+      <div class="cu-field" style="margin:0"><label style="font-size:14px">허가 번호</label>
+        <input class="cu-in mono" data-lic="no" style="height:46px" maxlength="60" value="${esc(L.no)}" placeholder="예) 2012-0001"></div>
+      <div class="cu-field" style="margin:0"><label style="font-size:14px">허가 관청</label>
+        <input class="cu-in" data-lic="office" style="height:46px" maxlength="60" value="${esc(L.office)}" placeholder="예) 군산시청"></div>
+    </div>
+    <div class="cu-row" style="max-width:640px;margin-top:10px">
+      <div class="cu-field" style="margin:0"><label style="font-size:14px">업종 코드 <span class="opt">여러 개면 쉼표로</span></label>
+        <input class="cu-in mono" data-lic="codes" style="height:46px" maxlength="200" value="${esc(L.codes.join(", "))}" placeholder="예) 1162, 1164"></div>
+      <div class="cu-field" style="margin:0"><label style="font-size:14px">유효기간</label>
+        <input class="cu-in" data-lic="end" type="date" style="height:46px" value="${esc(L.end)}"></div>
+    </div>
+    <div class="cust-actions" style="margin-top:10px">
+      <button type="button" class="cu-btn sm primary" data-act="lic-save">저장</button>
+      <button type="button" class="cu-btn sm" data-act="lic-cancel">취소</button>
+    </div>`;
+}
+async function saveLicense(uid) {
+  const row = state.rows.find((r) => r.uid === uid);
+  const box = $("#lic-" + uid);
+  if (!row || !box) return;
+  const g = (k) => (box.querySelector(`[data-lic="${k}"]`)?.value || "").trim();
+  const codes = g("codes").split(/[,\s/·]+/).map((s) => s.trim()).filter(Boolean).slice(0, 20);
+  const license = { no: g("no"), office: g("office"), codes, end: g("end"), by: state.adminEmail || "" };
+  if (!DEMO) {
+    const { db, F } = await getFirebase();
+    await F.updateDoc(F.doc(db, "customers", uid), {
+      license: { ...license, at: F.serverTimestamp() },
+      updatedAt: F.serverTimestamp(),
+    });
+  }
+  row.license = { ...license, at: new Date() };
 }
 
 function condEditorHTML(r) {
@@ -558,6 +619,29 @@ function bindList() {
       } catch (err) {
         console.error(err);
         toast("저장하지 못했습니다 — Firebase 규칙 게시를 확인해 주세요.", true);
+        act.disabled = false;
+      }
+      return;
+    }
+    if (act.dataset.act === "lic-edit" || act.dataset.act === "lic-cancel") {
+      const row = state.rows.find((r) => r.uid === uid);
+      const box = $("#lic-" + uid);
+      if (row && box) box.innerHTML = licenseHTML(row, act.dataset.act === "lic-edit");
+      return;
+    }
+    if (act.dataset.act === "lic-save") {
+      act.disabled = true;
+      try {
+        await saveLicense(uid);
+        toast("면허 정보를 저장했습니다.");
+        const row = state.rows.find((r) => r.uid === uid);
+        const box = $("#lic-" + uid);
+        if (row && box) box.innerHTML = licenseHTML(row, false);
+      } catch (err) {
+        console.error(err);
+        toast(err?.code === "permission-denied"
+          ? "저장 거부됨 — Firebase 콘솔에 새 규칙(2026-12-22)을 게시해야 저장됩니다."
+          : "면허 정보를 저장하지 못했습니다.", true);
         act.disabled = false;
       }
       return;

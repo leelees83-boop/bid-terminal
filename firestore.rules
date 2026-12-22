@@ -69,7 +69,8 @@ service cloud.firestore {
       ];
     }
     function adminFields() {
-      return ['adminNote', 'approvedAt', 'adminChecks', 'status', 'updatedAt'];
+      // license: 관리자가 확인해 넣는 면허 정보(허가번호·허가관청·업종 코드·유효기간) — 고객은 읽기만 (2026-12-22)
+      return ['adminNote', 'approvedAt', 'adminChecks', 'status', 'updatedAt', 'license'];
     }
 
     match /customers/{uid} {
