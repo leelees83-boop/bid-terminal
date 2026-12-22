@@ -128,6 +128,78 @@ html[data-pg="analysis"] .m2-k,html[data-pg="analysis"] .m2x-btn.on{color:#08131
 html[data-pg="analysis"] input,html[data-pg="analysis"] select,html[data-pg="analysis"] textarea{background:#1d1f22;color:#fff;border-color:#3a3e44}
 html[data-pg="analysis"] button{color:inherit}
 
+
+/* 분석판 2차 — 흰 바탕 버튼·칩 전부 어둡게 (2026-12-22) */
+html[data-pg="analysis"] .top a.back,
+html[data-pg="analysis"] button.b:not([aria-pressed="true"]),
+html[data-pg="analysis"] button.agq:not([aria-expanded="true"]),
+html[data-pg="analysis"] button.g:not([aria-pressed="true"]),
+html[data-pg="analysis"] button.s:not([aria-pressed="true"]),
+html[data-pg="analysis"] button.agclear,
+html[data-pg="analysis"] button.agmore,
+html[data-pg="analysis"] .fmore,
+html[data-pg="analysis"] .fsearch,
+html[data-pg="analysis"] .fsum,
+html[data-pg="analysis"] .fsum button,
+html[data-pg="analysis"] .tg-clear,
+html[data-pg="analysis"] .nb-x,
+html[data-pg="analysis"] .nb-q,
+html[data-pg="analysis"] .nb-item,
+html[data-pg="analysis"] .tg-cus,
+html[data-pg="analysis"] .tg-input,
+html[data-pg="analysis"] .tg-pop,
+html[data-pg="analysis"] .tg-pop button,
+html[data-pg="analysis"] .tg-match button:not([aria-pressed="true"]),
+html[data-pg="analysis"] .gap:not([aria-pressed="true"]),
+html[data-pg="analysis"] .gap .rk,
+html[data-pg="analysis"] .gap .bar,
+html[data-pg="analysis"] .brow,
+html[data-pg="analysis"] .cp-kpi div,
+html[data-pg="analysis"] .cp-seg button:not([aria-pressed="true"]),
+html[data-pg="analysis"] .m2-card,
+html[data-pg="analysis"] .m2-side,
+html[data-pg="analysis"] .m2-out,
+html[data-pg="analysis"] .m2-x,
+html[data-pg="analysis"] .m2-line button,
+html[data-pg="analysis"] .m2x-btn:not(.on),
+html[data-pg="analysis"] .m2-f input,
+html[data-pg="analysis"] .px-notice,
+html[data-pg="analysis"] .px-chk,
+html[data-pg="analysis"] .px-list li:not(.on),
+html[data-pg="analysis"] .pa-in input,
+html[data-pg="analysis"] .pa-list li,
+html[data-pg="analysis"] .nd-x2,
+html[data-pg="analysis"] .nd-row,
+html[data-pg="analysis"] .notebox,
+html[data-pg="analysis"] .rc:not([aria-pressed="true"]),
+html[data-pg="analysis"] .rw-meta,
+html[data-pg="analysis"] .target,
+html[data-pg="analysis"] details.notes code,
+html[data-pg="analysis"] .m2-dev,
+html[data-pg="analysis"] .m2x-panel,
+html[data-pg="analysis"] .chip.u,
+html[data-pg="analysis"] .chip.o,
+html[data-pg="analysis"] .tg-tags span{background:#25282c;color:#fff;border-color:#3a3e44}
+html[data-pg="analysis"] .gap:not([aria-pressed="true"]):hover,html[data-pg="analysis"] .rc:not([aria-pressed="true"]):hover,html[data-pg="analysis"] .tg-pop button:hover,html[data-pg="analysis"] .m2-x:hover{background:#2b2e33}
+html[data-pg="analysis"] header.top{background:rgba(29,31,34,.94);border-bottom:1px solid #3a3e44;color:#fff}
+html[data-pg="analysis"] header.top a,html[data-pg="analysis"] header.top b,html[data-pg="analysis"] header.top strong{color:#fff}
+html[data-pg="analysis"] .rw-ticks i{background:#3a3e44}
+html[data-pg="analysis"] .gap.top{background:rgba(242,96,90,.10);border-color:rgba(242,96,90,.45)}
+html[data-pg="analysis"] .gap[aria-pressed="true"]{background:rgba(242,96,90,.16);border-color:#f2605a}
+html[data-pg="analysis"] .rc[aria-pressed="true"],html[data-pg="analysis"] .px-list li.on{background:rgba(46,230,197,.12);border-color:#2ee6c5}
+html[data-pg="analysis"] .nd-row.win{background:rgba(46,230,197,.10)}
+html[data-pg="analysis"] .chip.win{background:rgba(46,230,197,.14);color:#2ee6c5;border-color:transparent}
+html[data-pg="analysis"] .chip.miss{background:rgba(240,163,92,.16);color:#f0a35c;border-color:transparent}
+html[data-pg="analysis"] .chip.over{background:rgba(255,143,114,.14);color:#ff8f72;border-color:transparent}
+html[data-pg="analysis"] .tg-tags span.openb{background:rgba(110,160,255,.16);color:#9cbcff;border-color:transparent}
+html[data-pg="analysis"] .tg-tags span.r2{background:rgba(110,160,255,.16);color:#9cbcff;border-color:transparent}
+html[data-pg="analysis"] .tg-tags span.warn{background:rgba(255,143,114,.16);color:#ff8f72;border-color:transparent}
+html[data-pg="analysis"] .tg-tags span.u{background:#2b2e33;color:#c9ccd1;border-color:transparent}
+html[data-pg="analysis"] .tg-tags span.r3{background:rgba(240,163,92,.16);color:#f0a35c;border-color:transparent}
+html[data-pg="analysis"] .tg-tags span.ind{background:rgba(46,230,197,.14);color:#2ee6c5;border-color:transparent}
+html[data-pg="analysis"] button.b.all[aria-pressed="true"],html[data-pg="analysis"] button.s[aria-pressed="true"],html[data-pg="analysis"] .m2x-btn.go.on,html[data-pg="analysis"] button.tg-box[aria-expanded="true"]{color:#08131b}
+html[data-pg="analysis"] button.g.etc[aria-pressed="true"]{background:#5a6068;color:#fff}
+
 /* ============ 관리자 · 수집 관제실 (admin-collect.html) — 어두운 화면 고정 ============ */
 html[data-pg="collect"]{--bg:#1d1f22;--bg-2:#1d1f22;--panel:#25282c;--panel-2:#2b2e33;--line:#3a3e44;--line-2:#30343a;
   --ink:#fff;--ink-2:#c9ccd1;--muted:#8e949b;--dim:#6b7178;--track:rgba(255,255,255,.08);--grid:rgba(46,230,197,.04)}
