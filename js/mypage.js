@@ -1319,7 +1319,6 @@ function rowHTML(r, col) {
       ${trackSummary(r, col)}
       ${col !== 1 && myAmt ? `<div class="mr-g"><button type="button" class="mlink" data-act="graph">낙찰률 위치</button><div data-graph hidden></div></div>` : ""}
       ${isBossView() && col === 1 ? `<p class="mr-a"><button type="button" class="mlink" data-act="price">분석 하기</button></p>` : ""}
-      </div>` : ""}
     </div>
     <div class="mr-act">
       ${S ? `<button type="button" class="mst ${S.tone}" data-act="stage" aria-expanded="false" title="${esc(S.label)}">${esc(S.short)}</button>` : ""}
