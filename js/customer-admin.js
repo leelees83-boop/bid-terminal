@@ -581,7 +581,7 @@ function openCustBox(r) {
   const q = `uid=${encodeURIComponent(r.uid)}&no=${encodeURIComponent(no)}`;
   $("#cbox-t").textContent = `#${no || "—"} ${r.company || r.email || "고객"} · 공고함 (고객이 보는 화면)`;
   $("#cbox-new").href = `my.html?${q}`;
-  $("#cbox-fr").src = `my.html?${q}&embed=1`;
+  $("#cbox-fr").src = `my.html?${q}&embed=1&v=2`;
   box.hidden = false;
   document.body.style.overflow = "hidden";
 }
