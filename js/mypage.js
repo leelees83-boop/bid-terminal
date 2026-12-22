@@ -294,6 +294,11 @@ function demoBids() {
         "전북특별자치도 군산시", "2026-12-08 10:00:00", 67200000,
         { ...won(at("2026-12-16")), stageDates: { docs: at("2026-12-09"), review: at("2026-12-11"), won: at("2026-12-16") } }),
 
+      /* 낙찰 확정 · 계약 전 → 진행 단계 '낙찰' 샘플 */
+      "SAMPLE-WON": b("SAMPLE-WON", "[샘플] 부안 변산 해안도로 정비공사 폐기물처리용역",
+        "전북특별자치도 부안군", "2026-12-10 10:00:00", 38900000,
+        { ...won(at("2026-12-19")), stageDates: { docs: at("2026-12-11"), review: at("2026-12-14"), won: at("2026-12-19") } }),
+
       /* ── 관리 대상: 낙찰 + 진행 기록(구간별·진행률 제각각) ── */
       /* 1억 이하 ①: 계약 → 착수 (막 시작) */
       R26BK01830436: b("R26BK01830436", "대야초등학교 주변 보도정비공사 폐기물처리용역",
@@ -356,7 +361,7 @@ function demoStore() {
   const BK = "bt.demo.bids";
   const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  const DV = "20261222-6";   /* 데모 자료를 새로 깔 버전 */
+  const DV = "20261222-7";   /* 데모 자료를 새로 깔 버전 */
   const seeded = () => {
     if (read("bt.demo.v", "") !== DV) {
       write(BK, demoBids());
@@ -927,6 +932,7 @@ const PIPE = [
   { key: "jeok",   label: "적격심사", todo: "적격심사 서류 제출", btn: true },
   { key: "review", label: "심사 중",  todo: "심사 결과 기다리는 중" },
   { key: "second", label: "차순위",   todo: "1순위 업체 심사 결과 기다리는 중", opt: true },
+  { key: "won",    label: "낙찰",     todo: "계약 체결 · 착수계 준비" },
   { key: "start",  label: "착수계",   todo: "착수계 제출", btn: true },
   { key: "doing",  label: "수행 중",  todo: "공사 진행 · 준공 준비" },
   { key: "close",  label: "준공·청구", todo: "준공계·청구서 제출", btn: true },
@@ -950,7 +956,8 @@ function pipeOf(r) {
     if (r.doc?.pipeDone || has("paid")) return "done";
     if (has("junjong") || has("bill")) return "close";
     if (has("start") || has("restart") || has("partial") || has("stop")) return "doing";
-    return "start";
+    if (has("contract")) return "start";
+    return "won";
   }
   return null;
 }
@@ -973,6 +980,7 @@ function pipeDates(r) {
     jeok: stg("jeok", "docs"),
     review: stg("review", "review"),
     second: stg("second", "second"),
+    won: sd.won || (st === "won" && !r.wonAuto ? d.stageAt : null) || r.wonAuto?.d || null,
     start: evAt(evs, ["start"]) || null,
     doing: evAt(evs, ["restart", "partial", "stop"], true),
     close: evAt(evs, ["junjong", "bill"], true),
@@ -1018,6 +1026,24 @@ const normName = (s) => String(s || "")
   .replace(/\s+/g, "");
 
 /* ---------------- 자료 불러오기 ---------------- */
+/* 나라장터 낙찰 현황(data/awards.json — 업체별 최종 낙찰 목록)에서 이 고객 회사의 낙찰 공고명을 모은다.
+   공고번호가 없어서 회사명 + 공고명(띄어쓰기 무시)으로 맞춘다. 목록에 없는 회사면 빈 묶음. */
+async function wonListOf(c) {
+  const key = normName(c?.company || c?.history?.name || "");
+  if (state.wonFor === key && state.wonList) return state.wonList;
+  const out = new Map();
+  try {
+    if (!state.awardsBoard) {
+      const res = await fetch("data/awards.json");
+      state.awardsBoard = res.ok ? await res.json() : { companies: [] };
+    }
+    const co = (state.awardsBoard.companies || []).find((x) => key && normName(x.name) === key);
+    for (const b of (co?.bids || [])) out.set(normName(b.name), { d: Date.parse(String(b.date) + "T12:00:00") || null, amt: b.amount || 0 });
+  } catch (e) { console.warn("낙찰 현황을 못 읽음", e); }
+  state.wonFor = key; state.wonList = out;
+  return out;
+}
+
 async function loadPermits() {
   if (state.permits) return state.permits;
   try {
@@ -1188,6 +1214,7 @@ function autoStageOf(res) {
 function stageOf(row) {
   const d = row.doc || {};
   if (d.manualStage && d.stage && STAGE_BY[d.stage]) return d.stage;
+  if (row.wonAuto) return "won";   /* 나라장터 낙찰 현황에 우리 회사 낙찰로 올라온 공고 */
   const auto = autoStageOf(row.res);
   if (auto) return auto;
   if (d.stage && STAGE_BY[d.stage]) return d.stage;
@@ -1264,6 +1291,17 @@ async function assemble() {
   /* ⑤ 지난 참고 공고 (내 것이 아닌 것) */
   for (const n of m3.rows) {
     push({ ...n, openg: n.openg || "", doc: state.bids.get(n.no) || null, res: null, src: "past" });
+  }
+
+  /* 마감 지난 내 공고·자동 수집 공고 가운데 나라장터 낙찰 현황에 올라온 것 → 낙찰 */
+  const wonList = await wonListOf(c);
+  if (wonList.size) {
+    for (const r of rows) {
+      if (r.src === "doc" || r.src === "auto") {
+        const hit = wonList.get(normName(r.nm));
+        if (hit) r.wonAuto = hit;
+      }
+    }
   }
 
   const col1 = [], col2 = [], col3 = [];
