@@ -1720,7 +1720,7 @@ function bidPopHTML(r) {
   const lv = vipLevel();
   const info = [
     ["공고번호", esc(r.no)],
-    ["발주처", esc(r.org || "—")],
+    ["발주처", esc(r.org || "—"), "wide"],
     ["기초금액", base != null ? esc(fmtWon(base)) : "—"],
     ["개찰일", esc(opened || "—")],
     ["내 투찰가", myAmt ? `<b>${nf.format(myAmt)}원</b>` : "—"],
@@ -1748,7 +1748,7 @@ function bidPopHTML(r) {
     <div data-pop-sec-box>${popSecHTML(r, bpop.sec)}</div>
     <section class="bp-sec">
       <h3>공고 정보</h3>
-      <dl class="bp-info">${info.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+      <dl class="bp-info">${info.map(([k, v, w]) => `<div${w ? ` class="${w}"` : ""}><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
       ${r.url ? `<a class="mlink" href="${esc(r.url)}" target="_blank" rel="noopener">나라장터에서 공고 보기</a>` : ""}
     </section>
     ${contactHTML(d)}

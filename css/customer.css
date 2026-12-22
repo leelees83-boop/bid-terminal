@@ -723,3 +723,55 @@ html[data-demo="customers"] #pane-data{display:none!important}
 .bp-f{align-items:center}
 .bp-f-n{flex:1 1 220px;font-size:12px;font-weight:600;color:var(--muted)}
 .bp-f-n b{color:var(--ink-2)}
+
+/* 공고 팝업 — 휴대폰에서 위아래로 압축, 짧은 칸은 한 줄에 두 개 (2026-12-22) */
+@media (max-width:600px){
+  .bpop{padding:6px}
+  .bp-b{padding:10px 10px 12px;border-radius:14px}
+  .bp-pipe{margin:0 -2px 6px;padding:2px 2px 6px}
+  .pipe.pop .ps{padding:4px 8px;min-width:54px;border-radius:10px}
+  .pipe.pop .ps b{font-size:11.5px}
+  .pipe.pop .ps i{font-size:10px}
+  .pipe.pop .ps.btn::after,.pipe.pop .ps.fin::after{font-size:8.5px}
+  .pipe.pop .pa{flex-basis:8px;margin:0 1px}
+  .bp-chips{gap:4px}
+  .bp-chips .mst{min-height:24px;font-size:11px;padding:0 8px}
+  .bp-chips .vip{font-size:10.5px;padding:2px 8px}
+  .bp-demo button{padding:3px 7px}
+  .bp-h h2{margin-top:4px;font-size:16px;line-height:1.35}
+  .bp-x{width:34px;height:34px;font-size:20px}
+  .bp-sum{grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 2px}
+  .bp-sum div{padding:7px 9px;border-radius:10px}
+  .bp-sum span{font-size:10.5px}
+  .bp-sum b{font-size:13.5px}
+  .bp-hint{margin-top:4px;font-size:11px}
+  .bp-sec{margin-top:8px;padding:9px 10px;border-radius:12px}
+  .bp-sec h3{margin:0 0 6px;font-size:14px}
+  .bp-info{grid-template-columns:1fr 1fr;gap:0 10px}
+  .bp-info div{padding:4px 0}
+  .bp-info div.wide{grid-column:1 / -1}
+  .bp-info dt{font-size:10.5px}
+  .bp-info dd{font-size:13px}
+  .bp-plan{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .bp-plan label,.bp-memo{font-size:11px;gap:2px}
+  .bp-plan label.grow{grid-column:auto}
+  .bp-ct .bp-plan label.grow{grid-column:1 / -1}
+  .bp-plan input,.bp-memo textarea{height:36px;font-size:13.5px;padding:0 8px;border-radius:9px}
+  .bp-memo{margin-top:6px}
+  .bp-memo textarea{height:auto;padding:6px 8px}
+  .bp-sec .cu-btn.sm{min-height:36px;margin-top:6px;font-size:12.5px;padding:0 12px}
+  .bp-ct-now{margin-bottom:6px;padding:7px 9px}
+  .bp-ct-now b{font-size:14.5px}
+  .bp-ct-hist{margin-top:8px;padding-top:7px}
+  .bp-ct-hist li{padding:5px 8px;font-size:12px}
+  .bp-track{margin-top:8px;padding-top:7px}
+  .bp-track .mss{min-height:30px;font-size:11.5px}
+  .bp-track .mtr-date input{height:34px}
+  .bp-f{margin-top:10px}
+  .bp-f .cu-btn{min-height:40px;font-size:13.5px}
+  .bp-f-n{font-size:11px}
+  .bp-vip,.bp-soon{padding:9px}
+  .bp-vip-l li{padding:6px 8px}
+  .bp-cta{padding:10px;margin-top:8px}
+  .bp-fr{min-height:480px}
+}
