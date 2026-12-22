@@ -750,7 +750,7 @@ def build_company(t, org_names, siblings, title_name=None, info=None):
                 "@type": "BreadcrumbList",
                 "itemListElement": [
                     {"@type": "ListItem", "position": 1, "name": "입찰터미널", "item": BASE},
-                    {"@type": "ListItem", "position": 2, "name": "업체 낙찰 이력", "item": BASE + "company/"},
+                    {"@type": "ListItem", "position": 2, "name": "업체별 성적표", "item": BASE + "company/"},
                     {"@type": "ListItem", "position": 3, "name": name, "item": canonical},
                 ],
             },
@@ -768,7 +768,7 @@ def build_company(t, org_names, siblings, title_name=None, info=None):
     nat_n = info["nat_n"] if info else 0
     reg_n = info["reg_n"] if info else 0
     body = f"""{header(prefix)}<main class="wrap">
-<nav class="crumb" aria-label="현재 위치"><a href="{prefix}">입찰터미널</a><span aria-hidden="true">›</span><a href="{prefix}company/">업체 낙찰 이력</a><span aria-hidden="true">›</span><a href="{prefix}company/region/{REGION_SLUG.get(region, "etc")}/">{esc(region)}</a><span aria-hidden="true">›</span><b>{esc(name)}</b></nav>
+<nav class="crumb" aria-label="현재 위치"><a href="{prefix}">입찰터미널</a><span aria-hidden="true">›</span><a href="{prefix}company/">업체별 성적표</a><span aria-hidden="true">›</span><a href="{prefix}company/region/{REGION_SLUG.get(region, "etc")}/">{esc(region)}</a><span aria-hidden="true">›</span><b>{esc(name)}</b></nav>
 <section class="hero">
 <p class="kicker">BID RECORD // 2026</p>
 <h1>{esc(name)}</h1>
@@ -841,7 +841,7 @@ def build_hub(items):
     desc = (f"전국 폐기물 중간처리(중간처분·중간재활용) 허가 기록이 있는 업체 {total}곳의 "
             "2026년 나라장터 폐기물 용역 낙찰 이력과 허가 정보를 지역별로 모았습니다.")
     body = f"""{header(prefix, 'company')}<main class="wrap">
-<nav class="crumb" aria-label="현재 위치"><a href="{prefix}">입찰터미널</a><span aria-hidden="true">›</span><b>업체 낙찰 이력</b></nav>
+<nav class="crumb" aria-label="현재 위치"><a href="{prefix}">입찰터미널</a><span aria-hidden="true">›</span><b>업체별 성적표</b></nav>
 <section class="hub-hero">
 <p class="eyebrow">업체별 낙찰 이력 · 중간처리 허가</p>
 <h1>업체 {total}곳 낙찰 이력</h1>
@@ -921,7 +921,7 @@ def build_region(region, rows):
         "@graph": [
             {
                 "@type": "CollectionPage",
-                "name": f"{region} 폐기물 처리업체 낙찰 이력",
+                "name": f"{region} 폐기물 처리업체별 성적표",
                 "url": canonical,
                 "isPartOf": {"@type": "WebSite", "name": "입찰터미널", "url": BASE},
                 "about": f"{region} 소재 폐기물 중간처리 허가 업체 {n}곳의 2026년 나라장터 낙찰 기록",
@@ -940,7 +940,7 @@ def build_region(region, rows):
                 "@type": "BreadcrumbList",
                 "itemListElement": [
                     {"@type": "ListItem", "position": 1, "name": "입찰터미널", "item": BASE},
-                    {"@type": "ListItem", "position": 2, "name": "업체 낙찰 이력", "item": BASE + "company/"},
+                    {"@type": "ListItem", "position": 2, "name": "업체별 성적표", "item": BASE + "company/"},
                     {"@type": "ListItem", "position": 3, "name": region, "item": canonical},
                 ],
             },
@@ -950,7 +950,7 @@ def build_region(region, rows):
             f"2026년 나라장터 낙찰 {total_cnt}건, 낙찰액 합계 {won_full(total_amt)}원. 낙찰액 순위와 업체별 기록.")
 
     body = f"""{header(prefix, 'company')}<main class="wrap">
-<nav class="crumb" aria-label="현재 위치"><a href="{prefix}">입찰터미널</a><span aria-hidden="true">›</span><a href="{prefix}company/">업체 낙찰 이력</a><span aria-hidden="true">›</span><b>{esc(region)}</b></nav>
+<nav class="crumb" aria-label="현재 위치"><a href="{prefix}">입찰터미널</a><span aria-hidden="true">›</span><a href="{prefix}company/">업체별 성적표</a><span aria-hidden="true">›</span><b>{esc(region)}</b></nav>
 <section class="hub-hero">
 <p class="kicker">REGION // {esc(region)}</p>
 <h1>{esc(region)} 폐기물 처리업체 {n}곳</h1>
@@ -980,7 +980,7 @@ def build_region(region, rows):
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 """ + FOOT.replace("{p}", prefix)
 
-    return head(f"{region} 폐기물 처리업체 낙찰 이력 {n}곳 | 입찰터미널", desc, canonical, prefix) + body
+    return head(f"{region} 폐기물 처리업체별 성적표 {n}곳 | 입찰터미널", desc, canonical, prefix) + body
 
 
 # ─────────────────────────── main ───────────────────────────
