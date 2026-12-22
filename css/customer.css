@@ -825,3 +825,37 @@ html[data-demo="customers"] #pane-data{display:none!important}
 .bp-end-pick button.on{border-color:var(--hot);background:var(--hot-soft);color:var(--hot)}
 .bp-confirm-a .cu-btn:disabled{opacity:.45;cursor:not-allowed}
 .bd.lab.ok{background:var(--mint-soft);color:var(--mint-deep)}
+
+/* 색으로 읽기 쉽게 (2026-12-22) — 진행 중 파랑 · 낙찰/완료 초록 · 정지 주황 · 포기/해지 빨강 · 차순위 보라 */
+:root{--c-blue:#1d5fd6;--c-blue-bg:#e6eefc;--c-green:#0a7a5e;--c-green-bg:#dff5ec;--c-amber:#9a6200;--c-amber-bg:#fdf1d8;
+  --c-red:#b8442a;--c-red-bg:#fbe7e2;--c-purple:#6b4fc8;--c-purple-bg:#eee9fb}
+@media (prefers-color-scheme: dark){
+  :root{--c-blue:#7fb0ff;--c-blue-bg:#162640;--c-green:#5fdcc7;--c-green-bg:#12302b;--c-amber:#f0c060;--c-amber-bg:#33280f;
+    --c-red:#f09a82;--c-red-bg:#3a201a;--c-purple:#b9a8ff;--c-purple-bg:#241f3d}
+}
+.mst.t-blue,.bp-chips .mst.t-blue{color:var(--c-blue);background:var(--c-blue-bg);border-color:color-mix(in srgb,var(--c-blue) 45%,transparent)}
+.mst.t-green,.bp-chips .mst.t-green{color:var(--c-green);background:var(--c-green-bg);border-color:color-mix(in srgb,var(--c-green) 45%,transparent)}
+.mst.t-amber,.bp-chips .mst.t-amber{color:var(--c-amber);background:var(--c-amber-bg);border-color:color-mix(in srgb,var(--c-amber) 45%,transparent)}
+.mst.t-purple,.bp-chips .mst.t-purple{color:var(--c-purple);background:var(--c-purple-bg);border-color:color-mix(in srgb,var(--c-purple) 45%,transparent)}
+.pipe.t-blue .ps.on{background:var(--c-blue);border-color:var(--c-blue);color:#fff;box-shadow:0 0 0 3px var(--c-blue-bg)}
+.pipe.t-green .ps.on{background:var(--c-green);border-color:var(--c-green);color:#fff;box-shadow:0 0 0 3px var(--c-green-bg)}
+.pipe.t-amber .ps.on{background:var(--c-amber);border-color:var(--c-amber);color:#fff;box-shadow:0 0 0 3px var(--c-amber-bg)}
+.pipe.t-purple .ps.on{background:var(--c-purple);border-color:var(--c-purple);color:#fff;box-shadow:0 0 0 3px var(--c-purple-bg)}
+@media (prefers-color-scheme: dark){.pipe[class*="t-"] .ps.on{color:#0b1420}}
+.pipe .ps.on.btn::after,.pipe .ps.on.fin::after{color:inherit;opacity:.85}
+.bd.lab.ok{background:var(--c-green-bg);color:var(--c-green)}
+.bd.lab.bad{background:var(--c-red-bg);color:var(--c-red)}
+/* 팝업 칸 머리에 옅은 색 띠 */
+.bp-sec > h3{margin:-12px -12px 10px;padding:8px 12px;border-radius:13px 13px 0 0;border-bottom:1px solid var(--line-soft)}
+.bp-sec.s-blue > h3{background:var(--c-blue-bg);color:var(--c-blue)}
+.bp-sec.s-purple > h3{background:var(--c-purple-bg);color:var(--c-purple)}
+.bp-sec.s-amber > h3{background:var(--c-amber-bg);color:var(--c-amber)}
+.bp-sec.open > h3{background:var(--c-green-bg);color:var(--c-green)}
+.bp-sec > h3 small{color:inherit;opacity:.75}
+.bp-track h4{display:inline-block;padding:3px 10px;border-radius:8px;background:var(--c-green-bg);color:var(--c-green)}
+.bp-track h4 small{color:var(--muted)}
+.bp-step.main{background:var(--c-blue);border-color:var(--c-blue)}
+.bp-step.main:hover{filter:brightness(.92);background:var(--c-blue)}
+@media (prefers-color-scheme: dark){.bp-step.main,.bp-step.main i{color:#0b1420}}
+.bp-round{color:var(--c-purple);background:var(--c-purple-bg)}
+@media (max-width:600px){.bp-sec > h3{margin:-9px -10px 8px;padding:6px 10px;border-radius:11px 11px 0 0}}

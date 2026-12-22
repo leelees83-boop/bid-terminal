@@ -984,6 +984,15 @@ function pausedOf(r) {
   const run = roundOf(r).evs.filter((e) => ["start", "stop", "restart"].includes(e.k));
   return run.length ? run[run.length - 1].k === "stop" : false;
 }
+/** 단계 색 — 진행 중 파랑, 낙찰·완료 초록, 정지 주황, 차순위 보라 (포기·해지 빨강은 지난 공고 뱃지) */
+function pipeTone(r) {
+  const cur = pipeOf(r);
+  if (!cur) return "";
+  if (cur === "won" || cur === "done") return "t-green";
+  if (cur === "second") return "t-purple";
+  if (cur === "doing" && pausedOf(r)) return "t-amber";
+  return "t-blue";
+}
 /** 카드·팝업에 쓰는 지금 단계 이름 — 다년차면 'N차년도', 정지면 '정지' */
 function pipeLabelOf(r) {
   const cur = pipeOf(r);
@@ -1035,7 +1044,7 @@ function pipeStripHTML(r, mode) {
       ? `<button type="button" class="${cls}" data-pop-sec="${p.key}" aria-expanded="false">${inner}</button>`
       : `<span class="${cls}">${inner}</span>`;
   };
-  return `<div class="pipe ${mode === "pop" ? "pop" : "card"}" aria-label="진행 단계 — 지금 ${esc(PIPE_BY[cur].label)}">${steps.map(one).join(`<span class="pa" aria-hidden="true"></span>`)}</div>`;
+  return `<div class="pipe ${mode === "pop" ? "pop" : "card"} ${pipeTone(r)}" aria-label="진행 단계 — 지금 ${esc(PIPE_BY[cur].label)}">${steps.map(one).join(`<span class="pa" aria-hidden="true"></span>`)}</div>`;
 }
 /* 고객 VIP 단계 — 관리자가 남의 내공고를 볼 때는 VIP 2 이상으로 본다 */
 function vipLevel() {
@@ -1474,7 +1483,7 @@ function manageRowHTML(r) {
     <div class="mr-main">
       ${pipeStripHTML(r, "card")}
       <div class="mr-b">
-        ${S ? `<button type="button" class="mst ${tone}" data-act="stage" aria-expanded="false" title="${esc(S.label)} · 눌러서 단계 바꾸기">${esc(stLabel)}</button>` : ""}
+        ${S ? `<button type="button" class="mst ${tone} ${pipeTone(r)}" data-act="stage" aria-expanded="false" title="${esc(S.label)} · 눌러서 단계 바꾸기">${esc(stLabel)}</button>` : ""}
         ${r.ind ? `<span class="bd ind">${esc(r.ind)}</span>` : ""}
         ${loc ? `<span class="bd">${esc(loc)}</span>` : ""}
         ${r.src === "auto" ? `<span class="bd">자동 수집</span>` : ""}
@@ -1712,7 +1721,7 @@ function contactHTML(d) {
   const tel = (v) => digits(v) ? `<a href="tel:${esc(digits(v))}">${esc(v)}</a>` : esc(v || "");
   const fresh = bpop.ctNew && ct;
   const val = (k) => (fresh ? "" : esc(ct?.[k] || ""));
-  return `<section class="bp-sec bp-ct">
+  return `<section class="bp-sec bp-ct s-purple">
     <h3>담당자 <small>발주처 공고 담당자</small></h3>
     ${ct && !fresh ? `<div class="bp-ct-now"><b>${esc(ct.name || "이름 없음")}</b>${ct.title ? `<span>${esc(ct.title)}</span>` : ""}
       ${ct.phone ? `<span class="tel">${tel(ct.phone)}</span>` : ""}${ct.since ? `<i>${esc(fmtYMD(ct.since))}부터</i>` : ""}</div>` : ""}
@@ -1790,7 +1799,7 @@ function bidPopHTML(r) {
     <div class="bp-pipe">${pipeStripHTML(r, "pop")}</div>
     <header class="bp-h">
       <div class="bp-hl">
-        <div class="bp-chips">${cur ? `<span class="mst ${["start", "doing", "close"].includes(cur) ? "win" : cur === "done" ? "off" : (S?.tone || "")}">${esc(pipeLabelOf(r))}</span>` : ""}
+        <div class="bp-chips">${cur ? `<span class="mst ${pipeTone(r)}">${esc(pipeLabelOf(r))}</span>` : ""}
           <span class="vip v${lv}">VIP ${lv}</span>${demoSw}</div>
         <h2 id="bp-t">${esc(r.nm || r.no)}</h2>
       </div>
@@ -1803,13 +1812,13 @@ function bidPopHTML(r) {
     ${stepBoxHTML(r)}
     <p class="bp-hint">위 단계에서 <b>적격심사 · 착수계 · 준공·청구</b>를 누르면 여기 아래로 펼쳐집니다.</p>
     <div data-pop-sec-box>${popSecHTML(r, bpop.sec)}</div>
-    <section class="bp-sec">
+    <section class="bp-sec s-blue">
       <h3>공고 정보</h3>
       <dl class="bp-info">${info.map(([k, v, w]) => `<div${w ? ` class="${w}"` : ""}><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
       ${r.url ? `<a class="mlink" href="${esc(r.url)}" target="_blank" rel="noopener">나라장터에서 공고 보기</a>` : ""}
     </section>
     ${contactHTML(d)}
-    <section class="bp-sec">
+    <section class="bp-sec s-amber">
       <h3>일정 · 메모</h3>
       <div class="bp-plan">
         <label><span>다음 일정</span><input type="date" data-pop-next-at value="${esc(d.nextAt || "")}"></label>
@@ -1821,7 +1830,7 @@ function bidPopHTML(r) {
         <h4>진행 기록 <small>낙찰 뒤 일어난 일을 날짜와 함께 누르면 위 단계 줄이 따라 움직입니다</small></h4>
         ${evs.length ? "" : `<p class="mng-empty">아직 기록이 없습니다.</p>`}
         <label class="mtr-date"><span>날짜</span><input type="date" data-pop-date value="${ymd}"></label>
-        <div class="mng-chips">${TRACK_EV.map((e) => `<button type="button" class="mss" data-pop-add="${e.key}">${esc(e.label)}</button>`).join("")}</div>
+        <div class="mng-chips">${TRACK_EV.filter((e) => e.key !== "quit" && e.key !== "cancel").map((e) => `<button type="button" class="mss" data-pop-add="${e.key}">${esc(e.label)}</button>`).join("")}</div>
         ${evs.length ? `<div class="mtr-edits">${evs.map((e, i) => `<label class="mtr-er"><b>${esc(TRACK_EV_BY[e.k]?.short || e.k)}</b><input type="date" data-pop-edit-date="${i}" value="${fmtYMD(e.at)}" aria-label="${esc(TRACK_EV_BY[e.k]?.label || e.k)} 날짜"></label>`).join("")}</div>` : ""}
       </div>` : ""}
     </section>
