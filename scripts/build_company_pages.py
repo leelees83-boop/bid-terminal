@@ -833,7 +833,7 @@ def build_hub(items):
     ld = {
         "@context": "https://schema.org",
         "@type": "CollectionPage",
-        "name": "업체별 낙찰 이력 · 입찰터미널",
+        "name": "업체별 성적표 · 입찰터미널",
         "url": canonical,
         "isPartOf": {"@type": "WebSite", "name": "입찰터미널", "url": BASE},
         "about": "전국 폐기물 중간처리 허가 업체의 나라장터 낙찰 이력",
@@ -843,7 +843,7 @@ def build_hub(items):
     body = f"""{header(prefix, 'company')}<main class="wrap">
 <nav class="crumb" aria-label="현재 위치"><a href="{prefix}">입찰터미널</a><span aria-hidden="true">›</span><b>업체별 성적표</b></nav>
 <section class="hub-hero">
-<p class="eyebrow">업체별 낙찰 이력 · 중간처리 허가</p>
+<p class="eyebrow">업체별 성적표 · 중간처리 허가</p>
 <h1>업체 {total}곳 낙찰 이력</h1>
 <p class="hub-lead">전국 폐기물 <b>중간처리</b>(중간처분·중간재활용) 허가 기록이 있는 업체를 지역별로 모았습니다. 회사 이름을 누르면 그 업체의 2026년 낙찰 건수·총액·최근 낙찰 목록과 허가 정보를 볼 수 있습니다.</p>
 <p class="note">허가 정보는 공개 인허가 자료를 업체명으로 대조한 것입니다(사업자번호 대조 없음). 같은 상호의 다른 업체가 함께 잡혀 있을 수 있습니다.</p>
@@ -877,7 +877,7 @@ q.addEventListener('input',run);
 </script>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 """ + FOOT.replace("{p}", prefix)
-    return head("업체별 낙찰 이력 · 중간처리 허가 업체 목록 | 입찰터미널", desc, canonical, prefix) + body
+    return head("업체별 성적표 · 중간처리 허가 업체 목록 | 입찰터미널", desc, canonical, prefix) + body
 
 
 # ─────────────────────────── 지역 허브 ───────────────────────────
