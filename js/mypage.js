@@ -1471,7 +1471,7 @@ function manageRowHTML(r) {
   const st = stageOf(r);
   const S = st ? STAGE_BY[st] : null;
   const stale = !!(S && S.tone !== "off" && autoStageOf(r.res) === "lost");
-  const win = st === "won" || (S && S.tone === "ok");
+  const win = st === "won";   /* '낙찰' 뱃지는 낙찰 확정 공고에만(1순위는 아직 낙찰 아님) */
   const cur = pipeOf(r);
   const price = r.est ?? r.bdgt ?? null;
   const region = r.reg ? ((REGIONS.find((x) => x[0] === r.reg) || [r.reg, r.reg])[1]) : "";
