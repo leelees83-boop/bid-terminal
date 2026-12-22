@@ -11,6 +11,14 @@ import {
   COLLECTION, META_COLLECTION, META_DOC,
 } from "./firebase-config.js";
 
+/* 앱 안 브라우저(웹뷰·카카오톡·네이버 등) — 리다이렉트 로그인이 실패해 팝업을 먼저 씁니다 */
+const isInAppBrowser = () => {
+  const ua = navigator.userAgent || "";
+  if (/; wv\)/i.test(ua)) return true;
+  if (/(KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\/|DaumApps|Pickle)/i.test(ua)) return true;
+  if (/Android/i.test(ua) && !window.chrome) return true;
+  return false;
+};
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const nf = new Intl.NumberFormat("ko-KR");
@@ -180,7 +188,7 @@ async function signIn() {
   const provider = new A.GoogleAuthProvider();
   provider.setCustomParameters({ prompt: "select_account" });
   try {
-    if (isMobile()) { await A.signInWithRedirect(auth, provider); return; }
+    if (isMobile() && !isInAppBrowser()) { await A.signInWithRedirect(auth, provider); return; }
     await A.signInWithPopup(auth, provider);
     leaveAfterLogin();
   } catch (e) {

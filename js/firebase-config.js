@@ -38,6 +38,17 @@ export function isFirebaseConfigured() {
   return Boolean(k && p && !/PASTE|YOUR_/i.test(k + p));
 }
 
+/* 앱 안 브라우저(웹뷰·카카오톡·네이버 등) 판별.
+   인앱 브라우저는 저장소가 갈라져 있어 signInWithRedirect 로 돌아왔을 때
+   로그인 결과를 읽지 못하고 로그인 화면으로 되돌아옵니다 → 팝업을 먼저 시도합니다. */
+export function isInAppBrowser() {
+  const ua = (navigator.userAgent || "");
+  if (/; wv\)/i.test(ua)) return true;
+  if (/(KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\/|DaumApps|Pickle)/i.test(ua)) return true;
+  if (/Android/i.test(ua) && !window.chrome) return true;
+  return false;
+}
+
 export function isAdminEmail(email) {
   if (!email) return false;
   const e = String(email).trim().toLowerCase();

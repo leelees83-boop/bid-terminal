@@ -15,6 +15,14 @@ import {
 const SDK = `https://www.gstatic.com/firebasejs/${FIREBASE_SDK_VERSION}/`;
 const REDIRECT_FLAG = "bt.login.redirect";   // 모바일 리다이렉트 로그인 표시
 
+/* 앱 안 브라우저(웹뷰·카카오톡·네이버 등) — 리다이렉트 로그인이 실패해 팝업을 먼저 씁니다 */
+const isInAppBrowser = () => {
+  const ua = navigator.userAgent || "";
+  if (/; wv\)/i.test(ua)) return true;
+  if (/(KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\/|DaumApps|Pickle)/i.test(ua)) return true;
+  if (/Android/i.test(ua) && !window.chrome) return true;
+  return false;
+};
 const $ = (s) => document.querySelector(s);
 const loginBtn = $("#auth-login");
 const logoutBtn = $("#auth-logout");
@@ -142,7 +150,7 @@ async function doSignIn() {
     const provider = new A.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: "select_account" });
     try {
-      if (isMobile()) {
+      if (isMobile() && !isInAppBrowser()) {
         try { sessionStorage.setItem(REDIRECT_FLAG, "1"); } catch (e) {}
         await A.signInWithRedirect(auth, provider);
         return;

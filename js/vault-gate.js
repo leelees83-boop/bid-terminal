@@ -7,6 +7,14 @@
    ============================================================ */
 import { FIREBASE_CONFIG, FIREBASE_SDK_VERSION, isFirebaseConfigured, isAdminEmail } from "./firebase-config.js";
 
+/* 앱 안 브라우저(웹뷰·카카오톡·네이버 등) — 리다이렉트 로그인이 실패해 팝업을 먼저 씁니다 */
+const isInAppBrowser = () => {
+  const ua = navigator.userAgent || "";
+  if (/; wv\)/i.test(ua)) return true;
+  if (/(KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\/|DaumApps|Pickle)/i.test(ua)) return true;
+  if (/Android/i.test(ua) && !window.chrome) return true;
+  return false;
+};
 const SDK = `https://www.gstatic.com/firebasejs/${FIREBASE_SDK_VERSION}/`;
 const me = document.querySelector('script[src*="vault-gate.js"]');
 const MODE = (me && me.dataset.mode) || "page";
@@ -56,7 +64,7 @@ const isMobile = () => /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAge
 async function signIn() {
   const { auth, A } = await init();
   const p = new A.GoogleAuthProvider(); p.setCustomParameters({ prompt: "select_account" });
-  try { if (isMobile()) { await A.signInWithRedirect(auth, p); return; } await A.signInWithPopup(auth, p); }
+  try { if (isMobile() && !isInAppBrowser()) { await A.signInWithRedirect(auth, p); return; } await A.signInWithPopup(auth, p); }
   catch (e) { if (e.code !== "auth/popup-closed-by-user") { try { await A.signInWithRedirect(auth, p); } catch (e2) { lastErr = "로그인하지 못했어요. 다시 눌러 주세요."; paint(); } } }
 }
 async function signOut() { try { const { auth, A } = await init(); await A.signOut(auth); } catch (e) {} }
