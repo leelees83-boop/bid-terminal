@@ -1924,7 +1924,7 @@ function attBannerHTML(data) {
 const jointTagHTML = (r) => (shareOf(r) < 1 ? `<span class="bd joint" title="공동도급 · 대표사 ${esc(r.doc?.joint?.lead || "")}">공동 ${Math.round(shareOf(r) * 100)}%</span>` : "");
 function jointSecHTML(r) {
   const j = r.doc?.joint || {};
-  return `<section class="bp-sec bp-jt">
+  return `<details class="bp-sec bp-jt"${j.on ? " open" : ""}><summary>공동도급${j.on && shareOf(r) < 1 ? ` <small>내 지분 ${Math.round(shareOf(r) * 100)}%</small>` : ""}</summary>
     <label class="bp-jt-on"><input type="checkbox" data-jt-on ${j.on ? "checked" : ""}> <b>공동도급</b> <small>체크하면 받을 금액·게이지가 내 지분만큼 계산됩니다</small></label>
     <div class="bp-jt-f" ${j.on ? "" : "hidden"}>
       <div class="bp-plan">
@@ -1933,7 +1933,7 @@ function jointSecHTML(r) {
       </div>
     </div>
     <button type="button" class="cu-btn sm" data-jt-save>공동도급 저장</button>
-  </section>`;
+  </details>`;
 }
 function bondSecHTML(r) {
   const b = r.doc?.bond || {};
@@ -2045,19 +2045,24 @@ function stepBoxHTML(r) {
   if (cur === "won") body = btn("contract", "착수계 →", "계약 체결 · 오늘 날짜", true);
   else if (cur === "start") body = btn("start", "수행 중 →", (n > 1 ? n + "차년도 " : "") + "착수 · 오늘 날짜", true)
     + `<button type="button" class="bp-step claim" data-pop-claim="adv"><b>선금 청구</b></button>`;
-  else if (cur === "doing") body = pausedOf(r)
-    ? btn("restart", "재착수 →", "정지 풀기 · 오늘 날짜", true)
-    : btn("junjong", "준공·청구 →", "준공 · 오늘 날짜", true) + btn("stop", "정지", "", false)
-      + `<button type="button" class="bp-step claim" data-pop-claim="adv"><b>선금 청구</b></button><button type="button" class="bp-step claim" data-pop-claim="prog"><b>기성 청구</b></button>`
-      + `<button type="button" class="bp-step chg" data-pop-chg><b>설계변경</b></button><button type="button" class="bp-step chg" data-pop-ext><b>공기연장</b></button>`;
+  let more = "";
+  if (cur === "doing") {
+    body = pausedOf(r)
+      ? btn("restart", "재착수 →", "정지 풀기 · 오늘 날짜", true)
+      : btn("junjong", "준공·청구 →", "준공 · 오늘 날짜", true) + btn("stop", "정지", "", false)
+        + `<button type="button" class="bp-step claim" data-pop-claim="adv"><b>선금 청구</b></button><button type="button" class="bp-step claim" data-pop-claim="prog"><b>기성 청구</b></button>`;
+    more = `<button type="button" class="bp-step chg" data-pop-chg><b>설계변경</b></button><button type="button" class="bp-step chg" data-pop-ext><b>공기연장</b></button>`;
+  }
   else if (cur === "close") body = btn("next", `${n + 1}차년도 착수계 →`, "다음 차수 착수 · 오늘 날짜", true)
     + `<button type="button" class="bp-step claim" data-pop-claim="bill"><b>준공 청구</b></button><button type="button" class="bp-step claim" data-pop-claim="prog"><b>기성 청구</b></button>`
     + `<button type="button" class="bp-step fin" data-pop-done><b>완료</b><i>마지막 차수 · 지난 공고로</i></button>`;
   const last = all.length ? all[all.length - 1] : null;
   return `<div class="bp-steps">${body}
-    <button type="button" class="bp-undo bp-end" data-pop-end title="중도 포기·계약 해지로 지난 공고에 보내기">중도 종료</button>
-    ${last ? `<button type="button" class="bp-undo" data-pop-undo title="마지막 기록을 지우고 전 단계로">되돌리기 <i>${esc(TRACK_EV_BY[last.k]?.short || last.k)} ${esc(fmtMD(last.at))} 지움</i></button>` : ""}
-    ${n > 1 || evs.length !== all.length ? `<span class="bp-round">${n}차년도 진행 중</span>` : ""}</div>`;
+    ${n > 1 || evs.length !== all.length ? `<span class="bp-round">${n}차년도 진행 중</span>` : ""}
+    <details class="bp-more"><summary>더보기</summary><div class="bp-more-b">${more}
+      ${last ? `<button type="button" class="bp-undo" data-pop-undo title="마지막 기록을 지우고 전 단계로">되돌리기 <i>${esc(TRACK_EV_BY[last.k]?.short || last.k)} ${esc(fmtMD(last.at))} 지움</i></button>` : ""}
+      <button type="button" class="bp-undo bp-end" data-pop-end title="중도 포기·계약 해지로 지난 공고에 보내기">중도 종료</button>
+    </div></details></div>`;
 }
 
 /* 공고 담당자 — 지금 담당자 1명 + 바뀐 이력(이전 담당자) */

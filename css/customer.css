@@ -1025,3 +1025,31 @@ html[data-demo="customers"] #pane-data{display:none!important}
 .bp-jt-on{display:flex;align-items:center;gap:6px;flex-wrap:wrap;cursor:pointer;margin-bottom:6px}
 .bp-jt-on small{color:var(--muted-2);font-size:11.5px}
 .bp-jt-on input{width:17px;height:17px;accent-color:var(--mint)}
+
+/* ── 눈 편하게 정리 (2026-12-22) — 색 한 톤 낮춤 · 깜빡임은 빨강만 · 드문 버튼은 더보기 ── */
+:root{--c-blue:#9dbcf5;--c-blue-bg:rgba(110,160,255,.09);--c-green:#7fdcc8;--c-green-bg:rgba(46,230,197,.08);
+  --c-amber:#e6c27a;--c-amber-bg:rgba(242,196,98,.08);--c-red:#f0a08c;--c-red-bg:rgba(255,120,95,.09);
+  --c-purple:#c3b6f5;--c-purple-bg:rgba(169,155,255,.1);
+  --g-fill:rgba(46,230,197,.12);--g-ink:#7fe3cc;--att-red:#e8584c;--att-amber:#e0954a;--att-yellow:#d6b84a}
+.att.blink.a-amber,.att.blink.a-yellow{animation:none}
+.mr.win h4::after{content:none !important;display:none !important}
+.att-ban{border-width:1px;border-color:color-mix(in srgb,var(--ab) 55%,transparent)}
+.bd.bond,.bd.joint,.bd.lab.succ{border-color:transparent}
+.bp-sec.s-blue h3,.bp-sec.s-purple h3,.bp-sec.s-amber h3,.bp-sec.s-red h3{filter:saturate(.75)}
+/* 금색 낙찰 칩 — 반짝임은 은은하게 */
+.mst.t-gold,.bp-chips .mst.t-gold,.pipe.t-gold .ps.on{box-shadow:0 0 0 2px rgba(245,184,0,.18);
+  background:linear-gradient(110deg,#c99a2e 0%,#e3b94a 35%,#f1d58a 50%,#e3b94a 65%,#c99a2e 100%);background-size:220% 100%}
+.mst.t-gold.shine,.pipe.t-gold.shine .ps.on{animation:btGold 5s linear infinite}
+/* 더보기 */
+.bp-more{flex:1 1 100%;margin-top:2px}
+.bp-more summary{cursor:pointer;font-size:12.5px;font-weight:800;color:var(--muted-2);list-style:none;display:inline-block;padding:3px 2px}
+.bp-more summary::-webkit-details-marker{display:none}
+.bp-more summary::before{content:"＋ ";}
+.bp-more[open] summary::before{content:"－ ";}
+.bp-more-b{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+details.bp-jt > summary{cursor:pointer;font-weight:800;font-size:14px;list-style:none}
+details.bp-jt > summary::-webkit-details-marker{display:none}
+details.bp-jt > summary::before{content:"＋ ";color:var(--muted-2)}
+details.bp-jt[open] > summary::before{content:"－ "}
+details.bp-jt > summary small{color:#8db4ff;font-weight:800;margin-left:4px}
+details.bp-jt[open] > summary{margin-bottom:8px}
