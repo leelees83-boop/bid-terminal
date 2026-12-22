@@ -1626,6 +1626,8 @@
       }
     };
     safeSet('rec_' + id, JSON.stringify(rec));
+    /* 공고함(부모)에 결과를 알린다 — 탈락 예상이면 그 공고를 자동으로 지난 공고로 옜긴다 (2026-12-22) */
+    try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'jy-result', no: rec.no, pass: rec.pass, total: rec.total }, '*'); } catch(e){}
     toast('이력에 저장했습니다.');
     renderHistory();
   }

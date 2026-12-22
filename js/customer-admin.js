@@ -293,16 +293,33 @@ function flag(ok, text) {
   return `<span class="cust-flag ${ok ? "ok" : "no"}">${ok ? "✓" : "!"} ${esc(text)}</span>`;
 }
 
+/* VIP 등급 — 승인 고객 VIP 1 · 적격심사 관리(옵션 1) VIP 2 · 관공서 서류 자동화(옵션 2) VIP 3 */
+function vipLevel(r) {
+  if ((r.status || "pending") !== "approved") return 0;
+  if (r.paidDoc === true) return 3;
+  if (r.paidManage === true) return 2;
+  return 1;
+}
+const VIP_NAME = { 1: "고객", 2: "적격심사 관리", 3: "관공서 서류 자동화" };
+const VIP_LABEL = { 1: "VIP 1", 2: "VIP 2", 3: "VIP 3" };
+function vipBadge(r) {
+  const v = vipLevel(r);
+  if (!v) return "";
+  return `<span class="vip v${v}" title="${esc(VIP_NAME[v])}">${VIP_LABEL[v]}</span>`;
+}
+
 function customerHTML(r) {
   const open = state.open.has(r.uid);
   const st = r.status || "pending";
   const stName = { pending: "대기", approved: "승인", rejected: "거절" }[st] || st;
+  const vl = vipLevel(r);
   const histN = r.history?.bids || 0;
   const maxHist = Math.max(10, ...state.rows.map((x) => x.history?.bids || 0));
   return `<article class="cust" data-uid="${esc(r.uid)}">
     <div class="cust-head" data-toggle>
       <span class="nm"><b class="cno">#${esc(String(state.seq.get(r.uid) || "—"))}</b> ${esc(r.company || "(상호 없음)")}</span>
       <span class="em">${esc(r.email || "")}</span>
+      ${vipBadge(r)}
       <span class="st ${esc(st)}">${stName}</span>
       <button type="button" class="cu-btn sm primary cbox-btn" data-cbox>공고함</button>
     </div>
@@ -334,12 +351,27 @@ function customerHTML(r) {
       <h5>면허 정보 <span style="font-weight:600;color:var(--muted-2)">— 관리자만 고칠 수 있습니다 · 고객 내공고에 그대로 보입니다</span></h5>
       <div id="lic-${esc(r.uid)}">${licenseHTML(r, false)}</div>
 
-      <h5>유료 관리 <span style="font-weight:600;color:var(--muted-2)">— 월 정액 관리비를 맡긴 고객만 고객 공고함에 '적격심사 관리' 탭이 열립니다 (관리자는 항상 열 수 있습니다)</span></h5>
+      <h5>VIP 등급 <span style="font-weight:600;color:var(--muted-2)">— 승인 고객 VIP 1 · 적격심사 관리 VIP 2 · 관공서 서류 자동화 VIP 3</span></h5>
+      <p class="cu-note" style="margin:0 0 8px;font-size:15px">${vl
+        ? `<b>${VIP_LABEL[vl]}</b> — ${vl === 1 ? "승인된 고객입니다. 내공고와 분석만 열립니다."
+          : vl === 2 ? "적격심사 관리까지 열립니다."
+          : "관공서 서류 자동화까지 열립니다."}`
+        : "승인되면 VIP 1이 됩니다."}</p>
+
+      <h5>옵션 1 · 적격심사 관리 <span style="font-weight:600;color:var(--muted-2)">— 이 옵션을 맡긴 고객만 고객 공고함에 '적격심사 관리' 탭이 열립니다 (관리자는 항상 열 수 있습니다)</span></h5>
       <p class="cu-note" style="margin:0 0 8px">${r.paidManage === true
-        ? "월 정액 관리 고객으로 켜져 있습니다 — 고객 공고함에 적격심사 관리 탭이 보입니다."
+        ? "켜져 있습니다 — 고객 공고함에 적격심사 관리 탭이 보입니다."
         : "꺼져 있습니다 — 고객은 적격심사 관리 탭이 보이지 않습니다."}</p>
       <div class="cust-actions" style="margin-top:0">
-        <button type="button" class="cu-btn sm ${r.paidManage === true ? "" : "primary"}" data-act="paid-toggle">${r.paidManage === true ? "월 정액 관리 끄기" : "월 정액 관리 고객으로 켜기"}</button>
+        <button type="button" class="cu-btn sm ${r.paidManage === true ? "" : "primary"}" data-act="paid-toggle">${r.paidManage === true ? "적격심사 관리 끄기" : "적격심사 관리 옵션 켜기"}</button>
+      </div>
+
+      <h5>옵션 2 · 관공서 서류 자동화 <span style="font-weight:600;color:var(--muted-2)">— 이 옵션을 맡긴 고객은 VIP 3 — 낙찰된 공고에 관리 모드(진행률·단계)가 열립니다</span></h5>
+      <p class="cu-note" style="margin:0 0 8px">${r.paidDoc === true
+        ? "켜져 있습니다 — 낙찰된 공고마다 진행 막대와 '진행' 버튼이 보입니다."
+        : "꺼져 있습니다 — 낙찰된 공고에 진행 막대가 보이지 않습니다."}</p>
+      <div class="cust-actions" style="margin-top:0">
+        <button type="button" class="cu-btn sm ${r.paidDoc === true ? "" : "primary"}" data-act="doc-toggle">${r.paidDoc === true ? "관공서 서류 자동화 끄기" : "관공서 서류 자동화 옵션 켜기"}</button>
       </div>
 
       <h5>희망 조건 <span style="font-weight:600;color:var(--muted-2)">— 승인할 때 고쳐 저장할 수 있습니다</span></h5>
@@ -447,6 +479,31 @@ async function togglePaid(uid) {
     console.error(err);
     toast(err?.code === "permission-denied"
       ? "저장 거부됨 — Firebase 콘솔에 firestore.rules(paidManage 관리자 필드)를 게시해야 저장됩니다."
+      : "저장하지 못했습니다 — 잠시 뒤 다시 시도해 주세요.", true);
+    render();
+  }
+}
+
+/* 옵션 2 — 관공서 서류 자동화. 이 옵션을 맡긴 고객만 낙찰 공고에 관리 모드(진행률)가 열린다. 관리자만 켜고 끈다 */
+async function toggleDoc(uid) {
+  const row = state.rows.find((r) => r.uid === uid);
+  if (!row) return;
+  const next = row.paidDoc !== true;
+  try {
+    if (!DEMO) {
+      const { db, F } = await getFirebase();
+      await F.updateDoc(F.doc(db, "customers", uid), {
+        paidDoc: next,
+        updatedAt: F.serverTimestamp(),
+      });
+    }
+    row.paidDoc = next;
+    toast(next ? "관공서 서류 자동화 옵션을 켰습니다 — 낙찰 직공마다 진행 막대가 보입니다." : "관공서 서류 자동화 옵션을 껐습니다.");
+    render();
+  } catch (err) {
+    console.error(err);
+    toast(err?.code === "permission-denied"
+      ? "저장 거부됨 — Firebase 콘솔에 firestore.rules(paidDoc 관리자 필드·track 규칙)를 게시해야 저장됩니다."
       : "저장하지 못했습니다 — 잠시 뒤 다시 시도해 주세요.", true);
     render();
   }
@@ -682,6 +739,11 @@ function bindList() {
     if (act.dataset.act === "paid-toggle") {
       act.disabled = true;
       await togglePaid(uid);
+      return;
+    }
+    if (act.dataset.act === "doc-toggle") {
+      act.disabled = true;
+      await toggleDoc(uid);
       return;
     }
     if (act.dataset.act === "approve") await approve(uid);

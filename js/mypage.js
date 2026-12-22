@@ -48,6 +48,7 @@ const state = {
   sggMap: {},             // 시·도 → 시·군·구 목록
   prices: new Map(),      // 공고번호 → { price, note } 입찰터미널 제공가
   bids: new Map(),        // 공고번호 → { amount, savedAt, updatedAt, analysisDone, bid, stage ... }
+  track: new Map(),       // 공고번호 → { stage: 0~6, stageAt } 관공서 서류 자동화 진행(옵션 2)
   rateDist: null,         // 과거 낙찰률 분포 (data/rate-dist.json)
   draft: null,
   store: null,
@@ -237,6 +238,20 @@ function firebaseStore() {
       if (!("amount" in data)) data.amount = 0;   // 규칙이 금액 필드를 요구(현재 규칙은 >0)
       await F.setDoc(F.doc(db, "customers", uid, "bids", noticeNo), data, { merge: true });
     },
+    /* 관공서 서류 자동화 진행 — customers/{uid}/track/{공고번호} 한 문서 전체를 쓴다 */
+    async listTrack(uid) {
+      const { db, F } = await getFirebase();
+      try {
+        const snap = await F.getDocs(F.collection(db, "customers", uid, "track"));
+        return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      } catch (e) { return []; }   // 규칙 게시 전이면 조용히 빈 목록
+    },
+    async setTrack(uid, noticeNo, base, stage) {
+      const { db, F } = await getFirebase();
+      await F.setDoc(F.doc(db, "customers", uid, "track", noticeNo), {
+        ...base, stage, stageAt: Date.now(), updatedAt: F.serverTimestamp(),
+      });
+    },
   };
 }
 
@@ -335,6 +350,16 @@ function demoStore() {
       const prev = all[uid][noticeNo] || {};
       all[uid][noticeNo] = { ...prev, ...base, ...patch, savedAt: prev.savedAt || Date.now(), updatedAt: Date.now() };
       write(BK, all);
+    },
+    async listTrack(uid) {
+      const all = read("bt.demo.track", {});
+      return Object.entries(all[uid] || {}).map(([id, v]) => ({ id, ...v }));
+    },
+    async setTrack(uid, noticeNo, base, stage) {
+      const all = read("bt.demo.track", {});
+      all[uid] = all[uid] || {};
+      all[uid][noticeNo] = { ...base, stage, stageAt: Date.now(), updatedAt: Date.now() };
+      write("bt.demo.track", all);
     },
   };
 }
@@ -802,6 +827,18 @@ const STAGES = [
 const STAGE_BY = Object.fromEntries(STAGES.map((s) => [s.key, s]));
 const stageIdx = (k) => STAGES.findIndex((s) => s.key === k);
 
+/* 관공서 서류 자동화(옵션 2 · paidDoc) — 낙찰된 공고의 관리 모드 단계.
+   stage = 마친 단계 수(0~6). 순서·이름을 바꾸려면 여기만 고치면 된다. */
+const TRACK_STEPS = [
+  { key: "contract", label: "계약 체결",     short: "계약"  },
+  { key: "start",    label: "용역 착수",     short: "착수"  },
+  { key: "junjong",  label: "준공계 제출",   short: "준공계" },
+  { key: "inspect",  label: "준공검사",     short: "검사"  },
+  { key: "bill",     label: "청구서 제출",   short: "청구"  },
+  { key: "paid",     label: "입금 완료",     short: "입금"  },
+];
+const trackOf = (no) => state.track.get(String(no)) || null;
+
 /* 관심 업종 — data/customer-notices.json 의 ind 값과 같은 이름 */
 const INDS = ["건설폐기물", "생활폐기물", "지정폐기물", "음식물류", "의료폐기물",
   "가연성", "재활용", "사업장폐기물", "수집·운반", "기타(폐기물처리용역 등)"];
@@ -1154,6 +1191,7 @@ function headHTML(c, data, adminMode) {
         <h2>내공고 ${no ? `<span class="mno">${esc(no)}번</span>`
           : (c.createdAt ? `<span class="mno join">가입 ${esc(fmtDT(new Date((c.createdAt.seconds || 0) * 1000 || c.createdAt)))}</span>` : "")}</h2>
         <p class="msub">${esc(c.company || "")}${c.adminChecks?.userRegAt ? " · 나라장터 이용자 등록 확인됨" : ""}
+          ${(() => { const v = c.paidDoc === true ? 3 : c.paidManage === true ? 2 : 1; return c.status === "approved" ? ` <span class="vip v${v}">VIP ${v}</span>` : ""; })()}
           ${condLine.length ? " · " + esc(condLine.join(" / ")) : ""}</p>
       </div>
       <div class="mtabs" role="tablist">
@@ -1214,6 +1252,7 @@ function rowHTML(r, col) {
         r.win ? "낙찰 <b>" + fmtWon(r.win) + "</b>" : "", when,
         myAmt ? "내 투찰 " + nf.format(myAmt) + "원" : ""].filter(Boolean).join(" · ")}</p>
       ${btAmt ? `<p class="mr-bt"><span class="k">입찰터미널 제공가</span><b>${nf.format(btAmt)}원</b>${bt.note ? `<span class="n">${esc(bt.note)}</span>` : ""}${col === 1 && myAmt !== btAmt ? `<button type="button" class="mlink" data-act="use-bt">이 금액으로 넣기</button>` : ""}</p>` : ""}
+      ${trackBlock(r, st, col)}
       ${col === 1 ? `<p class="mr-a"><button type="button" class="mlink" data-act="amt">${myAmt ? "투찰가 " + nf.format(myAmt) + "원" : "투찰가 적기"}</button>
         ${myAmt ? `<button type="button" class="mlink" data-act="graph">낙찰률 위치</button>` : ""}</p>
         <div class="mamt" hidden>
@@ -1238,6 +1277,32 @@ function rowHTML(r, col) {
       <span class="mss-n">${doc.manualStage ? "손으로 정함" : "자동 판정"}</span>
     </div>` : ""}
   </article>`;
+}
+
+/* 관공서 서류 자동화(옵션 2) — 낙찰된 공고의 진행 막대. 옵션을 맡긴 고객(paidDoc)이나 관리자 보기에만 보인다 */
+function trackBlock(r, st, col) {
+  const c = state.customer;
+  const canDoc = state.adminMode || (c && c.paidDoc === true);
+  if (!canDoc || st !== "won") return "";
+  const tr = trackOf(r.no);
+  const stage = tr ? Math.max(0, Math.min(TRACK_STEPS.length, Number(tr.stage) || 0)) : 0;
+  const total = TRACK_STEPS.length;
+  const pct = Math.round((stage / total) * 100);
+  const next = TRACK_STEPS[stage];
+  const aria = `진행 ${stage}/${total}단계, ${pct}%`;
+  return `<div class="mtr" data-track>
+    <div class="mtr-top">
+      <span class="mtr-l">진행 <b>${stage}/${total}</b> · <b>${pct}%</b></span>
+      <span class="mtr-n">${next ? "다음 " + esc(next.label) : "입금까지 끝남"}</span>
+      <button type="button" class="mlink mtr-btn" data-act="track" aria-expanded="false">진행</button>
+    </div>
+    <div class="mtr-bar" role="img" aria-label="${aria}"><i style="width:${pct}%"></i></div>
+    <div class="mtr-dots" aria-hidden="true">${TRACK_STEPS.map((s, i) => `<span class="${i < stage ? "on" : ""}">${esc(s.short)}</span>`).join("")}</div>
+    <div class="mtr-pick" hidden>
+      ${TRACK_STEPS.map((s, i) => `<button type="button" class="mss${i < stage ? " on" : ""}" data-track-set="${i + 1}">${i + 1}. ${esc(s.label)}</button>`).join("")}
+      <button type="button" class="mss auto" data-track-set="0">처음으로</button>
+    </div>
+  </div>`;
 }
 
 function colHTML(num, title, sub, rows, note, shown) {
@@ -1409,6 +1474,13 @@ function rowOf(no) {
   return state.data.byNo.get(no) || null;
 }
 
+async function saveTrack(r, stage) {
+  const uid = state.viewUid;
+  const base = { noticeNo: r.no, noticeName: r.nm || "", noticeOrg: r.org || "" };
+  await state.store.setTrack(uid, r.no, base, stage);
+  state.track.set(String(r.no), { ...base, stage, stageAt: Date.now(), updatedAt: Date.now() });
+}
+
 async function patchBid(r, patch) {
   const uid = state.viewUid;
   const base = {
@@ -1435,12 +1507,35 @@ function jeokIframeHTML() {
 /* 적격심사 관리 iframe 이 알려 주는 내용 높이에 맞춰 칸 높이를 맞춘다 */
 window.addEventListener("message", (e) => {
   const d = e.data;
-  if (!d || d.type !== "jy-height") return;
+  if (!d || !d.type || d.type.indexOf("jy-") !== 0) return;
   const fr = document.getElementById("jeok-fr");
   if (!fr || e.source !== fr.contentWindow) return;
-  const h = Number(d.h) || 0;
-  if (h > 200) fr.style.height = Math.min(h, 30000) + "px";
+  if (d.type === "jy-height") {
+    const h = Number(d.h) || 0;
+    if (h > 200) fr.style.height = Math.min(h, 30000) + "px";
+  }
+  if (d.type === "jy-result") handleJeokResult(d);
 });
+
+/* 적격심사 이력 저장 결과 — 탈락 예상이면 그 공고를 자동으로 지난 공고로 옮긴다(lost·수동) */
+async function handleJeokResult(d) {
+  if (!d || d.pass !== false) return;
+  const no = String(d.no || "").trim();
+  if (!no) return;
+  const r = rowOf(no);
+  if (!r) return;
+  if (stageOf(r) === "lost") return;
+  try {
+    await patchBid(r, { stage: "lost", stageAt: Date.now(), manualStage: true });
+    state.pastOpen = true;
+    state.jeokChanged = true;
+    toast(`적격심사 탈락 예상 — ${no} 공고를 지난 공고로 옮겼습니다.`);
+    if (state.tab !== "jeok") await renderApp({ keepScroll: true });
+  } catch (err) {
+    console.error(err);
+    toast(RULE_HINT, true);
+  }
+}
 
 function bindApp() {
   const root = $("#view-app");
@@ -1486,7 +1581,8 @@ async function onAppClick(e) {
       setBox.hidden = true;
       setBox.innerHTML = "";
       if (jeokBox) jeokBox.hidden = true;
-      paintGraphs();
+      if (state.jeokChanged) { state.jeokChanged = false; await renderApp({ keepScroll: true }); }
+      else paintGraphs();
     }
     $$("#view-app .mtabs [data-tab]").forEach((b) =>
       b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
@@ -1515,6 +1611,25 @@ async function onAppClick(e) {
 
   /* 저장(설정) */
   if (e.target.closest("#s-save")) { await saveSettings(); return; }
+
+  /* 진행 단계 고르기 — 관공서 서류 자동화(옵션 2) */
+  const tSet = e.target.closest("[data-track-set]");
+  if (tSet) {
+    const art = tSet.closest(".mr");
+    const r = art && rowOf(art.dataset.no);
+    if (!r) return;
+    const stage = Math.max(0, Math.min(TRACK_STEPS.length, Number(tSet.dataset.trackSet) || 0));
+    tSet.disabled = true;
+    try {
+      await saveTrack(r, stage);
+      toast(stage === 0 ? "진행을 처음으로 되돌렸습니다." : "진행을 바꿨습니다 — " + TRACK_STEPS[stage - 1].label);
+    } catch (err) {
+      console.error(err);
+      toast("저장하지 못했습니다 — Firebase 콘솔에 firestore.rules(track 규칙)를 게시해야 합니다.", true);
+    }
+    await renderApp({ keepScroll: true });
+    return;
+  }
 
   /* 단계 고르기 */
   const setBtn = e.target.closest("[data-set]");
@@ -1546,6 +1661,14 @@ async function onAppClick(e) {
   if (!r) return;
   const act = btn.dataset.act;
 
+  if (act === "track") {
+    const pick = art.querySelector(".mtr-pick");
+    if (pick) {
+      pick.hidden = !pick.hidden;
+      btn.setAttribute("aria-expanded", String(!pick.hidden));
+    }
+    return;
+  }
   if (act === "stage") {
     const panel = art.querySelector(".mstp");
     if (panel) {
@@ -1653,6 +1776,8 @@ async function openApp() {
     state.bids = new Map(bids.map((b) => [b.id || b.noticeNo, b]));
     const prices = state.store.listPrices ? await state.store.listPrices(state.viewUid) : [];
     state.prices = new Map(prices.map((p) => [p.id || p.noticeNo, p]));
+    const tracks = state.store.listTrack ? await state.store.listTrack(state.viewUid) : [];
+    state.track = new Map(tracks.map((t) => [String(t.id || t.noticeNo), t]));
   } catch (e) {
     console.error(e);
   }

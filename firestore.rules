@@ -70,8 +70,9 @@ service cloud.firestore {
     }
     function adminFields() {
       // license: 관리자가 확인해 넣는 면허 정보(허가번호·허가관청·업종 코드·유효기간) — 고객은 읽기만 (2026-12-22)
-      // paidManage: 월 정액 관리비를 맡긴 고객 표시 — 관리자만 켜고 끌 수 있고, 고객은 읽기만 (2026-12-22)
-      return ['adminNote', 'approvedAt', 'adminChecks', 'status', 'updatedAt', 'license', 'paidManage'];
+      // paidManage: 옵션 1 적격심사 관리 — 관리자만 켜고 끌 수 있고, 고객은 읽기만 (2026-12-22)
+      // paidDoc: 옵션 2 관공서 서류 자동화(준공계·청구서 + 낙찰 공고 진행 관리) — 관리자만 켜고 끈다 (2026-12-22)
+      return ['adminNote', 'approvedAt', 'adminChecks', 'status', 'updatedAt', 'license', 'paidManage', 'paidDoc'];
     }
 
     match /customers/{uid} {
@@ -165,6 +166,21 @@ service cloud.firestore {
           && request.resource.data.price > 0
           && request.resource.data.price < 1000000000000;
         allow delete: if isAdmin();
+      }
+
+      // ---- 관공서 서류 자동화 진행 상황 (공고 1건 = 문서 1개 · 2026-12-22) ----
+      //  · 옵션 2(paidDoc) 고객이 낙찰된 공고의 관리 모드 단계(0~6)를 적는 곳.
+      //  · stage = 마친 단계 수(0~6). 그 고객 본인과 관리자만 읽고 씁니다.
+      match /track/{noticeNo} {
+        allow read: if isOwner(uid) || isAdmin();
+        allow create, update: if (isOwner(uid) || isAdmin())
+          && request.resource.data.keys().hasOnly(['noticeNo', 'noticeName', 'noticeOrg', 'stage', 'stageAt', 'updatedAt'])
+          && request.resource.data.noticeNo == noticeNo
+          && request.resource.data.stage is int
+          && request.resource.data.stage >= 0
+          && request.resource.data.stage <= 6
+          && request.resource.data.updatedAt == request.time;
+        allow delete: if isOwner(uid) || isAdmin();
       }
     }
 

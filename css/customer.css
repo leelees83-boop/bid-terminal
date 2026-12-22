@@ -185,6 +185,10 @@
 .cust-head .em{font-size:14.5px;color:var(--muted)}
 .cust-head .st{margin-left:auto;font-size:13.5px;font-weight:800;padding:5px 12px;border-radius:999px}
 .st.pending{background:var(--amber-soft);color:var(--amber)}
+.vip{font-size:13.5px;font-weight:800;padding:5px 12px;border-radius:999px;background:var(--paper-2);color:var(--muted);border:1px solid var(--line)}
+.vip.v1{background:var(--paper-2);color:var(--ink-2);border-color:var(--line)}
+.vip.v2{background:#e9e2ff;color:#5b3fc4;border-color:#d6c9ff}
+.vip.v3{background:#fff1cc;color:#8a5a00;border-color:#f2d78a}
 .st.approved{background:var(--mint-soft);color:var(--mint-deep)}
 .st.rejected{background:var(--hot-soft);color:var(--hot)}
 .cust-body{padding:0 18px 18px;border-top:1px solid var(--line-soft)}
@@ -376,6 +380,24 @@ html[data-demo="customers"] #pane-data{display:none!important}
 .mss.off{color:var(--muted)}
 .mss.auto{border-style:dashed;color:var(--muted);margin-left:2px}
 .mss-n{font-size:10px;color:var(--muted-2);font-weight:700}
+
+/* 관공서 서류 자동화(옵션 2) — 낙찰 공고 진행 막대 */
+.mtr{grid-column:1 / -1;margin-top:6px;padding:8px 9px 7px;border-radius:10px;
+  background:var(--paper);border:1px solid var(--line-soft)}
+.mtr-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.mtr-l{font-size:11.5px;color:var(--muted);font-weight:700;white-space:nowrap}
+.mtr-l b{color:var(--mint-deep);font-weight:900;font-size:13px}
+.mtr-n{font-size:11px;color:var(--ink-2);font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mtr-btn{margin-left:auto;flex:0 0 auto}
+.mtr-bar{height:9px;border-radius:999px;background:var(--line-soft);overflow:hidden;margin:5px 0 4px}
+.mtr-bar i{display:block;height:100%;border-radius:999px;background:var(--mint-bright);transition:width .25s}
+.mtr-dots{display:flex;justify-content:space-between;gap:4px}
+.mtr-dots span{flex:1;text-align:center;font-size:9.5px;font-weight:800;color:var(--muted-2);
+  white-space:nowrap;border-top:2px solid var(--line-soft);padding-top:2px}
+.mtr-dots span.on{color:var(--mint-deep);border-top-color:var(--mint-bright)}
+.mtr-pick{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding-top:7px;margin-top:5px;
+  border-top:1px dashed var(--line-soft)}
+.mtr-pick[hidden]{display:none}
 
 /* 어둡게 (희망 없음) · 눈에 띄게 (낙찰) */
 .mr.off{background:var(--paper)}
