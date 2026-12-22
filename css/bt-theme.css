@@ -83,3 +83,28 @@ html[data-pg="agency"] h1,html[data-pg="agency"] h2{color:#fff}
 /* ============ 폐기물 입찰 (waste.html) — 원래 어두운 화면, 홈페이지 색으로 맞춤 ============ */
 html[data-pg="waste"]{--bg:#1d1f22}
 html[data-pg="waste"] .kpi{background:#25282c}
+html[data-pg="guide"] h1,html[data-pg="guide"] p strong,html[data-pg="guide"] .out div b,html[data-pg="guide"] .listhead h2,
+html[data-pg="guide"] .faq summary,html[data-pg="guide"] .card h3,html[data-pg="guide"] .card h3 a{color:#fff}
+html[data-pg="guide"] h2{color:#fff}
+
+/* 낙찰판 작은 띠 */
+.direct-line{color:#c9ccd1}.direct-line b{color:#2ee6c5}
+
+/* ============ 무료 진단 (diagnose.html) — 다크 규칙을 항상 적용 ============ */
+.dg-card-grow{background:linear-gradient(180deg,#1f3a35,#25282c);border-color:rgba(46,230,197,.26)}
+.dg-pct,.dg-loss-item,.dg-nt,.dg-loss-foot{background:#1d1f22}
+.dg-nt:hover{background:#2b2e33}
+.dg-pct-bar{background:linear-gradient(90deg,#2b2e33,#3a3e44)}
+.dg-pct-fill{background:linear-gradient(90deg,#1f3a35,#2ee6c5)}
+.dg-pct-mark i{background:#fff;box-shadow:0 0 0 2px #25282c}
+.dg-caveat{background:rgba(242,196,98,.10);border-color:rgba(242,196,98,.35);color:#f2c462}
+.dg-caveat b{color:#f8d98f}
+.dg-chart .dg-val{fill:#fff}.dg-chart .dg-lab{fill:#c9ccd1}.dg-chart .dg-ax{fill:#8e949b}
+.dg-hero h1 span{background:linear-gradient(transparent 62%,rgba(46,230,197,.26) 62%)}
+.dg-co-rank,.dg-no{background:#2b2e33;color:#fff}
+.dg-no{color:#2ee6c5}
+.dg-cta{background:linear-gradient(160deg,#25282c,#1d1f22);border:1px solid #3a3e44}
+
+/* ============ 관리자 (admin.html) ============ */
+.adminh-menu a[aria-current="page"],.st-tabs button[aria-pressed="true"]{background:#2ee6c5;border-color:#2ee6c5;color:#08131b}
+.toast{background:#2ee6c5;color:#08131b}
