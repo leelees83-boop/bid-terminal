@@ -433,6 +433,10 @@ footer{margin-top:90px;border-top:1px solid #33373c;padding:46px 0 50px;font-siz
 .mk{width:auto;min-width:210px;height:108px;padding:0 30px}
 .mk span{font-family:var(--en);font-size:20px;font-weight:800;letter-spacing:-.2px;color:#1d2a36}
 @media(max-width:900px){.orgs{padding:44px 0 48px}.mk{min-width:140px;height:72px;padding:0 18px}.mk span{font-size:15.5px}}
+/* 발주처 띠 배경: 사용자 사진(바다 위 크루즈선) + 살짝 밝은 막 */
+.orgs{background-color:#e9ecef;background-image:linear-gradient(rgba(245,246,248,.18),rgba(245,246,248,.18)),url(assets/orgs-bg.jpg);background-image:linear-gradient(rgba(245,246,248,.18),rgba(245,246,248,.18)),image-set(url(assets/orgs-bg.webp) type("image/webp"),url(assets/orgs-bg.jpg) type("image/jpeg"));background-size:cover;background-position:center 58%}
+.mk{background:rgba(255,255,255,.94);box-shadow:0 8px 24px rgba(15,30,45,.14)}
+@media(max-width:900px){.orgs{background-image:linear-gradient(rgba(245,246,248,.18),rgba(245,246,248,.18)),url(assets/orgs-bg-m.jpg);background-image:linear-gradient(rgba(245,246,248,.18),rgba(245,246,248,.18)),image-set(url(assets/orgs-bg-m.webp) type("image/webp"),url(assets/orgs-bg-m.jpg) type("image/jpeg"))}}
 </style>
 </head>
 <body>
