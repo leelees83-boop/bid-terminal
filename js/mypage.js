@@ -1755,7 +1755,9 @@ function closeBidPop() {
 function scrollPipes(root) {
   $$(".pipe", root || document).forEach((p) => {
     const on = p.querySelector(".ps.on");
-    if (on && p.scrollWidth > p.clientWidth) p.scrollLeft = Math.max(0, on.offsetLeft - (p.clientWidth - on.offsetWidth) / 2);
+    if (!on || p.scrollWidth <= p.clientWidth) return;
+    const left = on.getBoundingClientRect().left - p.getBoundingClientRect().left + p.scrollLeft;
+    p.scrollLeft = Math.max(0, left - (p.clientWidth - on.offsetWidth) / 2);
   });
 }
 

@@ -596,7 +596,7 @@ html[data-demo="customers"] #pane-data{display:none!important}
 
 /* 진행 단계 줄 — 좌우로 넘겨 보는 한 줄 */
 .pipe{display:flex;align-items:center;gap:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;
-  padding:2px 0;scroll-behavior:smooth}
+  padding:2px 0}
 .pipe::-webkit-scrollbar{display:none}
 .pipe .ps{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 9px;border-radius:999px;
   border:1px solid var(--line-soft);background:var(--paper);color:var(--muted-2);font:inherit;white-space:nowrap}
