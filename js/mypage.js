@@ -274,7 +274,7 @@ function demoBids() {
       R26BK01890079: b("R26BK01890079", "국도19호선 오미(상) 과적검문소 개선공사 건설폐기물처리용역(폐아스콘)",
         "익산지방국토관리청", "2026-12-24 10:00:00", 15500000, { bid: true, bidAt: now - 600000, analysisDone: true, analysisAt: now - 900000 }),
       R26BK01856706: b("R26BK01856706", "한국수산자원공단 서해본부 청사 증축공사 폐기물 처리 용역",
-        "한국수산자원공단 서해본부", "2026-12-26 10:00:00", 49501000, {}),
+        "한국수산자원공단 서해본부", "2026-12-26 10:00:00", 0, {}),   /* 투찰가 없음 → 미분석 샘플 */
 
       /* ── 관리 대상: 낙찰 + 진행 기록(구간별·진행률 제각각) ── */
       /* 1억 이하 ①: 계약 → 착수 (막 시작) */
@@ -337,7 +337,7 @@ function demoStore() {
   const BK = "bt.demo.bids";
   const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  const DV = "20261222-3";   /* 데모 자료를 새로 깔 버전 */
+  const DV = "20261222-4";   /* 데모 자료를 새로 깔 버전 */
   const seeded = () => {
     if (read("bt.demo.v", "") !== DV) {
       write(BK, demoBids());
@@ -865,7 +865,7 @@ function renderRejected() {
    · 2번: 개찰 결과가 나왔고 희망이 남은 공고 — 1순위 · 서류/적격심사 · 차순위 · 낙찰
    · 3번: 미낙찰·부적격·유찰·다른 업체 낙찰 + 이미 지난 공고
    · 칸 이동은 '상태에서 파생'만 한다 (원본 기록은 지우지 않음)
-   · 줄 오른쪽 끝의 작은 버튼 두 개: [미분석↔분석 완료] [투찰하기↔투찰함]
+   · 줄 오른쪽 끝: [미분석/분석 완료 — 투찰가가 있으면 자동으로 분석 완료, 안 눌림] [투찰하기→투찰 완료]
    · 2번 줄에는 그 위에 지금 단계 칩이 붙고, 누르면 단계를 바꾼다(수동 표시)
    ============================================================ */
 
@@ -1256,7 +1256,7 @@ function headHTML(c, data, adminMode) {
       </div>
       <div class="mtabs" role="tablist">
         <button type="button" role="tab" aria-selected="${state.tab === "list" || !state.tab ? "true" : "false"}" data-tab="list">내공고</button>
-        ${(c.paidManage === true || c.paidDoc === true || adminMode) ? `<button type="button" role="tab" aria-selected="${state.tab === "jeok" ? "true" : "false"}" data-tab="jeok">적격심사 관리</button>` : ""}
+        ${(c.paidManage === true || c.paidDoc === true || adminMode || isBossView()) ? `<button type="button" role="tab" aria-selected="${state.tab === "jeok" ? "true" : "false"}" data-tab="jeok">적격심사 관리</button>` : ""}
         <button type="button" role="tab" aria-selected="${state.tab === "set" ? "true" : "false"}" data-tab="set">설정</button>
       </div>
     </div>
@@ -1270,6 +1270,9 @@ function headHTML(c, data, adminMode) {
     </button>
   </div>`;
 }
+
+/* 대표만 보는 조작(분석 완료 표시·투찰하기·분석 하기) — 고객 화면에는 안 보인다 */
+const isBossView = () => ((state.adminMode && !state.asCustomer) || (state.isAdmin && !!state.demo && !state.asCustomer));
 
 /* ---------------- 그리기 : 줄 ---------------- */
 function rowHTML(r, col) {
@@ -1289,6 +1292,7 @@ function rowHTML(r, col) {
     ? `마감 <b>${esc(r.close ? fmtDT(parseDT(r.close) || new Date()) : "—")}</b>`
     : (dstr ? `개찰 <b>${esc(String(dstr).slice(0, 10).replace(/-/g, "."))}</b>` : "");
   const myAmt = r.amount || r.doc?.amount || r.res?.amt || 0;
+  const anaDone = Number(doc.amount) > 0;   /* 투찰가가 들어 있으면 분석 완료 */
   const label = col === 3 ? lostLabel(r) : "";
   const bt = state.prices.get(String(r.no)) || null;
   const btAmt = bt && Number(bt.price) > 0 ? Number(bt.price) : 0;
@@ -1311,26 +1315,16 @@ function rowHTML(r, col) {
         price != null ? (r.win ? "추정 " : "") + "<b>" + fmtWon(price) + "</b>" : "",
         r.win ? "낙찰 <b>" + fmtWon(r.win) + "</b>" : "", when,
         myAmt ? "내 투찰 " + nf.format(myAmt) + "원" : ""].filter(Boolean).join(" · ")}</p>
-      ${btAmt ? `<p class="mr-bt"><span class="k">입찰터미널 제공가</span><b>${nf.format(btAmt)}원</b>${bt.note ? `<span class="n">${esc(bt.note)}</span>` : ""}${col === 1 && myAmt !== btAmt ? `<button type="button" class="mlink" data-act="use-bt">이 금액으로 넣기</button>` : ""}</p>` : ""}
+      ${btAmt ? `<p class="mr-bt"><span class="k">입찰터미널 제공가</span><b>${nf.format(btAmt)}원</b>${bt.note ? `<span class="n">${esc(bt.note)}</span>` : ""}</p>` : ""}
       ${trackSummary(r, col)}
-      ${col === 1 ? `<p class="mr-a"><button type="button" class="mlink price" data-act="price">적격 심사</button>
-        <button type="button" class="mlink" data-act="amt">${myAmt ? "투찰가 " + nf.format(myAmt) + "원" : "투찰가 적기"}</button>
-        ${myAmt ? `<button type="button" class="mlink" data-act="graph">낙찰률 위치</button>` : ""}</p>
-        <div class="mamt" hidden>
-          <div class="mamt-row">
-            <input class="cu-in mono" data-amount inputmode="numeric" value="${myAmt ? nf.format(myAmt) : ""}" placeholder="예: 1,100,000" aria-label="투찰가(원)">
-            <span class="unit">원</span>
-            <button type="button" class="cu-btn sm primary" data-act="amt-save">저장</button>
-            <button type="button" class="cu-btn sm" data-act="amt-cancel">취소</button>
-          </div>
-          <p class="mamt-msg" data-msg></p>
-          <div data-graph hidden></div>
-        </div>` : (myAmt && col !== 1 ? `<div class="mr-g"><button type="button" class="mlink" data-act="graph">낙찰률 위치</button><div data-graph hidden></div></div>` : "")}
+      ${col !== 1 && myAmt ? `<div class="mr-g"><button type="button" class="mlink" data-act="graph">낙찰률 위치</button><div data-graph hidden></div></div>` : ""}
+      ${isBossView() && col === 1 ? `<p class="mr-a"><button type="button" class="mlink" data-act="price">분석 하기</button></p>` : ""}
+      </div>` : ""}
     </div>
     <div class="mr-act">
       ${S ? `<button type="button" class="mst ${S.tone}" data-act="stage" aria-expanded="false" title="${esc(S.label)}">${esc(S.short)}</button>` : ""}
-      <button type="button" class="mb${doc.analysisDone ? " on" : ""}" data-act="analysis">${doc.analysisDone ? "분석 완료" : "미분석"}</button>
-      ${(doc.analysisDone || doc.bid) ? `<button type="button" class="mb${doc.bid ? " on bid" : ""}" data-act="bid">${doc.bid ? "투찰 완료" : "투찰하기"}</button>` : ""}
+      ${isBossView() ? `<span class="mb st${anaDone ? " on" : ""}" title="${anaDone ? "투찰가가 들어 있어 분석 완료" : "투찰가를 넣으면 분석 완료"}">${anaDone ? "분석 완료" : "미분석"}</span>
+      ${(anaDone || doc.bid) ? `<button type="button" class="mb${doc.bid ? " on bid" : ""}" data-act="bid">${doc.bid ? "투찰 완료" : "투찰하기"}</button>` : ""}` : ""}
     </div>
     ${S ? `<div class="mstp" hidden>
       ${STAGES.map((s) => `<button type="button" class="mss ${s.tone}${s.key === st ? " on" : ""}" data-set="${s.key}">${esc(s.short)}</button>`).join("")}
@@ -1597,7 +1591,7 @@ async function renderApp(opts = {}) {
     : "";
 
   /* 적격심사 관리 — 월 정액 관리비를 맡긴 고객에게만 탭이 열린다(관리자 보기에서는 항상). 관리자만 켤 수 있다 */
-  const canJeok = c.paidManage === true || c.paidDoc === true || adminMode;
+  const canJeok = c.paidManage === true || c.paidDoc === true || adminMode || isBossView();
   if (state.tab === "jeok" && !canJeok) state.tab = "list";
   const listHTML = `<div id="m-list" ${state.tab === "set" || state.tab === "jeok" ? "hidden" : ""}>
     ${colHTML(1, "투찰 대상", "마감 전 · 개찰 전", data.col1, data.note1, state.show1 || 20)}
@@ -1780,7 +1774,7 @@ async function onAppClick(e) {
   const tabBtn = e.target.closest("[data-tab]");
   if (tabBtn) {
     const tab = tabBtn.dataset.tab;
-    if (tab === "jeok" && !((state.customer && (state.customer.paidManage === true || state.customer.paidDoc === true)) || state.adminMode)) return;
+    if (tab === "jeok" && !((state.customer && (state.customer.paidManage === true || state.customer.paidDoc === true)) || state.adminMode || isBossView())) return;
     state.tab = tab;
     const listBox = $("#m-list"), setBox = $("#m-set"), jeokBox = $("#m-jeok");
     if (tab === "set") {
@@ -1896,8 +1890,8 @@ async function onAppClick(e) {
     }
     btn.disabled = true;
     try {
-      await patchBid(r, { amount: +amt });
-      toast("투찰가를 저장했습니다.");
+      await patchBid(r, { amount: +amt, analysisDone: true, analysisAt: Date.now() });
+      toast("투찰가를 저장했습니다. 분석 완료.");
       await renderApp({ keepScroll: true });
     } catch (err) {
       console.error(err);
@@ -1907,15 +1901,7 @@ async function onAppClick(e) {
     return;
   }
   if (act === "price") {
-    const c = state.customer || {};
-    const isVip2 = state.adminMode || c.paidManage === true || c.paidDoc === true;
-    if (!isVip2) {
-      document.getElementById("vip2-modal")?.remove();
-      const host = document.createElement("div");
-      host.innerHTML = vip2ModalHTML(r);
-      document.body.appendChild(host.firstElementChild);
-      return;
-    }
+    if (!isBossView()) return;
     state.jeokQ = r.no || "";
     state.tab = "jeok";
     await renderApp({ keepScroll: true });
@@ -1930,29 +1916,9 @@ async function onAppClick(e) {
     }
     return;
   }
-  if (act === "analysis") {
-    const on = !r.doc?.analysisDone;
-    btn.disabled = true;
-    try {
-      await patchBid(r, { analysisDone: on, analysisAt: Date.now() });
-      btn.classList.toggle("on", on);
-      btn.textContent = on ? "분석 완료" : "미분석";
-      /* 분석 완료일 때만 투찰하기가 뜬는다 */
-      const bbtn = art.querySelector('[data-act="bid"]');
-      if (on && !bbtn) {
-        const nb = document.createElement("button");
-        nb.type = "button"; nb.className = "mb"; nb.dataset.act = "bid"; nb.textContent = "투찰하기";
-        btn.insertAdjacentElement("afterend", nb);
-      } else if (!on && bbtn && !r.doc?.bid) bbtn.remove();
-      toast(on ? "분석 완료로 표시했습니다." : "미분석으로 되돌렸습니다.");
-    } catch (err) {
-      console.error(err);
-      toast(RULE_HINT, true);
-    } finally { btn.disabled = false; }
-    return;
-  }
+  if (act === "analysis") return;   /* 상태 표시일 뿐 — 눌러도 아무 반응 없음 */
   if (act === "bid") {
-    if (!r.doc?.analysisDone && !r.doc?.bid) return;   /* 미분석이면 아무 반응 없음 */
+    if (!(Number(r.doc?.amount) > 0) && !r.doc?.bid) return;   /* 미분석이면 아무 반응 없음 */
     const on = !r.doc?.bid;
     btn.disabled = true;
     try {

@@ -362,6 +362,9 @@ html[data-demo="customers"] #pane-data{display:none!important}
 .mb.on{border-color:color-mix(in srgb,var(--mint) 55%,transparent);background:var(--mint-soft);color:var(--mint-deep)}
 .mb.bid{border-color:var(--mint);background:var(--mint);color:#fff}
 .mb:disabled{opacity:.6}
+.mb.st{cursor:default}
+.mb.st:hover{border-color:var(--line);color:var(--muted)}
+.mb.st.on:hover{border-color:color-mix(in srgb,var(--mint) 55%,transparent);color:var(--mint-deep)}
 .mst{min-height:24px;padding:0 4px;border-radius:7px;border:1px solid var(--line);background:var(--paper-2);
   color:var(--muted);font:inherit;font-size:10px;font-weight:900;cursor:pointer;white-space:nowrap;line-height:1}
 .mst.ok{color:var(--mint-deep);border-color:var(--mint);background:var(--mint-soft)}
