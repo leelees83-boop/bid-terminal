@@ -325,7 +325,8 @@ function demoBids() {
         "전북특별자치도 군산시", "2026-08-11 10:00:00", 158000000, won(Date.parse("2026-08-19T10:00:00"))),
       /* 3~5억: 계약 → 착수 → 1차 준공 → 재착수 */
       R26BK01711342: b("R26BK01711342", "익산 제2산업단지 진입도로 확장공사 건설폐기물처리용역",
-        "전북특별자치도 익산시", "2026-07-02 10:00:00", 382000000, won(Date.parse("2026-07-09T10:00:00"))),
+        "전북특별자치도 익산시", "2026-07-02 10:00:00", 382000000,
+        { ...won(Date.parse("2026-07-09T10:00:00")), joint: { on: true, lead: "한빛환경(샘플)", share: 40 } }),   /* 공동도급 40% */
       /* 5~10억: 계약 → 착수 → 1차 준공 → 준공 → 청구 */
       R26BK01632718: b("R26BK01632718", "전주 에코시티 하수종말처리장 증설공사 폐기물처리용역",
         "전북특별자치도 전주시", "2026-06-10 10:00:00", 640000000,
@@ -379,7 +380,7 @@ function demoStore() {
   const BK = "bt.demo.bids";
   const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  const DV = "20261222-12";   /* 데모 자료를 새로 깔 버전 */
+  const DV = "20261222-13";   /* 데모 자료를 새로 깔 버전 */
   const seeded = () => {
     if (read("bt.demo.v", "") !== DV) {
       write(BK, demoBids());
@@ -1506,6 +1507,7 @@ function manageRowHTML(r) {
         ${r.src === "auto" ? `<span class="bd">자동 수집</span>` : ""}
         ${stale ? `<span class="bd lab bad">낙찰 무산</span>` : ""}
         ${cur === "first" && doc.succeededAt ? `<span class="bd lab succ">승계</span>` : ""}
+        ${jointTagHTML(r)}
         ${bondBadgeHTML(r)}
       </div>
       <h4><button type="button" class="mr-open" data-act="pop">${esc(r.nm || r.no)}</button></h4>
@@ -1742,9 +1744,15 @@ function changeSumHTML(r) {
 }
 
 /* ── 진행률 게이지 — 받은 금액(선금·기성·준공 청구) ÷ 지금 계약금액(설계변경 반영). 입금 완료면 100% ── */
+/** 공동도급 — 내 지분율(없으면 1). 게이지·받을 금액·연도별 합계는 내 몫 기준 */
+function shareOf(r) {
+  const j = r.doc?.joint;
+  const s = j && j.on ? Number(j.share) : 0;
+  return s > 0 && s <= 100 ? s / 100 : 1;
+}
 function moneyOf(r) {
   const all = trackEvents(trackOf(r.no));
-  const base = changesOf(r).amtNow || 0;
+  const base = Math.round((changesOf(r).amtNow || 0) * shareOf(r));
   const got = all.filter((e) => ["adv", "prog", "bill"].includes(e.k) && Number(e.amt) > 0).reduce((a, e) => a + Number(e.amt), 0);
   const paid = all.some((e) => e.k === "paid");
   const pct = paid ? 100 : base ? Math.min(100, Math.round((got / base) * 100)) : 0;
@@ -1775,7 +1783,7 @@ function totGaugeHTML(data, mode) {
 /* ── 연도별 수금 — 받은 날짜 기준으로 해(1~12월)마다 나눈다. 열 때 계산 ── */
 function paysOf(r) {
   const all = trackEvents(trackOf(r.no));
-  const base = changesOf(r).amtNow || 0;
+  const base = Math.round((changesOf(r).amtNow || 0) * shareOf(r));
   const out = all.filter((e) => ["adv", "prog", "bill"].includes(e.k) && Number(e.amt) > 0).map((e) => ({ at: e.at, amt: Number(e.amt) }));
   const paid = all.find((e) => e.k === "paid");
   const sum = out.reduce((a, x) => a + x.amt, 0);
@@ -1852,12 +1860,12 @@ function openMoneyPop(year) {
 function gaugeHTML(r, mode) {
   const m = moneyOf(r);
   if (!m.base) return "";
-  const chg = m.base !== (r.amount || r.doc?.amount || r.res?.amt || 0);
+  const chg = changesOf(r).amtNow !== (r.amount || r.doc?.amount || r.res?.amt || 0);
   if (mode === "card") {
     return `<p class="mr-gauge${m.pct >= 100 ? " full" : ""}" style="--p:${m.pct}%" title="${m.pct}%"><span class="tg-l">받은 <b>${esc(wonShort(m.got))}</b></span><span class="tg-r">${m.pct >= 100 ? "다 받음 ✓" : `받을 금액 <b>${esc(wonShort(Math.max(0, m.base - m.got)))}</b>`}</span></p>`;
   }
   return `<div class="bp-gauge${m.pct >= 100 ? " full" : ""}" style="--p:${m.pct}%">
-    <span>${chg ? "계약금액(설계변경 반영)" : "계약금액 · 내 투찰가"}</span>
+    <span>${shareOf(r) < 1 ? `내 몫 계약금액 (공동도급 ${Math.round(shareOf(r) * 100)}%)` : chg ? "계약금액(설계변경 반영)" : "계약금액 · 내 투찰가"}</span>
     <b>${nf.format(m.base)}원</b>
     <p>받은 금액 <b>${nf.format(m.got)}원</b> · 받을 금액 <b>${nf.format(Math.max(0, m.base - m.got))}원</b> · <em>${m.pct}%</em>${m.n ? ` <i>청구 ${m.n}회</i>` : ""}</p>
   </div>`;
@@ -1911,6 +1919,20 @@ function attBannerHTML(data) {
       <button type="button" class="att-hide" data-att-hide>오늘 그만 보기</button></div>
     <ul>${list.map((x) => `<li><button type="button" data-att-go="${esc(x.r.no)}" data-att-sec="${esc(x.sec || "")}">
       <span class="att a-${x.tone}"></span><b>${esc(x.txt)}</b><em>${esc(x.r.nm || x.r.no)}</em></button></li>`).join("")}</ul>
+  </section>`;
+}
+const jointTagHTML = (r) => (shareOf(r) < 1 ? `<span class="bd joint" title="공동도급 · 대표사 ${esc(r.doc?.joint?.lead || "")}">공동 ${Math.round(shareOf(r) * 100)}%</span>` : "");
+function jointSecHTML(r) {
+  const j = r.doc?.joint || {};
+  return `<section class="bp-sec bp-jt">
+    <label class="bp-jt-on"><input type="checkbox" data-jt-on ${j.on ? "checked" : ""}> <b>공동도급</b> <small>체크하면 받을 금액·게이지가 내 지분만큼 계산됩니다</small></label>
+    <div class="bp-jt-f" ${j.on ? "" : "hidden"}>
+      <div class="bp-plan">
+        <label class="grow"><span>대표사</span><input type="text" class="cu-in" data-jt-lead maxlength="40" placeholder="예: ○○환경" value="${esc(j.lead || "")}"></label>
+        <label><span>내 지분율(%)</span><input type="number" class="cu-in" data-jt-share min="1" max="100" inputmode="numeric" placeholder="예: 40" value="${j.share ? esc(String(j.share)) : ""}"></label>
+      </div>
+    </div>
+    <button type="button" class="cu-btn sm" data-jt-save>공동도급 저장</button>
   </section>`;
 }
 function bondSecHTML(r) {
@@ -2123,7 +2145,7 @@ function bidPopHTML(r) {
     <div class="bp-pipe">${pipeStripHTML(r, "pop")}</div>
     <header class="bp-h">
       <div class="bp-hl">
-        <div class="bp-chips">${cur ? `<span class="mst ${pipeTone(r)}">${esc(cur === "second" ? "차순위 · 승계 대기" : pipeLabelOf(r))}</span>` : ""}${bondBadgeHTML(r)}
+        <div class="bp-chips">${cur ? `<span class="mst ${pipeTone(r)}">${esc(cur === "second" ? "차순위 · 승계 대기" : pipeLabelOf(r))}</span>` : ""}${jointTagHTML(r)}${bondBadgeHTML(r)}
           <span class="vip v${lv}">VIP ${lv}</span>${demoSw}</div>
         <h2 id="bp-t">${esc(r.nm || r.no)}</h2>
         ${(() => { const a = attOf(r); return a ? `<p class="bp-att a-${a.tone}"><span class="att a-${a.tone}"></span>${esc(a.txt)}</p>` : ""; })()}
@@ -2139,7 +2161,7 @@ function bidPopHTML(r) {
     ${stepBoxHTML(r)}
     <p class="bp-hint">위 단계에서 <b>적격심사 · 착수계 · 준공·청구</b>를 누르면 여기 아래로 펼쳐집니다.</p>
     <div data-pop-sec-box>${popSecHTML(r, bpop.sec)}</div>
-    ${st === "won" ? bondSecHTML(r) : ""}
+    ${st === "won" ? bondSecHTML(r) + jointSecHTML(r) : ""}
     <section class="bp-sec s-blue">
       <h3>공고 정보</h3>
       <dl class="bp-info">${info.map(([k, v, w]) => `<div${w ? ` class="${w}"` : ""}><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
@@ -2312,6 +2334,8 @@ async function popTrack(evs, msg) {
 }
 
 async function onPopChange(e) {
+  const jt = e.target.closest("[data-jt-on]");
+  if (jt) { const f = $("#bid-pop .bp-jt-f"); if (f) f.hidden = !jt.checked; return; }
   const ed = e.target.closest("[data-pop-edit-date]");
   if (!ed || !ed.value || !bpop.no) return;
   const r = rowOf(bpop.no);
@@ -2482,6 +2506,18 @@ async function onPopEvent(e) {
       if (!(days > 0)) { toast("늘린 날수를 적어 주세요.", true); return; }
       box.remove();
       await popTrack(evs.concat([{ k: "ext", at, from, to: from + days * 86400000, days }]), `공기연장을 기록했습니다 — +${days}일`);
+    }
+    return;
+  }
+
+  /* 공동도급 저장 */
+  if (e.target.closest("[data-jt-save]")) {
+    const on = !!el.querySelector("[data-jt-on]")?.checked;
+    const lead = (el.querySelector("[data-jt-lead]")?.value || "").trim().slice(0, 40);
+    const share = Number(el.querySelector("[data-jt-share]")?.value || 0);
+    if (on && !(share > 0 && share <= 100)) { toast("내 지분율을 1~100 사이 숫자로 적어 주세요.", true); return; }
+    if (await popSave({ joint: { on, lead, share: on ? share : (r.doc?.joint?.share || 0) } }, on ? `공동도급으로 저장했습니다 — 내 지분 ${share}%` : "공동도급을 껐습니다.")) {
+      await renderApp({ keepScroll: true }); paintBidPop();
     }
     return;
   }

@@ -1018,3 +1018,10 @@ html[data-demo="customers"] #pane-data{display:none!important}
 .att-ban li,.att-ban ul{min-width:0}
 .att-ban li button{overflow:hidden;max-width:100%}
 .att-ban li b{flex:none}
+
+/* 공동도급 */
+.bd.joint{background:rgba(110,160,255,.14);color:#8db4ff;border-color:rgba(110,160,255,.5)}
+.bp-jt{padding:8px 12px}
+.bp-jt-on{display:flex;align-items:center;gap:6px;flex-wrap:wrap;cursor:pointer;margin-bottom:6px}
+.bp-jt-on small{color:var(--muted-2);font-size:11.5px}
+.bp-jt-on input{width:17px;height:17px;accent-color:var(--mint)}
