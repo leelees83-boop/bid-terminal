@@ -704,3 +704,22 @@ html[data-demo="customers"] #pane-data{display:none!important}
 .bp-confirm-b span{display:block;margin-top:6px;font-size:13px;line-height:1.5;color:var(--muted);font-weight:600}
 .bp-confirm-a{display:flex;gap:8px;margin-top:14px}
 .bp-confirm-a .cu-btn{flex:1;min-height:46px;font-size:15px}
+
+/* 공고 담당자 (2026-12-22) */
+.bp-ct-now{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;margin:0 0 10px;padding:10px 12px;border-radius:12px;
+  background:var(--mint-soft);border:1px solid color-mix(in srgb,var(--mint) 35%,transparent)}
+.bp-ct-now b{font-size:16px;font-weight:900;color:var(--ink)}
+.bp-ct-now span{font-size:13.5px;font-weight:700;color:var(--ink-2)}
+.bp-ct-now i,.bp-ct-hist i{font-style:normal;font-size:11.5px;font-weight:700;color:var(--muted)}
+.bp-ct .tel a{color:var(--mint-deep);font-weight:800}
+.bp-ct-note{margin:0 0 8px;font-size:12.5px;font-weight:700;color:var(--amber)}
+.bp-ct-a{display:flex;gap:6px;flex-wrap:wrap}
+.bp-ct-hist{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line-soft)}
+.bp-ct-hist h4{margin:0 0 6px;font-size:13px;font-weight:900;color:var(--muted)}
+.bp-ct-hist ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.bp-ct-hist li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:7px 10px;border-radius:10px;
+  background:var(--paper);border:1px solid var(--line-soft);font-size:13px;color:var(--ink-2)}
+.bp-ct-hist li b{font-weight:800}
+.bp-f{align-items:center}
+.bp-f-n{flex:1 1 220px;font-size:12px;font-weight:600;color:var(--muted)}
+.bp-f-n b{color:var(--ink-2)}

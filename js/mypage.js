@@ -936,7 +936,7 @@ const PIPE = [
   { key: "start",  label: "착수계",   todo: "착수계 제출", btn: true },
   { key: "doing",  label: "수행 중",  todo: "공사 진행 · 준공 준비" },
   { key: "close",  label: "준공·청구", todo: "준공계·청구서 제출", btn: true },
-  { key: "done",   label: "완료",     todo: "다 끝났으면 '지난 공고로 보내기'" },
+  { key: "done",   label: "완료",     todo: "다 끝났으면 팝업에서 '완료'를 눌러 지난 공고로" },
 ];
 const PIPE_BY = Object.fromEntries(PIPE.map((p) => [p.key, p]));
 const evAt = (evs, keys, last) => {
@@ -1647,7 +1647,34 @@ async function onMngEvent(e) {
    → 공고 정보 → 일정·메모·진행 기록 → 지난 공고로 보내기
    착수계·준공계·청구서 자동 작성은 다음 단계 — 지금은 '준비 중' 자리만 둔다.
    ============================================================ */
-const bpop = { no: null, sec: null };
+const bpop = { no: null, sec: null, ctNew: false };
+
+/* 공고 담당자 — 지금 담당자 1명 + 바뀐 이력(이전 담당자) */
+function contactHTML(d) {
+  const ct = d.contact && (d.contact.name || d.contact.phone || d.contact.title) ? d.contact : null;
+  const hist = Array.isArray(d.contactHist) ? d.contactHist.slice().reverse() : [];
+  const tel = (v) => digits(v) ? `<a href="tel:${esc(digits(v))}">${esc(v)}</a>` : esc(v || "");
+  const fresh = bpop.ctNew && ct;
+  const val = (k) => (fresh ? "" : esc(ct?.[k] || ""));
+  return `<section class="bp-sec bp-ct">
+    <h3>담당자 <small>발주처 공고 담당자</small></h3>
+    ${ct && !fresh ? `<div class="bp-ct-now"><b>${esc(ct.name || "이름 없음")}</b>${ct.title ? `<span>${esc(ct.title)}</span>` : ""}
+      ${ct.phone ? `<span class="tel">${tel(ct.phone)}</span>` : ""}${ct.since ? `<i>${esc(fmtYMD(ct.since))}부터</i>` : ""}</div>` : ""}
+    ${fresh ? `<p class="bp-ct-note">새 담당자를 적고 저장하면 <b>${esc(ct.name || "지금 담당자")}</b>은(는) 이전 담당자로 내려갑니다.</p>` : ""}
+    <div class="bp-plan">
+      <label><span>이름</span><input type="text" class="cu-in" data-ct-name maxlength="30" placeholder="예: 홍길동" value="${val("name")}"></label>
+      <label><span>직책</span><input type="text" class="cu-in" data-ct-title maxlength="30" placeholder="예: 주무관" value="${val("title")}"></label>
+      <label class="grow"><span>전화번호</span><input type="tel" class="cu-in" data-ct-phone maxlength="20" inputmode="tel" placeholder="예: 063-000-0000" value="${val("phone")}"></label>
+    </div>
+    <div class="bp-ct-a">
+      <button type="button" class="cu-btn sm" data-ct-save>${fresh ? "새 담당자로 저장" : "담당자 저장"}</button>
+      ${ct && !fresh ? `<button type="button" class="cu-btn sm ghost" data-ct-new>담당자 바뀜</button>` : ""}
+      ${fresh ? `<button type="button" class="cu-btn sm ghost" data-ct-cancel>취소</button>` : ""}
+    </div>
+    ${hist.length ? `<div class="bp-ct-hist"><h4>이전 담당자</h4><ul>${hist.map((h) => `<li><b>${esc(h.name || "이름 없음")}</b>${h.title ? `<span>${esc(h.title)}</span>` : ""}${h.phone ? `<span class="tel">${tel(h.phone)}</span>` : ""}
+      <i>${esc([h.since ? fmtYMD(h.since) : "", h.until ? fmtYMD(h.until) : ""].filter(Boolean).join(" ~ "))}${h.until ? " 바뀜" : ""}</i></li>`).join("")}</ul></div>` : ""}
+  </section>`;
+}
 
 function vip2PitchHTML(what) {
   const v2 = SV_CARDS.find((c) => c.k === "v2");
@@ -1724,6 +1751,7 @@ function bidPopHTML(r) {
       <dl class="bp-info">${info.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
       ${r.url ? `<a class="mlink" href="${esc(r.url)}" target="_blank" rel="noopener">나라장터에서 공고 보기</a>` : ""}
     </section>
+    ${contactHTML(d)}
     <section class="bp-sec">
       <h3>일정 · 메모</h3>
       <div class="bp-plan">
@@ -1741,7 +1769,7 @@ function bidPopHTML(r) {
       </div>` : ""}
     </section>
     <footer class="bp-f">
-      <button type="button" class="cu-btn" data-pop-archive>지난 공고로 보내기</button>
+      <span class="bp-f-n">다 끝난 공고는 위 단계 줄의 <b>완료</b>를 누르면 지난 공고로 보낼 수 있습니다.</span>
       <button type="button" class="cu-btn ghost" data-pop-close>닫기</button>
     </footer>
   </div>`;
@@ -1761,7 +1789,7 @@ function openBidPop(r) {
       if (cf) cf.remove(); else closeBidPop();
     });
   }
-  if (bpop.no !== String(r.no)) bpop.sec = null;
+  if (bpop.no !== String(r.no)) { bpop.sec = null; bpop.ctNew = false; }
   bpop.no = String(r.no);
   paintBidPop();
   el.hidden = false;
@@ -1792,7 +1820,7 @@ function closeBidPop() {
   const el = $("#bid-pop");
   if (!el) return;
   el.hidden = true; el.innerHTML = "";
-  bpop.no = null; bpop.sec = null;
+  bpop.no = null; bpop.sec = null; bpop.ctNew = false;
   document.body.style.overflow = "";
 }
 
@@ -1865,6 +1893,28 @@ async function onPopEvent(e) {
     return;
   }
 
+  /* 담당자 */
+  if (e.target.closest("[data-ct-new]")) { bpop.ctNew = true; paintBidPop(); el.querySelector("[data-ct-name]")?.focus(); return; }
+  if (e.target.closest("[data-ct-cancel]")) { bpop.ctNew = false; paintBidPop(); return; }
+  if (e.target.closest("[data-ct-save]")) {
+    const v = (sel, n) => (el.querySelector(sel)?.value || "").trim().slice(0, n);
+    const next = { name: v("[data-ct-name]", 30), title: v("[data-ct-title]", 30), phone: v("[data-ct-phone]", 20).replace(/[^\d\-+() ]/g, "") };
+    if (!next.name && !next.phone) { toast("이름이나 전화번호를 적어 주세요.", true); return; }
+    const d0 = r.doc || {};
+    const cur = d0.contact && (d0.contact.name || d0.contact.phone) ? d0.contact : null;
+    const now = Date.now();
+    const patch = {};
+    if (bpop.ctNew && cur) {
+      patch.contactHist = [...(Array.isArray(d0.contactHist) ? d0.contactHist : []), { ...cur, until: now }].slice(-20);
+      patch.contact = { ...next, since: now };
+    } else {
+      patch.contact = { ...next, since: cur?.since || now };
+    }
+    const ok = await popSave(patch, bpop.ctNew && cur ? "담당자를 바꿨습니다 — 전 담당자는 이전 담당자에 남습니다." : "담당자를 저장했습니다.");
+    if (ok) { bpop.ctNew = false; paintBidPop(); }
+    return;
+  }
+
   const add = e.target.closest("[data-pop-add]");
   if (add) {
     const di = el.querySelector("[data-pop-date]");
@@ -1881,7 +1931,7 @@ async function onPopEvent(e) {
   }
 
   /* 완료 단계 · '지난 공고로 보내기' → 화면 안 확인 창 → 예면 지난 공고로 */
-  if (e.target.closest("[data-pop-done], [data-pop-archive]")) {
+  if (e.target.closest("[data-pop-done]")) {
     el.querySelector(".bp-confirm")?.remove();
     const box = document.createElement("div");
     box.className = "bp-confirm";
