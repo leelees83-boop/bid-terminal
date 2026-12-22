@@ -75,9 +75,9 @@ const state = {
 };
 
 /* 데모 — localhost 는 주소만 열어도, 실제 사이트에서는 ?demo=approved 로 연다(샘플 자료, localStorage 전용) */
-const DEMO = ["localhost", "127.0.0.1"].includes(location.hostname)
-  ? new URLSearchParams(location.search).get("demo")
-  : new URLSearchParams(location.search).get("demo");
+const DEMO = new URLSearchParams(location.search).get("demo")
+  || new URLSearchParams(String(location.hash).replace(/^#/, "")).get("demo")
+  || null;
 
 /* ---------------- 공통 UI ---------------- */
 let toastTimer = null;
