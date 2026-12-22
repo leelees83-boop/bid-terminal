@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>로그인 환경 진단</title>
+<style>
+body{margin:0;background:#071019;color:#e8f1f7;font:16px/1.6 system-ui,sans-serif;padding:20px}
+h1{font-size:18px;margin:0 0 10px}
+button{display:block;width:100%;min-height:52px;margin:12px 0;border:0;border-radius:12px;font-size:17px;font-weight:700;background:#17c3a5;color:#04211c}
+pre{white-space:pre-wrap;word-break:break-all;font-size:12px;color:#9fc3d3;background:#0e1b27;padding:12px;border-radius:10px}
+</style>
+</head>
+<body>
+<h1>로그인 환경 진단</h1>
+<button id="send">진단 보내기</button>
+<button id="try">구글 로그인 시도 (팝업)</button>
+<pre id="out">…</pre>
+<script type="module">
+const HOOK = "https://webhook.site/4e1deb65-20d0-43a5-8b1b-c41a68ca163c";
+const out = document.getElementById("out");
+const info = () => ({
+  ua: navigator.userAgent,
+  chrome: !!window.chrome,
+  touch: navigator.maxTouchPoints,
+  w: innerWidth, h: innerHeight,
+  standalone: matchMedia("(display-mode: standalone)").matches,
+  open: typeof window.open,
+  ls: (() => { try { localStorage.setItem("_t", "1"); return true; } catch (e) { return String(e); } })(),
+  ss: (() => { try { sessionStorage.setItem("_t", "1"); return true; } catch (e) { return String(e); } })(),
+  cookie: (() => { try { document.cookie = "_t=1"; return document.cookie.includes("_t=1"); } catch (e) { return false; } })(),
+});
+const send = async (tag, extra = {}) => {
+  const body = JSON.stringify({ tag, ...info(), ...extra });
+  out.textContent = body;
+  try { await fetch(HOOK, { method: "POST", mode: "no-cors", body, headers: { "Content-Type": "text/plain" } }); } catch (e) {}
+};
+document.getElementById("send").onclick = () => send("info");
+document.getElementById("try").onclick = async () => {
+  await send("start");
+  try {
+    const appMod = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js");
+    const A = await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js");
+    const { FIREBASE_CONFIG } = await import("./js/firebase-config.js");
+    let app; try { app = appMod.initializeApp(FIREBASE_CONFIG); } catch (e) { app = appMod.getApp(); }
+    const auth = A.getAuth(app);
+    const p = new A.GoogleAuthProvider();
+    p.setCustomParameters({ prompt: "select_account" });
+    const cred = await A.signInWithPopup(auth, p);
+    await send("popup-ok", { email: cred?.user?.email || "" });
+  } catch (e) {
+    await send("popup-err", { code: e?.code || "", msg: String(e?.message || e).slice(0, 300) });
+  }
+};
+</script>
+</body>
+</html>
