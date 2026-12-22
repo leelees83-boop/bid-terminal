@@ -1,0 +1,119 @@
+/* ============================================================
+   고객 화면(my.html) — 메인 홈페이지(index.html) 스타일 입히기 (2026-12-22 님 요청)
+   · 색·글꼴·카드·버튼만 바꿉니다. 기능·자료·배치는 그대로.
+   · 홈페이지 기준: 바탕 #1d1f22 · 카드 #25282c · 민트 #2ee6c5 · 영문 제목 Outfit · 본문 Pretendard
+   · customer.css 는 관리자 화면도 같이 쓰므로, 이 파일은 my.html 에서만 불러옵니다.
+   ============================================================ */
+:root{
+  --paper:#1d1f22;
+  --paper-2:#2b2e33;
+  --card:#25282c;
+  --ink:#ffffff;
+  --ink-2:#e6e8eb;
+  --muted:#c9ccd1;
+  --muted-2:#8e949b;
+  --line:#3a3e44;
+  --line-soft:#30343a;
+  --mint:#2ee6c5;
+  --mint-deep:#2ee6c5;
+  --mint-bright:#2ee6c5;
+  --mint-soft:rgba(46,230,197,.12);
+  --violet:#a99bff;
+  --violet-soft:rgba(111,95,208,.18);
+  --hot:#ff8f72;
+  --hot-soft:rgba(240,138,60,.14);
+  --amber:#f2c462;
+  --amber-soft:rgba(242,196,98,.12);
+  --bar:#1d1f22;
+  --shadow-sm:none;
+  --shadow-md:0 18px 44px rgba(0,0,0,.5);
+  --r-sm:10px; --r:14px; --r-lg:18px;
+  --en:"Outfit","Pretendard Variable",Pretendard,system-ui,sans-serif;
+  --font:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  color-scheme:dark;
+}
+html,body{background:#1d1f22;color:#fff}
+body{font-family:var(--font);-webkit-font-smoothing:antialiased;word-break:keep-all}
+a{color:inherit}
+
+/* ---- 카드 · 안내 띠 ---- */
+.cu-card{background:var(--card);border:1px solid rgba(255,255,255,.12);border-radius:18px;box-shadow:none}
+.cu-card > p.lead,.cu-note{color:var(--muted)}
+.cu-rule{background:linear-gradient(180deg,rgba(46,230,197,.10),rgba(46,230,197,.03));border:1px solid rgba(46,230,197,.28)}
+.cu-rule i{background:var(--mint);color:#08131b}
+.cu-rule p{color:#fff}.cu-rule small{color:var(--muted)}
+
+/* ---- 영문 큰 제목 (홈페이지 섹션 제목과 같은 글꼴) ---- */
+#view-auth .cu-card > h1::before,#view-form .cu-card > h1::before,
+#view-pending .cu-card > h2::before,#view-rejected .cu-card > h2::before,
+.mtitle h2::before,.mset > h2::before{
+  display:block;width:100%;font-family:var(--en);font-weight:800;text-transform:uppercase;
+  letter-spacing:.4px;line-height:1.05;color:#fff;margin:0 0 8px;font-size:clamp(26px,3.2vw,38px)}
+#view-auth .cu-card > h1::before{content:"Get Started"}
+#view-form .cu-card > h1::before{content:"Apply"}
+#view-pending .cu-card > h2::before{content:"Pending"}
+#view-rejected .cu-card > h2::before{content:"Not Approved"}
+.mtitle h2::before{content:"My Notices"}
+.mset > h2::before{content:"Settings"}
+.cu-card > h1,.cu-card > h2,.mtitle h2,.mset > h2{color:var(--muted);font-weight:700}
+.mtitle h2{flex-wrap:wrap}
+.cu-card > h1{font-size:20px}.cu-card > h2,.mtitle h2,.mset > h2{font-size:18px}
+
+/* ---- 버튼 — 홈페이지 민트 ---- */
+.cu-btn{background:transparent;border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:999px}
+.cu-btn:hover{border-color:var(--mint);color:var(--mint)}
+.cu-btn.primary{background:var(--mint);border-color:var(--mint);color:#08131b}
+.cu-btn.primary:hover{background:#5ff0d6;border-color:#5ff0d6;color:#08131b}
+.cu-btn.quiet,.cu-link,.mlink{color:var(--mint)}
+.cu-btn.big{min-height:58px}
+
+/* ---- 입력칸 ---- */
+.cu-in,.cu-in.mono,select.cu-in,textarea.cu-in{background:#1d1f22;border-color:#3a3e44;color:#fff}
+.cu-in::placeholder{color:#7d838a}
+.cu-in:focus{border-color:var(--mint);outline:2px solid rgba(46,230,197,.25);outline-offset:0}
+.cu-static{background:#1d1f22;border-color:#3a3e44;color:#fff}
+.cu-field label{color:#e6e8eb}
+.cu-chip{background:transparent;border-color:#3a3e44;color:var(--muted)}
+.cu-chip[aria-pressed="true"]{background:var(--mint-soft);border-color:var(--mint);color:var(--mint)}
+
+/* ---- 가입 단계 ---- */
+.cu-steps span{background:#1d1f22;border-color:#30343a;color:var(--muted-2)}
+.cu-steps span i{background:#3a3e44;color:#fff}
+.cu-steps span.on{color:#fff;border-color:var(--mint);box-shadow:inset 0 0 0 2px rgba(46,230,197,.15)}
+.cu-steps span.on i,.cu-steps span.done i{background:var(--mint);color:#08131b}
+.cu-steps span.done{color:var(--mint);background:var(--mint-soft)}
+
+/* ---- 내공고 상황판 ---- */
+.madm{background:rgba(111,95,208,.16);border-color:rgba(169,155,255,.35);color:#d9d2ff}
+.mlic{background:#25282c;border:1px solid rgba(255,255,255,.12)}
+.lchip{background:#1d1f22;border-color:#3a3e44;color:#e6e8eb}
+.lchip.own{background:var(--mint-soft);border-color:rgba(46,230,197,.45);color:var(--mint)}
+.lchip.none{color:#ff8f72}
+.mno{background:var(--mint-soft);color:var(--mint)}
+.mtabs{background:#1d1f22;border-color:#30343a}
+.mtabs button[aria-selected="true"]{background:var(--mint);color:#08131b}
+.msum a,.msum .msum-btn{background:#25282c;border-color:rgba(255,255,255,.12);color:#fff}
+.msum a i,.msum .msum-btn i{background:var(--mint);color:#08131b}
+.msum a em,.msum .msum-btn em{font-family:var(--en);font-weight:700}
+.mpast{background:#25282c;border-color:rgba(255,255,255,.12);color:#fff}
+.mcol-h{border-bottom-color:#3a3e44}
+.mcol-h h3{font-weight:800}
+.mcol-n{background:#fff;color:#1d1f22}
+.mcol.c2 .mcol-n{background:var(--mint);color:#08131b}
+.mcol.c3 .mcol-n{background:#5a6068;color:#fff}
+.mcol-c{background:#2b2e33;color:var(--muted)}
+.mlist{background:#25282c;border-color:rgba(255,255,255,.12)}
+.mr{border-top-color:#30343a}
+.mr:hover{background:#2b2e33}
+.mb,.mss{background:transparent;border-color:#3a3e44;color:var(--muted)}
+.mb:hover{border-color:var(--mint);color:var(--mint)}
+.mb.bid{background:var(--mint);border-color:var(--mint);color:#08131b}
+.mst{background:#1d1f22;border-color:#3a3e44}
+.mempty{background:transparent;border-color:#3a3e44;color:var(--muted)}
+.mmore{background:transparent;border-color:#3a3e44;color:#fff}
+.mnote{color:var(--muted)}.mnote.amber{color:#f2c462}
+
+/* ---- 바닥글 · 알림 ---- */
+footer.cu-wrap .pol{color:#8e949b;border-color:#30343a}
+.cu-toast{background:#2ee6c5;color:#08131b}
+.cu-skel{background:linear-gradient(90deg,#2b2e33,#33373d,#2b2e33);background-size:200% 100%}
