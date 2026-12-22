@@ -1150,8 +1150,9 @@ function headHTML(c, data, adminMode) {
           ${condLine.length ? " · " + esc(condLine.join(" / ")) : ""}</p>
       </div>
       <div class="mtabs" role="tablist">
-        <button type="button" role="tab" aria-selected="true" data-tab="list">내공고</button>
-        <button type="button" role="tab" aria-selected="false" data-tab="set">설정</button>
+        <button type="button" role="tab" aria-selected="${state.tab === "list" || !state.tab ? "true" : "false"}" data-tab="list">내공고</button>
+        ${(c.paidManage === true || adminMode) ? `<button type="button" role="tab" aria-selected="${state.tab === "jeok" ? "true" : "false"}" data-tab="jeok">적격심사 관리</button>` : ""}
+        <button type="button" role="tab" aria-selected="${state.tab === "set" ? "true" : "false"}" data-tab="set">설정</button>
       </div>
     </div>
     ${infNote}
@@ -1372,12 +1373,16 @@ async function renderApp(opts = {}) {
        <button type="button" class="mpast close" data-past="toggle">지난 공고 접기</button>`
     : "";
 
-  const listHTML = `<div id="m-list" ${state.tab === "set" ? "hidden" : ""}>
+  /* 적격심사 관리 — 월 정액 관리비를 맡긴 고객에게만 탭이 열린다(관리자 보기에서는 항상). 관리자만 켤 수 있다 */
+  const canJeok = c.paidManage === true || adminMode;
+  if (state.tab === "jeok" && !canJeok) state.tab = "list";
+  const listHTML = `<div id="m-list" ${state.tab === "set" || state.tab === "jeok" ? "hidden" : ""}>
     ${colHTML(1, "투찰 대상", "마감 전 · 개찰 전", data.col1, data.note1, state.show1 || 20)}
     ${colHTML(2, "관리 대상", "1순위 · 적격심사 · 차순위 · 낙찰", data.col2, "", 99)}
     <div id="c3-wrap">${pastHTML}</div>
   </div>
-  <div id="m-set" ${state.tab === "set" ? "" : "hidden"}>${state.tab === "set" ? settingsHTML(c) : ""}</div>`;
+  <div id="m-set" ${state.tab === "set" ? "" : "hidden"}>${state.tab === "set" ? settingsHTML(c) : ""}</div>
+  ${canJeok ? `<div id="m-jeok" ${state.tab === "jeok" ? "" : "hidden"}>${state.tab === "jeok" ? jeokIframeHTML() : ""}</div>` : ""}`;
 
   $("#view-app").innerHTML = headHTML(c, data, adminMode) + listHTML;
   bindApp();
@@ -1416,6 +1421,20 @@ async function patchBid(r, patch) {
 
 const RULE_HINT = "저장하지 못했습니다 — 보안 규칙에 새 필드가 필요합니다(관리자 확인).";
 
+function jeokIframeHTML() {
+  return `<iframe id="jeok-fr" class="jeok-fr" src="jeokgyeok.html?embed=1" title="적격심사 관리" loading="lazy"></iframe>`;
+}
+
+/* 적격심사 관리 iframe 이 알려 주는 내용 높이에 맞춰 칸 높이를 맞춘다 */
+window.addEventListener("message", (e) => {
+  const d = e.data;
+  if (!d || d.type !== "jy-height") return;
+  const fr = document.getElementById("jeok-fr");
+  if (!fr || e.source !== fr.contentWindow) return;
+  const h = Number(d.h) || 0;
+  if (h > 200) fr.style.height = Math.min(h, 30000) + "px";
+});
+
 function bindApp() {
   const root = $("#view-app");
   if (root.dataset.bound) return;
@@ -1438,17 +1457,28 @@ async function onAppClick(e) {
   const tabBtn = e.target.closest("[data-tab]");
   if (tabBtn) {
     const tab = tabBtn.dataset.tab;
+    if (tab === "jeok" && !((state.customer && state.customer.paidManage === true) || state.adminMode)) return;
     state.tab = tab;
-    const listBox = $("#m-list"), setBox = $("#m-set");
+    const listBox = $("#m-list"), setBox = $("#m-set"), jeokBox = $("#m-jeok");
     if (tab === "set") {
       setBox.innerHTML = settingsHTML(state.customer);
       setBox.hidden = false;
       listBox.hidden = true;
+      if (jeokBox) jeokBox.hidden = true;
+      window.scrollTo(0, 0);
+    } else if (tab === "jeok") {
+      if (!jeokBox) return;
+      if (!jeokBox.querySelector("iframe")) jeokBox.innerHTML = jeokIframeHTML();
+      jeokBox.hidden = false;
+      listBox.hidden = true;
+      setBox.hidden = true;
+      setBox.innerHTML = "";
       window.scrollTo(0, 0);
     } else {
       listBox.hidden = false;
       setBox.hidden = true;
       setBox.innerHTML = "";
+      if (jeokBox) jeokBox.hidden = true;
       paintGraphs();
     }
     $$("#view-app .mtabs [data-tab]").forEach((b) =>

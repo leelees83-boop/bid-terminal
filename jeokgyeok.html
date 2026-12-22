@@ -1,0 +1,2075 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>적격심사 관리 — 입찰터미널</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --ground: #F5F4FA;
+    --card: #FFFFFF;
+    --fill: #F0EEF8;
+    --fill-2: #E6E2F5;
+    --text: #15141C;
+    --quiet: #5F5C6E;
+    --faint: #8F8B9E;
+    --key: #6D4AFF;
+    --key-soft: #EFEAFF;
+    --on-key: #FFFFFF;
+    --ok: #138A58;
+    --ok-soft: #E6F6EE;
+    --warn: #B06A00;
+    --warn-soft: #FFF4DF;
+    --bad: #C43131;
+    --bad-soft: #FDECEC;
+    --line: rgba(21, 20, 28, 0.08);
+    --r-card: 20px;
+    --r-ctl: 12px;
+    --shadow: 0 8px 28px rgba(32, 24, 68, 0.10);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #111018;
+      --card: #1B1926;
+      --fill: #272436;
+      --fill-2: rgba(255,255,255,0.12);
+      --text: #F4F2FA;
+      --quiet: #B4AFC4;
+      --faint: #7E7991;
+      --key: #9B84FF;
+      --key-soft: rgba(155,132,255,0.18);
+      --on-key: #12101B;
+      --ok: #4FD198;
+      --ok-soft: rgba(79,209,152,0.16);
+      --warn: #F7BE59;
+      --warn-soft: rgba(247,190,89,0.16);
+      --bad: #FF7878;
+      --bad-soft: rgba(255,120,120,0.16);
+      --line: rgba(255,255,255,0.09);
+      --shadow: 0 8px 28px rgba(0,0,0,0.45);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 16px 14px 20px;
+  }
+  header.top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  header.top h1 {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  header.top .sub {
+    margin: 2px 0 0;
+    font-size: 12.5px;
+    color: var(--quiet);
+  }
+  .pill-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--key-soft);
+    color: var(--key);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* Navigation */
+  nav.tabs {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 40;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+    background: var(--card);
+    box-shadow: 0 -4px 20px rgba(21,20,28,0.08);
+  }
+  nav.tabs button {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--quiet);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    min-height: 46px;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    cursor: pointer;
+    transition: transform 120ms ease-out, background 150ms ease-out;
+  }
+  nav.tabs button:active { transform: scale(0.96); }
+  nav.tabs button.on {
+    background: var(--key-soft);
+    color: var(--key);
+  }
+  nav.tabs .t-ic { font-size: 16px; line-height: 1; }
+  @media (min-width: 760px) {
+    body { padding-bottom: 40px; }
+    nav.tabs {
+      position: static;
+      max-width: 960px;
+      margin: 0 auto 14px;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 6px;
+      box-shadow: none;
+    }
+    nav.tabs button {
+      flex-direction: row;
+      gap: 6px;
+      min-height: 44px;
+      font-size: 13.5px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 14px;
+      align-items: start;
+    }
+    .sticky-col {
+      position: sticky;
+      top: 14px;
+    }
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: var(--r-card);
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .card h2 {
+    margin: 0 0 10px;
+    font-size: 15.5px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .card h3 {
+    margin: 14px 0 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--quiet);
+  }
+  .note {
+    font-size: 12px;
+    color: var(--quiet);
+    margin: 6px 0 0;
+  }
+
+  /* Summary Hero Card */
+  .hero-score {
+    background: var(--card);
+    border-radius: var(--r-card);
+    padding: 18px 16px;
+    margin-bottom: 12px;
+  }
+  .hero-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .score-big {
+    font-size: 38px;
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+  .score-big span {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--quiet);
+    margin-left: 3px;
+  }
+  .status-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .status-tag.ok { background: var(--ok-soft); color: var(--ok); }
+  .status-tag.bad { background: var(--bad-soft); color: var(--bad); }
+  .status-tag.warn { background: var(--warn-soft); color: var(--warn); }
+
+  .bars { margin-top: 14px; display: grid; gap: 8px; }
+  .bar-row { display: grid; grid-template-columns: 74px minmax(0,1fr) 74px; gap: 8px; align-items: center; font-size: 12.5px; }
+  .bar-row .lbl { color: var(--quiet); font-weight: 600; }
+  .bar-row .val { text-align: right; font-weight: 700; }
+  .bar-track { height: 10px; background: var(--fill); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--key); border-radius: 999px; transition: width 180ms ease-out; }
+  .bar-fill.ok { background: var(--ok); }
+  .bar-fill.bad { background: var(--bad); }
+
+  .insight {
+    margin-top: 12px;
+    padding: 11px 12px;
+    border-radius: 12px;
+    background: var(--fill);
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+  .insight b { color: var(--text); }
+
+  /* Controls */
+  .field { margin-bottom: 10px; }
+  .field label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--quiet);
+    margin-bottom: 5px;
+  }
+  .field label small { font-weight: 600; color: var(--faint); font-size: 11.5px; }
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  @media (max-width: 420px) {
+    .row-3 { grid-template-columns: 1fr 1fr; }
+  }
+  input[type="text"], input[type="number"], input[type="date"], select, textarea {
+    appearance: none;
+    width: 100%;
+    min-height: 44px;
+    border: 0;
+    border-radius: var(--r-ctl);
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 0 12px;
+    outline: none;
+  }
+  textarea { padding: 10px 12px; min-height: 68px; resize: vertical; }
+  input:focus, select:focus, textarea:focus {
+    box-shadow: 0 0 0 2px var(--key);
+  }
+  option, optgroup {
+    background: #FFFFFF;
+    color: #15141C;
+  }
+  @media (prefers-color-scheme: dark) {
+    option, optgroup {
+      background: #232030;
+      color: #F4F2FA;
+    }
+  }
+  select {
+    background-image: linear-gradient(45deg, transparent 50%, var(--quiet) 50%), linear-gradient(135deg, var(--quiet) 50%, transparent 50%);
+    background-position: calc(100% - 17px) 50%, calc(100% - 12px) 50%;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+    padding-right: 28px;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .chip {
+    appearance: none;
+    border: 0;
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 120ms ease-out, background 120ms ease-out;
+  }
+  .chip:active { transform: scale(0.96); }
+  .chip[aria-pressed="true"] {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .chip.bad[aria-pressed="true"] {
+    background: var(--bad);
+    color: #fff;
+  }
+
+  .btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .btn {
+    appearance: none;
+    border: 0;
+    min-height: 46px;
+    border-radius: 14px;
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-decoration: none;
+    transition: transform 120ms ease-out;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn.primary {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .btn.danger {
+    background: var(--bad-soft);
+    color: var(--bad);
+  }
+  .btn.sm { min-height: 38px; padding: 0 12px; font-size: 12.5px; border-radius: 10px; }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 0;
+  }
+  .sw {
+    position: relative;
+    width: 48px;
+    height: 28px;
+    flex: 0 0 auto;
+    appearance: none;
+    border: 0;
+    border-radius: 999px;
+    background: var(--fill-2);
+    cursor: pointer;
+    transition: background 150ms ease-out;
+  }
+  .sw::after {
+    content: "";
+    position: absolute;
+    top: 3px; left: 3px;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 150ms ease-out;
+  }
+  .sw:checked { background: var(--key); }
+  .sw:checked::after { transform: translateX(20px); }
+
+  /* Checklist */
+  .chk-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 0;
+    cursor: pointer;
+    min-height: 44px;
+  }
+  .chk-item input[type="checkbox"] {
+    appearance: none;
+    flex: 0 0 22px;
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    border: 1.5px solid var(--quiet);
+    background: transparent;
+    margin: 1px 0 0;
+    position: relative;
+    cursor: pointer;
+  }
+  .chk-item input[type="checkbox"]:checked {
+    background: var(--key);
+    border-color: var(--key);
+  }
+  .chk-item input[type="checkbox"]:checked::after {
+    content: "";
+    position: absolute;
+    left: 6px; top: 2px;
+    width: 6px; height: 11px;
+    border: solid var(--on-key);
+    border-width: 0 2.5px 2.5px 0;
+    transform: rotate(45deg);
+  }
+  .chk-txt b { display: block; font-size: 13.5px; }
+  .chk-txt span { display: block; font-size: 12px; color: var(--quiet); }
+
+  /* Tables */
+  .tbl-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  th, td {
+    padding: 8px 6px;
+    text-align: right;
+    white-space: nowrap;
+  }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--quiet); font-weight: 700; background: var(--fill); }
+  th:first-child { border-radius: 8px 0 0 8px; }
+  th:last-child { border-radius: 0 8px 8px 0; }
+  tr + tr td { border-top: 1px solid var(--line); }
+
+  /* History items */
+  .hist-item {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
+    gap: 8px;
+    padding: 12px;
+    border-radius: 14px;
+    background: var(--fill);
+    margin-bottom: 8px;
+    align-items: center;
+  }
+  .hist-title { font-weight: 800; font-size: 14px; }
+  .hist-meta { font-size: 12px; color: var(--quiet); margin-top: 2px; }
+  .hist-score { text-align: right; font-weight: 800; font-size: 18px; }
+  .hist-actions { grid-column: 1 / -1; display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+
+  /* Printable Form (별지 제3호) */
+  .paper {
+    background: #FFFFFF;
+    color: #111;
+    border: 1px solid #222;
+    border-radius: 6px;
+    padding: 16px;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .paper h3 {
+    margin: 0 0 4px;
+    color: #111;
+    font-size: 15px;
+    text-align: center;
+    font-weight: 800;
+  }
+  .paper .p-sub { text-align: center; font-size: 11px; color: #555; margin-bottom: 10px; }
+  .paper table { border: 1px solid #222; margin-bottom: 10px; font-size: 11.5px; }
+  .paper th, .paper td {
+    border: 1px solid #333;
+    background: #fff;
+    color: #111;
+    padding: 5px 6px;
+    border-radius: 0;
+    white-space: normal;
+  }
+  .paper th { background: #F2F2F2; text-align: center; font-weight: 700; }
+  .paper td.c { text-align: center; }
+  .paper td.r { text-align: right; }
+  .paper .sign { text-align: right; margin-top: 10px; font-size: 12px; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(92px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(16px);
+    background: #1B1926;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 160ms ease-out, transform 160ms ease-out;
+    z-index: 60;
+    box-shadow: var(--shadow);
+  }
+  .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .hide { display: none !important; }
+  .chart-box svg { width: 100%; height: auto; display: block; }
+  .agency-note {
+    margin-top: 8px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--key-soft);
+    color: var(--text);
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+
+  /* Notice lookup (DB connected) */
+  .lookup-box {
+    margin-bottom: 12px;
+    padding: 10px;
+    border-radius: 14px;
+    background: var(--fill);
+    border: 1px solid var(--border);
+  }
+  .lookup-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .lookup-row input {
+    flex: 1;
+    min-width: 0;
+  }
+  .lookup-btn {
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 12px;
+    border: none;
+    background: var(--key);
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .lookup-btn:active { transform: scale(0.97); }
+  .lookup-btn:disabled { opacity: 0.6; cursor: wait; }
+  .lookup-status {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  .lookup-results {
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 260px;
+    overflow-y: auto;
+  }
+  .lookup-item {
+    width: 100%;
+    text-align: left;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    min-height: 44px;
+  }
+  .lookup-item:active { transform: scale(0.99); }
+  .lookup-item-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.35;
+    margin-bottom: 3px;
+  }
+  .lookup-item-meta {
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.35;
+  }
+
+  /* Print styles for A4 output */
+  @media print {
+    body { background: #fff !important; color: #000 !important; padding: 0 !important; }
+    header.top, nav.tabs, .no-print, #tab-calc, #tab-hist, #tab-ref, .toast { display: none !important; }
+    #tab-doc { display: block !important; }
+    .card { padding: 0 !important; margin: 0 !important; background: #fff !important; }
+    .paper { border: 0 !important; padding: 0 !important; }
+  }
+
+  /* 사이트 고객 공고함 탭 안(iframe)에서 열릴 때 */
+  html.embed body { padding-bottom: 16px; }
+  html.embed header.top { display: none; }
+  html.embed .wrap { padding-top: 4px; }
+  html.embed nav.tabs { position: static; max-width: none; margin: 0 0 12px;
+    background: var(--card); border-radius: 14px; padding: 6px; box-shadow: none; border: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<script>if (/[?&]embed=1/.test(location.search)) document.documentElement.classList.add("embed");</script>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>적격심사 관리</h1>
+      <p class="sub">입찰터미널 · 건설폐기물 처리 용역 (환경부고시 제2025-165호)</p>
+    </div>
+    <span class="pill-badge" id="hdr-rule">환경부 고시</span>
+  </header>
+
+  <!-- Desktop top nav / Mobile bottom nav -->
+  <nav class="tabs" aria-label="메뉴">
+    <button type="button" data-tab="calc" class="on"><span class="t-ic">🧮</span>점수 계산</button>
+    <button type="button" data-tab="hist"><span class="t-ic">📊</span>과거 이력</button>
+    <button type="button" data-tab="doc"><span class="t-ic">📄</span>서류 출력</button>
+    <button type="button" data-tab="ref"><span class="t-ic">📚</span>기준표</button>
+  </nav>
+
+  <!-- ================= TAB 1: 점수 계산 ================= -->
+  <section id="tab-calc">
+    <div class="grid-2">
+      <!-- LEFT: Inputs -->
+      <div>
+        <div class="card">
+          <h2>발주처 · 기준 세트</h2>
+          <div class="field">
+            <label for="f-agency">발주처 선택 <small>기준표·추가 서류 자동 전환</small></label>
+            <select id="f-agency"></select>
+          </div>
+          <div class="agency-note" id="agency-note"></div>
+
+          <h3>추정가격 구간</h3>
+          <div class="chips" id="tier-chips"></div>
+        </div>
+
+        <div class="card">
+          <h2>공고 · 투찰 정보 <span id="deadline-badge" class="pill-badge" style="font-size:11px"></span></h2>
+          <div class="lookup-box">
+            <div class="lookup-row">
+              <input type="text" id="f-lookup" placeholder="공고번호(예: R26BK01903345) 또는 공고명 검색">
+              <button type="button" class="lookup-btn" id="btn-lookup">불러오기</button>
+            </div>
+            <div class="lookup-status" id="lookup-status">DB 연동 준비 중…</div>
+            <div class="lookup-results hide" id="lookup-results"></div>
+          </div>
+          <div class="field">
+            <label for="f-name">공고명</label>
+            <input type="text" id="f-name" placeholder="예) 군산시 ○○공사 건설폐기물 처리용역">
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label for="f-no">공고번호</label>
+              <input type="text" id="f-no" placeholder="R26BK00000000">
+            </div>
+            <div class="field">
+              <label for="f-org">실제 발주기관</label>
+              <input type="text" id="f-org" placeholder="예) 군산시청">
+            </div>
+          </div>
+          <div class="row-3">
+            <div class="field">
+              <label for="f-rank">예비 순위</label>
+              <select id="f-rank">
+                <option value="1순위">1순위</option>
+                <option value="2순위">2순위</option>
+                <option value="3순위">3순위</option>
+                <option value="시뮬레이션">시뮬레이션</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-notice-date">통보 접수일</label>
+              <input type="date" id="f-notice-date">
+            </div>
+            <div class="field">
+              <label for="f-rate">투찰률(%) <small id="floor-hint"></small></label>
+              <input type="number" id="f-rate" step="0.001" min="0" max="120" value="85.495">
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label for="f-yega">예정가격(원) <small>선택 입력</small></label>
+              <input type="number" id="f-yega" placeholder="예) 800000000">
+            </div>
+            <div class="field">
+              <label for="f-bid">투찰금액(원) <small>입력 시 투찰률 자동</small></label>
+              <input type="number" id="f-bid" placeholder="자동 계산 가능">
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>수행능력 · 경영상태</h2>
+
+          <!-- 환경부 고시용 -->
+          <div id="perf-env">
+            <div class="row-2">
+              <div class="field">
+                <label for="f-perf-col">최근 3년 실적 (수집·운반)</label>
+                <select id="f-perf-col">
+                  <option value="0">100% 이상 (만점)</option>
+                  <option value="1">80% ~ 100% 미만</option>
+                  <option value="2">80% 미만</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="f-perf-proc">최근 3년 실적 (중간처리)</label>
+                <select id="f-perf-proc">
+                  <option value="0">150% 이상 (만점)</option>
+                  <option value="1">100% ~ 150% 미만</option>
+                  <option value="2">100% 미만</option>
+                </select>
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label for="f-cap-col">1일 수집·운반능력</label>
+                <select id="f-cap-col">
+                  <option value="0">100% 이상 (만점)</option>
+                  <option value="1">50% ~ 100% 미만</option>
+                  <option value="2">50% 미만</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="f-cap-proc">1일 처리능력 (중간처리)</label>
+                <select id="f-cap-proc">
+                  <option value="0">150% 이상 (만점)</option>
+                  <option value="1">100% ~ 150% 미만</option>
+                  <option value="2">100% 미만</option>
+                </select>
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label for="f-dist">배출현장~처리장 거리</label>
+                <select id="f-dist">
+                  <option value="0">100km 미만 / 지역제한 (만점)</option>
+                  <option value="1">100km ~ 150km 미만</option>
+                  <option value="2">150km ~ 200km 미만</option>
+                  <option value="3">200km 이상</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="f-tech">시설 우수성·기술성</label>
+                <select id="f-tech">
+                  <option value="base">기본점수 (신기술·특허 없음)</option>
+                  <option value="mid_ver">중간처리 신기술 (인·검증)</option>
+                  <option value="mid_cert">중간처리 신기술 (인증)</option>
+                  <option value="etc_ver">기타 신기술 (인·검증)</option>
+                  <option value="etc_cert">기타 신기술 (인증)</option>
+                  <option value="patent">중간처리 특허</option>
+                </select>
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label for="f-rec">순환골재 품질인증</label>
+                <select id="f-rec">
+                  <option value="base">기본점수 (미인증)</option>
+                  <option value="concrete">콘크리트용 인증 (만점)</option>
+                  <option value="road">도로공사·아스콘용 인증</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="f-eval">용역이행능력평가</label>
+                <select id="f-eval">
+                  <option value="A">A등급</option>
+                  <option value="B">B등급</option>
+                  <option value="C">C등급</option>
+                  <option value="D">D등급</option>
+                  <option value="base" selected>등급 없음 (기본점수)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="toggle-row">
+              <div>
+                <b style="font-size:13.5px">공동수급 (분담이행)</b>
+                <div class="note" style="margin:0">수집·운반 + 중간처리 비율 가중합산</div>
+              </div>
+              <input type="checkbox" class="sw" id="f-jv">
+            </div>
+
+            <div class="row-2">
+              <div class="field">
+                <label for="f-credit">대표사 신용평가등급 <small id="jv-share-lbl"></small></label>
+                <select id="f-credit"></select>
+              </div>
+              <div class="field jv-only hide">
+                <label for="f-jv-share">대표사 분담비율(%)</label>
+                <input type="number" id="f-jv-share" min="1" max="99" value="60">
+              </div>
+            </div>
+            <div class="row-2 jv-only hide">
+              <div class="field">
+                <label for="f-credit2">구성사 신용평가등급</label>
+                <select id="f-credit2"></select>
+              </div>
+              <div class="field">
+                <label for="f-dist2">구성사 거리</label>
+                <select id="f-dist2">
+                  <option value="0">100km 미만 / 지역제한</option>
+                  <option value="1">100km ~ 150km 미만</option>
+                  <option value="2">150km ~ 200km 미만</option>
+                  <option value="3">200km 이상</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- 조달청 별표 4용 -->
+          <div id="perf-pps" class="hide">
+            <div class="row-2">
+              <div class="field">
+                <label for="p-perf">이행실적 (최근 5년)</label>
+                <select id="p-perf">
+                  <option value="1">동등이상 100%↑ (만점)</option>
+                  <option value="0.8">동등이상 70~100% (80%)</option>
+                  <option value="0.6">동등이상 40~70% (60%)</option>
+                  <option value="0.3">유사용역만 (최대 30%)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="p-credit">경영상태 (신용평가 10점)</label>
+                <select id="p-credit"></select>
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label for="p-staff">기술인력 보유 (9점)</label>
+                <select id="p-staff">
+                  <option value="9">기준 충족 (9점)</option>
+                  <option value="0">미달 (0점)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="p-net">기술보유 NET/GR (1점)</label>
+                <select id="p-net">
+                  <option value="0">없음 (0점)</option>
+                  <option value="1">보유 (1점)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="cred-card">
+          <h2>신인도 · 결격여부 <small style="font-size:12px;color:var(--quiet);font-weight:600">제2조의2 상계 적용</small></h2>
+          <h3>가점 · 가~바는 1개만 인정(중복 불가), 사·아는 별도 합산</h3>
+          <div class="chips" id="bonus-chips"></div>
+          <h3>감점 · 부적정처리 가능성</h3>
+          <div class="chips" id="penalty-chips"></div>
+          <h3>결격여부</h3>
+          <div class="chips" id="disq-chips"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Sticky live result -->
+      <div class="sticky-col">
+        <div class="hero-score" id="res-card">
+          <div class="hero-top">
+            <div>
+              <div class="note" style="margin:0 0 2px" id="res-tier-lbl">5억~15억 미만 · 통과 95점</div>
+              <div class="score-big" id="res-total">0.00<span>점</span></div>
+            </div>
+            <span class="status-tag ok" id="res-status">통과 예상</span>
+          </div>
+
+          <div class="bars">
+            <div class="bar-row">
+              <span class="lbl">이행능력</span>
+              <div class="bar-track"><div class="bar-fill" id="bar-perf"></div></div>
+              <span class="val" id="val-perf">0 / 0</span>
+            </div>
+            <div class="bar-row">
+              <span class="lbl">경영상태</span>
+              <div class="bar-track"><div class="bar-fill" id="bar-credit"></div></div>
+              <span class="val" id="val-credit">0 / 0</span>
+            </div>
+            <div class="bar-row">
+              <span class="lbl">입찰가격</span>
+              <div class="bar-track"><div class="bar-fill" id="bar-price"></div></div>
+              <span class="val" id="val-price">0 / 0</span>
+            </div>
+            <div class="bar-row">
+              <span class="lbl">신인도·결격</span>
+              <div class="bar-track"><div class="bar-fill" id="bar-cred"></div></div>
+              <span class="val" id="val-cred">0</span>
+            </div>
+          </div>
+
+          <div class="insight" id="res-insight"></div>
+
+          <div class="btns">
+            <button type="button" class="btn primary" id="btn-save">이력에 저장</button>
+            <button type="button" class="btn" id="btn-go-doc">서류 바로 출력</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>내 업체 기본 정보 <small style="font-size:11.5px;color:var(--quiet);font-weight:600">출력 서류에 자동 기입</small></h2>
+          <div class="row-2">
+            <div class="field">
+              <label for="c-name">상호</label>
+              <input type="text" id="c-name" placeholder="예) (주)우주환경">
+            </div>
+            <div class="field">
+              <label for="c-ceo">대표자</label>
+              <input type="text" id="c-ceo" placeholder="홍길동">
+            </div>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <label for="c-biz">사업자등록번호</label>
+              <input type="text" id="c-biz" placeholder="123-45-67890">
+            </div>
+            <div class="field">
+              <label for="c-tel">연락처</label>
+              <input type="text" id="c-tel" placeholder="010-0000-0000">
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:0">
+            <label for="c-addr">주소</label>
+            <input type="text" id="c-addr" placeholder="전북특별자치도 군산시 …">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 2: 과거 이력 ================= -->
+  <section id="tab-hist" class="hide">
+    <div class="card">
+      <h2>구간별 과거 점수 요약 <span class="pill-badge" id="hist-count">0건</span></h2>
+      <div class="chart-box" id="hist-chart"></div>
+      <p class="note">막대는 저장된 이력의 구간별 평균 총점입니다. 기준선(점선)은 해당 구간 적격통과점수입니다.</p>
+    </div>
+
+    <div class="card">
+      <h2>저장된 적격심사 이력</h2>
+      <div class="chips" id="hist-filter" style="margin-bottom:12px"></div>
+      <div id="hist-list"></div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 3: 서류 출력 ================= -->
+  <section id="tab-doc" class="hide">
+    <div class="card no-print">
+      <h2>서류 출력 · 다운로드</h2>
+      <p class="note" style="margin:0 0 10px">현재 [점수 계산] 화면의 값이 별지 제3호 서식에 그대로 채워져 있습니다.</p>
+      <div class="btns" style="margin-top:0">
+        <button type="button" class="btn primary" id="btn-print">인쇄 / PDF 저장</button>
+        <a class="btn" id="btn-dl" href="#" download="자기평가표.html">파일로 저장</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="paper" id="doc-preview"></div>
+    </div>
+
+    <div class="card no-print">
+      <h2>제출 서류 체크리스트 <span class="pill-badge" id="chk-progress">0 / 0</span></h2>
+      <p class="note" style="margin:0 0 6px" id="chk-deadline-note"></p>
+      <div id="doc-checklist"></div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 4: 기준표 ================= -->
+  <section id="tab-ref" class="hide">
+    <div class="card">
+      <h2>환경부고시 제2025-165호 · 구간별 배점표</h2>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>구간</th>
+              <th>통과</th>
+              <th>이행능력</th>
+              <th>경영상태</th>
+              <th>입찰가격</th>
+              <th>가격 계수</th>
+              <th>하한율</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>100억 이상</td><td>85점</td><td>50</td><td>20</td><td>30</td><td>1</td><td>72.995%</td></tr>
+            <tr><td>30억~100억</td><td>90점</td><td>50</td><td>20</td><td>30</td><td>1</td><td>77.995%</td></tr>
+            <tr><td>15억~30억</td><td>95점</td><td>50</td><td>20</td><td>30</td><td>1</td><td>82.995%</td></tr>
+            <tr><td>5억~15억</td><td>95점</td><td>35</td><td>15</td><td>50</td><td>2</td><td>85.495%</td></tr>
+            <tr><td>2억~5억</td><td>95점</td><td>30</td><td>10</td><td>60</td><td>4</td><td>86.745%</td></tr>
+            <tr><td>2억 미만</td><td>95점</td><td>20</td><td>10</td><td>70</td><td>20 (최저 5)</td><td>87.745%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">기준율 88%, 입찰가격/예정가격은 소수점 다섯째 자리 반올림. 상한 특례: 5~15억 90.5%↑ 45점 · 2~5억 89.25%↑ 55점 · 2억↓ 88.25%↑ 65점.</p>
+    </div>
+
+    <div class="card">
+      <h2>경영상태 (신용평가등급) 점수표</h2>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>회사채 / 기업어음</th>
+              <th>15억↑</th>
+              <th>5~15억</th>
+              <th>2~5억</th>
+              <th>2억↓</th>
+            </tr>
+          </thead>
+          <tbody id="ref-credit-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>조달청 별표 4 · 발주처별 차이</h2>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr><th>발주처</th><th>적용 기준</th><th>추가·유의 사항</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>조달청 별표 4</td><td>2026-606호 (85점 일괄)</td><td>단순 수집운반·일반폐기물 · 기준율 90% · 5억↑ 40/60, 5억↓ 30/70</td></tr>
+            <tr><td>군산시·지자체</td><td>환경부고시 + 행안부 325호</td><td>지역제한 거리 만점 · 실적증명서 감독관 날인</td></tr>
+            <tr><td>LH</td><td>환경부고시 + LH 기준</td><td>안전·보건 수준평가 '적합' 필수 · 금융거래확인서</td></tr>
+            <tr><td>수자원공사</td><td>환경부고시 + K-water</td><td>안전보건 C등급↑ · 대표사 중간처리(2개사 이내)</td></tr>
+            <tr><td>도로공사</td><td>환경부고시(중간처리)</td><td>단순 수집운반·일반은 자체기준(88% 기준율)</td></tr>
+            <tr><td>국가철도공단</td><td>환경부고시 + KR 기준</td><td>건설기계등록원부 3개월 이내 발급 권장</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>근거 법령 · 원문 출처</h2>
+      <p class="note" style="margin:0;line-height:1.7">
+        · 환경부고시 제2025-165호 (기후에너지환경부·폐자원관리과, 2025.10.7. 시행):
+        <a href="https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000266582&chrClsCd=010202&urlMode=admRulLsInfoP" target="_blank" style="color:var(--key)">국가법령정보센터</a><br>
+        · 조달청 일반용역 적격심사 세부기준 (2026.12.7. 시행):
+        <a href="https://www.modoobid.co.kr/misc/infoQESrv/g2b" target="_blank" style="color:var(--key)">전문 보기</a><br>
+        · 제출기한: 통보서 접수일로부터 <b>7일 이내</b>(달력일, 말일 토·공휴일 시 익일). 부적격 재심사 요청 <b>3일 이내</b>.<br>
+        · 최종 제출 전 실제 공고문의 첨부 평가기준·추가 서류와 한 번 더 대조하세요.
+      </p>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ====== DATA DEFINITIONS (환경부고시 제2025-165호 + 조달청 별표 4) ====== */
+  var AGENCIES = [
+    { id: 'env', name: '환경부 고시 (기본)', rule: 'env', badge: '환경부 고시',
+      note: '《건설폐기물처리용역 적격업체 평가기준》(제2025-165호, 2025.10.7. 시행) 기본 기준. 중간처리 포함 건설폐기물 용역에 적용됩니다.',
+      extras: [] },
+    { id: 'pps', name: '조달청 별표 4 (단순·일반폐기물)', rule: 'pps', badge: '조달청 별표4',
+      note: '《조달청 일반용역 적격심사 세부기준》 별표 4(2026.12.7. 시행). 중간처리 미포함 단순 수집·운반 또는 일반폐기물용. 통과 85점 일괄, 기준율 90%.',
+      extras: ['기술인력 보유 확인서 (경력·재직 증빙)', 'NET/GR 인증서 사본 (해당 시)'] },
+    { id: 'local', name: '지자체 (군산시·전북 등)', rule: 'env', badge: '지자체',
+      note: '환경부 고시 + 행안부 예규 제325호 준용. 지역제한 공고 시 배출현장~처리장 거리는 자동 만점, 실적증명서 감독관 날인 요구가 많습니다.',
+      extras: ['실적증명서 발주처·감독관 날인본', '허가증 사본 (수집·운반 / 중간처리)'] },
+    { id: 'lh', name: 'LH (한국토지주택공사)', rule: 'env', badge: 'LH',
+      note: '환경부 고시 + 미규정 사항 LH 자체 세부기준 적용. 「안전·보건 수준평가표」 적합 판정과 금융거래확인서 등 추가 서류를 확인하세요.',
+      extras: ['안전·보건 수준평가표 (적합 판정 필수)', '금융거래확인서 (최근 발급본)'] },
+    { id: 'kw', name: '한국수자원공사 (K-water)', rule: 'env', badge: 'K-water',
+      note: '환경부 고시 + 안전보건수준평가(통상 C등급 이상). 공동수급 대표사는 중간처리업체(2개사 이내) 제한이 붙는 경우가 많습니다.',
+      extras: ['안전보건수준평가 증빙 (C등급 이상)', '공동수급체 분담비율별 신인도 증빙'] },
+    { id: 'ex', name: '한국도로공사 (EX)', rule: 'env', badge: '도로공사',
+      note: '중간처리 포함 건설폐기물 용역은 환경부 고시를 그대로 적용합니다. 단순 수집·운반·일반용역은 자체 기준(88% 기준율)을 확인하세요.',
+      extras: ['허가증 사본', '4대보험 가입자명부'] },
+    { id: 'kr', name: '국가철도공단 (KR)', rule: 'env', badge: '철도공단',
+      note: '환경부 고시 + 철도공단 자체 기준 보충 적용. 건설기계등록원부는 발급 3개월 이내본을 권장합니다.',
+      extras: ['건설기계등록원부 (발급 3개월 이내 권장)', '수탁처리능력확인서'] }
+  ];
+
+  var ENV_TIERS = {
+    '100p': { id:'100p', label:'100억↑', full:'100억원 이상', pass:85, perfMax:50, creditMax:20, priceMax:30, coef:1, minPrice:2, capRate:null, capScore:null, floor:72.995, credUnit:0.15,
+      pCol:[9,8,7], pProc:[9,8,7], cCol:[6,5,4], cProc:[6,5,4], dist:[3,2.85,2.70,2.55],
+      tech:{base:4.0, mid_ver:6.0, mid_cert:5.7, etc_ver:5.3, etc_cert:5.0, patent:4.5},
+      rec:{base:5.5, concrete:6.0, road:5.85},
+      ev:{base:4.40, D:4.55, C:4.70, B:4.85, A:5.00},
+      creditCol:'g15' },
+    '30_100': { id:'30_100', label:'30~100억', full:'30억~100억원 미만', pass:90, perfMax:50, creditMax:20, priceMax:30, coef:1, minPrice:2, capRate:null, capScore:null, floor:77.995, credUnit:0.15,
+      pCol:[9,8,7], pProc:[9,8,7], cCol:[6,5,4], cProc:[6,5,4], dist:[3,2.85,2.70,2.55],
+      tech:{base:4.0, mid_ver:6.0, mid_cert:5.7, etc_ver:5.3, etc_cert:5.0, patent:4.5},
+      rec:{base:5.5, concrete:6.0, road:5.85},
+      ev:{base:4.40, D:4.55, C:4.70, B:4.85, A:5.00},
+      creditCol:'g15' },
+    '15_30': { id:'15_30', label:'15~30억', full:'15억~30억원 미만', pass:95, perfMax:50, creditMax:20, priceMax:30, coef:1, minPrice:2, capRate:null, capScore:null, floor:82.995, credUnit:0.15,
+      pCol:[9,8,7], pProc:[9,8,7], cCol:[6,5,4], cProc:[6,5,4], dist:[3,2.85,2.70,2.55],
+      tech:{base:4.0, mid_ver:6.0, mid_cert:5.7, etc_ver:5.3, etc_cert:5.0, patent:4.5},
+      rec:{base:5.5, concrete:6.0, road:5.85},
+      ev:{base:4.40, D:4.55, C:4.70, B:4.85, A:5.00},
+      creditCol:'g15' },
+    '5_15': { id:'5_15', label:'5~15억', full:'5억~15억원 미만', pass:95, perfMax:35, creditMax:15, priceMax:50, coef:2, minPrice:2, capRate:90.5, capScore:45, floor:85.495, credUnit:0.12,
+      pCol:[6,5,4], pProc:[6,5,4], cCol:[4,3,2], cProc:[4,3,2], dist:[2,1.88,1.76,1.64],
+      tech:{base:3.5, mid_ver:5.0, mid_cert:4.76, etc_ver:4.5, etc_cert:4.26, patent:3.9},
+      rec:{base:4.6, concrete:5.0, road:4.88},
+      ev:{base:2.52, D:2.64, C:2.76, B:2.88, A:3.00},
+      creditCol:'g5' },
+    '2_5': { id:'2_5', label:'2~5억', full:'2억~5억원 미만', pass:95, perfMax:30, creditMax:10, priceMax:60, coef:4, minPrice:2, capRate:89.25, capScore:55, floor:86.745, credUnit:0.09,
+      pCol:[5,4,3], pProc:[6,5,4], cCol:[3,2,1], cProc:[4,3,2], dist:[2,1.91,1.82,1.73],
+      tech:{base:2.0, mid_ver:3.0, mid_cert:2.82, etc_ver:2.65, etc_cert:2.47, patent:2.2},
+      rec:{base:3.7, concrete:4.0, road:3.91},
+      ev:{base:2.64, D:2.73, C:2.82, B:2.91, A:3.00},
+      creditCol:'g2' },
+    'u2': { id:'u2', label:'2억↓', full:'2억원 미만', pass:95, perfMax:20, creditMax:10, priceMax:70, coef:20, minPrice:5, capRate:88.25, capScore:65, floor:87.745, credUnit:0.06,
+      pCol:[3,2.6,2.2], pProc:[3,2.6,2.2], cCol:[2,1.6,1.2], cProc:[2,1.6,1.2], dist:[2,1.94,1.88,1.82],
+      tech:{base:1.0, mid_ver:2.0, mid_cert:1.88, etc_ver:1.65, etc_cert:1.53, patent:1.3},
+      rec:{base:3.8, concrete:4.0, road:3.94},
+      ev:{base:1.76, D:1.82, C:1.88, B:1.94, A:2.00},
+      creditCol:'gu2' }
+  };
+
+  var PPS_TIERS = {
+    'p5p': { id:'p5p', label:'5억↑', full:'조달청 5억원 이상', pass:85, perfMax:30, creditMax:10, priceMax:60, coef:2, minPrice:2, capRate:97.5, capScore:45, floor:84.995, pPerfMax:20 },
+    'pu5': { id:'pu5', label:'5억↓', full:'조달청 5억원 미만', pass:85, perfMax:20, creditMax:10, priceMax:70, coef:4, minPrice:2, capRate:93.75, capScore:55, floor:87.495, pPerfMax:10 }
+  };
+
+  var CREDIT_ROWS = [
+    { label:'AAA / -', g15:20.00, g5:15.00, g2:10.00, gu2:10.00, pps:10.0 },
+    { label:'AA+~AA- / A1', g15:20.00, g5:15.00, g2:10.00, gu2:10.00, pps:10.0 },
+    { label:'A+ / A2+', g15:19.85, g5:15.00, g2:10.00, gu2:10.00, pps:9.8 },
+    { label:'A0 / A20', g15:19.70, g5:14.88, g2:10.00, gu2:10.00, pps:9.6 },
+    { label:'A- / A2-', g15:19.55, g5:14.76, g2:9.91, gu2:10.00, pps:9.4 },
+    { label:'BBB+ / A3+', g15:19.40, g5:14.64, g2:9.82, gu2:9.94, pps:9.2 },
+    { label:'BBB0 / A30', g15:19.25, g5:14.52, g2:9.73, gu2:9.88, pps:9.0 },
+    { label:'BBB- / A3-', g15:19.10, g5:14.40, g2:9.64, gu2:9.82, pps:8.8 },
+    { label:'BB+, BB0 / B+', g15:18.95, g5:14.28, g2:9.55, gu2:9.76, pps:8.6 },
+    { label:'BB- / B0', g15:18.80, g5:14.16, g2:9.46, gu2:9.70, pps:8.4 },
+    { label:'B+~B- / B-', g15:18.65, g5:14.04, g2:9.37, gu2:9.64, pps:8.2 },
+    { label:'CCC+ 이하 / C 이하', g15:18.50, g5:13.92, g2:9.28, gu2:9.58, pps:7.0 }
+  ];
+
+  var BONUS_ITEMS = [
+    { id:'b_a', group:'main', label:'가. 비상대비 중점관리' },
+    { id:'b_b', group:'main', label:'나. 여성기업·고용촉진' },
+    { id:'b_c', group:'main', label:'다. 가족친화 인증' },
+    { id:'b_d', group:'main', label:'라. 장애인기업·고용' },
+    { id:'b_e', group:'main', label:'마. 고용증가 5%↑' },
+    { id:'b_f', group:'main', label:'바. 소기업·소상공인(10%↑)' },
+    { id:'b_g', group:'extra', label:'사. 순환골재 제품인증' },
+    { id:'b_h', group:'extra', label:'아. 공제조합 가입' }
+  ];
+  var PENALTY_ITEMS = [
+    { id:'p_3', val:-3, label:'△3 불법투기·매립·소각(2년)' },
+    { id:'p_2', val:-2, label:'△2 영업정지 3개월↑(2년)' },
+    { id:'p_1', val:-1, label:'△1 영업정지 1개월(1년)' },
+    { id:'p_05', val:-0.5, label:'△0.5 중대벌칙(1년)' },
+    { id:'p_u', val:'unit', label:'그 외 징역·벌금(1년)' }
+  ];
+  var DISQ_ITEMS = [
+    { id:'d_1', val:-15, label:'△15 계약목적물 손괴·부실수행' },
+    { id:'d_2', val:-15, label:'△15 부도·파산·재무위험' }
+  ];
+
+  var BASE_DOCS = [
+    { id:'doc_1', t:'별지 제1호 적격업체평가신청서', s:'하단 접수증 포함' },
+    { id:'doc_2', t:'별지 제2호 각서', s:'서명·날인' },
+    { id:'doc_3', t:'별지 제3호 자기평가 및 종합평가표', s:'이 앱에서 바로 인쇄/PDF 가능' },
+    { id:'doc_4', t:'별지 제4호 용역이행 실적증명서', s:'수집·운반 / 중간처리 구분' },
+    { id:'doc_5', t:'별지 제5호 신기술·특허 현황', s:'해당 시' },
+    { id:'doc_6', t:'별지 제6호 시설보유·적용기술 현황', s:'기술적용시설 설치확인서 1년 이내' },
+    { id:'doc_7', t:'별지 제7호 장비보유 현황', s:'등록원부 첨부' },
+    { id:'doc_8', t:'별지 제8호 용역이행능력 평가등급 증명서', s:'협회 공시본' },
+    { id:'doc_cr', t:'신용평가등급 확인서', s:'공고일 이전 최근 평가 유효기간 내' },
+    { id:'doc_cd', t:'신인도 확인서 · 부적정처리 확인서', s:'가점·감점 증빙' },
+    { id:'doc_gis', t:'협회 GIS 거리평가 확인서', s:'지역제한 만점 시 생략 가능' },
+    { id:'doc_lic', t:'허가증 사본 · 수탁처리능력확인서', s:'개찰일 기준 최신본' },
+    { id:'doc_ins', t:'4대보험 가입증명서', s:'마감일 전일 기준' }
+  ];
+
+  /* ====== STATE (one localStorage key per item) ====== */
+  var S = {
+    agency: 'env',
+    tier: '5_15',
+    bonus: new Set(),
+    penalty: new Set(),
+    disq: new Set(),
+    histFilter: 'all'
+  };
+
+  var $ = function(id){ return document.getElementById(id); };
+  var fmt = function(n){ return Number(n || 0).toFixed(2); };
+  var toastTimer = null;
+  function toast(msg){
+    var el = $('toast');
+    el.textContent = msg;
+    el.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove('on'); }, 2200);
+  }
+
+  function safeSet(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+  function safeGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+  function safeDel(k){ try { localStorage.removeItem(k); } catch(e){} }
+
+  function loadCompany(){
+    try {
+      var raw = safeGet('company_profile');
+      if (!raw) return;
+      var c = JSON.parse(raw);
+      if (c.name) $('c-name').value = c.name;
+      if (c.ceo) $('c-ceo').value = c.ceo;
+      if (c.biz) $('c-biz').value = c.biz;
+      if (c.tel) $('c-tel').value = c.tel;
+      if (c.addr) $('c-addr').value = c.addr;
+    } catch(e){}
+  }
+  function saveCompany(){
+    safeSet('company_profile', JSON.stringify({
+      name: $('c-name').value.trim(),
+      ceo: $('c-ceo').value.trim(),
+      biz: $('c-biz').value.trim(),
+      tel: $('c-tel').value.trim(),
+      addr: $('c-addr').value.trim()
+    }));
+    renderDoc();
+  }
+
+  function getAgency(){
+    return AGENCIES.find(function(a){ return a.id === S.agency; }) || AGENCIES[0];
+  }
+  function getTierObj(){
+    if (getAgency().rule === 'pps') return PPS_TIERS[S.tier] || PPS_TIERS['p5p'];
+    return ENV_TIERS[S.tier] || ENV_TIERS['5_15'];
+  }
+
+  function addDays(dateStr, days){
+    if (!dateStr) return '';
+    var d = new Date(dateStr + 'T00:00:00');
+    if (isNaN(d.getTime())) return '';
+    d.setDate(d.getDate() + days);
+    // 말일이 토/일이면 다음 월요일
+    var dow = d.getDay();
+    if (dow === 6) d.setDate(d.getDate() + 2);
+    if (dow === 0) d.setDate(d.getDate() + 1);
+    return d.toISOString().slice(0,10);
+  }
+
+  /* ====== INIT SELECTS & CHIPS ====== */
+  function initControls(){
+    $('f-agency').innerHTML = AGENCIES.map(function(a){
+      return '<option value="' + a.id + '">' + a.name + '</option>';
+    }).join('');
+    $('f-agency').value = S.agency;
+
+    var crHtml = CREDIT_ROWS.map(function(r, idx){
+      return '<option value="' + idx + '">' + r.label + '</option>';
+    }).join('');
+    $('f-credit').innerHTML = crHtml;
+    $('f-credit2').innerHTML = crHtml;
+    $('p-credit').innerHTML = crHtml;
+    $('f-credit').value = '5'; // BBB+ default
+    $('f-credit2').value = '6';
+    $('p-credit').value = '5';
+
+    $('f-notice-date').value = new Date().toISOString().slice(0,10);
+
+    renderTierChips();
+    renderCredChips();
+    renderRefCreditTable();
+    loadCompany();
+    renderChecklist();
+  }
+
+  function renderTierChips(){
+    var rule = getAgency().rule;
+    var map = rule === 'pps' ? PPS_TIERS : ENV_TIERS;
+    var keys = Object.keys(map);
+    if (!map[S.tier]) S.tier = rule === 'pps' ? 'p5p' : '5_15';
+    $('tier-chips').innerHTML = keys.map(function(k){
+      var t = map[k];
+      return '<button type="button" class="chip" data-tier="' + k + '" aria-pressed="' + (S.tier === k) + '">' + t.label + '</button>';
+    }).join('');
+    $('perf-env').classList.toggle('hide', rule === 'pps');
+    $('perf-pps').classList.toggle('hide', rule !== 'pps');
+    $('cred-card').classList.toggle('hide', rule === 'pps');
+    $('hdr-rule').textContent = getAgency().badge;
+    $('agency-note').textContent = getAgency().note;
+    $('floor-hint').textContent = '하한 ' + getTierObj().floor + '%';
+  }
+
+  function renderCredChips(){
+    $('bonus-chips').innerHTML = BONUS_ITEMS.map(function(b){
+      return '<button type="button" class="chip" data-bonus="' + b.id + '" aria-pressed="' + S.bonus.has(b.id) + '">' + b.label + '</button>';
+    }).join('');
+    $('penalty-chips').innerHTML = PENALTY_ITEMS.map(function(p){
+      return '<button type="button" class="chip bad" data-pen="' + p.id + '" aria-pressed="' + S.penalty.has(p.id) + '">' + p.label + '</button>';
+    }).join('');
+    $('disq-chips').innerHTML = DISQ_ITEMS.map(function(d){
+      return '<button type="button" class="chip bad" data-disq="' + d.id + '" aria-pressed="' + S.disq.has(d.id) + '">' + d.label + '</button>';
+    }).join('');
+  }
+
+  function renderRefCreditTable(){
+    $('ref-credit-body').innerHTML = CREDIT_ROWS.map(function(r){
+      return '<tr><td>' + r.label + '</td><td>' + r.g15.toFixed(2) + '</td><td>' + r.g5.toFixed(2) + '</td><td>' + r.g2.toFixed(2) + '</td><td>' + r.gu2.toFixed(2) + '</td></tr>';
+    }).join('');
+  }
+
+  /* ====== SCORE CALCULATION ====== */
+  function round5(x){ return Math.round(x * 100000) / 100000; }
+
+  function calcPriceScore(ratePct, t, isPps){
+    var target = isPps ? 90 : 88;
+    var r = round5(ratePct);
+    if (r <= 0) return 0;
+    if (!isPps && t.capRate !== null && r >= t.capRate && r <= 100) {
+      return t.capScore;
+    }
+    if (isPps && t.capRate !== null && r >= t.capRate && r <= 100) {
+      return t.capScore;
+    }
+    var raw = t.priceMax - t.coef * Math.abs(target - r);
+    return Math.max(t.minPrice, Math.min(t.priceMax, raw));
+  }
+
+  function solveMinRate(needPrice, t, isPps){
+    var target = isPps ? 90 : 88;
+    if (needPrice <= t.minPrice) return 0;
+    if (needPrice > t.priceMax) return null; // 불가능
+    var diff = (t.priceMax - needPrice) / t.coef;
+    return round5(target - diff);
+  }
+
+  function compute(){
+    var ag = getAgency();
+    var isPps = ag.rule === 'pps';
+    var t = getTierObj();
+    var rate = parseFloat($('f-rate').value);
+    if (isNaN(rate)) rate = 0;
+
+    var perfScore = 0, creditScore = 0, credBonus = 0, credPen = 0, disqPen = 0;
+    var details = [];
+
+    if (!isPps) {
+      var pCol = t.pCol[+$('f-perf-col').value];
+      var pProc = t.pProc[+$('f-perf-proc').value];
+      var cCol = t.cCol[+$('f-cap-col').value];
+      var cProc = t.cProc[+$('f-cap-proc').value];
+      var d1 = t.dist[+$('f-dist').value];
+      var isJv = $('f-jv').checked;
+      var distScore = isJv ? (d1 + t.dist[+$('f-dist2').value]) / 2 : d1;
+      var techScore = t.tech[$('f-tech').value];
+      var recScore = t.rec[$('f-rec').value];
+      var evScore = t.ev[$('f-eval').value];
+      perfScore = pCol + pProc + cCol + cProc + distScore + techScore + recScore + evScore;
+
+      var cRow = CREDIT_ROWS[+$('f-credit').value] || CREDIT_ROWS[0];
+      if (isJv) {
+        var share = Math.max(1, Math.min(99, parseFloat($('f-jv-share').value) || 50)) / 100;
+        var cRow2 = CREDIT_ROWS[+$('f-credit2').value] || CREDIT_ROWS[0];
+        creditScore = cRow[t.creditCol] * share + cRow2[t.creditCol] * (1 - share);
+      } else {
+        creditScore = cRow[t.creditCol];
+      }
+
+      // 신인도: 가~바 중복 불가(1개), 사·아 별도 합산
+      var hasMain = BONUS_ITEMS.some(function(b){ return b.group === 'main' && S.bonus.has(b.id); });
+      if (hasMain) credBonus += t.credUnit;
+      if (S.bonus.has('b_g')) credBonus += t.credUnit;
+      if (S.bonus.has('b_h')) credBonus += t.credUnit;
+
+      PENALTY_ITEMS.forEach(function(p){
+        if (S.penalty.has(p.id)) {
+          credPen += (p.val === 'unit') ? -t.credUnit : p.val;
+        }
+      });
+      DISQ_ITEMS.forEach(function(d){ if (S.disq.has(d.id)) disqPen += d.val; });
+
+      details = [
+        ['최근 3년 실적(수집·운반)', t.pCol[0], pCol],
+        ['최근 3년 실적(중간처리)', t.pProc[0], pProc],
+        ['1일 수집·운반능력', t.cCol[0], cCol],
+        ['1일 처리능력(중간처리)', t.cProc[0], cProc],
+        ['배출현장~처리장 거리', t.dist[0], distScore],
+        ['시설 우수성·기술성', t.tech.mid_ver, techScore],
+        ['순환골재 품질인증', t.rec.concrete, recScore],
+        ['용역이행능력평가', t.ev.A, evScore],
+        ['경영상태(신용평가)', t.creditMax, creditScore]
+      ];
+    } else {
+      var pRatio = parseFloat($('p-perf').value) || 0;
+      perfScore = t.pPerfMax * pRatio + (parseFloat($('p-staff').value) || 0) + (parseFloat($('p-net').value) || 0);
+      var pRow = CREDIT_ROWS[+$('p-credit').value] || CREDIT_ROWS[0];
+      creditScore = pRow.pps;
+      details = [
+        ['이행실적(최근 5년)', t.pPerfMax, t.pPerfMax * pRatio],
+        ['기술인력 보유', 9, parseFloat($('p-staff').value) || 0],
+        ['기술보유 NET/GR', 1, parseFloat($('p-net').value) || 0],
+        ['경영상태(신용평가)', 10, creditScore]
+      ];
+    }
+
+    // 제2조의2 상계: 가점 합계 + 감점 합계
+    var credNet = credBonus + credPen;
+    var perfTotalMax = t.perfMax + t.creditMax;
+    var perfWithCred = perfScore + creditScore;
+    var appliedCred = 0;
+    if (credNet < 0) {
+      appliedCred = credNet;
+      perfWithCred += credNet;
+    } else if (credNet > 0) {
+      var room = Math.max(0, perfTotalMax - perfWithCred);
+      appliedCred = Math.min(credNet, room);
+      perfWithCred += appliedCred;
+    }
+
+    var priceScore = calcPriceScore(rate, t, isPps);
+    var total = Math.max(0, perfWithCred + priceScore + disqPen);
+    var pass = total >= t.pass && disqPen === 0;
+    var gap = total - t.pass;
+    var needPrice = t.pass - (perfWithCred + disqPen);
+    var minRate = solveMinRate(needPrice, t, isPps);
+
+    return {
+      agency: ag, tier: t, isPps: isPps, rate: rate,
+      perfScore: perfScore, creditScore: creditScore,
+      credBonus: credBonus, credPen: credPen, credNet: credNet, appliedCred: appliedCred,
+      disqPen: disqPen, priceScore: priceScore, total: total,
+      pass: pass, gap: gap, minRate: minRate, details: details
+    };
+  }
+
+  function renderResult(){
+    var res = compute();
+    var t = res.tier;
+    var nd = $('f-notice-date').value;
+    var dl = addDays(nd, 7);
+    $('deadline-badge').textContent = dl ? ('제출마감 ' + dl.slice(5)) : '';
+    $('chk-deadline-note').textContent = dl
+      ? ('통보 접수일(' + nd + ') 기준 제출 마감일: ' + dl + ' (7일, 말일 토·공휴일 자동 순연). 부적격 재심사는 통보 후 3일 이내.')
+      : '통보 접수일을 넣으면 +7일 마감일을 자동 계산합니다.';
+
+    $('res-tier-lbl').textContent = t.full + ' · 통과 ' + t.pass + '점';
+    $('res-total').innerHTML = fmt(res.total) + '<span>점</span>';
+
+    var st = $('res-status');
+    if (res.disqPen < 0) {
+      st.className = 'status-tag bad'; st.textContent = '결격 위험';
+    } else if (res.pass) {
+      st.className = 'status-tag ok'; st.textContent = '통과 예상 (+' + fmt(res.gap) + ')';
+    } else {
+      st.className = 'status-tag bad'; st.textContent = '탈락 예상 (' + fmt(res.gap) + ')';
+    }
+
+    $('val-perf').textContent = fmt(res.perfScore) + ' / ' + t.perfMax;
+    $('bar-perf').style.width = Math.min(100, (res.perfScore / t.perfMax) * 100) + '%';
+
+    $('val-credit').textContent = fmt(res.creditScore) + ' / ' + t.creditMax;
+    $('bar-credit').style.width = Math.min(100, (res.creditScore / t.creditMax) * 100) + '%';
+
+    $('val-price').textContent = fmt(res.priceScore) + ' / ' + t.priceMax;
+    $('bar-price').style.width = Math.min(100, (res.priceScore / t.priceMax) * 100) + '%';
+
+    var cSum = res.appliedCred + res.disqPen;
+    $('val-cred').textContent = (cSum >= 0 ? '+' : '') + fmt(cSum);
+    $('bar-cred').className = 'bar-fill ' + (cSum < 0 ? 'bad' : 'ok');
+    $('bar-cred').style.width = cSum === 0 ? '0%' : Math.min(100, Math.abs(cSum) * 25) + '%';
+
+    var ins = '';
+    if (res.disqPen < 0) {
+      ins = '결격 감점(<b>' + res.disqPen + '점</b>)이 적용돼 통과점수에 닿기 어렵습니다.';
+    } else if (res.minRate === null) {
+      ins = '현재 수행능력으로는 입찰가격 만점(' + t.priceMax + '점)을 받아도 통과점수(<b>' + t.pass + '점</b>)에 미달합니다. 신기술·품질인증·공동수급 보완이 필요합니다.';
+    } else if (res.minRate <= 0) {
+      ins = '수행능력만으로 여유가 큽니다. 최저평점 이상이면 통과 예상입니다.';
+    } else {
+      ins = '현재 수행능력 기준 최소 <b>' + res.minRate.toFixed(3) + '%</b> 이상 투찰하면 <b>' + t.pass + '점</b> 통과 예상입니다. (표준 하한율 ' + t.floor + '%)';
+      if (res.credNet > 0 && res.appliedCred < res.credNet) {
+        ins += ' · 신인도 가점 중 배점한도 내 <b>+' + fmt(res.appliedCred) + '점</b>만 반영됨.';
+      }
+    }
+    $('res-insight').innerHTML = ins;
+    renderDoc(res);
+  }
+
+  /* ====== DOCUMENT (별지 제3호) & CHECKLIST ====== */
+  function buildDocHTML(res){
+    var cn = $('c-name').value.trim() || '(상호 미입력)';
+    var ceo = $('c-ceo').value.trim() || '-';
+    var biz = $('c-biz').value.trim() || '-';
+    var tel = $('c-tel').value.trim() || '-';
+    var addr = $('c-addr').value.trim() || '-';
+    var pName = $('f-name').value.trim() || '(공고명 미입력)';
+    var pNo = $('f-no').value.trim() || '-';
+    var pOrg = $('f-org').value.trim() || res.agency.name;
+    var nd = $('f-notice-date').value || '-';
+    var dl = addDays($('f-notice-date').value, 7) || '-';
+    var rowsHtml = res.details.map(function(d){
+      return '<tr><td>' + d[0] + '</td><td class="r">' + Number(d[1]).toFixed(2) + '</td><td class="r">' + Number(d[2]).toFixed(2) + '</td><td class="c"></td></tr>';
+    }).join('');
+
+    return '<h3>적격업체 자기평가 및 종합평가표</h3>'
+      + '<div class="p-sub">[' + (res.isPps ? '조달청 별표 4' : '별지 제3호서식 · 환경부고시 제2025-165호') + ']</div>'
+      + '<table><tbody>'
+      + '<tr><th style="width:22%">공고번호</th><td style="width:28%">' + esc(pNo) + '</td><th style="width:22%">발주기관</th><td>' + esc(pOrg) + '</td></tr>'
+      + '<tr><th>용역명</th><td colspan="3">' + esc(pName) + '</td></tr>'
+      + '<tr><th>평가구간</th><td>' + res.tier.full + ' (통과 ' + res.tier.pass + '점)</td><th>투찰률</th><td>' + res.rate.toFixed(3) + '%</td></tr>'
+      + '<tr><th>상호</th><td>' + esc(cn) + '</td><th>대표자</th><td>' + esc(ceo) + '</td></tr>'
+      + '<tr><th>사업자번호</th><td>' + esc(biz) + '</td><th>연락처</th><td>' + esc(tel) + '</td></tr>'
+      + '<tr><th>주소</th><td colspan="3">' + esc(addr) + '</td></tr>'
+      + '<tr><th>통보 접수일</th><td>' + nd + '</td><th>제출 마감일(7일)</th><td><b>' + dl + '</b></td></tr>'
+      + '</tbody></table>'
+      + '<table><thead><tr><th>심사분야 / 항목</th><th style="width:16%">배점한도</th><th style="width:16%">자기평점</th><th style="width:18%">평가평점</th></tr></thead><tbody>'
+      + rowsHtml
+      + '<tr><td>입찰가격 (' + res.rate.toFixed(3) + '%)</td><td class="r">' + res.tier.priceMax.toFixed(2) + '</td><td class="r">' + fmt(res.priceScore) + '</td><td class="c"></td></tr>'
+      + '<tr><td>신인도(제2조의2 상계 반영)</td><td class="c">±가감</td><td class="r">' + (res.appliedCred >= 0 ? '+' : '') + fmt(res.appliedCred) + '</td><td class="c"></td></tr>'
+      + (res.disqPen < 0 ? '<tr><td>결격여부</td><td class="c">△15</td><td class="r">' + fmt(res.disqPen) + '</td><td class="c"></td></tr>' : '')
+      + '<tr><th>합계 / 판정</th><th class="r">100.00</th><th class="r">' + fmt(res.total) + '</th><th class="c">' + (res.pass ? '적격' : '미달') + '</th></tr>'
+      + '</tbody></table>'
+      + '<div class="sign">위 내용과 같이 자기평가를 제출합니다.<br><br>작성일: ' + new Date().toISOString().slice(0,10) + '<br>제출자: ' + esc(cn) + ' 대표 ' + esc(ceo) + ' (인)</div>';
+  }
+
+  function esc(s){
+    return String(s || '').replace(/[&<>"']/g, function(m){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];
+    });
+  }
+
+  function renderDoc(resOpt){
+    var res = resOpt || compute();
+    var html = buildDocHTML(res);
+    $('doc-preview').innerHTML = html;
+
+    var fullFile = '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>자기평가표</title>'
+      + '<style>body{font-family:Pretendard,sans-serif;max-width:740px;margin:24px auto;padding:0 16px;color:#111}'
+      + 'h3{text-align:center;margin:0 0 4px}.p-sub{text-align:center;font-size:12px;color:#555;margin-bottom:14px}'
+      + 'table{width:100%;border-collapse:collapse;margin-bottom:12px;font-size:12px}th,td{border:1px solid #333;padding:6px}th{background:#f2f2f2}.c{text-align:center}.r{text-align:right}.sign{text-align:right;margin-top:16px;font-size:13px}</style></head><body>'
+      + html + '</body></html>';
+    var blob = new Blob([fullFile], { type: 'text/html;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var dl = $('btn-dl');
+    if (dl.dataset.url) URL.revokeObjectURL(dl.dataset.url);
+    dl.dataset.url = url;
+    dl.href = url;
+    var fname = ($('f-name').value.trim() || '자기평가표').replace(/[^\w가-힣-]+/g, '_') + '.html';
+    dl.setAttribute('download', fname);
+    renderChecklist();
+  }
+
+  function renderChecklist(){
+    var extras = getAgency().extras.map(function(x, i){
+      return { id:'ext_' + S.agency + '_' + i, t:'[발주처 추가] ' + x, s:getAgency().name };
+    });
+    var list = BASE_DOCS.concat(extras);
+    var done = 0;
+    $('doc-checklist').innerHTML = list.map(function(item){
+      var checked = safeGet('chk_' + item.id) === '1';
+      if (checked) done++;
+      return '<label class="chk-item"><input type="checkbox" data-chk="' + item.id + '"' + (checked ? ' checked' : '') + '>'
+        + '<span class="chk-txt"><b>' + esc(item.t) + '</b><span>' + esc(item.s) + '</span></span></label>';
+    }).join('');
+    $('chk-progress').textContent = done + ' / ' + list.length;
+  }
+
+  /* ====== HISTORY (one localStorage key per record: rec_*) ====== */
+  function getHistory(){
+    var out = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf('rec_') === 0) {
+          var v = JSON.parse(localStorage.getItem(k));
+          if (v && v.id) out.push(v);
+        }
+      }
+    } catch(e){}
+    out.sort(function(a,b){ return (b.savedAt || '').localeCompare(a.savedAt || ''); });
+    return out;
+  }
+
+  function saveHistory(){
+    var res = compute();
+    var id = 'r' + Date.now();
+    var rec = {
+      id: id,
+      savedAt: new Date().toISOString(),
+      name: $('f-name').value.trim() || '(공고명 미입력)',
+      no: $('f-no').value.trim(),
+      org: $('f-org').value.trim() || res.agency.name,
+      agency: S.agency,
+      tier: S.tier,
+      tierLabel: res.tier.label,
+      passScore: res.tier.pass,
+      rank: $('f-rank').value,
+      rate: res.rate,
+      total: Number(res.total.toFixed(2)),
+      pass: res.pass,
+      noticeDate: $('f-notice-date').value,
+      state: {
+        pCol: $('f-perf-col').value, pProc: $('f-perf-proc').value,
+        cCol: $('f-cap-col').value, cProc: $('f-cap-proc').value,
+        dist: $('f-dist').value, dist2: $('f-dist2').value,
+        tech: $('f-tech').value, rec: $('f-rec').value, ev: $('f-eval').value,
+        credit: $('f-credit').value, credit2: $('f-credit2').value,
+        jv: $('f-jv').checked, jvShare: $('f-jv-share').value,
+        pPerf: $('p-perf').value, pCredit: $('p-credit').value,
+        pStaff: $('p-staff').value, pNet: $('p-net').value,
+        bonus: Array.from(S.bonus), penalty: Array.from(S.penalty), disq: Array.from(S.disq)
+      }
+    };
+    safeSet('rec_' + id, JSON.stringify(rec));
+    toast('이력에 저장했습니다.');
+    renderHistory();
+  }
+
+  function loadHistoryItem(rec){
+    S.agency = rec.agency || 'env';
+    $('f-agency').value = S.agency;
+    S.tier = rec.tier || '5_15';
+    renderTierChips();
+    $('f-name').value = rec.name || '';
+    $('f-no').value = rec.no || '';
+    $('f-org').value = rec.org || '';
+    $('f-rank').value = rec.rank || '1순위';
+    $('f-rate').value = rec.rate || 85.495;
+    if (rec.noticeDate) $('f-notice-date').value = rec.noticeDate;
+    var st = rec.state || {};
+    if (st.pCol !== undefined) $('f-perf-col').value = st.pCol;
+    if (st.pProc !== undefined) $('f-perf-proc').value = st.pProc;
+    if (st.cCol !== undefined) $('f-cap-col').value = st.cCol;
+    if (st.cProc !== undefined) $('f-cap-proc').value = st.cProc;
+    if (st.dist !== undefined) $('f-dist').value = st.dist;
+    if (st.dist2 !== undefined) $('f-dist2').value = st.dist2;
+    if (st.tech) $('f-tech').value = st.tech;
+    if (st.rec) $('f-rec').value = st.rec;
+    if (st.ev) $('f-eval').value = st.ev;
+    if (st.credit !== undefined) $('f-credit').value = st.credit;
+    if (st.credit2 !== undefined) $('f-credit2').value = st.credit2;
+    $('f-jv').checked = !!st.jv;
+    toggleJv();
+    if (st.jvShare) $('f-jv-share').value = st.jvShare;
+    if (st.pPerf !== undefined) $('p-perf').value = st.pPerf;
+    if (st.pCredit !== undefined) $('p-credit').value = st.pCredit;
+    if (st.pStaff !== undefined) $('p-staff').value = st.pStaff;
+    if (st.pNet !== undefined) $('p-net').value = st.pNet;
+    S.bonus = new Set(st.bonus || []);
+    S.penalty = new Set(st.penalty || []);
+    S.disq = new Set(st.disq || []);
+    renderCredChips();
+    renderResult();
+    switchTab('calc');
+    toast('이력을 불러왔습니다.');
+  }
+
+  function renderHistory(){
+    var all = getHistory();
+    $('hist-count').textContent = all.length + '건';
+
+    // Chart by tier bucket
+    var buckets = [
+      { k:'15p', label:'15억↑', pass:95, match:function(r){ return ['100p','30_100','15_30'].indexOf(r.tier)>=0; } },
+      { k:'5_15', label:'5~15억', pass:95, match:function(r){ return r.tier==='5_15'; } },
+      { k:'2_5', label:'2~5억', pass:95, match:function(r){ return r.tier==='2_5'; } },
+      { k:'u2', label:'2억↓', pass:95, match:function(r){ return r.tier==='u2'; } },
+      { k:'pps', label:'조달청', pass:85, match:function(r){ return r.agency==='pps'; } }
+    ];
+    var W = 520, H = 165, padL = 32, padB = 34, padT = 18;
+    var bw = 54, gap = (W - padL - 16 - bw * buckets.length) / (buckets.length - 1);
+    var chartH = H - padB - padT;
+    var yOf = function(v){ return padT + chartH - (Math.max(0, Math.min(100, v)) - 70) / 30 * chartH; };
+
+    var barsSvg = buckets.map(function(b, i){
+      var rows = all.filter(b.match);
+      var avg = rows.length ? rows.reduce(function(s,x){ return s + x.total; }, 0) / rows.length : 0;
+      var x = padL + i * (bw + gap);
+      var passY = yOf(b.pass);
+      if (!rows.length) {
+        return '<rect x="' + x + '" y="' + (padT + chartH - 8) + '" width="' + bw + '" height="8" rx="4" fill="var(--fill-2)"/>'
+          + '<line x1="' + (x-4) + '" x2="' + (x+bw+4) + '" y1="' + passY + '" y2="' + passY + '" stroke="var(--bad)" stroke-dasharray="3 3" stroke-width="1.3"/>'
+          + '<text x="' + (x+bw/2) + '" y="' + (H-14) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--quiet)">' + b.label + '</text>'
+          + '<text x="' + (x+bw/2) + '" y="' + (padT+chartH-14) + '" text-anchor="middle" font-size="10.5" fill="var(--faint)">기록없음</text>';
+      }
+      var topY = yOf(avg);
+      var bh = Math.max(8, padT + chartH - topY);
+      var col = avg >= b.pass ? 'var(--ok)' : 'var(--bad)';
+      return '<rect x="' + x + '" y="' + topY + '" width="' + bw + '" height="' + bh + '" rx="8" fill="' + col + '" opacity="0.88"/>'
+        + '<line x1="' + (x-4) + '" x2="' + (x+bw+4) + '" y1="' + passY + '" y2="' + passY + '" stroke="var(--bad)" stroke-dasharray="3 3" stroke-width="1.3"/>'
+        + '<text x="' + (x+bw/2) + '" y="' + (topY-5) + '" text-anchor="middle" font-size="11" font-weight="800" fill="var(--text)">' + avg.toFixed(1) + '</text>'
+        + '<text x="' + (x+bw/2) + '" y="' + (H-14) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text)">' + b.label + '</text>';
+    }).join('');
+    $('hist-chart').innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '">'
+      + '<text x="2" y="' + (yOf(100)+4) + '" font-size="10" fill="var(--faint)">100</text>'
+      + '<text x="6" y="' + (yOf(85)+4) + '" font-size="10" fill="var(--faint)">85</text>'
+      + '<text x="6" y="' + (yOf(70)+4) + '" font-size="10" fill="var(--faint)">70</text>'
+      + '<line x1="' + padL + '" x2="' + (W-8) + '" y1="' + yOf(100) + '" y2="' + yOf(100) + '" stroke="var(--line)"/>'
+      + '<line x1="' + padL + '" x2="' + (W-8) + '" y1="' + yOf(85) + '" y2="' + yOf(85) + '" stroke="var(--line)"/>'
+      + '<line x1="' + padL + '" x2="' + (W-8) + '" y1="' + yOf(70) + '" y2="' + yOf(70) + '" stroke="var(--line)"/>'
+      + barsSvg + '</svg>';
+
+    // Filter chips
+    var filters = [{k:'all',l:'전체'}].concat(buckets.map(function(b){ return {k:b.k, l:b.label}; }));
+    $('hist-filter').innerHTML = filters.map(function(f){
+      return '<button type="button" class="chip" data-hf="' + f.k + '" aria-pressed="' + (S.histFilter === f.k) + '">' + f.l + '</button>';
+    }).join('');
+
+    var shown = all;
+    if (S.histFilter !== 'all') {
+      var bk = buckets.find(function(b){ return b.k === S.histFilter; });
+      if (bk) shown = all.filter(bk.match);
+    }
+    if (!shown.length) {
+      $('hist-list').innerHTML = '<p class="note" style="text-align:center;padding:24px 0">저장된 적격심사 이력이 없습니다. [점수 계산]에서 계산 후 <b>이력에 저장</b>을 눌러 쌓아 두세요.</p>';
+      return;
+    }
+    $('hist-list').innerHTML = shown.map(function(r){
+      return '<div class="hist-item" data-hid="' + r.id + '">'
+        + '<div><div class="hist-title">' + esc(r.name) + '</div>'
+        + '<div class="hist-meta">' + esc(r.org) + ' · ' + esc(r.tierLabel) + ' · ' + esc(r.rank || '') + ' · ' + (r.savedAt || '').slice(0,10) + ' · 투찰 ' + Number(r.rate||0).toFixed(3) + '%</div></div>'
+        + '<div class="hist-score" style="color:' + (r.pass ? 'var(--ok)' : 'var(--bad)') + '">' + Number(r.total||0).toFixed(2) + '<div style="font-size:11px;font-weight:700">' + (r.pass ? '통과 예상' : '탈락 예상') + '</div></div>'
+        + '<div class="hist-actions">'
+        + '<button type="button" class="btn sm primary" data-hact="load">불러오기</button>'
+        + '<button type="button" class="btn sm" data-hact="doc">서류 출력</button>'
+        + '<button type="button" class="btn sm danger" data-hact="del">삭제</button>'
+        + '</div></div>';
+    }).join('');
+  }
+
+  function toggleJv(){
+    var on = $('f-jv').checked;
+    var els = document.querySelectorAll('.jv-only');
+    for (var i = 0; i < els.length; i++) els[i].classList.toggle('hide', !on);
+    $('jv-share-lbl').textContent = on ? ('분담 ' + ($('f-jv-share').value || 60) + '%') : '';
+  }
+
+  function switchTab(name){
+    ['calc','hist','doc','ref'].forEach(function(k){
+      $('tab-' + k).classList.toggle('hide', k !== name);
+    });
+    var btns = document.querySelectorAll('nav.tabs button');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle('on', btns[i].dataset.tab === name);
+    }
+    if (name === 'hist') renderHistory();
+    if (name === 'doc') renderDoc();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  /* ====== EVENTS ====== */
+  document.querySelector('nav.tabs').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-tab]');
+    if (b) switchTab(b.dataset.tab);
+  });
+
+  $('f-agency').addEventListener('change', function(){
+    S.agency = this.value;
+    renderTierChips();
+    renderResult();
+  });
+
+  $('tier-chips').addEventListener('click', function(e){
+    var b = e.target.closest('[data-tier]');
+    if (!b) return;
+    S.tier = b.dataset.tier;
+    renderTierChips();
+    $('f-rate').value = getTierObj().floor;
+    renderResult();
+  });
+
+  $('bonus-chips').addEventListener('click', function(e){
+    var b = e.target.closest('[data-bonus]');
+    if (!b) return;
+    var id = b.dataset.bonus;
+    var item = BONUS_ITEMS.find(function(x){ return x.id === id; });
+    if (S.bonus.has(id)) {
+      S.bonus.delete(id);
+    } else {
+      if (item && item.group === 'main') {
+        BONUS_ITEMS.forEach(function(x){ if (x.group === 'main') S.bonus.delete(x.id); });
+      }
+      S.bonus.add(id);
+    }
+    renderCredChips();
+    renderResult();
+  });
+
+  $('penalty-chips').addEventListener('click', function(e){
+    var b = e.target.closest('[data-pen]');
+    if (!b) return;
+    var id = b.dataset.pen;
+    if (S.penalty.has(id)) S.penalty.delete(id); else S.penalty.add(id);
+    renderCredChips();
+    renderResult();
+  });
+
+  $('disq-chips').addEventListener('click', function(e){
+    var b = e.target.closest('[data-disq]');
+    if (!b) return;
+    var id = b.dataset.disq;
+    if (S.disq.has(id)) S.disq.delete(id); else S.disq.add(id);
+    renderCredChips();
+    renderResult();
+  });
+
+  $('f-jv').addEventListener('change', function(){ toggleJv(); renderResult(); });
+  $('f-jv-share').addEventListener('input', function(){ toggleJv(); renderResult(); });
+
+  function syncBidRate(){
+    var y = parseFloat($('f-yega').value);
+    var b = parseFloat($('f-bid').value);
+    if (y > 0 && b > 0) {
+      $('f-rate').value = round5((b / y) * 100);
+    }
+  }
+  $('f-yega').addEventListener('input', function(){ syncBidRate(); renderResult(); });
+  $('f-bid').addEventListener('input', function(){ syncBidRate(); renderResult(); });
+
+  ['f-name','f-no','f-org','f-rank','f-notice-date','f-rate',
+   'f-perf-col','f-perf-proc','f-cap-col','f-cap-proc','f-dist','f-dist2',
+   'f-tech','f-rec','f-eval','f-credit','f-credit2',
+   'p-perf','p-credit','p-staff','p-net'].forEach(function(id){
+    $(id).addEventListener('input', renderResult);
+    $(id).addEventListener('change', renderResult);
+  });
+
+  ['c-name','c-ceo','c-biz','c-tel','c-addr'].forEach(function(id){
+    $(id).addEventListener('input', saveCompany);
+  });
+
+  $('btn-save').addEventListener('click', saveHistory);
+  $('btn-go-doc').addEventListener('click', function(){ switchTab('doc'); });
+  $('btn-print').addEventListener('click', function(){ window.print(); });
+
+  $('doc-checklist').addEventListener('change', function(e){
+    var chk = e.target.closest('input[data-chk]');
+    if (!chk) return;
+    safeSet('chk_' + chk.dataset.chk, chk.checked ? '1' : '0');
+    renderChecklist();
+  });
+
+  $('hist-filter').addEventListener('click', function(e){
+    var b = e.target.closest('[data-hf]');
+    if (!b) return;
+    S.histFilter = b.dataset.hf;
+    renderHistory();
+  });
+
+  $('hist-list').addEventListener('click', function(e){
+    var btn = e.target.closest('[data-hact]');
+    if (!btn) return;
+    var wrap = btn.closest('[data-hid]');
+    if (!wrap) return;
+    var id = wrap.dataset.hid;
+    var act = btn.dataset.hact;
+    if (act === 'del') {
+      if (btn.dataset.arm !== '1') {
+        btn.dataset.arm = '1';
+        btn.textContent = '한 번 더';
+        setTimeout(function(){ if (btn) { btn.dataset.arm = ''; btn.textContent = '삭제'; } }, 2500);
+        return;
+      }
+      safeDel('rec_' + id);
+      renderHistory();
+      toast('삭제했습니다.');
+      return;
+    }
+    var raw = safeGet('rec_' + id);
+    if (!raw) return;
+    var rec = JSON.parse(raw);
+    loadHistoryItem(rec);
+    if (act === 'doc') switchTab('doc');
+  });
+
+  /* ====== NOTICE DB LOOKUP ====== */
+  function fmtWonShort(n){
+    if (n === null || n === undefined || isNaN(n) || n <= 0) return '';
+    if (n >= 100000000) return (n / 100000000).toFixed(2).replace(/\.?0+$/, '') + '억';
+    if (n >= 10000) return Math.round(n / 10000).toLocaleString('ko-KR') + '만';
+    return Number(n).toLocaleString('ko-KR') + '원';
+  }
+
+  function guessAgency(org){
+    var s = String(org || '');
+    if (/한국토지주택공사|\bLH\b/i.test(s)) return 'lh';
+    if (/수자원공사|K-?water/i.test(s)) return 'kw';
+    if (/도로공사/i.test(s)) return 'ex';
+    if (/철도공단/i.test(s)) return 'kr';
+    if (/조달청/i.test(s)) return 'pps';
+    if (/(특별시|광역시|특별자치|도|시|군|구|교육청|교육지원청)/.test(s)) return 'local';
+    return null;
+  }
+
+  function guessTier(price, rule){
+    var p = Number(price || 0);
+    if (!p || p <= 0) return null;
+    if (rule === 'pps') return p >= 500000000 ? 'p5p' : 'pu5';
+    if (p >= 10000000000) return '100p';
+    if (p >= 3000000000) return '30_100';
+    if (p >= 1500000000) return '15_30';
+    if (p >= 500000000) return '5_15';
+    if (p >= 200000000) return '2_5';
+    return 'u2';
+  }
+
+  function applyNoticeItem(it){
+    if (!it) return;
+    $('f-name').value = it.name || '';
+    $('f-no').value = it.ord ? (it.no + '-' + it.ord) : (it.no || '');
+    $('f-org').value = it.org || '';
+
+    var ag = guessAgency(it.org);
+    if (ag) {
+      S.agency = ag;
+      $('f-agency').value = ag;
+    }
+    var tr = guessTier(it.price, getAgency().rule);
+    if (tr) {
+      S.tier = tr;
+    }
+    renderTierChips();
+
+    if (it.rate !== null && it.rate !== undefined && !isNaN(it.rate) && Number(it.rate) > 0) {
+      $('f-rate').value = it.rate;
+    } else {
+      $('f-rate').value = getTierObj().floor;
+    }
+
+    renderResult();
+    $('lookup-results').classList.add('hide');
+    var info = [it.no];
+    if (it.price) info.push('추정 ' + fmtWonShort(it.price));
+    if (it.rate) info.push('하한 ' + it.rate + '%');
+    if (ag) info.push(getAgency().badge);
+    $('lookup-status').textContent = '불러옴 · ' + info.join(' · ');
+    toast('공고를 불러왔습니다.');
+  }
+
+  function renderLookupStatusInit(){
+    var el = $('lookup-status');
+    if (!el) return;
+    el.textContent = '공고번호 또는 공고명을 입력하고 불러오기를 누르세요.';
+  }
+
+  /* 사이트 정적 색인(data/jeokgyeok-notices.json)에서 공고 찾기 — 처음 불러오기 때 한 번만 내려받는다 */
+  var JE_NOTICES = null, JE_P = null;
+  function loadJeNotices(){
+    if (JE_NOTICES) return Promise.resolve(JE_NOTICES);
+    if (JE_P) return JE_P;
+    JE_P = fetch('data/jeokgyeok-notices.json', { cache: 'force-cache' })
+      .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(d){
+        JE_NOTICES = ((d && d.rows) || []).map(function(a){
+          return { no: a[0], name: a[1] || '', org: a[2] || '', price: a[3], rate: a[4], date: a[5] || '' };
+        });
+        return JE_NOTICES;
+      });
+    return JE_P;
+  }
+
+  function searchJeNotices(db, q){
+    var qs = String(q || '').trim();
+    var qn = qs.toUpperCase().replace(/[\s-]/g, '');
+    var i, it, exact = null, start = [], named = [];
+    for (i = 0; i < db.length; i++) {
+      it = db[i];
+      if (it.no === qn) { exact = it; break; }
+      if (it.no.indexOf(qn) === 0) start.push(it);
+      else if (it.name.indexOf(qs) !== -1) named.push(it);
+    }
+    if (exact) return [exact];
+    return start.concat(named).slice(0, 15);
+  }
+
+  function runNoticeLookup(){
+    var q = ($('f-lookup').value || '').trim();
+    if (q.length < 2) {
+      $('lookup-status').textContent = '공고번호나 공고명을 2자 이상 입력하세요.';
+      $('lookup-results').classList.add('hide');
+      return;
+    }
+    var btn = $('btn-lookup');
+    btn.disabled = true;
+    $('lookup-status').textContent = JE_NOTICES ? 'DB에서 찾는 중…' : '공고 DB를 불러오는 중…';
+    loadJeNotices()
+      .then(function(db){
+        btn.disabled = false;
+        var items = searchJeNotices(db, q);
+        if (!items.length) {
+          $('lookup-status').textContent = '일치하는 공고가 없습니다. (' + q + ')';
+          $('lookup-results').classList.add('hide');
+          return;
+        }
+        var qn = q.toUpperCase().replace(/[\s-]/g, '');
+        if (items.length === 1 && /^[A-Z0-9]{6,}$/.test(qn)) {
+          applyNoticeItem(items[0]);
+          return;
+        }
+        var box = $('lookup-results');
+        box.innerHTML = items.map(function(it, idx){
+          var bits = [it.no];
+          if (it.org) bits.push(it.org);
+          if (it.price) bits.push('추정 ' + fmtWonShort(it.price));
+          if (it.rate) bits.push('하한 ' + it.rate + '%');
+          if (it.date) bits.push('일자 ' + String(it.date).slice(0, 10));
+          return '<button type="button" class="lookup-item" data-lidx="' + idx + '">'
+            + '<div class="lookup-item-title">' + esc(it.name || '(공고명 없음)') + '</div>'
+            + '<div class="lookup-item-meta">' + esc(bits.filter(Boolean).join(' · ')) + '</div>'
+            + '</button>';
+        }).join('');
+        box._items = items;
+        box.classList.remove('hide');
+        $('lookup-status').textContent = items.length + '건 찾음 · 눌러서 채우세요.';
+      })
+      .catch(function(){
+        btn.disabled = false;
+        $('lookup-status').textContent = '공고 DB를 불러오지 못했습니다. 잠시 후 다시 눌러 주세요.';
+      });
+  }
+
+  $('btn-lookup').addEventListener('click', runNoticeLookup);
+  $('f-lookup').addEventListener('keydown', function(e){
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      runNoticeLookup();
+    }
+  });
+  $('lookup-results').addEventListener('click', function(e){
+    var b = e.target.closest('[data-lidx]');
+    if (!b) return;
+    var items = $('lookup-results')._items || [];
+    var it = items[Number(b.dataset.lidx)];
+    if (it) applyNoticeItem(it);
+  });
+
+  /* iframe 안에서 열릴 때 높이를 부모(고객 공고함)로 알려 준다 */
+  function postHeightToParent(){
+    try {
+      if (window.parent === window) return;
+      var h = Math.ceil(document.body.getBoundingClientRect().height);
+      window.parent.postMessage({ type: 'jy-height', h: h + 8 }, '*');
+    } catch (e) {}
+  }
+  if (window.parent !== window) {
+    window.addEventListener('load', postHeightToParent);
+    window.addEventListener('resize', postHeightToParent);
+    if (window.ResizeObserver) {
+      try { new ResizeObserver(postHeightToParent).observe(document.body); } catch (e) {}
+    }
+  }
+
+  /* ====== BOOT ====== */
+  initControls();
+  renderLookupStatusInit();
+  renderResult();
+  renderHistory();
+})();
+</script>
+</body>
+</html>

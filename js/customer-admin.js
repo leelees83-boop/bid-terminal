@@ -334,6 +334,14 @@ function customerHTML(r) {
       <h5>면허 정보 <span style="font-weight:600;color:var(--muted-2)">— 관리자만 고칠 수 있습니다 · 고객 내공고에 그대로 보입니다</span></h5>
       <div id="lic-${esc(r.uid)}">${licenseHTML(r, false)}</div>
 
+      <h5>유료 관리 <span style="font-weight:600;color:var(--muted-2)">— 월 정액 관리비를 맡긴 고객만 고객 공고함에 '적격심사 관리' 탭이 열립니다 (관리자는 항상 열 수 있습니다)</span></h5>
+      <p class="cu-note" style="margin:0 0 8px">${r.paidManage === true
+        ? "월 정액 관리 고객으로 켜져 있습니다 — 고객 공고함에 적격심사 관리 탭이 보입니다."
+        : "꺼져 있습니다 — 고객은 적격심사 관리 탭이 보이지 않습니다."}</p>
+      <div class="cust-actions" style="margin-top:0">
+        <button type="button" class="cu-btn sm ${r.paidManage === true ? "" : "primary"}" data-act="paid-toggle">${r.paidManage === true ? "월 정액 관리 끄기" : "월 정액 관리 고객으로 켜기"}</button>
+      </div>
+
       <h5>희망 조건 <span style="font-weight:600;color:var(--muted-2)">— 승인할 때 고쳐 저장할 수 있습니다</span></h5>
       <div id="cond-${esc(r.uid)}">${condEditorHTML(r)}</div>
 
@@ -417,6 +425,31 @@ async function saveLicense(uid) {
     });
   }
   row.license = { ...license, at: new Date() };
+}
+
+/* 유료 관리 — 월 정액 관리비를 맡긴 고객만 고객 화면에 '적격심사 관리' 탭이 열린다. 관리자만 켜고 끈다 */
+async function togglePaid(uid) {
+  const row = state.rows.find((r) => r.uid === uid);
+  if (!row) return;
+  const next = row.paidManage !== true;
+  try {
+    if (!DEMO) {
+      const { db, F } = await getFirebase();
+      await F.updateDoc(F.doc(db, "customers", uid), {
+        paidManage: next,
+        updatedAt: F.serverTimestamp(),
+      });
+    }
+    row.paidManage = next;
+    toast(next ? "월 정액 관리 고객으로 켰습니다 — 고객 공고함에 적격심사 관리 탭이 열립니다." : "월 정액 관리를 껐습니다.");
+    render();
+  } catch (err) {
+    console.error(err);
+    toast(err?.code === "permission-denied"
+      ? "저장 거부됨 — Firebase 콘솔에 firestore.rules(paidManage 관리자 필드)를 게시해야 저장됩니다."
+      : "저장하지 못했습니다 — 잠시 뒤 다시 시도해 주세요.", true);
+    render();
+  }
 }
 
 function condEditorHTML(r) {
@@ -644,6 +677,11 @@ function bindList() {
           : "면허 정보를 저장하지 못했습니다.", true);
         act.disabled = false;
       }
+      return;
+    }
+    if (act.dataset.act === "paid-toggle") {
+      act.disabled = true;
+      await togglePaid(uid);
       return;
     }
     if (act.dataset.act === "approve") await approve(uid);
