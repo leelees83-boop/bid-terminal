@@ -304,6 +304,7 @@ function customerHTML(r) {
       <span class="nm"><b class="cno">#${esc(String(state.seq.get(r.uid) || "—"))}</b> ${esc(r.company || "(상호 없음)")}</span>
       <span class="em">${esc(r.email || "")}</span>
       <span class="st ${esc(st)}">${stName}</span>
+      <button type="button" class="cu-btn sm primary cbox-btn" data-cbox>공고함</button>
     </div>
     ${open ? `<div class="cust-body">
       <h5>이 고객 내공고</h5>
@@ -502,6 +503,14 @@ function bindList() {
   const list = $("#cust-list");
   if (!list) return;
   list.addEventListener("click", async (e) => {
+    /* 2026-12-22 님 요청: 고객마다 공고함 — 그 고객이 보는 내공고 화면을 관리자 화면 안에서 연다 */
+    const cb = e.target.closest("[data-cbox]");
+    if (cb) {
+      e.stopPropagation();
+      const uid = cb.closest(".cust").dataset.uid;
+      openCustBox(state.rows.find((r) => r.uid === uid) || { uid });
+      return;
+    }
     const head = e.target.closest("[data-toggle]");
     if (head) {
       const uid = head.closest(".cust").dataset.uid;
@@ -565,6 +574,25 @@ function bindList() {
     el.value = comma(raw);
   });
 }
+
+function openCustBox(r) {
+  const box = $("#cbox"); if (!box) return;
+  const no = String(state.seq?.get(r.uid) || "");
+  const q = `uid=${encodeURIComponent(r.uid)}&no=${encodeURIComponent(no)}`;
+  $("#cbox-t").textContent = `#${no || "—"} ${r.company || r.email || "고객"} · 공고함 (고객이 보는 화면)`;
+  $("#cbox-new").href = `my.html?${q}`;
+  $("#cbox-fr").src = `my.html?${q}&embed=1`;
+  box.hidden = false;
+  document.body.style.overflow = "hidden";
+}
+function closeCustBox() {
+  const box = $("#cbox"); if (!box || box.hidden) return;
+  box.hidden = true; $("#cbox-fr").src = "about:blank"; document.body.style.overflow = "";
+  /* 공고함에서 바꾼 것이 목록에도 보이게 투찰가·제공가를 다시 읽는다 */
+  state.bids?.clear?.(); state.prices?.clear?.(); render();
+}
+document.addEventListener("click", (e) => { if (e.target.closest("[data-cbox-close]")) closeCustBox(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeCustBox(); });
 
 let toastTimer = null;
 function toast(msg, isErr) {

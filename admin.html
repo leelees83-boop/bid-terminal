@@ -166,7 +166,7 @@
 
   <div class="atabs" id="atabs" role="tablist" aria-label="관리자 화면" hidden>
     <button type="button" data-atab="data" aria-selected="true">낙찰 데이터</button>
-    <button type="button" data-atab="customers" aria-selected="false">고객 승인 <span class="n" id="cust-pending"></span></button>
+    <button type="button" data-atab="customers" aria-selected="false">고객 관리 <span class="n" id="cust-pending"></span></button>
   </div>
 
   <!-- ───────── 대시보드 (관리자 창 첫 화면) ───────── -->
@@ -300,9 +300,9 @@
 <section id="customers" hidden>
   <div class="wrap" style="padding-top:18px">
     <section class="hero" style="padding-top:6px">
-      <div class="hero-kicker">고객 승인</div>
-      <h1>가입 신청 확인</h1>
-      <p>사업자등록증과 <b>나라장터 이용자(입찰담당자) 등록 화면</b>을 직접 확인한 뒤 승인해 주세요.
+      <div class="hero-kicker">고객 관리</div>
+      <h1>고객 관리 · 가입 승인</h1>
+      <p>고객마다 <b>공고함</b>을 누르면 그 고객이 보는 내공고 화면이 여기서 바로 열립니다. 가입 신청은 사업자등록증과 <b>나라장터 이용자(입찰담당자) 등록 화면</b>을 직접 확인한 뒤 승인해 주세요.
         승인 전에는 고객 화면에 <b>내공고</b>가 열리지 않습니다.</p>
     </section>
     <div id="cust-summary"></div>
@@ -356,8 +356,30 @@
 <div class="toast" id="toast"></div>
 
 <script type="module" src="js/admin.js"></script>
-<script type="module" src="js/customer-admin.js?v=20261221-3"></script>
-<script type="module" src="js/admin-hub.js?v=20261222-3"></script>
+<!-- 고객 공고함 — 고객이 보는 내공고 화면(my.html?uid=)을 관리자 화면 안에서 연다 -->
+<div id="cbox" hidden>
+  <div class="cbox-bg" data-cbox-close></div>
+  <div class="cbox-pn" role="dialog" aria-modal="true" aria-labelledby="cbox-t">
+    <div class="cbox-hd">
+      <b id="cbox-t">고객 공고함</b>
+      <a id="cbox-new" class="cu-btn sm" target="_blank" rel="noopener">새 창</a>
+      <button type="button" class="cu-btn sm" data-cbox-close aria-label="닫기">닫기 ✕</button>
+    </div>
+    <iframe id="cbox-fr" title="고객 공고함"></iframe>
+  </div>
+</div>
+<style>
+#cbox{position:fixed;inset:0;z-index:2000}#cbox[hidden]{display:none}
+#cbox .cbox-bg{position:absolute;inset:0;background:rgba(8,18,28,.55)}
+#cbox .cbox-pn{position:absolute;inset:3vh 3vw;background:#f6f8fb;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 70px rgba(0,0,0,.35)}
+#cbox .cbox-hd{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#0e1b27;color:#fff}
+#cbox .cbox-hd b{flex:1;font-size:15px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cbox iframe{flex:1;width:100%;border:0;background:#fff}
+@media(max-width:700px){#cbox .cbox-pn{inset:0;border-radius:0}}
+.cust-head .cbox-btn{margin-left:6px}
+</style>
+<script type="module" src="js/customer-admin.js?v=20261222-1"></script>
+<script type="module" src="js/admin-hub.js?v=20261222-4"></script>
 <script type="module" src="js/vault-gate.js?v=20261221-4" data-mode="inline"></script>
 <script src="js/bt-header.js?v=20261221-logo3"></script>
 </body>

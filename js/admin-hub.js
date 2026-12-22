@@ -42,7 +42,8 @@ const ADMIN_MENU = [
   { id: 'dashboard', label: '대시보드',   href: '#dashboard', pane: 'dash',      icon: ICON.dash,   ready: true },
   /* 대시보드 밑에 붙는 하위 메뉴 (2026-12-21 님 요청) — sub 에 부모 id */
   /* 통계 메뉴는 2026-12-22 님 요청으로 뺐습니다 — 대시보드 화면에 통계가 그대로 이어 나오고, #stats 주소도 계속 열립니다. */
-  { id: 'customers', label: '고객 승인',   href: '#customers', pane: 'customers', icon: ICON.cust,   ready: true },
+  /* 2026-12-22 님 요청: 고객 승인 → 고객 관리 (고객마다 공고함 버튼) */
+  { id: 'customers', label: '고객 관리',   href: '#customers', pane: 'customers', icon: ICON.cust,   ready: true },
   { id: 'custview',  label: '고객 화면',   href: 'customers.html', pane: null, icon: ICON.cust, ready: true, ext: true, sub: 'dashboard' },
   /* 리포트 메뉴는 2026-12-21 님 요청으로 뺐습니다 (화면·코드는 admin.html 에 그대로). */
   { id: 'marketing', label: '마케팅 기획', href: '#marketing', pane: 'marketing', icon: ICON.mkt,    ready: true },
