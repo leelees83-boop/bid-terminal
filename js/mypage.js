@@ -1324,7 +1324,7 @@ function openManageSheet(r) {
     sh.addEventListener("click", onMngEvent);
     sh.addEventListener("change", onMngEvent);
   }
-  mng.no = String(r.no); mng.edit = false;
+  mng.no = String(r.no);
   sh.innerHTML = `<div class="docsheet-h"><b>${esc(r.nm || r.no)}</b><button type="button" class="docsheet-x" data-mng-close>닫기</button></div>
     <div class="mng-top" data-mng-top></div>
     <iframe class="docsheet-f" src="doc.html?${docQueryOf(r).toString()}" title="준공계·청구서"></iframe>`;
@@ -1351,10 +1351,9 @@ function paintMng() {
   const meta = [r.no, r.org, (r.est ?? r.bdgt) != null ? "추정 " + fmtWon(r.est ?? r.bdgt) : "", r.win ? "낙찰 " + fmtWon(r.win) : "", String(r.res?.d || r.openg || "").slice(0, 10)].filter(Boolean).join(" · ");
   box.innerHTML = `
     <p class="mng-meta">${esc(meta)}</p>
-    <div class="mng-sum"><span>지금</span><b>${esc(last ? (TRACK_EV_BY[last.k]?.label || last.k) + " · " + fmtYMD(last.at) : "기록 없음")}</b>
-      <button type="button" class="mlink" data-mng-edit>${mng.edit ? "접기" : "기록 추가·날짜 수정"}</button></div>
+    <div class="mng-sum"><span>지금</span><b>${esc(last ? (TRACK_EV_BY[last.k]?.label || last.k) + " · " + fmtYMD(last.at) : "기록 없음")}</b></div>
     ${evs.length ? histChips(evs) : `<p class="mng-empty">아직 기록이 없어요. 아래에서 날짜를 고르고 일어난 일을 누르면 돼요.</p>`}
-    <div class="mng-ed"${mng.edit ? "" : " hidden"}>
+    <div class="mng-ed">
       <label class="mtr-date"><span>날짜</span><input type="date" data-mng-date value="${ymd}"></label>
       <div class="mng-chips">${TRACK_EV.map((e) => `<button type="button" class="mss" data-mng-add="${e.key}">${esc(e.label)}</button>`).join("")}</div>
       ${evs.length ? `<div class="mtr-edits">${evs.map((e, i) => `<label class="mtr-er"><b>${esc(TRACK_EV_BY[e.k]?.short || e.k)}</b><input type="date" data-mng-edit-date="${i}" value="${fmtYMD(e.at)}" aria-label="${esc(e.k)} 날짜"></label>`).join("")}
@@ -1379,7 +1378,6 @@ async function mngSave(evs, msg) {
 async function onMngEvent(e) {
   const evs = mng.no ? trackEvents(trackOf(mng.no)) : [];
   if (e.target.closest("[data-mng-close]")) { closeManageSheet(); return; }
-  if (e.target.closest("[data-mng-edit]")) { mng.edit = !mng.edit; paintMng(); return; }
   const add = e.target.closest("[data-mng-add]");
   if (add) {
     const di = $("#mng-sheet [data-mng-date]");
