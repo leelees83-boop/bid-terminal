@@ -437,6 +437,10 @@ footer{margin-top:90px;border-top:1px solid #33373c;padding:46px 0 50px;font-siz
 .orgs{background-color:#e9ecef;background-image:linear-gradient(rgba(245,246,248,.18),rgba(245,246,248,.18)),url(assets/orgs-bg.jpg);background-image:linear-gradient(rgba(245,246,248,.18),rgba(245,246,248,.18)),image-set(url(assets/orgs-bg.webp) type("image/webp"),url(assets/orgs-bg.jpg) type("image/jpeg"));background-size:cover;background-position:center 58%}
 .mk{background:rgba(255,255,255,.94);box-shadow:0 8px 24px rgba(15,30,45,.14)}
 @media(max-width:900px){.orgs{background-image:linear-gradient(rgba(245,246,248,.18),rgba(245,246,248,.18)),url(assets/orgs-bg-m.jpg);background-image:linear-gradient(rgba(245,246,248,.18),rgba(245,246,248,.18)),image-set(url(assets/orgs-bg-m.webp) type("image/webp"),url(assets/orgs-bg-m.jpg) type("image/jpeg"))}}
+/* 가이드 칸 영어 제목 (서비스 패널 영어 제목과 같은 모양) */
+.ins .r{grid-template-rows:auto auto auto}
+.ins .r .gtitle{font-weight:800;font-size:clamp(30px,2.8vw,46px);line-height:1.08;letter-spacing:.4px;color:#fff;margin:0 0 4px}
+@media(max-width:900px){.ins .r .gtitle{font-size:clamp(24px,7.4vw,30px)}}
 </style>
 </head>
 <body>
@@ -549,6 +553,7 @@ footer{margin-top:90px;border-top:1px solid #33373c;padding:46px 0 50px;font-siz
     <a class="art" id="iArt" href="#"><div><em id="iEm"></em><b id="iB"></b><p id="iP"></p></div></a>
   </div>
   <div class="r">
+    <h2 class="stitle gtitle">BID GUIDE</h2>
     <a class="big reveal" id="iBig" href="#"><div><em id="iBigEm"></em><b id="iBigB"></b></div></a>
     <div class="small reveal" id="iSmall"></div>
   </div>
