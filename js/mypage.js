@@ -996,6 +996,9 @@ function pipeStripHTML(r, mode) {
   const one = (p, i) => {
     const cls = `ps${i < ci ? " done" : ""}${i === ci ? " on" : ""}${p.btn && mode === "pop" ? " btn" : ""}`;
     const inner = `<b>${esc(p.label)}</b>${dates ? `<i>${dates[p.key] ? esc(fmtMD(dates[p.key])) : "—"}</i>` : ""}`;
+    if (p.key === "done" && mode === "pop") {
+      return `<button type="button" class="${cls} fin" data-pop-done title="지난 공고로 보내기">${inner}</button>`;
+    }
     return p.btn && mode === "pop"
       ? `<button type="button" class="${cls}" data-pop-sec="${p.key}" aria-expanded="false">${inner}</button>`
       : `<span class="${cls}">${inner}</span>`;
@@ -1752,7 +1755,11 @@ function openBidPop(r) {
     el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-labelledby", "bp-t");
     document.body.appendChild(el);
     el.addEventListener("click", onPopEvent);
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && bpop.no) closeBidPop(); });
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" || !bpop.no) return;
+      const cf = $("#bid-pop .bp-confirm");
+      if (cf) cf.remove(); else closeBidPop();
+    });
   }
   if (bpop.no !== String(r.no)) bpop.sec = null;
   bpop.no = String(r.no);
@@ -1873,8 +1880,27 @@ async function onPopEvent(e) {
     return;
   }
 
-  if (e.target.closest("[data-pop-archive]")) {
-    const ok = await popSave({ archived: true, archivedAt: Date.now() }, "지난 공고로 보냈습니다 — 지난 공고에서 되돌릴 수 있습니다.");
+  /* 완료 단계 · '지난 공고로 보내기' → 화면 안 확인 창 → 예면 지난 공고로 */
+  if (e.target.closest("[data-pop-done], [data-pop-archive]")) {
+    el.querySelector(".bp-confirm")?.remove();
+    const box = document.createElement("div");
+    box.className = "bp-confirm";
+    box.setAttribute("role", "alertdialog");
+    box.setAttribute("aria-label", "지난 공고로 보낼까요?");
+    box.innerHTML = `<div class="bp-confirm-b">
+      <p><b>지난 공고로 보낼까요?</b><span>관리 대상에서 빠지고 지난 공고로 옮겨집니다. 지난 공고에서 되돌릴 수 있습니다.</span></p>
+      <div class="bp-confirm-a"><button type="button" class="cu-btn ghost" data-pop-no>아니요</button>
+        <button type="button" class="cu-btn primary" data-pop-yes>예</button></div></div>`;
+    el.appendChild(box);
+    box.querySelector("[data-pop-yes]")?.focus();
+    return;
+  }
+  if (e.target.closest("[data-pop-no]")) { el.querySelector(".bp-confirm")?.remove(); return; }
+  if (e.target.closest("[data-pop-yes]")) {
+    const now = Date.now();
+    const ok = await popSave({ archived: true, archivedAt: now, pipeDone: true, doneAt: r.doc?.doneAt || now },
+      "지난 공고로 보냈습니다 — 지난 공고에서 되돌릴 수 있습니다.");
+    el.querySelector(".bp-confirm")?.remove();
     if (!ok) return;
     closeBidPop();
     await renderApp({ keepScroll: true });

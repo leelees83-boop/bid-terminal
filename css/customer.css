@@ -688,3 +688,19 @@ html[data-demo="customers"] #pane-data{display:none!important}
   text-align:center;font-weight:900;font-size:14.5px;text-decoration:none}
 .bp-f{display:flex;gap:8px;justify-content:space-between;margin-top:14px;flex-wrap:wrap}
 .bp-f .cu-btn{min-height:46px;font-size:14.5px;padding:0 16px}
+
+/* 완료 단계 버튼 · 지난 공고로 보낼지 확인 창 (2026-12-22) */
+.pipe.pop .ps.fin{cursor:pointer;border-style:dashed;border-color:var(--muted-2)}
+.pipe.pop .ps.fin::after{content:"누르면 마감";font-size:9.5px;font-weight:800;color:var(--muted);margin-top:1px}
+.pipe.pop .ps.fin.on{border-style:solid}
+.pipe.pop .ps.fin.on::after{color:#06231d}
+.pipe.pop .ps.fin:hover{border-style:solid}
+.bp-confirm{position:fixed;inset:0;z-index:97;display:flex;align-items:center;justify-content:center;padding:16px;
+  background:rgba(10,14,24,.55)}
+.bp-confirm-b{width:100%;max-width:360px;background:var(--card);border:1px solid var(--line);border-radius:16px;
+  box-shadow:var(--shadow-md);padding:18px 16px 14px;text-align:left}
+.bp-confirm-b p{margin:0}
+.bp-confirm-b b{display:block;font-size:18px;font-weight:900;color:var(--ink)}
+.bp-confirm-b span{display:block;margin-top:6px;font-size:13px;line-height:1.5;color:var(--muted);font-weight:600}
+.bp-confirm-a{display:flex;gap:8px;margin-top:14px}
+.bp-confirm-a .cu-btn{flex:1;min-height:46px;font-size:15px}
