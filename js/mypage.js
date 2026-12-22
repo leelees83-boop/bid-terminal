@@ -360,14 +360,14 @@ function demoTracks() {
   return {
     "demo-uid": {
       "SAMPLE-START": mk([ev("contract", "2026-12-18")]),
-      "SAMPLE-MULTI": mk([ev("contract", "2026-01-05"), ev("start", "2026-01-12"), ev("junjong", "2026-06-30"), ev("bill", "2026-07-03"),
+      "SAMPLE-MULTI": mk([ev("contract", "2026-01-05"), { ...ev("adv", "2026-01-15"), amt: 130000000 }, ev("start", "2026-01-12"), ev("junjong", "2026-06-30"), { ...ev("bill", "2026-07-03"), amt: 140000000 },
         ev("next", "2026-08-03"), { ...ev("chg", "2026-09-15"), amt: 438000000 }, ev("stop", "2026-10-02"), ev("restart", "2026-11-10"),
         { ...ev("ext", "2026-11-20"), from: Date.parse("2026-12-31T12:00:00"), to: Date.parse("2027-01-30T12:00:00"), days: 30 }]),
       R26BK01830436: mk([ev("contract", "2026-10-21"), ev("start", "2026-10-29")]),
-      R26BK01860521: mk([ev("contract", "2026-09-15"), ev("start", "2026-09-22"), ev("partial", "2026-12-05")]),
-      R26BK01758803: mk([ev("contract", "2026-08-21"), ev("start", "2026-08-28"), ev("stop", "2026-10-12"), ev("restart", "2026-11-03")]),
+      R26BK01860521: mk([ev("contract", "2026-09-15"), ev("start", "2026-09-22"), ev("partial", "2026-12-05"), { ...ev("prog", "2026-12-06"), amt: 26520000 }]),
+      R26BK01758803: mk([ev("contract", "2026-08-21"), { ...ev("adv", "2026-08-30"), amt: 47400000 }, ev("start", "2026-08-28"), { ...ev("prog", "2026-10-10"), amt: 31600000 }, ev("stop", "2026-10-12"), ev("restart", "2026-11-03")]),
       R26BK01711342: mk([ev("contract", "2026-07-10"), ev("start", "2026-07-18"), ev("partial", "2026-09-30"), ev("restart", "2026-11-24")]),
-      R26BK01632718: mk([ev("contract", "2026-06-19"), ev("start", "2026-06-27"), ev("partial", "2026-09-18"), ev("junjong", "2026-11-27"), ev("bill", "2026-11-28")]),
+      R26BK01632718: mk([ev("contract", "2026-06-19"), { ...ev("adv", "2026-06-25"), amt: 192000000 }, ev("start", "2026-06-27"), ev("partial", "2026-09-18"), { ...ev("prog", "2026-09-25"), amt: 256000000 }, ev("junjong", "2026-11-27"), ev("bill", "2026-11-28")]),
       R26BK01526045: mk([ev("contract", "2026-04-15"), ev("start", "2026-04-22"), ev("partial", "2026-08-22"), ev("junjong", "2026-11-10"), ev("bill", "2026-11-12"), ev("paid", "2026-12-05")]),
     },
   };
@@ -379,7 +379,7 @@ function demoStore() {
   const BK = "bt.demo.bids";
   const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  const DV = "20261222-11";   /* 데모 자료를 새로 깔 버전 */
+  const DV = "20261222-12";   /* 데모 자료를 새로 깔 버전 */
   const seeded = () => {
     if (read("bt.demo.v", "") !== DV) {
       write(BK, demoBids());
@@ -936,6 +936,8 @@ const TRACK_EV = [
   { key: "junjong",  label: "준공",      short: "준공"    },
   { key: "bill",     label: "청구",      short: "청구"    },
   { key: "paid",     label: "입금",      short: "입금"    },
+  { key: "adv",      label: "선금 청구", short: "선금"    },
+  { key: "prog",     label: "기성 청구", short: "기성"    },
   { key: "next",     label: "다음 차수 착수", short: "다음 차수" },
   { key: "chg",      label: "설계변경",  short: "설계변경" },
   { key: "ext",      label: "공기연장",  short: "공기연장" },
@@ -1513,6 +1515,7 @@ function manageRowHTML(r) {
         dstr ? `개찰 <b>${esc(String(dstr).slice(0, 10).replace(/-/g, "."))}</b>` : "",
         myAmt ? "내 투찰 " + nf.format(myAmt) + "원" : ""].filter(Boolean).join(" · ")}</p>
       ${btAmt ? `<p class="mr-bt"><span class="k">입찰터미널 제공가</span><b>${nf.format(btAmt)}원</b>${bt.note ? `<span class="n">${esc(bt.note)}</span>` : ""}</p>` : ""}
+      ${st === "won" ? gaugeHTML(r, "card") : ""}
       ${cur ? `<p class="mr-next"><span>다음 할 일</span>${esc(PIPE_BY[cur].todo)}</p>` : ""}
     </div>
     ${S ? `<div class="mstp" hidden>
@@ -1738,6 +1741,35 @@ function changeSumHTML(r) {
   </div>`;
 }
 
+/* ── 진행률 게이지 — 받은 금액(선금·기성·준공 청구) ÷ 지금 계약금액(설계변경 반영). 입금 완료면 100% ── */
+function moneyOf(r) {
+  const all = trackEvents(trackOf(r.no));
+  const base = changesOf(r).amtNow || 0;
+  const got = all.filter((e) => ["adv", "prog", "bill"].includes(e.k) && Number(e.amt) > 0).reduce((a, e) => a + Number(e.amt), 0);
+  const paid = all.some((e) => e.k === "paid");
+  const pct = paid ? 100 : base ? Math.min(100, Math.round((got / base) * 100)) : 0;
+  return { base, got: paid ? Math.max(got, base) : got, pct, n: all.filter((e) => ["adv", "prog", "bill"].includes(e.k)).length };
+}
+const wonShort = (v) => {
+  v = Math.round(Number(v) || 0);
+  if (v >= 100000000) { const e = Math.floor(v / 100000000), m = Math.round((v % 100000000) / 10000); return `${e}억${m ? " " + nf.format(m) + "만" : ""}`; }
+  if (v >= 10000) return nf.format(Math.round(v / 10000)) + "만";
+  return nf.format(v);
+};
+function gaugeHTML(r, mode) {
+  const m = moneyOf(r);
+  if (!m.base) return "";
+  const chg = m.base !== (r.amount || r.doc?.amount || r.res?.amt || 0);
+  if (mode === "card") {
+    return `<p class="mr-gauge${m.pct >= 100 ? " full" : ""}" style="--p:${m.pct}%"><span>받은 금액</span><b>${esc(wonShort(m.got))}</b> / ${esc(wonShort(m.base))}<em>${m.pct}%</em></p>`;
+  }
+  return `<div class="bp-gauge${m.pct >= 100 ? " full" : ""}" style="--p:${m.pct}%">
+    <span>${chg ? "계약금액(설계변경 반영)" : "계약금액 · 내 투찰가"}</span>
+    <b>${nf.format(m.base)}원</b>
+    <p>받은 금액 <b>${nf.format(m.got)}원</b> / ${esc(wonShort(m.base))} · <em>${m.pct}%</em>${m.n ? ` <i>청구 ${m.n}회</i>` : ""}</p>
+  </div>`;
+}
+
 /* ── 보증서 기한 — 계약보증(보통 준공까지) · 하자보수보증(준공 뒤 하자 책임 기간) ── */
 const BOND = [{ k: "perf", label: "계약보증" }, { k: "defect", label: "하자보증" }];
 /** 끝나는 날까지 남은 날(한국 시간 날짜 기준). 0 = 오늘 끝남, 음수 = 지남 */
@@ -1896,12 +1928,15 @@ function stepBoxHTML(r) {
     ${main ? "<span>다음 단계로</span>" : ""}<b>${esc(label)}</b>${note ? `<i>${esc(note)}</i>` : ""}</button>`;
   let body = "";
   if (cur === "won") body = btn("contract", "착수계 →", "계약 체결 · 오늘 날짜", true);
-  else if (cur === "start") body = btn("start", "수행 중 →", (n > 1 ? n + "차년도 " : "") + "착수 · 오늘 날짜", true);
+  else if (cur === "start") body = btn("start", "수행 중 →", (n > 1 ? n + "차년도 " : "") + "착수 · 오늘 날짜", true)
+    + `<button type="button" class="bp-step claim" data-pop-claim="adv"><b>선금 청구</b></button>`;
   else if (cur === "doing") body = pausedOf(r)
     ? btn("restart", "재착수 →", "정지 풀기 · 오늘 날짜", true)
     : btn("junjong", "준공·청구 →", "준공 · 오늘 날짜", true) + btn("stop", "정지", "", false)
+      + `<button type="button" class="bp-step claim" data-pop-claim="adv"><b>선금 청구</b></button><button type="button" class="bp-step claim" data-pop-claim="prog"><b>기성 청구</b></button>`
       + `<button type="button" class="bp-step chg" data-pop-chg><b>설계변경</b></button><button type="button" class="bp-step chg" data-pop-ext><b>공기연장</b></button>`;
   else if (cur === "close") body = btn("next", `${n + 1}차년도 착수계 →`, "다음 차수 착수 · 오늘 날짜", true)
+    + `<button type="button" class="bp-step claim" data-pop-claim="bill"><b>준공 청구</b></button><button type="button" class="bp-step claim" data-pop-claim="prog"><b>기성 청구</b></button>`
     + `<button type="button" class="bp-step fin" data-pop-done><b>완료</b><i>마지막 차수 · 지난 공고로</i></button>`;
   const last = all.length ? all[all.length - 1] : null;
   return `<div class="bp-steps">${body}
@@ -2003,7 +2038,7 @@ function bidPopHTML(r) {
       <button type="button" class="bp-x" data-pop-close aria-label="닫기">×</button>
     </header>
     <div class="bp-sum">
-      <div><span>내 투찰가</span><b>${myAmt ? nf.format(myAmt) + "원" : "—"}</b></div>
+      ${st === "won" && gaugeHTML(r, "pop") ? gaugeHTML(r, "pop") : `<div><span>내 투찰가</span><b>${myAmt ? nf.format(myAmt) + "원" : "—"}</b></div>`}
       <div><span>다음 할 일</span><b>${cur ? esc(cur === "doing" && pausedOf(r) ? "정지 중 · 재착수 기다리는 중" : PIPE_BY[cur].todo) : "—"}</b></div>
     </div>
     ${changeSumHTML(r)}
@@ -2030,7 +2065,7 @@ function bidPopHTML(r) {
         <h4>진행 기록 <small>낙찰 뒤 일어난 일을 날짜와 함께 누르면 위 단계 줄이 따라 움직입니다</small></h4>
         ${evs.length ? "" : `<p class="mng-empty">아직 기록이 없습니다.</p>`}
         <label class="mtr-date"><span>날짜</span><input type="date" data-pop-date value="${ymd}"></label>
-        <div class="mng-chips">${TRACK_EV.filter((e) => !["quit", "cancel", "chg", "ext"].includes(e.key)).map((e) => `<button type="button" class="mss" data-pop-add="${e.key}">${esc(e.label)}</button>`).join("")}</div>
+        <div class="mng-chips">${TRACK_EV.filter((e) => !["quit", "cancel", "chg", "ext", "adv", "prog"].includes(e.key)).map((e) => `<button type="button" class="mss" data-pop-add="${e.key}">${esc(e.label)}</button>`).join("")}</div>
         ${evs.length ? `<div class="mtr-edits">${evs.map((e, i) => `<label class="mtr-er"><b>${esc(TRACK_EV_BY[e.k]?.short || e.k)}</b><input type="date" data-pop-edit-date="${i}" value="${fmtYMD(e.at)}" aria-label="${esc(TRACK_EV_BY[e.k]?.label || e.k)} 날짜"></label>`).join("")}</div>` : ""}
       </div>` : ""}
     </section>
@@ -2277,6 +2312,40 @@ async function onPopEvent(e) {
     await popTrack(evs.concat([{ k: stp.dataset.popStep, at: Date.now() }]), "기록했습니다 — " + TRACK_EV_BY[stp.dataset.popStep].label + " · 오늘");
     return;
   }
+  /* 선금·기성·준공 청구 — 금액과 날짜를 진행 기록에, 위 게이지가 그만큼 찬다 */
+  const clBtn = e.target.closest("[data-pop-claim]");
+  if (clBtn) {
+    const k = clBtn.dataset.popClaim;
+    const nm = { adv: "선금 청구", prog: "기성 청구", bill: "준공 청구" }[k];
+    const m = moneyOf(r);
+    el.querySelector(".bp-confirm")?.remove();
+    const box = document.createElement("div");
+    box.className = "bp-confirm";
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-label", nm);
+    box.innerHTML = `<div class="bp-confirm-b bp-chg-f">
+      <p><b>${nm}</b><span>받은(청구한) 금액을 적으면 계약금액 대비 진행률이 채워집니다. 지금 ${m.pct}% · 남은 금액 ${nf.format(Math.max(0, m.base - m.got))}원</span></p>
+      <label><span>날짜</span><input type="date" data-cl-at value="${fmtYMD(Date.now())}"></label>
+      <label><span>금액(원)</span><input type="text" inputmode="numeric" data-cl-amt placeholder="예: 50,000,000" value="${k === "bill" && m.base > m.got ? nf.format(m.base - m.got) : ""}"></label>
+      <div class="bp-confirm-a"><button type="button" class="cu-btn ghost" data-pop-no>취소</button>
+        <button type="button" class="cu-btn primary" data-cl-save="${k}">기록</button></div></div>`;
+    el.appendChild(box);
+    box.querySelector("[data-cl-amt]")?.focus();
+    return;
+  }
+  const clSave = e.target.closest("[data-cl-save]");
+  if (clSave) {
+    const box = el.querySelector(".bp-confirm");
+    const k = clSave.dataset.clSave;
+    const atV = box?.querySelector("[data-cl-at]")?.value;
+    const at = atV ? new Date(atV + "T12:00:00").getTime() : Date.now();
+    const amt = Number(digits(box?.querySelector("[data-cl-amt]")?.value || ""));
+    if (!(amt > 0)) { toast("금액을 숫자로 적어 주세요.", true); return; }
+    box.remove();
+    await popTrack(trackEvents(trackOf(r.no)).concat([{ k, at, amt }]), `${TRACK_EV_BY[k].label}을 기록했습니다 — ${nf.format(amt)}원`);
+    return;
+  }
+
   /* 설계변경(새 계약금액) · 공기연장(늘린 날수) — 날짜와 함께 진행 기록에 */
   const chgBtn = e.target.closest("[data-pop-chg], [data-pop-ext]");
   if (chgBtn) {

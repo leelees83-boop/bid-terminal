@@ -949,3 +949,24 @@ html[data-demo="customers"] #pane-data{display:none!important}
 .bp-succ-t{flex:1 1 100%;margin:0 0 4px;font-size:13.5px}
 .bp-succ-t b{color:var(--c-purple);margin-right:6px}
 .bp-succ-t i{font-style:normal;opacity:.7;margin-left:4px;font-size:12.5px}
+
+/* ── 진행률 게이지 — 금액 줄 자체가 받은 금액만큼 차오른다 (2026-12-22) ── */
+.bp-sum{grid-template-columns:1fr !important}
+.bp-gauge{position:relative;padding:10px 12px;border-radius:12px;border:1px solid var(--line-soft);min-width:0;overflow:hidden;
+  background:linear-gradient(90deg,var(--c-green-bg) 0 var(--p),var(--paper) var(--p) 100%)}
+.bp-gauge::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:var(--p);background:var(--c-green)}
+.bp-gauge > span{display:block;font-size:11.5px;font-weight:800;color:var(--muted)}
+.bp-gauge > b{display:block;margin-top:2px;font-size:16px;font-weight:900;color:var(--ink)}
+.bp-gauge p{margin:3px 0 0;font-size:12.5px;color:var(--ink)}
+.bp-gauge p b{font-weight:900}
+.bp-gauge em{font-style:normal;font-weight:900;color:var(--c-green);font-size:14px}
+.bp-gauge i{font-style:normal;opacity:.7;margin-left:4px}
+.mr-gauge{position:relative;margin:5px 0 0;padding:3px 8px;border-radius:7px;font-size:12px;line-height:1.5;overflow:hidden;
+  border:1px solid var(--line-soft);background:linear-gradient(90deg,var(--c-green-bg) 0 var(--p),transparent var(--p) 100%)}
+.mr-gauge::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:var(--p);background:var(--c-green)}
+.mr-gauge span{color:var(--muted);font-weight:700;margin-right:5px}
+.mr-gauge b{font-weight:900}
+.mr-gauge em{float:right;font-style:normal;font-weight:900;color:var(--c-green)}
+.mr-gauge.full em::before{content:"✓ "}
+@media (max-width:600px){.mr-gauge{padding:2px 7px;font-size:11.5px}.bp-gauge{padding:7px 9px}.bp-gauge > b{font-size:14px}}
+.bp-step.claim b{color:var(--c-green)}
