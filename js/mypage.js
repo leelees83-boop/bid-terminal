@@ -1773,10 +1773,10 @@ function bidPopHTML(r) {
   const lv = vipLevel();
   const info = [
     ["공고번호", esc(r.no)],
-    ["발주처", esc(r.org || "—"), "wide"],
-    ["기초금액", base != null ? esc(fmtWon(base)) : "—"],
     ["개찰일", esc(opened || "—")],
+    ["기초금액", base != null ? esc(fmtWon(base)) : "—"],
     ["내 투찰가", myAmt ? `<b>${nf.format(myAmt)}원</b>` : "—"],
+    ["발주처", esc(r.org || "—"), "wide"],
     r.win ? ["낙찰가", esc(fmtWon(r.win))] : null,
     r.ind ? ["업종", esc(r.ind)] : null,
   ].filter(Boolean);
@@ -1795,7 +1795,7 @@ function bidPopHTML(r) {
     </header>
     <div class="bp-sum">
       <div><span>내 투찰가</span><b>${myAmt ? nf.format(myAmt) + "원" : "—"}</b></div>
-      <div><span>다음 할 일</span><b>${cur ? esc(PIPE_BY[cur].todo) : "—"}</b></div>
+      <div><span>다음 할 일</span><b>${cur ? esc(cur === "doing" && pausedOf(r) ? "정지 중 · 재착수 기다리는 중" : PIPE_BY[cur].todo) : "—"}</b></div>
     </div>
     ${stepBoxHTML(r)}
     <p class="bp-hint">위 단계에서 <b>적격심사 · 착수계 · 준공·청구</b>를 누르면 여기 아래로 펼쳐집니다.</p>
@@ -1816,7 +1816,7 @@ function bidPopHTML(r) {
       <button type="button" class="cu-btn sm" data-pop-save>일정·메모 저장</button>
       ${st === "won" ? `<div class="bp-track">
         <h4>진행 기록 <small>낙찰 뒤 일어난 일을 날짜와 함께 누르면 위 단계 줄이 따라 움직입니다</small></h4>
-        ${evs.length ? histChips(evs) : `<p class="mng-empty">아직 기록이 없습니다.</p>`}
+        ${evs.length ? "" : `<p class="mng-empty">아직 기록이 없습니다.</p>`}
         <label class="mtr-date"><span>날짜</span><input type="date" data-pop-date value="${ymd}"></label>
         <div class="mng-chips">${TRACK_EV.map((e) => `<button type="button" class="mss" data-pop-add="${e.key}">${esc(e.label)}</button>`).join("")}</div>
         ${evs.length ? `<div class="mtr-edits">${evs.map((e, i) => `<label class="mtr-er"><b>${esc(TRACK_EV_BY[e.k]?.short || e.k)}</b><input type="date" data-pop-edit-date="${i}" value="${fmtYMD(e.at)}" aria-label="${esc(TRACK_EV_BY[e.k]?.label || e.k)} 날짜"></label>`).join("")}</div>` : ""}
