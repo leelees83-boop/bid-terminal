@@ -550,3 +550,28 @@ html[data-demo="customers"] #pane-data{display:none!important}
 .sv-v2 .cu-modal-cta{background:#0d9488}
 .sv-v3 .cu-modal-cta{background:linear-gradient(135deg,#7c3aed,#db2a86)}
 .cu-modal-n{margin:12px 8px 0;font-size:12.5px;line-height:1.5;color:var(--muted-2,#8b94aa)}
+
+/* 공고 안에서 여는 준공계·청구서 (전체 화면 시트) */
+.docsheet{position:fixed;inset:0;z-index:9999;background:var(--bg,#0b1420);display:flex;flex-direction:column}
+.docsheet[hidden]{display:none}
+.docsheet-h{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:10px 12px;
+  background:var(--paper);border-bottom:1px solid var(--line-soft);padding-top:calc(10px + env(safe-area-inset-top))}
+.docsheet-h b{flex:1;min-width:0;font-size:14px;font-weight:800;color:var(--ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.docsheet-x{flex:0 0 auto;height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--line-soft);
+  background:var(--bg);color:var(--ink);font-size:14px;font-weight:800}
+.docsheet-f{flex:1;width:100%;border:0;background:var(--bg)}
+
+/* 한 팝업 관리 — 진행 기록(위) + 준공계·청구서(아래) */
+.mng-top{flex:0 0 auto;max-height:54vh;overflow:auto;padding:9px 12px 10px;background:var(--paper);
+  border-bottom:1px solid var(--line-soft)}
+.mng-meta{margin:0 0 6px;font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.45}
+.mng-sum{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+.mng-sum span{font-size:11.5px;font-weight:800;color:var(--muted)}
+.mng-sum b{font-size:15px;font-weight:900;color:var(--mint-deep)}
+.mng-sum .mlink{margin-left:auto}
+.mng-empty{margin:6px 0 0;font-size:12px;font-weight:700;color:var(--ink-2)}
+.mng-ed{padding-top:7px;margin-top:6px;border-top:1px dashed var(--line-soft)}
+.mng-ed[hidden]{display:none}
+.mng-chips{display:flex;flex-wrap:wrap;gap:4px}
+.mtr-sheet .mtr-er input{flex:1}

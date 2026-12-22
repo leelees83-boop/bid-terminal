@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>준공계·청구서</title>
+<style>
+  :root{
+    color-scheme: dark;
+    --bg:#1d1f22; --card:#25282c; --card2:#2b2f34;
+    --line:#3a3e44; --line-soft:#30343a;
+    --ink:#ffffff; --ink2:#e6e8eb; --muted:#c9ccd1; --muted2:#8e949b;
+    --mint:#2ee6c5; --mint-soft:rgba(46,230,197,.13); --mint-ink:#04221d;
+    --hot:#ff8f72; --hot-soft:rgba(255,143,114,.14);
+    --amber:#f2c462; --amber-soft:rgba(242,196,98,.14);
+    --violet:#a99bff; --violet-soft:rgba(169,155,255,.16);
+    --r:14px; --r-lg:20px;
+    --font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,"D2Coding",Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  .app{max-width:860px;margin:0 auto;padding:0 14px calc(104px + env(safe-area-inset-bottom))}
+  @media (min-width:900px){ .app{max-width:900px;padding:0 24px calc(112px + env(safe-area-inset-bottom))} }
+
+  /* header */
+  .top{padding:20px 2px 14px}
+  .top-in{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  .brand{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:15px;color:var(--muted);letter-spacing:.02em}
+  .brand-dot{width:10px;height:10px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px rgba(46,230,197,.7)}
+  .dbstat{font-size:13.5px;color:var(--muted2);font-weight:700}
+  .top h1{margin:10px 0 6px;font-size:30px;line-height:1.25;letter-spacing:-.02em}
+  .top .sub{margin:0;color:var(--muted);font-size:17px;line-height:1.55}
+
+  /* cards */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px 16px;margin:0 0 16px}
+  @media (min-width:900px){ .card{padding:22px 22px} }
+  .card-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;font-size:20px;letter-spacing:-.01em;line-height:1.3}
+  .card-h .grow{flex:1 1 auto}
+  .hint{margin:8px 0 0;font-size:16px;color:var(--muted);line-height:1.55}
+  .hint b{color:var(--ink2)}
+
+  /* fields */
+  .fields{display:grid;grid-template-columns:1fr;gap:0 14px}
+  @media (min-width:560px){ .fields.two{grid-template-columns:1fr 1fr} .fields .span2{grid-column:1/-1} }
+  .field{margin:0 0 14px;min-width:0}
+  .field>label{display:block;font-size:17px;font-weight:800;margin-bottom:6px;color:var(--ink2)}
+  .field>label .opt{font-size:13px;font-weight:700;color:var(--muted2);margin-left:6px}
+  .in{width:100%;min-height:54px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:18px;font-weight:600}
+  .in::placeholder{color:var(--muted2);font-weight:500}
+  .in:focus{outline:none;border-color:var(--mint);box-shadow:0 0 0 3px rgba(46,230,197,.18)}
+  .in.mono{font-family:var(--mono);letter-spacing:.01em}
+  textarea.in{min-height:54px;padding:10px 14px;line-height:1.45;resize:vertical}
+  select.in{appearance:none;-webkit-appearance:none;padding-right:42px;
+    background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' viewBox='0 0 16 10'%3E%3Cpath d='M2 2l6 6 6-6' fill='none' stroke='%23c9ccd1' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 15px center}
+  input[type="date"].in{padding-right:8px}
+
+  /* buttons / chips */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 20px;border-radius:14px;border:1.5px solid var(--line);background:var(--card2);color:var(--ink);font:inherit;font-size:18px;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:filter .12s,transform .06s}
+  .btn:active{transform:scale(.98);filter:brightness(1.12)}
+  .btn.primary{background:var(--mint);border-color:var(--mint);color:var(--mint-ink)}
+  .btn.wide{width:100%}
+  .btn:disabled{opacity:.55;cursor:default}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{min-height:48px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink2);font:inherit;font-size:17px;font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .chip[aria-pressed="true"]{background:var(--mint-soft);border-color:var(--mint);color:var(--mint)}
+
+  /* lookup */
+  .lookup-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+  .lookup-row .btn{padding:0 16px}
+  .results{display:grid;gap:8px;margin-top:10px}
+  .lookup-item{display:block;width:100%;text-align:left;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+  .lookup-item:active{border-color:var(--mint)}
+  .lookup-item-title{font-size:16.5px;font-weight:800;line-height:1.4;overflow-wrap:anywhere}
+  .lookup-item-meta{font-size:14px;color:var(--muted);margin-top:3px;font-weight:600}
+  .notice-box{margin-top:12px;padding:14px;border-radius:14px;background:var(--bg);border:1px solid var(--line-soft)}
+  .nb-title{font-size:14px;font-weight:800;color:var(--mint);margin-bottom:8px}
+  .kv{display:grid;grid-template-columns:84px minmax(0,1fr);gap:6px 10px;font-size:16.5px;margin:0}
+  .kv dt{color:var(--muted2);font-weight:700}
+  .kv dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+
+  /* tiles & claim */
+  .tiles{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+  @media (min-width:560px){ .tiles{grid-template-columns:repeat(3,minmax(0,1fr))} }
+  .tile{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line-soft);border-radius:12px;padding:10px 12px}
+  @media (min-width:560px){ .tile{display:block} }
+  .tile .k{font-size:15px;color:var(--muted2);font-weight:700}
+  .tile .v{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .tile.acc .v{color:var(--mint)}
+  .claim-box{margin-top:14px;padding:16px;border-radius:16px;background:linear-gradient(180deg,rgba(46,230,197,.15),rgba(46,230,197,.04));border:1.5px solid var(--mint)}
+  .claim-box .k{font-size:15px;font-weight:800;color:var(--mint)}
+  .claim-box .v{font-size:32px;font-weight:900;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.2;overflow-wrap:anywhere;margin-top:2px}
+  .claim-box .h{font-size:16.5px;color:var(--ink);font-weight:800;margin-top:4px}
+  .claim-box .b{font-size:15px;color:var(--muted);margin-top:2px;font-weight:600}
+  .only{display:none}
+  .only.on{display:block}
+
+  /* seal badges */
+  .sbadge{display:inline-flex;align-items:center;min-height:28px;padding:0 10px;border-radius:999px;font-size:14.5px;font-weight:800;white-space:nowrap;border:1px solid transparent;line-height:1.3}
+  .sbadge.chk{background:var(--hot-soft);color:var(--hot);border-color:rgba(255,143,114,.45)}
+  .sbadge.use{background:var(--mint-soft);color:var(--mint);border-color:rgba(46,230,197,.45)}
+  .sbadge.elec{background:var(--violet-soft);color:var(--violet);border-color:rgba(169,155,255,.45)}
+  .sbadge.corp,.sbadge.ceo{background:var(--amber-soft);color:var(--amber);border-color:rgba(242,196,98,.45)}
+  .sbadge.staff{background:var(--card2);color:var(--ink2);border-color:var(--line)}
+  .seals{display:grid;gap:8px;margin:10px 0 0}
+  .seal-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line-soft);font-size:16px}
+  .seal-row b{font-weight:800;color:var(--ink2)}
+  .seal-row small{color:var(--muted2);font-size:14px;flex-basis:100%;line-height:1.5}
+  .legend{margin-top:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line-soft);padding:0 12px}
+  .legend summary{min-height:48px;display:flex;align-items:center;font-size:15.5px;font-weight:800;color:var(--muted);cursor:pointer}
+  .legend .lg{padding:0 0 12px;font-size:15.5px;color:var(--muted);line-height:1.65}
+  .legend .lg p{margin:0 0 6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+  /* guide */
+  .guide-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .guide-name{font-size:21px;font-weight:900}
+  .guide-box{margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--bg);border:1px solid var(--line-soft);font-size:16px;color:var(--muted);line-height:1.6}
+  .guide-box b{color:var(--ink2)}
+  .guide-box p{margin:0 0 4px}
+  .guide-box p:last-child{margin:0}
+  .portal a{color:var(--mint);font-weight:800}
+  .sec-lbl{font-size:16.5px;font-weight:800;margin:16px 0 8px;color:var(--ink2);display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .sec-lbl .cnt{font-size:14.5px;color:var(--mint);font-weight:800}
+  .chk-list{display:grid;gap:8px}
+  .ck{position:relative;display:flex;gap:11px;align-items:flex-start;min-height:48px;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line-soft);cursor:pointer;font-size:16.5px;line-height:1.5;font-weight:600;color:var(--ink2)}
+  .ck input{position:absolute;opacity:0;width:1px;height:1px}
+  .ck .box{flex:0 0 auto;width:26px;height:26px;border-radius:8px;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;margin-top:2px}
+  .ck input:checked + .box{background:var(--mint);border-color:var(--mint)}
+  .ck input:checked + .box::after{content:"";width:12px;height:7px;border-left:3px solid var(--mint-ink);border-bottom:3px solid var(--mint-ink);transform:rotate(-45deg) translate(1px,-1px)}
+  .ck input:checked ~ .tx{color:var(--muted2);text-decoration:line-through}
+  .ck input:focus-visible + .box{outline:2px solid var(--mint);outline-offset:2px}
+  .ck .tx{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+  .ck .tx .sbadge{margin-left:4px}
+
+  /* document preview */
+  .doc-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+  .doc-acts{display:flex;gap:8px;flex-wrap:wrap}
+  .doc-acts .btn{padding:0 14px}
+  .doc-save-hint{margin:8px 0 0;font-size:15px;color:var(--muted2);line-height:1.55}
+  .doc-h h2{margin:0;font-size:20px}
+  .sheet{background:#fff;color:#16181c;border-radius:14px;padding:18px 14px;margin-top:12px;font-size:15px;line-height:1.5;overflow-wrap:anywhere;word-break:keep-all;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+  .sheet-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12.5px;color:#555;font-weight:700}
+  .doc-title{margin:10px 0 12px;text-align:center;font-size:25px;letter-spacing:.32em;font-weight:900;color:#111;line-height:1.3}
+  .doc-sub{text-align:center;font-size:14px;font-weight:800;color:#0a6b5b;margin:-6px 0 10px}
+  .dtab{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14.5px}
+  .dtab th,.dtab td{border:1px solid #b9bdc4;padding:7px 8px;vertical-align:middle;text-align:left}
+  .dtab th{width:96px;background:#f1f3f5;font-weight:800;color:#333;font-size:13.5px;line-height:1.35}
+  .dtab td{font-weight:600;color:#111}
+  .dtab td.big{font-weight:900}
+  .dsub{display:block;font-size:12.5px;color:#555;font-weight:600}
+  .doc-body{margin:12px 0 0;font-size:14.5px;font-weight:600;line-height:1.65}
+  .doc-date{text-align:center;margin:14px 0 8px;font-size:15px;font-weight:800}
+  .doc-to{margin:14px 0 0;text-align:center;font-size:17px;font-weight:900;letter-spacing:.06em}
+  .dsign{width:100%;border-collapse:collapse;font-size:14px;margin-top:4px}
+  .dsign th{width:112px;text-align:left;font-weight:800;color:#333;padding:4px 6px 4px 0;vertical-align:middle}
+  .dsign td{font-weight:700;padding:4px 0;border-bottom:1px solid #c9ccd1}
+  .seal-inline{display:inline-block;margin-left:6px;font-weight:800}
+  .sheet .sbadge{font-size:11.5px;min-height:20px;padding:0 7px;vertical-align:middle;margin-left:4px;border-radius:6px}
+  .sheet .sbadge.chk{background:#fff1ec;color:#9a3412;border-color:#e0a48f}
+  .sheet .sbadge.use{background:#e6faf6;color:#0a6b5b;border-color:#7fd9c8}
+  .sheet .sbadge.elec{background:#efecff;color:#5142b3;border-color:#b9b0f0}
+  .sheet .sbadge.corp,.sheet .sbadge.ceo{background:#fff6dc;color:#755408;border-color:#e4c66a}
+  .sheet .sbadge.staff{background:#f1f2f4;color:#333;border-color:#b9bdc4}
+  .doc-attach-t{margin:12px 0 2px;font-size:13px;font-weight:900;color:#333}
+  .doc-attach{margin:0;font-size:12.5px;font-weight:600;color:#333;line-height:1.55}
+  .doc-sealnote{margin:12px 0 0;padding-top:8px;border-top:1px dashed #c2c5cb;font-size:12px;color:#555;font-weight:600}
+  .doc-foot{margin:16px 0 0;font-size:15px;color:var(--muted2);line-height:1.6}
+
+  /* bottom bar */
+  .bar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(29,31,34,.95);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+  .bar .btn{flex:1 1 0;min-width:0;padding:0 8px;font-size:17px}
+  @media (min-width:900px){ .bar{justify-content:center} .bar .btn{flex:0 1 300px} }
+  #printRoot{display:none}
+
+  /* 도장(인감) 등록 */
+  .stamp-box{display:flex;gap:14px;align-items:center;margin:4px 0 4px;padding:12px;border-radius:14px;background:var(--bg);border:1px solid var(--line-soft);flex-wrap:wrap}
+  .stamp-prev{flex:0 0 auto;width:104px;height:104px;border-radius:12px;background:#fff;display:grid;place-items:center;overflow:hidden;border:1px solid var(--line)}
+  .stamp-prev img{max-width:96px;max-height:96px;display:block}
+  .stamp-prev .none{font-size:13px;color:#666;font-weight:700;text-align:center;line-height:1.4;padding:6px}
+  .stamp-ctl{flex:1 1 190px;min-width:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .stamp-ctl .btn{padding:0 14px}
+  .stamp-ctl .hint{flex-basis:100%;margin:0}
+  .seal-spot{display:inline-block;vertical-align:middle;margin-left:6px;min-width:34px;text-align:center}
+  .seal-spot .stamp-img{height:40px;width:auto;max-width:110px;display:inline-block;vertical-align:middle;mix-blend-mode:multiply}
+  .seal-spot .ph{font-weight:800}
+
+  /* print */
+  @media print{
+    @page{ size:A4; margin:0; }
+    html,body{background:#fff !important;margin:0 !important;padding:0 !important}
+    body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .app,.bar{display:none !important}
+    #printRoot{display:block}
+    #printRoot .sheet{width:210mm;min-height:297mm;box-sizing:border-box;padding:17mm 16mm 15mm;margin:0;border:0;border-radius:0;box-shadow:none;font-size:10.5pt;line-height:1.5;page-break-after:always;break-after:page;color:#111}
+    #printRoot .sheet:last-child{page-break-after:auto;break-after:auto}
+    #printRoot .doc-title{font-size:22pt;margin:12mm 0 8mm}
+    #printRoot .doc-sub{font-size:11pt}
+    #printRoot .sheet-meta{font-size:9.5pt}
+    #printRoot .dtab{font-size:10.5pt}
+    #printRoot .dtab th{width:36mm;font-size:10pt;padding:2.6mm 3mm;background:#f1f3f5 !important;-webkit-print-color-adjust:exact}
+    #printRoot .dtab td{padding:2.6mm 3mm}
+    #printRoot .dsub{font-size:9.5pt}
+    #printRoot .doc-body{font-size:11pt;margin-top:6mm}
+    #printRoot .doc-date{font-size:11.5pt;margin:8mm 0 5mm}
+    #printRoot .doc-to{font-size:13pt;margin-top:6mm}
+    #printRoot .dsign{font-size:10.5pt}
+    #printRoot .dsign th{width:42mm;padding:1.6mm 2mm 1.6mm 0}
+    #printRoot .dsign td{padding:1.6mm 0}
+    #printRoot .doc-attach-t{font-size:10pt;margin-top:5mm}
+    #printRoot .doc-attach{font-size:9.5pt}
+    #printRoot .doc-sealnote{font-size:9pt;margin-top:5mm}
+    #printRoot .sbadge{font-size:8.5pt;min-height:0;padding:0 2mm;border-radius:2mm}
+    #printRoot .seal-spot .stamp-img{height:15mm;max-width:38mm}
+    #printRoot .seal-spot .ph{font-size:11pt}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="top-in">
+      <div class="brand"><span class="brand-dot"></span>입찰터미널</div>
+      <div class="dbstat" id="dbstat">공고 DB 확인 중…</div>
+    </div>
+    <h1>준공계·청구서</h1>
+    <p class="sub">공고번호를 넣어 불러오고, 회사 정보를 한 번만 넣어 두면 준공계와 청구서가 A4로 바로 나옵니다.</p>
+  </header>
+
+  <!-- 1. 공고 불러오기 -->
+  <section class="card" id="s-lookup">
+    <h2 class="card-h"><span class="grow">공고 불러오기</span></h2>
+    <div class="field">
+      <label for="f-q">공고번호 또는 공고명</label>
+      <div class="lookup-row">
+        <input id="f-q" class="in mono" type="text" inputmode="search" autocomplete="off" placeholder="예: R26BK01917450">
+        <button id="btn-lookup" class="btn primary" type="button">불러오기</button>
+      </div>
+      <p class="hint" id="lookup-status">공고번호를 넣으면 공고명·발주처·추정가격·낙찰정보를 채웁니다.</p>
+    </div>
+    <div id="lookup-results" class="results" hidden></div>
+    <div id="notice-box" class="notice-box" hidden></div>
+  </section>
+
+  <!-- 2. 회사 정보 -->
+  <section class="card" id="s-co">
+    <h2 class="card-h"><span class="grow">회사 정보</span><span class="hint" id="co-saved" style="margin:0"></span></h2>
+    <p class="hint" style="margin:0 0 12px">한 번 입력하면 이 화면에 저장되어 다음에 열 때도 그대로 있습니다.</p>
+    <div class="fields two">
+      <div class="field"><label for="co-name">상호(업체명)</label><input id="co-name" class="in" type="text" data-k="co.name" placeholder="예: 군산환경 주식회사" autocomplete="organization"></div>
+      <div class="field"><label for="co-bizno">사업자등록번호</label><input id="co-bizno" class="in mono" type="text" inputmode="numeric" data-k="co.bizno" placeholder="000-00-00000"></div>
+      <div class="field"><label for="co-ceo">대표자</label><input id="co-ceo" class="in" type="text" data-k="co.ceo" placeholder="대표자 성명"></div>
+      <div class="field"><label for="co-tel">전화번호</label><input id="co-tel" class="in mono" type="tel" data-k="co.tel" placeholder="063-000-0000"></div>
+      <div class="field span2"><label for="co-addr">주소</label><input id="co-addr" class="in" type="text" data-k="co.addr" placeholder="전북 군산시 …" autocomplete="street-address"></div>
+      <div class="field"><label for="co-bank">은행명</label><input id="co-bank" class="in" type="text" data-k="co.bank" placeholder="예: 농협"></div>
+      <div class="field"><label for="co-acct">계좌번호</label><input id="co-acct" class="in mono" type="text" inputmode="numeric" data-k="co.acct" placeholder="000-0000-0000-00"></div>
+      <div class="field"><label for="co-holder">예금주</label><input id="co-holder" class="in" type="text" data-k="co.holder" placeholder="예금주명"></div>
+    </div>
+    <div class="field" style="margin:4px 0 0">
+      <label>도장(인감) 등록 <span class="opt">등록하면 문서 날인 칸에 자동으로 찍힙니다</span></label>
+      <div class="stamp-box">
+        <div class="stamp-prev" id="stamp-prev"><span class="none">등록된 도장 없음</span></div>
+        <div class="stamp-ctl">
+          <label class="btn primary" for="f-stamp">도장 사진 고르기</label>
+          <input id="f-stamp" type="file" accept="image/png,image/jpeg" hidden>
+          <button type="button" class="btn" id="btn-stamp-del">지우기</button>
+          <p class="hint">PNG(투명 배경)든 JPG든 배경을 지우지 않고 그대로 쓸 수 있습니다. 한 번 등록하면 이 화면에 저장되어 준공계·청구서 날인 칸에 찍힌 모습으로 나옵니다. 컬러 인쇄하면 도장 색 그대로 찍힙니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 용역 정보 -->
+  <section class="card" id="s-job">
+    <h2 class="card-h"><span class="grow">용역·계약 정보</span></h2>
+    <div class="fields">
+      <div class="field">
+        <label for="d-orgtype">발주처(기관 유형) — 고르면 제출 절차·날인이 바뀝니다</label>
+        <select id="d-orgtype" class="in" data-k="d.orgtype" data-def="g2b"></select>
+      </div>
+      <div class="field"><label for="d-org">발주처(수요기관) 이름</label><input id="d-org" class="in" type="text" data-k="d.org" placeholder="예: 한국농어촌공사 경남지역본부 하동남해지사"></div>
+      <div class="field"><label for="d-name">용역명(공사명)</label><textarea id="d-name" class="in" rows="2" data-k="d.name" placeholder="공고를 불러오면 자동으로 채워집니다"></textarea></div>
+      <div class="field"><label for="d-contractno">계약번호</label><input id="d-contractno" class="in mono" type="text" data-k="d.contractNo" placeholder="계약서에 적힌 계약번호"></div>
+      <div class="field"><label for="d-site">현장(배출) 위치</label><input id="d-site" class="in" type="text" data-k="d.site" placeholder="예: 군산시 나운동 ○○현장"></div>
+      <div class="field"><label for="d-sector">업종</label><input id="d-sector" class="in" type="text" data-k="d.sector" data-def="건설폐기물 수집·운반·처리업"></div>
+    </div>
+    <div class="fields two">
+      <div class="field"><label for="d-contractdate">계약일</label><input id="d-contractdate" class="in" type="date" data-k="d.contractDate"></div>
+      <div class="field"><label for="d-startdate">착수일</label><input id="d-startdate" class="in" type="date" data-k="d.startDate"></div>
+      <div class="field"><label for="d-duedate">준공기한</label><input id="d-duedate" class="in" type="date" data-k="d.dueDate"></div>
+      <div class="field"><label for="d-donedate">실제 준공일</label><input id="d-donedate" class="in" type="date" data-k="d.doneDate"></div>
+      <div class="field"><label for="d-inspectdate">검사일 <span class="opt">선택</span></label><input id="d-inspectdate" class="in" type="date" data-k="d.inspectDate"></div>
+      <div class="field"><label for="d-ton">총 반출량(톤) <span class="opt">선택</span></label><input id="d-ton" class="in mono" type="text" inputmode="decimal" data-k="d.ton" placeholder="예: 120"></div>
+    </div>
+    <div class="field">
+      <label>5톤 이상 여부 <span class="opt">지자체 첨부서류가 달라집니다</span></label>
+      <div class="chips">
+        <button type="button" class="chip" data-k="d.over5" data-val="under">5톤 미만</button>
+        <button type="button" class="chip" data-k="d.over5" data-val="over">5톤 이상</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 금액 · 기성 -->
+  <section class="card" id="s-money">
+    <h2 class="card-h"><span class="grow">금액 계산</span></h2>
+    <div class="field">
+      <label for="d-amt">낙찰금액(계약금액, 부가세 포함)</label>
+      <input id="d-amt" class="in mono" type="text" inputmode="numeric" data-k="d.amt" data-money placeholder="공고를 불러오면 낙찰금액이 들어옵니다">
+      <div class="tiles">
+        <div class="tile"><span class="k">공급가액 (÷1.1)</span><span class="v" id="out-supply">0원</span></div>
+        <div class="tile"><span class="k">부가세</span><span class="v" id="out-vat">0원</span></div>
+        <div class="tile acc"><span class="k">합계</span><span class="v" id="out-total">0원</span></div>
+      </div>
+    </div>
+    <div class="field">
+      <label>청구 구분</label>
+      <div class="chips">
+        <button type="button" class="chip" data-k="d.claimType" data-val="done">준공금</button>
+        <button type="button" class="chip" data-k="d.claimType" data-val="progress">기성금</button>
+        <button type="button" class="chip" data-k="d.claimType" data-val="advance">선금</button>
+      </div>
+    </div>
+    <div class="fields two">
+      <div class="field"><label for="d-advance">선금 지급액 <span class="opt">선택</span></label><input id="d-advance" class="in mono" type="text" inputmode="numeric" data-k="d.advance" data-money placeholder="0"></div>
+      <div class="field"><label for="d-advancesettle">선금 정산액 <span class="opt">이번에 정산</span></label><input id="d-advancesettle" class="in mono" type="text" inputmode="numeric" data-k="d.advanceSettle" data-money placeholder="0"></div>
+      <div class="field"><label for="d-round">기성 회차 <span class="opt">기성 청구 시</span></label><input id="d-round" class="in mono" type="text" inputmode="numeric" data-k="d.round" placeholder="예: 2"></div>
+      <div class="field"><label for="d-prevpaid">기성 누계 지급액 <span class="opt">이번 청구 전까지 받은 금액</span></label><input id="d-prevpaid" class="in mono" type="text" inputmode="numeric" data-k="d.prevPaid" data-money placeholder="0"></div>
+      <div class="field only" id="wrap-prog"><label for="d-progressamt">이번 회차 기성금액</label><input id="d-progressamt" class="in mono" type="text" inputmode="numeric" data-k="d.progressAmt" data-money placeholder="이번 회차에 청구할 기성금"></div>
+      <div class="field only" id="wrap-done"><label for="d-doneamt">준공(정산)금액 <span class="opt">비우면 계약금액</span></label><input id="d-doneamt" class="in mono" type="text" inputmode="numeric" data-k="d.doneAmt" data-money placeholder="계약금액과 같으면 비워 두세요"></div>
+    </div>
+    <div class="claim-box">
+      <div class="k" id="claim-k">이번 청구금액</div>
+      <div class="v" id="claim-v">0원</div>
+      <div class="h" id="claim-h">금액을 입력하면 한글로도 표시됩니다.</div>
+      <div class="b" id="claim-b">공급가액 0원 · 부가세 0원</div>
+    </div>
+    <p class="hint">이번 청구금액 = 준공금이면 준공(정산)금액 − 선금 정산액 − 기성 누계 지급액 / 기성금이면 이번 회차 기성금액 − 선금 정산액 / 선금이면 선금 지급액</p>
+  </section>
+
+  <!-- 5. 발주처 안내 -->
+  <section class="card" id="s-guide">
+    <h2 class="card-h"><span class="grow">발주처 제출 안내</span></h2>
+    <div class="guide-head">
+      <div class="guide-name" id="guide-name">조달청(나라장터)</div>
+      <div class="portal" id="guide-portal"></div>
+    </div>
+    <div class="guide-box" id="guide-notes"></div>
+
+    <div class="sec-lbl">날인(도장) 구분 <span class="cnt" id="seal-cnt"></span></div>
+    <div class="seals" id="seal-summary"></div>
+    <details class="legend">
+      <summary>날인 표시 안내 보기</summary>
+      <div class="lg">
+        <p><span class="sbadge use">사용인감</span> 코레일 <b>09. 대금청구서 양식</b>에 확인된 칸</p>
+        <p><span class="sbadge elec">전자서명</span> 전자조달시스템에서 청구서 작성·업체 전자서명 (도로공사 · 국가철도공단)</p>
+        <p><span class="sbadge chk">확인 필요</span> 조사 자료에 날인 종류가 명시되지 않음 — 발주처 담당자·공고문에서 확인</p>
+        <p style="color:var(--muted2)">법인인감·대표 직인·담당자 서명을 구분해 적은 자료가 없어, 근거가 없는 칸은 임의로 정하지 않고 ‘확인 필요’로 표시했습니다.</p>
+      </div>
+    </details>
+
+    <div class="sec-lbl">준공·청구 절차 <span class="cnt" id="ck-count"></span></div>
+    <div class="chk-list" id="ck-steps"></div>
+    <div class="sec-lbl">첨부·확인 서류</div>
+    <div class="chk-list" id="ck-attach"></div>
+    <div class="sec-lbl">날인 확인</div>
+    <div class="chk-list" id="ck-seal"></div>
+  </section>
+
+  <!-- 6. 준공계 -->
+  <section class="card" id="s-doc1">
+    <div class="doc-h">
+      <h2>문서 1 · 준공계 <span class="hint" style="margin:0">(준공계 + 준공검사원, A4 2장)</span></h2>
+      <div class="doc-acts"><button type="button" class="btn primary btn-print" data-doc="1">준공계 인쇄</button><button type="button" class="btn btn-save" data-doc="1">파일로 저장</button></div>
+    </div>
+    <div class="field" style="margin-top:10px">
+      <label>문서 명칭 <span class="opt">지자체는 ‘완료계’를 쓰기도 합니다</span></label>
+      <div class="chips">
+        <button type="button" class="chip" data-k="d.word" data-val="준공">준공계</button>
+        <button type="button" class="chip" data-k="d.word" data-val="완료">완료계</button>
+      </div>
+    </div>
+    <div class="seals" id="seal-doc1"></div>
+    <div class="field" style="margin:10px 0 0">
+      <label>대표자 날인 방식 <span class="opt">발주처 허용 여부는 확인 필요</span></label>
+      <div class="chips">
+        <button type="button" class="chip" data-k="d.stamp1" data-val="print">등록 도장 출력</button>
+        <button type="button" class="chip" data-k="d.stamp1" data-val="hand">실물 날인 (자리만)</button>
+      </div>
+    </div>
+    <p class="doc-save-hint">인쇄 버튼이 휴대폰에서 안 되면 ‘파일로 저장’을 눌러 받은 파일을 브라우저·인쇄 앱에서 열어 인쇄하세요. (A4 2장으로 나뉩니다)</p>
+    <div id="doc1"></div>
+  </section>
+
+  <!-- 7. 청구서 -->
+  <section class="card" id="s-doc2">
+    <div class="doc-h">
+      <h2>문서 2 · 대금청구서 <span class="hint" style="margin:0">(A4 1장)</span></h2>
+      <div class="doc-acts"><button type="button" class="btn primary btn-print" data-doc="2">청구서 인쇄</button><button type="button" class="btn btn-save" data-doc="2">파일로 저장</button></div>
+    </div>
+    <div class="seals" id="seal-doc2"></div>
+    <div class="field" style="margin:10px 0 0">
+      <label>대표자 날인 방식 <span class="opt">발주처 허용 여부는 확인 필요</span></label>
+      <div class="chips">
+        <button type="button" class="chip" data-k="d.stamp2" data-val="print">등록 도장 출력</button>
+        <button type="button" class="chip" data-k="d.stamp2" data-val="hand">실물 날인 (자리만)</button>
+      </div>
+    </div>
+    <p class="doc-save-hint">인쇄 버튼이 휴대폰에서 안 되면 ‘파일로 저장’을 눌러 받은 파일을 브라우저·인쇄 앱에서 열어 인쇄하세요. (A4 1장)</p>
+    <div id="doc2"></div>
+  </section>
+
+  <p class="doc-foot">발주처별 절차·서류·날인은 2026-12-22 1팀장 조사 회신(실제 공고문·전자조달 매뉴얼·KWCS/LHCS·법령 기준)을 바탕으로 정리했습니다. 공개 접근이 제한된 기관 내부 서식 세부는 ‘확인 필요’로 표시했으니, 최종 제출 전에 해당 발주처 담당자에게 한 번 확인하세요. 이 화면의 작성 내용은 내 기기의 이 앱에만 저장됩니다.</p>
+</div>
+
+<div class="bar">
+  <button type="button" class="btn primary btn-print" data-doc="1">준공계 인쇄</button>
+  <button type="button" class="btn btn-print" data-doc="2">청구서 인쇄</button>
+</div>
+<div id="printRoot"></div>
+
+<script>
+(function(){
+  'use strict';
+  var LS = window.localStorage;
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------- helpers ---------- */
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function get(k, def){ var v; try{ v = LS.getItem(k); }catch(e){ v = null; } return v === null ? (def === undefined ? '' : def) : v; }
+  function put(k, v){ try{ LS.setItem(k, v); return true; }catch(e){ return false; } }
+  function digits(s){ return String(s == null ? '' : s).replace(/[^\d]/g, ''); }
+  function fmtNum(d){ if(!d) return ''; var n = Number(d); return isNaN(n) ? '' : n.toLocaleString('ko-KR'); }
+  function numOf(k){ return Number(digits(get(k, '0'))) || 0; }
+  function fmtW(n){ n = Number(n) || 0; return n.toLocaleString('ko-KR') + '원'; }
+
+  var DIG = ['','일','이','삼','사','오','육','칠','팔','구'];
+  var SMALL = ['','십','백','천'];
+  var BIG = ['','만','억','조','경'];
+  function toKor(n){
+    n = Math.floor(Math.abs(Number(n) || 0));
+    if (!n) return '영';
+    var groups = [];
+    while (n > 0){ groups.push(n % 10000); n = Math.floor(n / 10000); }
+    var out = '';
+    for (var g = groups.length - 1; g >= 0; g--){
+      var v = groups[g];
+      if (!v) continue;
+      var s = String(v);
+      var pad = ('0000' + s).slice(-4);
+      var part = '';
+      for (var i = 0; i < 4; i++){
+        var d = Number(pad[i]);
+        if (d) part += DIG[d] + SMALL[3 - i];
+      }
+      out += part + (BIG[g] || '');
+    }
+    return out;
+  }
+  function wonKor(n){ n = Number(n) || 0; return n > 0 ? ('금 ' + toKor(n) + '원정') : ''; }
+
+  function koDate(iso){
+    if (!iso) return '';
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso));
+    if (!m) return String(iso);
+    return m[1] + '년 ' + Number(m[2]) + '월 ' + Number(m[3]) + '일';
+  }
+  function pad2(n){ return (n < 10 ? '0' : '') + n; }
+  var NOW = new Date();
+  var TODAY = NOW.getFullYear() + '-' + pad2(NOW.getMonth() + 1) + '-' + pad2(NOW.getDate());
+
+  /* ---------- seal presets (research basis only) ---------- */
+  var SEAL = {
+    check: { t:'확인 필요', cls:'chk', basis:'조사 자료에 날인 종류 명시 없음' },
+    use:   { t:'사용인감', cls:'use', basis:'코레일 09. 대금청구서 양식 확인 필드에 사용인감' },
+    elec:  { t:'전자서명', cls:'elec', basis:'' },
+    corp:  { t:'법인인감', cls:'corp', basis:'' },
+    ceo:   { t:'대표 직인', cls:'ceo', basis:'' },
+    staff: { t:'담당자 서명', cls:'staff', basis:'' }
+  };
+
+  /* ---------- 8 발주처 (1팀장 조사 회신 2026-12-22 19:58 기준) ---------- */
+  var ORGS = {
+    g2b: {
+      name: '조달청(나라장터)',
+      portal: '나라장터 G2B', url: 'https://www.g2b.go.kr',
+      steps: [
+        '감독관에게 준공계(완료계)·준공검사원(완료검사원)·준공내역서·사진대지·폐기물 증빙(올바로 인계서·계량증명서·처리확인서) 사전 제출·검토',
+        '나라장터에서 완수확인요청서 송신 (기성은 기성확인요청서)',
+        '발주처(수요기관) 검사 후 완수확인서 수신 확인',
+        '받은문서함의 완수확인서에서 완수금청구서 작성',
+        '청구서(공문)·계좌정보·4대 사회보험 완납증명서·국세·지방세 완납증명서 첨부 (4대보험은 화면 내 사업장관리번호 조회 연계 가능)',
+        '하자보증서/각서(해당 시)·전자세금계산서(나라장터 직접 발행 또는 홈택스 발행 후 나라장터 외 연계)'
+      ],
+      attach: [
+        '청구서(공문)',
+        '4대 사회보험 완납증명서',
+        '국세·지방세 완납증명서',
+        '전자세금계산서',
+        '하자보증서/각서 (해당 시)',
+        '폐기물 증빙: 올바로 인계서·계량증명서·처리확인서'
+      ],
+      caution: '수요기관에 따라 완수확인요청서 송신 단계에서 완납증명서를 미리 첨부해 달라고 요구하는 경우가 있음. 외부재정시스템(e호조+빌·디브레인) 연계 건은 해당 시스템으로 연동.',
+      seal: { completion: SEAL.check, claim: SEAL.check }
+    },
+    nuguna: {
+      name: '한국농어촌공사',
+      portal: '누구나(NUGUNA)시스템 · 상생결제시스템', url: '',
+      steps: [
+        '계약은 나라장터(G2B)로 체결 — 착수계는 계약일로부터 7~10일 내 제출',
+        '착수·업무보고·선금·기성·준공·대금청구 서류는 모두 자체 누구나(NUGUNA)시스템으로 제출 (시스템 활용 불가 시 이메일 등 허용)',
+        '누구나시스템에 준공계·준공검사원 제출',
+        '누구나시스템에 청구서·세금계산서·납세/보험 완납증명서·폐기물 처리증빙 제출',
+        '대금 지급은 상생결제시스템 이용 가능 (농협·기업은행 약정 후 kefci.com 가입)'
+      ],
+      attach: [
+        '용역 준공계',
+        '준공검사원',
+        '청구서',
+        '세금계산서',
+        '납세·보험 완납증명서',
+        '폐기물 처리증빙 (올바로 인계서·계량증명서·처리확인서)'
+      ],
+      caution: '누구나시스템 내부 전용 입력 필드와 세부 첨부 체크리스트는 공개 접근 제한으로 확인 필요. 2024-01-29 이후 계약 건부터 확정채권에 대해서만 채권양도 승인 가능.',
+      seal: { completion: SEAL.check, claim: SEAL.check }
+    },
+    lh: {
+      name: 'LH(한국토지주택공사)',
+      portal: 'LH e-Bid · PMIS', url: 'https://ebid.lh.or.kr',
+      steps: [
+        'PMIS [준공-준공검사원-준공검사원 제출]에서 준공계·준공검사원을 XML 전자문서로 작성해 시행문 발송 (전체 첨부 50MB, 10MB 초과는 별도첨부)',
+        '폐기물 특화 증빙 제출: 공사일지, 건설폐기물 관리대장(별지 제22호), 건설폐기물 인계서(1), 계량증명서(차량별 공차·전면·상차후·반입 사진), 반출 전 2차 선별 사진, 처리확인서, 올바로 등재용 처리현황내역',
+        '올바로/계량시스템 출력물은 처리자 서명 인계서(4)를 함께 제출',
+        'LH e-Bid > My Bid > 대금지급 에서 기성금(준공금)신청서 작성: 계약번호·지급회차·요청금액·세금계산서 국세청 신고번호·계좌정보',
+        '행정정보공유센터 열람동의(동의 시 국세·지방세 완납증명서 자동 조회, 미동의 시 직접 제출), 노무비신청내역(해당 시) 입력'
+      ],
+      attach: [
+        '준공계·준공검사원 (PMIS XML 전자문서)',
+        '기성금(준공금)신청서 (LH e-Bid)',
+        '세금계산서 국세청 신고번호',
+        '국세·지방세 완납증명서 (열람동의 시 자동 조회)',
+        '노무비 신청내역 (해당 시)',
+        '폐기물 특화 증빙: 공사일지·관리대장(별지 제22호)·인계서(1)·계량증명서·2차 선별 사진·처리확인서·올바로 등재 처리현황내역'
+      ],
+      caution: 'COTIS(올바로 연동) 및 계량전산화시스템 적용 지구는 계량시스템 출력물 외 수기 서류 불인정, 웹카메라 촬영 사진으로 현장사진 대체 가능.',
+      seal: { completion: SEAL.check, claim: SEAL.check }
+    },
+    kwater: {
+      name: '한국수자원공사(K-water)',
+      portal: 'K-water e-Bid · CTS', url: 'https://ebid.kwater.or.kr',
+      steps: [
+        '감독관에게 CTS(cts.kwater.or.kr) 계정 사전 발급 요청 (폐쇄형 시스템)',
+        'CTS에 준공신고서(준공사진첩 포함)·공사감독자 감독조서(별지 제10호)·준공검사 내역서(별지 제19호)·자재·장비대금 및 노임체불현황(별지 제18호) 제출 (KWCS 10 10 10, 각 2부)',
+        '안전점검·안전관리비 사용실적(해당 시), 폐기물 처리증빙(올바로·계량증명서·처리확인서) 첨부',
+        'K-water 전자조달시스템(ebid.kwater.or.kr)에서 전자청구',
+        '상생결제시스템 또는 하도급지킴이 연동 지급 — 노무비 지급내역·자재·장비비 지출 증빙 업로드 요구 가능'
+      ],
+      attach: [
+        '준공신고서 (준공사진첩 포함)',
+        '공사감독자 감독조서 (별지 제10호)',
+        '준공검사 내역서 (별지 제19호)',
+        '자재·장비대금 및 노임체불현황 (별지 제18호)',
+        '안전점검·안전관리비 사용실적 (해당 시)',
+        '폐기물 처리증빙 (올바로·계량증명서·처리확인서)'
+      ],
+      caution: '일반 건설폐기물 처리용역에서 KWCS 공사성 서류(품질시험성과 등)가 어디까지 생략되는지는 개별 과업지시서 확인 필요.',
+      seal: { completion: SEAL.check, claim: SEAL.check }
+    },
+    ex: {
+      name: '한국도로공사',
+      portal: '도로공사 e-Bid · 문서24(일부 본부)', url: 'https://ebid.ex.co.kr',
+      steps: [
+        '한국도로공사 전자조달시스템(ebid.ex.co.kr)에서 기성·준공검사원 작성·송신 (전북본부 등 일부 본부는 문서24로 공문 유통)',
+        '① 주관부서(사업부서)에 기성·준공검사원 송신 → ② 처리 완료 후 계약부서에 청구서 작성·송신 및 전자서명 (2단계)',
+        '하도급지킴이 지급계획 입력 (공사/적용 건, 미입력 시 인출 불가)',
+        '부득이한 등기우편 청구 시 지급기한은 우편 도달일부터 기산'
+      ],
+      attach: [
+        '기성·준공검사원 (주관부서)',
+        '청구서 (계약부서, 2단계 전자서명)',
+        '하도급지킴이 지급계획 입력',
+        '등기우편 청구 시 청구서·첨부 (해당 시)'
+      ],
+      caution: '지문인식 전자입찰·계약 체계. 전북본부 등은 계약 시 대금 지급 알림·예보 서비스 신청서 접수 운영. 용역 전용 준공계·청구서 HWP 세부 필드·첨부목록은 로그인 영역이라 확인 필요.',
+      seal: { completion: SEAL.check, claim: { t:'전자서명', cls:'elec', basis:'도로공사 e-Bid 2단계 전자서명 (주관부서 검사원 → 계약부서 청구서)' } }
+    },
+    kr: {
+      name: '국가철도공단',
+      portal: 'KR전자조달시스템 · CPMS', url: 'https://ebid.kr.or.kr',
+      steps: [
+        'CPMS [문서관리 > 기안]에서 기성부분검사신청서·준공검사요청/준공계·기성/준공내역서 정형문서 작성·내부결재',
+        'CPMS [발송대기함]에서 반드시 발신 (감리단장 등 지정) — CPMS 미등록 계약만 담당자 우편/팩스 신청',
+        '검사 완료 후 즉시 KR전자조달시스템(ebid.kr.or.kr)에서 기성(준공)청구서 작성 및 업체 전자서명',
+        '4대 보험 완납증명서는 행정정보공동이용 연계로 자동 첨부 (2025년 4월~), 국세·지방세 연계도 확대'
+      ],
+      attach: [
+        '기성부분검사신청서·준공검사요청/준공계·기성/준공내역서 (CPMS 정형문서)',
+        '기성(준공)청구서 (KR전자조달시스템)',
+        '4대보험 완납증명서 (자동 첨부)',
+        '국세·지방세 납세증명서 (연계 확대)'
+      ],
+      caution: '공단 자체 체불e제로 등 적용.',
+      seal: { completion: SEAL.check, claim: { t:'전자서명', cls:'elec', basis:'KR전자조달시스템에서 기성(준공)청구서 작성 및 업체 전자서명' } }
+    },
+    korail: {
+      name: '한국철도공사(코레일)',
+      portal: '코레일 용역계약길잡이 · 09. 대금청구서 양식', url: 'https://info.korail.com/info/contents.do?key=3614',
+      steps: [
+        '사업부서에 준공검사원 제출 → 사업부서(감리단) 검사자 지정·검사(수급업체 입회) → 사업부서가 계약부서에 준공통지',
+        '기성·준공서류 일체를 사업부서에 제출 → 사업부서·계약부서 적정성 검토 → 계약부서 지급',
+        '코레일 제공 09. 대금청구서 양식(HWP)으로 대금청구서 작성',
+        '첨부: 전자세금계산서, 통장 사본, 국세·지방세 납세증명서, 건강·연금 보험료 완납증명서, 하자보증증권(사업부서 미제출 시·해당 시)'
+      ],
+      attach: [
+        '09. 대금청구서 양식 (코레일 HWP)',
+        '전자세금계산서',
+        '통장 사본',
+        '국세·지방세 납세증명서',
+        '건강·연금 보험료 완납증명서',
+        '하자보증증권 (사업부서 미제출 시·해당 시)'
+      ],
+      caution: '코레일 양식 확인 필드: 계약명·계약금액·준공금액·선금지급금액·선금정산금액·청구금액·검사일·업체명·은행명·계좌번호·예금주·사용인감. 폐기물처리용역 전용 추가 서식 여부는 확인 필요.',
+      seal: { completion: SEAL.check, claim: SEAL.use }
+    },
+    local: {
+      name: '지자체(군산시·전북 등)',
+      portal: '나라장터 + 문서24 · e호조+빌(2027-01-01 의무화)', url: 'https://docu.gdoc.go.kr',
+      steps: function(t){
+        var waste = t.over5 === 'over'
+          ? '폐기물 첨부(5톤 이상): 올바로 인계서, 처리실적보고서(신고 완료 확인), 계량증명서, 차량운행일지·계기판/상차 사진, 건설폐기물 처리확인서'
+          : (t.over5 === 'under'
+            ? '폐기물 첨부(5톤 미만): 계량증명서, 수집운반처리확인서'
+            : '폐기물 첨부: 위에서 5톤 미만/이상을 고르면 첨부 목록이 여기에 맞춰 바뀝니다');
+        return [
+          '나라장터 완수확인요청서 송신 + 문서24(docu.gdoc.go.kr)로 공문 발송 — 수신처는 부서명까지 지정 (예: 군산시 회계과)',
+          '문서: 공문, 준공계(완료계/완료신고서), 준공검사원(완료검사원), 준공내역서(정산내역서·정산합의서), 사진대지(전·중·후), 감독관 준공감독조서/검사조서(발주처 작성)',
+          waste,
+          '대금청구서·전자세금계산서·통장사본·국세·지방세·건강·연금 완납증명서(행정정보 공동이용 사전동의서 제출 시 생략 가능)·하자보증서/각서(해당 시) 제출',
+          '지역개발공채 매입필증: 전북 지역개발공채 (군산시 공고 기준 계약금액의 2.5%)',
+          'e호조+빌: 2027-01-01부터 의무화 (PDF 파일당 10MB 이하, 공동인증서 계좌 검증)'
+        ];
+      },
+      attach: [
+        '대금청구서',
+        '전자세금계산서 (담당자 이메일 또는 시스템)',
+        '통장사본',
+        '국세·지방세·건강·연금 완납증명서 (행정정보 공동이용 사전동의서 제출 시 생략 가능)',
+        '하자보증서/각서 (해당 시)',
+        '지역개발공채 매입필증 (전북, 군산시 기준 계약금액 2.5%)',
+        '사후정산: 국민건강·노인장기요양·국민연금 납부확인서, 고용·산재보험 완납증명서 (추정가격 반영 건)'
+      ],
+      caution: '군산시는 추정가격 3천만원 초과 용역에 체불임금 없는 관급공사 조례 적용.',
+      seal: { completion: SEAL.check, claim: SEAL.check }
+    }
+  };
+  var ORG_ORDER = ['g2b','nuguna','lh','kwater','ex','kr','korail','local'];
+
+  /* ---------- org 상 picker 채우기 ---------- */
+  (function(){
+    var sel = $('d-orgtype');
+    var html = '';
+    ORG_ORDER.forEach(function(k){ html += '<option value="' + k + '">' + esc(ORGS[k].name) + '</option>'; });
+    sel.innerHTML = html;
+  })();
+
+  function classifyOrg(org){
+    var s = String(org || '');
+    if (/농어촌/.test(s)) return 'nuguna';
+    if (/토지주택|LH/.test(s)) return 'lh';
+    if (/수자원/.test(s)) return 'kwater';
+    if (/도로공사/.test(s)) return 'ex';
+    if (/국가철도공단/.test(s)) return 'kr';
+    if (/한국철도공사|코레일/.test(s)) return 'korail';
+    if (/(특별시|광역시|특별자치시|특별자치도|도청|교육청|시청|군청|구청)/.test(s)) return 'local';
+    if (/(^|\s)[가-힣]{1,6}(시|군|구)(\s|$)/.test(s)) return 'local';
+    return 'g2b';
+  }
+  function orgName(){ var o = ORGS[get('d.orgtype','g2b')] || ORGS.g2b; return o.name; }
+  function receiverName(){ var org = get('d.org','').trim(); return org || orgName(); }
+
+  /* ---------- input binding ---------- */
+  var DEFS = { 'd.orgtype':'g2b', 'd.claimType':'done', 'd.word':'준공', 'd.over5':'', 'd.stamp1':'print', 'd.stamp2':'print' };
+  var saveTimer = null;
+
+  function flashSaved(){
+    var el = $('co-saved');
+    if (!el) return;
+    el.textContent = '저장됨';
+    el.style.color = 'var(--mint)';
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function(){ el.textContent = ''; }, 1400);
+  }
+
+  function setField(k, v){ put(k, v == null ? '' : String(v)); }
+
+  function syncInputsFromStore(){
+    document.querySelectorAll('[data-k]').forEach(function(el){
+      if (el.classList.contains('chip')) return;
+      var k = el.getAttribute('data-k');
+      var saved = LS.getItem(k);
+      if (saved !== null) el.value = saved;
+      else if (el.hasAttribute('data-def')) el.value = el.getAttribute('data-def');
+      if (el.hasAttribute('data-money')) el.value = fmtNum(digits(el.value));
+    });
+  }
+  function syncChips(){
+    document.querySelectorAll('.chip[data-k]').forEach(function(b){
+      var k = b.getAttribute('data-k');
+      var cur = get(k, DEFS[k] === undefined ? '' : DEFS[k]);
+      b.setAttribute('aria-pressed', String(cur === b.getAttribute('data-val')));
+    });
+  }
+
+  document.querySelectorAll('input[data-k], textarea[data-k], select[data-k]').forEach(function(el){
+    var k = el.getAttribute('data-k');
+    el.addEventListener('input', function(){
+      var v = el.value;
+      if (el.hasAttribute('data-money')){
+        v = digits(v);
+        el.value = fmtNum(v);
+      }
+      setField(k, v);
+      if (k.indexOf('co.') === 0) flashSaved();
+      recompute();
+    });
+    el.addEventListener('change', function(){
+      var v = el.value;
+      if (el.hasAttribute('data-money')){ v = digits(v); el.value = fmtNum(v); }
+      setField(k, v);
+      if (k.indexOf('co.') === 0) flashSaved();
+      if (k === 'd.orgtype'){ renderGuide(); }
+      recompute();
+    });
+  });
+
+  document.querySelectorAll('.chip[data-k]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var k = b.getAttribute('data-k');
+      setField(k, b.getAttribute('data-val'));
+      syncChips();
+      if (k === 'd.orgtype') renderGuide();
+      if (k === 'd.over5') renderGuide();
+      recompute();
+    });
+  });
+
+  /* ---------- 도장(인감) 등록 ---------- */
+  function stampUrl(){ return get('co.stamp', ''); }
+  function renderStamp(){
+    var box = $('stamp-prev');
+    var url = stampUrl();
+    if (url) box.innerHTML = '<img src="' + url + '" alt="등록한 도장">';
+    else box.innerHTML = '<span class="none">등록된 도장 없음</span>';
+  }
+  function resetStampInput(){ var f = $('f-stamp'); if (f) f.value = ''; }
+  $('f-stamp').addEventListener('change', function(e){
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    if (!/^image\/(png|jpeg|jpg)$/i.test(file.type || '')){
+      resetStampInput();
+      return;
+    }
+    var fr = new FileReader();
+    fr.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        try{
+          var max = 220;
+          var scale = Math.min(1, max / Math.max(img.width || 1, img.height || 1));
+          var cw = Math.max(1, Math.round((img.width || 1) * scale));
+          var ch = Math.max(1, Math.round((img.height || 1) * scale));
+          var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+          var ctx = cv.getContext('2d');
+          ctx.drawImage(img, 0, 0, cw, ch);
+          var url = cv.toDataURL('image/png');
+          if (url.length > 160000){
+            var cv2 = document.createElement('canvas'); cv2.width = cw; cv2.height = ch;
+            var c2 = cv2.getContext('2d'); c2.fillStyle = '#ffffff'; c2.fillRect(0, 0, cw, ch);
+            c2.drawImage(img, 0, 0, cw, ch);
+            url = cv2.toDataURL('image/jpeg', 0.82);
+          }
+          put('co.stamp', url);
+          renderStamp();
+          recompute();
+          var el = $('co-saved'); if (el){ el.textContent = '도장 등록됨'; el.style.color = 'var(--mint)'; }
+        }catch(err){ /* ignore */ }
+        resetStampInput();
+      };
+      img.onerror = function(){ resetStampInput(); };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+  $('btn-stamp-del').addEventListener('click', function(){
+    try{ LS.removeItem('co.stamp'); }catch(e){}
+    renderStamp();
+    recompute();
+    var el = $('co-saved'); if (el){ el.textContent = '도장 삭제됨'; el.style.color = 'var(--muted2)'; }
+  });
+
+  /* ---------- calc ---------- */
+  function calc(){
+    var amt = numOf('d.amt');
+    var supply = Math.round(amt / 1.1);
+    var vat = amt - supply;
+    var type = get('d.claimType', 'done');
+    var adv = numOf('d.advance');
+    var advS = numOf('d.advanceSettle');
+    var prev = numOf('d.prevPaid');
+    var progAmt = numOf('d.progressAmt');
+    var doneAmt = numOf('d.doneAmt') || amt;
+    var claim;
+    if (type === 'done') claim = Math.max(0, doneAmt - advS - prev);
+    else if (type === 'progress') claim = Math.max(0, progAmt - advS);
+    else claim = adv;
+    var claimSupply = Math.round(claim / 1.1);
+    var claimVat = claim - claimSupply;
+    return { amt:amt, supply:supply, vat:vat, type:type, adv:adv, advS:advS, prev:prev,
+             progAmt:progAmt, doneAmt:doneAmt, claim:claim, claimSupply:claimSupply, claimVat:claimVat };
+  }
+  function typeLabel(t){
+    if (t === 'progress') return '기성금';
+    if (t === 'advance') return '선금';
+    return '준공금';
+  }
+
+  function recompute(){
+    var c = calc();
+    $('out-supply').textContent = fmtW(c.supply);
+    $('out-vat').textContent = fmtW(c.vat);
+    $('out-total').textContent = fmtW(c.amt);
+    $('wrap-prog').classList.toggle('on', c.type === 'progress');
+    $('wrap-done').classList.toggle('on', c.type === 'done');
+    var rnd = get('d.round', '').trim();
+    $('claim-k').textContent = '이번 청구금액 · ' + typeLabel(c.type) + (c.type === 'progress' && rnd ? (' ' + rnd + '회차') : '');
+    $('claim-v').textContent = fmtW(c.claim);
+    $('claim-h').textContent = c.claim > 0 ? wonKor(c.claim) : '금액을 입력하면 한글로도 표시됩니다.';
+    $('claim-b').textContent = '공급가액 ' + fmtW(c.claimSupply) + ' · 부가세 ' + fmtW(c.claimVat);
+    renderDocs(c);
+  }
+
+  /* ---------- notice lookup ---------- */
+  function lookupStatus(msg, cls){
+    var el = $('lookup-status');
+    el.textContent = msg;
+    el.style.color = cls === 'err' ? 'var(--hot)' : (cls === 'ok' ? 'var(--mint)' : '');
+  }
+
+  function renderNoticeBox(){
+    var box = $('notice-box');
+    var no = get('d.noticeNo', '');
+    if (!no){ box.hidden = true; return; }
+    var name = get('d.name', '');
+    var org = get('d.org', '');
+    var price = Number(get('d.price', '0')) || 0;
+    var winAmt = Number(get('d.winAmtDb', '0')) || 0;
+    var winName = get('d.winName', '');
+    var openDt = get('d.openDt', '');
+    var ot = get('d.orgtype', 'g2b');
+    var rows = '';
+    rows += '<dt>공고번호</dt><dd>' + esc(no) + '</dd>';
+    rows += '<dt>공고명</dt><dd>' + esc(name || '(공고명 없음)') + '</dd>';
+    rows += '<dt>발주처</dt><dd>' + esc(org || '-') + '</dd>';
+    rows += '<dt>추정가격</dt><dd>' + (price ? esc(fmtW(price)) : '-') + '</dd>';
+    rows += '<dt>낙찰금액</dt><dd>' + (winAmt ? esc(fmtW(winAmt)) : '정보 없음 — 계약금액을 직접 입력하세요') + '</dd>';
+    if (winName) rows += '<dt>낙찰자</dt><dd>' + esc(winName) + '</dd>';
+    if (openDt) rows += '<dt>개찰일</dt><dd>' + esc(String(openDt).slice(0, 16)) + '</dd>';
+    box.innerHTML = '<div class="nb-title">불러온 공고</div><dl class="kv">' + rows + '</dl>' +
+      '<p class="hint">제출 절차 기준 발주처: <b>' + esc(orgName()) + '</b> — 위 ‘발주처(기관 유형)’에서 바꿀 수 있습니다.</p>';
+    box.hidden = false;
+  }
+
+  function applyNotice(it){
+    setField('d.noticeNo', it.no || '');
+    setField('d.name', it.name || '');
+    setField('d.org', it.org || '');
+    setField('d.orgtype', classifyOrg(it.org || ''));
+    setField('d.price', it.price || '');
+    setField('d.winAmtDb', it.win_amt || '');
+    setField('d.winName', it.win_name || '');
+    setField('d.openDt', it.open_dt || '');
+    if (it.win_amt) setField('d.amt', String(it.win_amt));
+    syncInputsFromStore();
+    syncChips();
+    renderNoticeBox();
+    renderGuide();
+    recompute();
+    lookupStatus('공고를 불러와 채웠습니다. 낙찰금액은 계약금액 칸에 들어갔습니다.', 'ok');
+  }
+
+  function runLookup(){
+    var q = ($('f-q').value || '').trim();
+    if (q.length < 2){ lookupStatus('공고번호나 공고명을 2자 이상 입력하세요.', 'err'); return; }
+    var btn = $('btn-lookup');
+    btn.disabled = true;
+    lookupStatus('공고 DB에서 찾는 중…');
+    fetch('api/notice?q=' + encodeURIComponent(q))
+      .then(function(r){ return r.json(); })
+      .then(function(res){
+        btn.disabled = false;
+        if (!res || !res.ok){
+          lookupStatus((res && res.error) ? ('조회 실패: ' + res.error) : '조회하지 못했습니다.', 'err');
+          $('lookup-results').hidden = true;
+          return;
+        }
+        var items = res.items || [];
+        if (!items.length){
+          lookupStatus('일치하는 공고가 없습니다. (' + q + ')', 'err');
+          $('lookup-results').hidden = true;
+          return;
+        }
+        var qn = q.toUpperCase().replace(/[\s\-]/g, '');
+        if (items.length === 1 && /^[A-Z0-9]{6,}$/.test(qn)){
+          $('lookup-results').hidden = true;
+          applyNotice(items[0]);
+          return;
+        }
+        var box = $('lookup-results');
+        box.innerHTML = items.map(function(it, idx){
+          var bits = [it.no];
+          if (it.org) bits.push(it.org);
+          if (it.price) bits.push('추정 ' + fmtW(it.price));
+          if (it.win_amt) bits.push('낙찰 ' + fmtW(it.win_amt));
+          if (it.open_dt) bits.push('개찰 ' + String(it.open_dt).slice(0, 10));
+          return '<button type="button" class="lookup-item" data-lidx="' + idx + '">' +
+            '<div class="lookup-item-title">' + esc(it.name || '(공고명 없음)') + '</div>' +
+            '<div class="lookup-item-meta">' + esc(bits.join(' · ')) + '</div></button>';
+        }).join('');
+        box._items = items;
+        box.hidden = false;
+        lookupStatus(items.length + '건 찾음 — 눌러서 채우세요.', 'ok');
+      })
+      .catch(function(){
+        btn.disabled = false;
+        lookupStatus('공고 DB 연결에 실패했습니다. 잠시 후 다시 눌러 주세요.', 'err');
+      });
+  }
+  $('btn-lookup').addEventListener('click', runLookup);
+  $('f-q').addEventListener('keydown', function(e){
+    if (e.key === 'Enter'){ e.preventDefault(); runLookup(); }
+  });
+  $('lookup-results').addEventListener('click', function(e){
+    var b = e.target.closest('[data-lidx]');
+    if (!b) return;
+    var items = $('lookup-results')._items || [];
+    var it = items[Number(b.getAttribute('data-lidx'))];
+    if (it){ $('lookup-results').hidden = true; applyNotice(it); }
+  });
+
+  /* ---------- guide + checklists ---------- */
+  var ckKeys = [];
+  function sealBadge(s){ return '<span class="sbadge ' + s.cls + '">' + esc(s.t) + '</span>'; }
+  function sealMethod(s){
+    // 조사 자료에 '등록 도장(이미지) 출력 허용' 근거가 있는 발주처는 없음 → 전자서명 외에는 모두 '확인 필요'
+    if (s.t === '전자서명') return { t:'전자서명 처리 (종이 도장 없음)', cls:'elec' };
+    return { t:'실물 날인·등록 도장 출력 확인 필요', cls:'chk' };
+  }
+  function sealMethodNote(s, methodKey){
+    if (s.t === '전자서명') return '전자서명으로 처리 (조사 자료 근거)';
+    var m = get(methodKey, 'print');
+    return (m === 'hand' ? '실물 날인 (도장 자리 비움)' : '등록 도장 출력') + ' — 발주처 허용 여부 확인 필요';
+  }
+  function sealSpot(s, methodKey){
+    if (s.t === '전자서명') return '<span class="seal-spot"><span class="ph">(전자서명)</span></span>';
+    var m = get(methodKey, 'print');
+    var url = stampUrl();
+    if (m !== 'hand' && url) return '<span class="seal-spot"><img class="stamp-img" src="' + url + '" alt="등록한 도장"></span>';
+    return '<span class="seal-spot"><span class="ph">(인)</span></span>';
+  }
+
+  function guideSteps(o){
+    var t = { over5: get('d.over5', '') };
+    if (typeof o.steps === 'function') return o.steps(t);
+    return o.steps;
+  }
+
+  function ckRow(key, html){
+    var on = get(key, '') === '1';
+    return '<label class="ck"><input type="checkbox" data-ck="' + esc(key) + '"' + (on ? ' checked' : '') + '><span class="box"></span><span class="tx">' + html + '</span></label>';
+  }
+
+  function renderGuide(){
+    var ot = get('d.orgtype', 'g2b');
+    var o = ORGS[ot] || ORGS.g2b;
+    $('guide-name').textContent = o.name;
+    $('guide-portal').innerHTML = o.url
+      ? '<a href="' + esc(o.url) + '" target="_blank" rel="noopener">' + esc(o.portal) + ' ↗</a>'
+      : esc(o.portal);
+
+    var notes = '<p><b>제출 경로</b> ' + esc(o.portal) + '</p>' +
+      '<p><b>주의</b> ' + esc(o.caution) + '</p>';
+    if (ot === 'local'){
+      notes += '<p><b>안내</b> 전북 지역개발공채 2.5% · e호조+빌 2027-01-01 의무화 (PDF 10MB 이하)</p>';
+    }
+    if (ot === 'kr') notes += '<p><b>안내</b> 4대보험 완납증명서 행정정보공동이용 자동 첨부 (2025.4~) · 체불e제로</p>';
+    $('guide-notes').innerHTML = notes;
+
+    // seal summary
+    var sc = o.seal.completion, sk = o.seal.claim;
+    var mc = sealMethod(sc), mk = sealMethod(sk);
+    $('seal-summary').innerHTML =
+      '<div class="seal-row"><b>준공계·준공검사원 날인</b>' + sealBadge(sc) + sealBadge(mc) + '<small>' + esc(sc.basis) + ' · ' + esc(mc.t) + '</small></div>' +
+      '<div class="seal-row"><b>대금청구서 날인</b>' + sealBadge(sk) + sealBadge(mk) + '<small>' + esc(sk.basis) + ' · ' + esc(mk.t) + '</small></div>';
+    $('seal-doc1').innerHTML = '<div class="seal-row"><b>준공계·준공검사원 대표자 날인</b>' + sealBadge(sc) + sealBadge(mc) + '<small>' + esc(sc.basis) + ' · ' + esc(mc.t) + '</small></div>';
+    $('seal-doc2').innerHTML = '<div class="seal-row"><b>대금청구서 대표자 날인</b>' + sealBadge(sk) + sealBadge(mk) + '<small>' + esc(sk.basis) + ' · ' + esc(mk.t) + '</small></div>';
+    $('seal-cnt').textContent = (sc.t === '확인 필요' && sk.t === '확인 필요') ? '둘 다 확인 필요' : '일부 확인됨';
+
+    // checklists
+    ckKeys = [];
+    var steps = guideSteps(o);
+    var htmlS = '';
+    steps.forEach(function(s, i){ var k = 'ck.' + ot + '.s' + i; ckKeys.push(k); htmlS += ckRow(k, esc(s)); });
+    $('ck-steps').innerHTML = htmlS;
+
+    var htmlA = '';
+    o.attach.forEach(function(s, i){ var k = 'ck.' + ot + '.a' + i; ckKeys.push(k); htmlA += ckRow(k, esc(s)); });
+    $('ck-attach').innerHTML = htmlA;
+
+    var htmlN = '';
+    var k0 = 'ck.' + ot + '.n0', k1 = 'ck.' + ot + '.n1';
+    ckKeys.push(k0, k1);
+    htmlN += ckRow(k0, '준공계·준공검사원 날인 — ' + sealBadge(sc) + sealBadge(mc) + (sc.t === '확인 필요' ? ' (발주처 확인 후 도장 선택)' : ''));
+    htmlN += ckRow(k1, '대금청구서 날인 — ' + sealBadge(sk) + sealBadge(mk) + (sk.t === '확인 필요' ? ' (발주처 확인 후 도장 선택)' : ''));
+    $('ck-seal').innerHTML = htmlN;
+
+    updateCkCount();
+  }
+
+  function updateCkCount(){
+    var done = 0;
+    ckKeys.forEach(function(k){ if (get(k, '') === '1') done++; });
+    $('ck-count').textContent = done + ' / ' + ckKeys.length + ' 완료';
+  }
+  ['ck-steps','ck-attach','ck-seal'].forEach(function(id){
+    $(id).addEventListener('change', function(e){
+      var t = e.target;
+      if (!t || !t.matches || !t.matches('input[data-ck]')) return;
+      var k = t.getAttribute('data-ck');
+      if (t.checked) put(k, '1'); else { try{ LS.removeItem(k); }catch(err){} }
+      updateCkCount();
+    });
+  });
+
+  /* ---------- documents ---------- */
+  function v(k){ return esc(get(k, '').trim()); }
+  function sealLine(s, methodKey){ return sealSpot(s, methodKey) + '<span class="sbadge ' + s.cls + '">' + esc(s.t) + '</span>'; }
+  function sealFootNote(label, s, methodKey){
+    return '날인 안내 — ' + label + ': ' + esc(s.t) + ' (' + esc(s.basis) + ') · ' + esc(sealMethodNote(s, methodKey));
+  }
+
+  function sheetCompletion(c, o, word){
+    var name = v('d.name'), org = v('d.org') || esc(orgName()), no = v('d.noticeNo'), cno = v('d.contractNo');
+    var sector = v('d.sector') || '건설폐기물 수집·운반·처리업';
+    var site = v('d.site');
+    var start = koDate(get('d.startDate', '')), due = koDate(get('d.dueDate', '')), done = koDate(get('d.doneDate', ''));
+    var ton = get('d.ton', '').trim();
+    var over5 = get('d.over5', '');
+    var perf = (ton ? ('총 반출량 ' + esc(ton) + '톤') : '') + (over5 === 'over' ? (ton ? ' · ' : '') + '5톤 이상' : (over5 === 'under' ? (ton ? ' · ' : '') + '5톤 미만' : ''));
+    var sc = o.seal.completion;
+    return '<div class="sheet">' +
+      '<div class="sheet-meta"><span>공고번호 ' + (no || '-') + '</span><span>계약번호 ' + (cno || '-') + '</span></div>' +
+      '<div class="doc-title">' + (word === '완료' ? '완 료 계' : '준 공 계') + '</div>' +
+      '<table class="dtab"><tbody>' +
+        '<tr><th>용 역 명</th><td>' + name + '</td></tr>' +
+        '<tr><th>발 주 처</th><td>' + org + '</td></tr>' +
+        '<tr><th>업 종</th><td>' + sector + '</td></tr>' +
+        '<tr><th>계약금액</th><td>금 ' + toKor(c.amt) + '원정<span class="dsub">(₩ ' + fmtW(c.amt) + ')</span></td></tr>' +
+        '<tr><th>계약일자</th><td>' + start + '</td></tr>' +
+        '<tr><th>준공기한</th><td>' + due + '</td></tr>' +
+        '<tr><th>' + word + '일자</th><td>' + done + '</td></tr>' +
+        '<tr><th>현장(배출)위치</th><td>' + site + '</td></tr>' +
+        (perf ? '<tr><th>반출·처리실적</th><td>' + perf + '</td></tr>' : '') +
+      '</tbody></table>' +
+      '<p class="doc-body">위 용역을 계약 내용과 같이 완료하였기에 ' + word + '계를 제출합니다.</p>' +
+      '<p class="doc-date">' + (done || koDate(TODAY)) + '</p>' +
+      '<table class="dsign"><tbody>' +
+        '<tr><th>상호(업체명)</th><td>' + v('co.name') + '</td></tr>' +
+        '<tr><th>대표자</th><td>' + v('co.ceo') + ' ' + sealLine(sc, 'd.stamp1') + '</td></tr>' +
+        '<tr><th>사업자등록번호</th><td>' + v('co.bizno') + '</td></tr>' +
+        '<tr><th>주소</th><td>' + v('co.addr') + '</td></tr>' +
+        '<tr><th>전화번호</th><td>' + v('co.tel') + '</td></tr>' +
+      '</tbody></table>' +
+      '<p class="doc-to">' + org + ' 귀하</p>' +
+      '<p class="doc-sealnote">' + sealFootNote(word + '계 대표자 날인', sc, 'd.stamp1') + '</p>' +
+    '</div>';
+  }
+
+  function sheetInspection(c, o, word){
+    var name = v('d.name'), org = v('d.org') || esc(orgName()), cno = v('d.contractNo');
+    var start = koDate(get('d.startDate', '')), due = koDate(get('d.dueDate', '')), done = koDate(get('d.doneDate', ''));
+    var site = v('d.site');
+    var sc = o.seal.completion;
+    return '<div class="sheet">' +
+      '<div class="sheet-meta"><span>계약번호 ' + (cno || '-') + '</span></div>' +
+      '<div class="doc-title">' + (word === '완료' ? word + '검 사 원' : '준공검사원') + '</div>' +
+      '<table class="dtab"><tbody>' +
+        '<tr><th>계약명</th><td>' + name + '</td></tr>' +
+        '<tr><th>계약금액</th><td>금 ' + toKor(c.amt) + '원정<span class="dsub">(₩ ' + fmtW(c.amt) + ')</span></td></tr>' +
+        '<tr><th>용역기간</th><td>' + start + (done || due ? (' ~ ' + (done || due)) : '') + '</td></tr>' +
+        '<tr><th>' + word + '일자</th><td>' + done + '</td></tr>' +
+        '<tr><th>현장위치</th><td>' + site + '</td></tr>' +
+      '</tbody></table>' +
+      '<p class="doc-body">위 용역이 완료되었기에 ' + word + '검사를 요청합니다.</p>' +
+      '<p class="doc-attach-t">붙임 서류</p>' +
+      '<p class="doc-attach">1. ' + word + '내역서 1부  2. 사진대지 1부  3. 폐기물 처리 증빙(올바로 인계서·계량증명서·처리확인서) 1부  4. 그 밖에 발주처가 요구하는 서류</p>' +
+      '<p class="doc-date">' + (done || koDate(TODAY)) + '</p>' +
+      '<table class="dsign"><tbody>' +
+        '<tr><th>신청인(상호)</th><td>' + v('co.name') + '</td></tr>' +
+        '<tr><th>대표자</th><td>' + v('co.ceo') + ' ' + sealLine(sc, 'd.stamp1') + '</td></tr>' +
+        '<tr><th>사업자등록번호</th><td>' + v('co.bizno') + '</td></tr>' +
+        '<tr><th>주소</th><td>' + v('co.addr') + '</td></tr>' +
+        '<tr><th>전화번호</th><td>' + v('co.tel') + '</td></tr>' +
+      '</tbody></table>' +
+      '<p class="doc-to">' + org + ' 귀하</p>' +
+      '<p class="doc-sealnote">' + sealFootNote(word + '검사원 대표자 날인', sc, 'd.stamp1') + '</p>' +
+    '</div>';
+  }
+
+  function sheetBill(c, o){
+    var name = v('d.name'), org = v('d.org') || esc(orgName()), no = v('d.noticeNo'), cno = v('d.contractNo');
+    var rnd = get('d.round', '').trim();
+    var typeTxt = typeLabel(c.type) + (c.type === 'progress' && rnd ? (' (' + rnd + '회차)') : (c.type === 'progress' && !rnd ? ' (회차 미입력)' : ''));
+    var midLabel, midVal;
+    if (c.type === 'done'){ midLabel = '준공(정산)금액'; midVal = c.doneAmt; }
+    else if (c.type === 'progress'){ midLabel = '이번 회차 기성금액'; midVal = c.progAmt; }
+    else { midLabel = '선금 지급액'; midVal = c.adv; }
+    var sk = o.seal.claim;
+    var bank = v('co.bank'), acct = v('co.acct'), holder = v('co.holder');
+    var acctTxt = [bank, acct, holder ? ('예금주 ' + holder) : ''].filter(Boolean).join(' ');
+    var attach = o.attach.join(', ');
+    return '<div class="sheet">' +
+      '<div class="sheet-meta"><span>공고번호 ' + (no || '-') + '</span><span>계약번호 ' + (cno || '-') + '</span></div>' +
+      '<div class="doc-title">대 금 청 구 서</div>' +
+      '<div class="doc-sub">청구 구분: ' + esc(typeTxt) + '</div>' +
+      '<table class="dtab"><tbody>' +
+        '<tr><th>계 약 명</th><td>' + name + '</td></tr>' +
+        '<tr><th>발 주 처</th><td>' + org + '</td></tr>' +
+        '<tr><th>계약금액</th><td>금 ' + toKor(c.amt) + '원정<span class="dsub">(₩ ' + fmtW(c.amt) + ')</span></td></tr>' +
+        '<tr><th>선금 지급액</th><td>' + fmtW(c.adv) + '</td></tr>' +
+        '<tr><th>선금 정산액</th><td>' + fmtW(c.advS) + '</td></tr>' +
+        '<tr><th>기성 누계 지급액</th><td>' + fmtW(c.prev) + '</td></tr>' +
+        '<tr><th>' + midLabel + '</th><td>' + fmtW(midVal) + '</td></tr>' +
+        '<tr><th>이번 청구금액</th><td class="big">' + (c.claim > 0 ? ('금 ' + toKor(c.claim) + '원정') : '') +
+          '<span class="dsub">공급가액 ' + fmtW(c.claimSupply) + ' / 부가세 ' + fmtW(c.claimVat) + ' / 합계 ' + fmtW(c.claim) + '</span></td></tr>' +
+        '<tr><th>검사일</th><td>' + koDate(get('d.inspectDate', '')) + '</td></tr>' +
+        '<tr><th>입금 계좌</th><td>' + (acctTxt ? esc(acctTxt) : '') + '</td></tr>' +
+      '</tbody></table>' +
+      '<p class="doc-body">위 금액을 청구하오니 지급하여 주시기 바랍니다.</p>' +
+      '<p class="doc-date">' + koDate(TODAY) + '</p>' +
+      '<table class="dsign"><tbody>' +
+        '<tr><th>청구인(상호)</th><td>' + v('co.name') + '</td></tr>' +
+        '<tr><th>대표자</th><td>' + v('co.ceo') + ' ' + sealLine(sk, 'd.stamp2') + '</td></tr>' +
+        '<tr><th>사업자등록번호</th><td>' + v('co.bizno') + '</td></tr>' +
+        '<tr><th>주소</th><td>' + v('co.addr') + '</td></tr>' +
+        '<tr><th>전화번호</th><td>' + v('co.tel') + '</td></tr>' +
+      '</tbody></table>' +
+      '<p class="doc-to">' + org + ' 귀하</p>' +
+      '<p class="doc-attach-t">첨부서류</p>' +
+      '<p class="doc-attach">' + esc(attach) + '</p>' +
+      '<p class="doc-sealnote">' + sealFootNote('대금청구서 대표자 날인', sk, 'd.stamp2') + '</p>' +
+    '</div>';
+  }
+
+  function renderDocs(c){
+    c = c || calc();
+    var ot = get('d.orgtype', 'g2b');
+    var o = ORGS[ot] || ORGS.g2b;
+    var word = get('d.word', '준공') === '완료' ? '완료' : '준공';
+    $('doc1').innerHTML = sheetCompletion(c, o, word) + sheetInspection(c, o, word);
+    $('doc2').innerHTML = sheetBill(c, o);
+  }
+
+  /* ---------- print ---------- */
+  function doPrint(which){
+    var src = $(which === '1' ? 'doc1' : 'doc2');
+    var root = $('printRoot');
+    root.innerHTML = src.innerHTML;
+    window.print();
+    setTimeout(function(){ root.innerHTML = ''; }, 1500);
+  }
+  function standalonePrintCss(){
+    var out = '';
+    try{
+      for (var i = 0; i < document.styleSheets.length; i++){
+        var rules = document.styleSheets[i].cssRules || [];
+        for (var j = 0; j < rules.length; j++){
+          var r = rules[j];
+          if (r.type === 4 && r.conditionText && r.conditionText.indexOf('print') >= 0){
+            for (var k = 0; k < r.cssRules.length; k++){
+              var t = r.cssRules[k].cssText;
+              if (t.indexOf('@page') === 0) continue;
+              out += t + '\n';
+            }
+          }
+        }
+      }
+    }catch(e){}
+    return out;
+  }
+  function saveDocHtml(which){
+    var src = $(which === '1' ? 'doc1' : 'doc2');
+    var pageCss = '';
+    var st = document.querySelector('style');
+    if (st) pageCss = st.textContent;
+    var word = get('d.word', '준공') === '완료' ? '완료계' : '준공계';
+    var title = which === '1' ? word : '대금청구서';
+    var css = pageCss + '\n@page{size:A4;margin:0}\nbody{background:#fff !important;margin:0}\n#printRoot{display:block}\n' + standalonePrintCss();
+    var nm = (get('d.name', '').trim().slice(0, 24) || '서류').replace(/[\\\/:*?"<>|]/g, ' ').trim();
+    var html = '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + esc(nm + ' ' + title) + '</title><style>' + css + '</style></head><body><div id="printRoot">' + src.innerHTML + '</div></body></html>';
+    var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = nm + '_' + title + '.html';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} }, 5000);
+  }
+  document.querySelectorAll('.btn-print').forEach(function(b){
+    b.addEventListener('click', function(){ doPrint(b.getAttribute('data-doc')); });
+  });
+  document.querySelectorAll('.btn-save').forEach(function(b){
+    b.addEventListener('click', function(){ saveDocHtml(b.getAttribute('data-doc')); });
+  });
+  window.addEventListener('afterprint', function(){ $('printRoot').innerHTML = ''; });
+
+  /* ---------- boot ---------- */
+  function setDbStat(d){
+    if (d && d.ok && d.count){
+      var t = d.updated_at ? (' · ' + String(d.updated_at).slice(0, 16).replace('T', ' ')) : '';
+      $('dbstat').textContent = '공고 DB ' + Number(d.count).toLocaleString('ko-KR') + '건' + t;
+    } else {
+      $('dbstat').textContent = '공고 DB 연결 안 됨';
+    }
+  }
+  function boot(){
+    var qp = new URLSearchParams(location.search);
+    if (qp.get('no')) {
+      applyNotice({ no: qp.get('no'), name: qp.get('nm') || '', org: qp.get('org') || '',
+        price: qp.get('price') || 0, win_amt: qp.get('win') || 0,
+        win_name: qp.get('wn') || '', open_dt: qp.get('open') || '' });
+      setDbStat(null);
+    } else if (window.initialData) setDbStat(window.initialData);
+    else {
+      fetch('api/load').then(function(r){ return r.json(); }).then(setDbStat).catch(function(){ setDbStat(null); });
+    }
+    syncInputsFromStore();
+    syncChips();
+    renderStamp();
+    renderNoticeBox();
+    renderGuide();
+    recompute();
+  }
+  boot();
+})();
+</script>
+</body>
+</html>

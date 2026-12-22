@@ -1257,7 +1257,7 @@ function rowHTML(r, col) {
         r.win ? "낙찰 <b>" + fmtWon(r.win) + "</b>" : "", when,
         myAmt ? "내 투찰 " + nf.format(myAmt) + "원" : ""].filter(Boolean).join(" · ")}</p>
       ${btAmt ? `<p class="mr-bt"><span class="k">입찰터미널 제공가</span><b>${nf.format(btAmt)}원</b>${bt.note ? `<span class="n">${esc(bt.note)}</span>` : ""}${col === 1 && myAmt !== btAmt ? `<button type="button" class="mlink" data-act="use-bt">이 금액으로 넣기</button>` : ""}</p>` : ""}
-      ${trackBlock(r, st, col)}
+      ${trackSummary(r, col)}
       ${col === 1 ? `<p class="mr-a"><button type="button" class="mlink price" data-act="price">적격 심사</button>
         <button type="button" class="mlink" data-act="amt">${myAmt ? "투찰가 " + nf.format(myAmt) + "원" : "투찰가 적기"}</button>
         ${myAmt ? `<button type="button" class="mlink" data-act="graph">낙찰률 위치</button>` : ""}</p>
@@ -1285,32 +1285,122 @@ function rowHTML(r, col) {
   </article>`;
 }
 
-/* 관공서 서류 자동화(옵션 2) — 낙찰된 공고의 진행 막대. 옵션을 맡긴 고객(paidDoc)이나 관리자 보기에만 보인다 */
-function trackBlock(r, st, col) {
-  const c = state.customer;
-  const canDoc = state.adminMode || (c && (c.paidDoc === true || c.paidManage === true));
-  if (!canDoc || col !== 2) return "";
-  const tr = trackOf(r.no);
-  const evs = trackEvents(tr);
+/* 관공서 서류 자동화(옵션 2) — 관리 대상 공고의 진행 요약 + 한 팝업 관리 */
+const canDocFeature = () => !!state.adminMode || !!(state.customer && (state.customer.paidDoc === true || state.customer.paidManage === true));
+const fmtMD = (at) => { const d = new Date(Number(at) || 0); return Number.isNaN(d.getTime()) ? "" : `${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`; };
+const fmtYMD = (at) => { const d = new Date(Number(at) || 0); return Number.isNaN(d.getTime()) ? "" : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const histChips = (evs) => `<div class="mtr-hist">${evs.map((e) => `<span class="ev${e.k === "stop" ? " stop" : ""}"><b>${esc(TRACK_EV_BY[e.k]?.short || e.k)}</b><i>${esc(fmtMD(e.at))}</i></span>`).join("")}</div>`;
+
+function trackSummary(r, col) {
+  if (col !== 2 || !canDocFeature()) return "";
+  const evs = trackEvents(trackOf(r.no));
   const last = evs.length ? evs[evs.length - 1] : null;
-  const fmt = (at) => { const d = new Date(Number(at) || 0); return Number.isNaN(d.getTime()) ? "" : `${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`; };
-  const ymd = (at) => { const d = new Date(Number(at) || 0); return Number.isNaN(d.getTime()) ? "" : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
-  const todayYmd = ymd(Date.now());
-  const nowTxt = last ? (TRACK_EV_BY[last.k]?.label || last.k) + " · " + fmt(last.at) : "기록 없음";
-  return `<div class="mtr" data-track>
+  const txt = last ? (TRACK_EV_BY[last.k]?.label || last.k) + " · " + fmtMD(last.at) : "기록 없음";
+  return `<div class="mtr">
     <div class="mtr-top">
-      <span class="mtr-l">지금 <b>${esc(nowTxt)}</b></span>
-      <button type="button" class="mlink mtr-btn" data-act="track" aria-expanded="false">상태·날짜 기록</button>
+      <span class="mtr-l">진행 <b>${esc(txt)}</b>${evs.length ? ` <i class="mtr-cnt">${evs.length}건</i>` : ""}</span>
+      <button type="button" class="mlink mtr-btn" data-act="manage">관리</button>
     </div>
-    ${evs.length ? `<div class="mtr-hist">${evs.map((e) => `<span class="ev${e.k === "stop" ? " stop" : ""}"><b>${esc(TRACK_EV_BY[e.k]?.short || e.k)}</b><i>${esc(fmt(e.at))}</i></span>`).join("")}</div>` : ""}
-    <div class="mtr-pick" hidden>
-      <p class="mtr-hint">날짜를 고른 뒤 일어난 일을 누르면 그 날짜로 기록돼요. 순서는 자유예요.</p>
-      <label class="mtr-date"><span>날짜</span><input type="date" data-track-date value="${todayYmd}"></label>
-      ${TRACK_EV.map((e) => `<button type="button" class="mss" data-track-add="${e.key}">${esc(e.label)}</button>`).join("")}
-      ${evs.length ? `<div class="mtr-edits">${evs.map((e, i) => `<label class="mtr-er"><b>${esc(TRACK_EV_BY[e.k]?.short || e.k)}</b><input type="date" data-track-date-edit="${i}" value="${ymd(e.at)}" aria-label="${esc(e.k)} 날짜"></label>`).join("")}</div>
-      <button type="button" class="mss auto" data-track-undo>마지막 기록 취소</button>` : ""}
-    </div>
+    ${evs.length ? histChips(evs) : ""}
   </div>`;
+}
+
+const mng = { no: null, edit: false };
+
+function docQueryOf(r) {
+  return new URLSearchParams({
+    no: r.no || "", nm: r.nm || "", org: r.org || "",
+    price: r.est ?? r.bdgt ?? "", win: r.win ?? "", wn: r.res?.winName || "",
+    open: String(r.res?.d || r.openg || "").slice(0, 16),
+  });
+}
+
+function openManageSheet(r) {
+  let sh = $("#mng-sheet");
+  if (!sh) {
+    sh = document.createElement("div");
+    sh.id = "mng-sheet"; sh.className = "docsheet mngsheet";
+    document.body.appendChild(sh);
+    sh.addEventListener("click", onMngEvent);
+    sh.addEventListener("change", onMngEvent);
+  }
+  mng.no = String(r.no); mng.edit = false;
+  sh.innerHTML = `<div class="docsheet-h"><b>${esc(r.nm || r.no)}</b><button type="button" class="docsheet-x" data-mng-close>닫기</button></div>
+    <div class="mng-top" data-mng-top></div>
+    <iframe class="docsheet-f" src="doc.html?${docQueryOf(r).toString()}" title="준공계·청구서"></iframe>`;
+  paintMng();
+  sh.hidden = false;
+  document.body.style.overflow = "hidden";
+}
+
+function closeManageSheet() {
+  const sh = $("#mng-sheet");
+  if (!sh) return;
+  sh.hidden = true; sh.innerHTML = ""; mng.no = null;
+  document.body.style.overflow = "";
+}
+
+function paintMng() {
+  const sh = $("#mng-sheet"), box = sh && sh.querySelector("[data-mng-top]");
+  if (!box || !mng.no) return;
+  const r = rowOf(mng.no);
+  if (!r) return;
+  const evs = trackEvents(trackOf(r.no));
+  const last = evs.length ? evs[evs.length - 1] : null;
+  const ymd = fmtYMD(Date.now());
+  const meta = [r.no, r.org, (r.est ?? r.bdgt) != null ? "추정 " + fmtWon(r.est ?? r.bdgt) : "", r.win ? "낙찰 " + fmtWon(r.win) : "", String(r.res?.d || r.openg || "").slice(0, 10)].filter(Boolean).join(" · ");
+  box.innerHTML = `
+    <p class="mng-meta">${esc(meta)}</p>
+    <div class="mng-sum"><span>지금</span><b>${esc(last ? (TRACK_EV_BY[last.k]?.label || last.k) + " · " + fmtYMD(last.at) : "기록 없음")}</b>
+      <button type="button" class="mlink" data-mng-edit>${mng.edit ? "접기" : "기록 추가·날짜 수정"}</button></div>
+    ${evs.length ? histChips(evs) : `<p class="mng-empty">아직 기록이 없어요. 아래에서 날짜를 고르고 일어난 일을 누르면 돼요.</p>`}
+    <div class="mng-ed"${mng.edit ? "" : " hidden"}>
+      <label class="mtr-date"><span>날짜</span><input type="date" data-mng-date value="${ymd}"></label>
+      <div class="mng-chips">${TRACK_EV.map((e) => `<button type="button" class="mss" data-mng-add="${e.key}">${esc(e.label)}</button>`).join("")}</div>
+      ${evs.length ? `<div class="mtr-edits">${evs.map((e, i) => `<label class="mtr-er"><b>${esc(TRACK_EV_BY[e.k]?.short || e.k)}</b><input type="date" data-mng-edit-date="${i}" value="${fmtYMD(e.at)}" aria-label="${esc(e.k)} 날짜"></label>`).join("")}
+        <button type="button" class="mss auto" data-mng-undo>마지막 기록 취소</button></div>` : ""}
+    </div>`;
+}
+
+async function mngSave(evs, msg) {
+  const r = rowOf(mng.no);
+  if (!r) return;
+  try {
+    await saveTrack(r, evs);
+    toast(msg);
+  } catch (err) {
+    console.error(err);
+    toast("저장하지 못했습니다 — Firebase 콘솔에 firestore.rules(track 규칙)를 게시해야 합니다.", true);
+  }
+  paintMng();
+  await renderApp({ keepScroll: true });
+}
+
+async function onMngEvent(e) {
+  const evs = mng.no ? trackEvents(trackOf(mng.no)) : [];
+  if (e.target.closest("[data-mng-close]")) { closeManageSheet(); return; }
+  if (e.target.closest("[data-mng-edit]")) { mng.edit = !mng.edit; paintMng(); return; }
+  const add = e.target.closest("[data-mng-add]");
+  if (add) {
+    const di = $("#mng-sheet [data-mng-date]");
+    const at = di && di.value ? new Date(di.value + "T12:00:00").getTime() : Date.now();
+    await mngSave(evs.concat([{ k: add.dataset.mngAdd, at: Number.isFinite(at) ? at : Date.now() }]),
+      "기록했습니다 — " + TRACK_EV_BY[add.dataset.mngAdd].label);
+    return;
+  }
+  if (e.target.closest("[data-mng-undo]")) {
+    if (!evs.length) return;
+    await mngSave(evs.slice(0, -1), "마지막 기록을 지웠습니다.");
+    return;
+  }
+  const ed = e.target.closest("[data-mng-edit-date]");
+  if (ed && e.type === "change" && ed.value) {
+    const i = Number(ed.dataset.mngEditDate);
+    if (!evs[i]) return;
+    const next = evs.slice();
+    next[i] = { ...next[i], at: new Date(ed.value + "T12:00:00").getTime() };
+    await mngSave(next, "날짜를 고쳤습니다 — " + (TRACK_EV_BY[next[i].k]?.label || next[i].k));
+  }
 }
 
 function colHTML(num, title, sub, rows, note, shown) {
@@ -1620,13 +1710,8 @@ function bindApp() {
   root.dataset.bound = "1";
   root.addEventListener("click", onAppClick);
   root.addEventListener("input", onAppInput);
-  root.addEventListener("change", onAppChange);
 }
 
-/* 날짜 입력이 바뀌면 그 자리에서 저장 — 기록한 날짜 고치기 */
-function onAppChange(e) {
-  if (e.target.closest("[data-track-date-edit]")) onAppClick(e);
-}
 
 function onAppInput(e) {
   const el = e.target.closest("[data-amount], [data-price]");
@@ -1695,51 +1780,6 @@ async function onAppClick(e) {
   /* 저장(설정) */
   if (e.target.closest("#s-save")) { await saveSettings(); return; }
 
-  /* 진행 기록 — 관공서 서류 자동화(옵션 2). 누르면 그 순간이 바로 events[]에 쌓인다 */
-  const tAdd = e.target.closest("[data-track-add]");
-  const tUndo = e.target.closest("[data-track-undo]");
-  if (tAdd || tUndo) {
-    const art = (tAdd || tUndo).closest(".mr");
-    const r = art && rowOf(art.dataset.no);
-    if (!r) return;
-    const evs = trackEvents(trackOf(r.no)).slice();
-    if (tAdd) {
-      const di = art.querySelector("[data-track-date]");
-      const parsed = di && di.value ? new Date(di.value + "T12:00:00").getTime() : Date.now();
-      evs.push({ k: tAdd.dataset.trackAdd, at: Number.isFinite(parsed) ? parsed : Date.now() });
-    } else evs.pop();
-    (tAdd || tUndo).disabled = true;
-    try {
-      await saveTrack(r, evs);
-      toast(tAdd ? "기록했습니다 — " + TRACK_EV_BY[tAdd.dataset.trackAdd].label : "마지막 기록을 지웠습니다.");
-    } catch (err) {
-      console.error(err);
-      toast("저장하지 못했습니다 — Firebase 콘솔에 firestore.rules(track 규칙)를 게시해야 합니다.", true);
-    }
-    await renderApp({ keepScroll: true });
-    return;
-  }
-  /* 기록한 날짜 고치기 */
-  const tDate = e.target.closest("[data-track-date-edit]");
-  if (tDate && e.type === "change") {
-    const art = tDate.closest(".mr");
-    const r = art && rowOf(art.dataset.no);
-    if (!r) return;
-    const i = Number(tDate.dataset.trackDateEdit);
-    const evs = trackEvents(trackOf(r.no)).slice();
-    if (!evs[i] || !tDate.value) return;
-    evs[i] = { ...evs[i], at: new Date(tDate.value + "T12:00:00").getTime() };
-    try {
-      await saveTrack(r, evs);
-      toast("날짜를 고쳤습니다 — " + (TRACK_EV_BY[evs[i].k]?.label || evs[i].k));
-    } catch (err) {
-      console.error(err);
-      toast("저장하지 못했습니다 — Firebase 콘솔에 firestore.rules(track 규칙)를 게시해야 합니다.", true);
-    }
-    await renderApp({ keepScroll: true });
-    return;
-  }
-
   /* 단계 고르기 */
   const setBtn = e.target.closest("[data-set]");
   if (setBtn) {
@@ -1770,14 +1810,7 @@ async function onAppClick(e) {
   if (!r) return;
   const act = btn.dataset.act;
 
-  if (act === "track") {
-    const pick = art.querySelector(".mtr-pick");
-    if (pick) {
-      pick.hidden = !pick.hidden;
-      btn.setAttribute("aria-expanded", String(!pick.hidden));
-    }
-    return;
-  }
+  if (act === "manage") { openManageSheet(r); return; }
   if (act === "stage") {
     const panel = art.querySelector(".mstp");
     if (panel) {
