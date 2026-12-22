@@ -54,7 +54,6 @@ const ADMIN_MENU = [
   /* 수집 관제실도 2026-12-22 님 요청으로 관리자 화면 안에서 엽니다 */
   { id: 'collect',   label: '수집 관제실', href: '#collect', pane: 'collect', icon: ICON.data,     ready: true },
   { id: 'notices',   label: '공고함',     href: 'admin-analysis.html#notices', pane: null, icon: ICON.notice, ready: true, ext: true },
-  { id: 'site',      label: '사이트 편집', href: '#site',     pane: null,        icon: ICON.edit,   ready: false },
 ];
 
 /* 사이트 바로가기 — 새 창으로 엽니다. 분석판은 위 ADMIN_MENU 로 옮겨 여기서는 뺐습니다. */
@@ -141,7 +140,8 @@ function renderNav() {
   menu.addEventListener('click', (e) => { if (e.target.closest('.ah-sub a[data-menu]')) menu.querySelectorAll('.ah-has-sub.open').forEach((x) => x.classList.remove('open')); });
 
   const jump = $('#adminh-jump');
-  if (jump) {
+  if (jump) { jump.remove(); }
+  if (false) {
     jump.innerHTML = '<span class="lbl">사이트 바로가기</span>' + SITE_LINKS.map((l) =>
       `<a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}` +
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M19 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 18.5v-12A1.5 1.5 0 0 1 5.5 5H10"/></svg></a>'
