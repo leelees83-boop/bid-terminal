@@ -976,3 +976,19 @@ html[data-demo="customers"] #pane-data{display:none!important}
 .tg-sum{grid-column:1 / -1;margin-top:4px;padding:2px 6px;font-size:10.5px;border-radius:6px}
 @media (max-width:600px){.mr-gauge{padding:2px 7px;font-size:11.5px}.bp-gauge{padding:7px 9px}.bp-gauge > b{font-size:14px}}
 .bp-step.claim b{color:var(--c-green)}
+
+/* 입찰터미널은 늘 어두운 화면(bt-theme) — 색 바탕은 반투명으로, 글자는 밝게 (2026-12-22) */
+:root{--c-blue:#8db4ff;--c-blue-bg:rgba(110,160,255,.14);--c-green:#2ee6c5;--c-green-bg:rgba(46,230,197,.13);
+  --c-amber:#f2c462;--c-amber-bg:rgba(242,196,98,.13);--c-red:#ff8f72;--c-red-bg:rgba(255,120,95,.14);
+  --c-purple:#b9a8ff;--c-purple-bg:rgba(169,155,255,.16);
+  --g-fill:rgba(46,230,197,.17);--g-rest:rgba(255,255,255,.035);--g-ink:#5ff0d2}
+.att{box-shadow:0 0 0 2px var(--card,#25282c)}
+@keyframes attPulse{0%,100%{opacity:1;box-shadow:0 0 0 2px var(--card,#25282c),0 0 0 0 var(--att-c)}50%{opacity:.35;box-shadow:0 0 0 2px var(--card,#25282c),0 0 0 6px transparent}}
+.att-ban{color:var(--ink)}
+.att-ban li button{background:rgba(255,255,255,.06)}
+.att-ban.yellow{--abg:rgba(226,184,0,.12)}
+.bp-att.a-amber,.bd.bond.amber{color:#ffb44d}
+.bp-att.a-yellow,.bd.bond.yellow{color:#f0d34a}
+.bd.bond.yellow{background:rgba(226,184,0,.12)}
+.bd.bond.red{color:#ff8f72}
+.bd.lab.gray{background:rgba(255,255,255,.08);color:var(--muted)}
