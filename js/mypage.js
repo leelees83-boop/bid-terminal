@@ -1465,7 +1465,7 @@ function headHTML(c, data, adminMode) {
     ${infNote}
     <div class="msum">
       <a href="#c1" class="w2"><i>1</i><b>투찰 대상</b><em>${data.col1.length}</em><small>마감 전 · 마감 3일 안 ${urgent}</small></a>
-      <a href="#c2"><i>2</i><b>관리 대상</b><em>${data.col2.length}</em><small>1순위 · 적격심사 · 차순위 · 낙찰</small></a>
+      <a href="#c2"><i>2</i><b>관리 대상</b><em>${data.col2.length}</em>${totGaugeHTML(data, "sum")}</a>
     </div>
     <button type="button" class="mpast" data-past="toggle" aria-expanded="${state.pastOpen ? "true" : "false"}">
       <b>지난 공고</b><em>${state.pastOpen ? "접기" : "눌러서 펼치기"}</em>
@@ -1756,17 +1756,33 @@ const wonShort = (v) => {
   if (v >= 10000) return nf.format(Math.round(v / 10000)) + "만";
   return nf.format(v);
 };
+/** 관리 대상 전체 — 낙찰 뒤 공고들의 받은 금액 / 받을 금액 */
+function totalMoney(data) {
+  let base = 0, got = 0;
+  for (const r of data.col2 || []) {
+    if (stageOf(r) !== "won") continue;
+    const m = moneyOf(r);
+    base += m.base; got += Math.min(m.got, m.base || m.got);
+  }
+  return { base, got, left: Math.max(0, base - got), pct: base ? Math.round((got / base) * 100) : 0 };
+}
+function totGaugeHTML(data, mode) {
+  const t = totalMoney(data);
+  if (!t.base) return mode === "sum" ? `<small>낙찰 뒤 공고가 생기면 받을 금액이 보여요</small>` : "";
+  return `<div class="tg tg-${mode}" style="--p:${t.pct}%" title="받은 금액 ${nf.format(t.got)}원 · 받을 금액 ${nf.format(t.left)}원 · ${t.pct}%">
+    <span class="tg-l">받은 <b>${esc(wonShort(t.got))}</b></span><span class="tg-r">받을 금액 <b>${esc(wonShort(t.left))}</b></span></div>`;
+}
 function gaugeHTML(r, mode) {
   const m = moneyOf(r);
   if (!m.base) return "";
   const chg = m.base !== (r.amount || r.doc?.amount || r.res?.amt || 0);
   if (mode === "card") {
-    return `<p class="mr-gauge${m.pct >= 100 ? " full" : ""}" style="--p:${m.pct}%"><span>받은 금액</span><b>${esc(wonShort(m.got))}</b> / ${esc(wonShort(m.base))}<em>${m.pct}%</em></p>`;
+    return `<p class="mr-gauge${m.pct >= 100 ? " full" : ""}" style="--p:${m.pct}%" title="${m.pct}%"><span class="tg-l">받은 <b>${esc(wonShort(m.got))}</b></span><span class="tg-r">${m.pct >= 100 ? "다 받음 ✓" : `받을 금액 <b>${esc(wonShort(Math.max(0, m.base - m.got)))}</b>`}</span></p>`;
   }
   return `<div class="bp-gauge${m.pct >= 100 ? " full" : ""}" style="--p:${m.pct}%">
     <span>${chg ? "계약금액(설계변경 반영)" : "계약금액 · 내 투찰가"}</span>
     <b>${nf.format(m.base)}원</b>
-    <p>받은 금액 <b>${nf.format(m.got)}원</b> / ${esc(wonShort(m.base))} · <em>${m.pct}%</em>${m.n ? ` <i>청구 ${m.n}회</i>` : ""}</p>
+    <p>받은 금액 <b>${nf.format(m.got)}원</b> · 받을 금액 <b>${nf.format(Math.max(0, m.base - m.got))}원</b> · <em>${m.pct}%</em>${m.n ? ` <i>청구 ${m.n}회</i>` : ""}</p>
   </div>`;
 }
 
@@ -2514,8 +2530,10 @@ function colHTML(num, title, sub, rows, note, shown) {
   return `<section class="mcol c${num}" id="c${num}">
     <header class="mcol-h">
       <span class="mcol-n">${num}</span>
-      <div><h3>${title}</h3><p>${sub}</p></div>
-      <span class="mcol-c">${rows.length}건</span>
+      ${num === 2
+        ? `<div class="mcol-t2"><h3>${title} <small>${rows.length}건</small></h3>${totGaugeHTML(state.data || { col2: rows }, "col")}</div>`
+        : `<div><h3>${title}</h3><p>${sub}</p></div>
+      <span class="mcol-c">${rows.length}건</span>`}
     </header>
     ${note ? `<p class="mnote amber">${esc(note)}</p>` : ""}
     ${rows.length ? `<div class="mlist">${body}</div>` : `<p class="mempty">${emptyText(num)}</p>`}
@@ -2653,7 +2671,7 @@ async function renderApp(opts = {}) {
   if (state.tab === "jeok" && !canJeok) state.tab = "list";
   const listHTML = `<div id="m-list" ${state.tab === "set" || state.tab === "jeok" ? "hidden" : ""}>
     ${colHTML(1, "투찰 대상", "마감 전 · 개찰 전", data.col1, data.note1, state.show1 || 20)}
-    ${colHTML(2, "관리 대상", "1순위 · 적격심사 · 차순위 · 낙찰", data.col2, "", 99)}
+    ${colHTML(2, "관리 대상", "", data.col2, "", 99)}
     <div id="c3-wrap">${pastHTML}</div>
   </div>
   <div id="m-set" ${state.tab === "set" ? "" : "hidden"}>${state.tab === "set" ? settingsHTML(c) : ""}</div>

@@ -953,20 +953,26 @@ html[data-demo="customers"] #pane-data{display:none!important}
 /* ── 진행률 게이지 — 금액 줄 자체가 받은 금액만큼 차오른다 (2026-12-22) ── */
 .bp-sum{grid-template-columns:1fr !important}
 .bp-gauge{position:relative;padding:10px 12px;border-radius:12px;border:1px solid var(--line-soft);min-width:0;overflow:hidden;
-  background:linear-gradient(90deg,var(--c-green-bg) 0 var(--p),var(--paper) var(--p) 100%)}
-.bp-gauge::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:var(--p);background:var(--c-green)}
+  background:linear-gradient(90deg,var(--g-fill) 0 var(--p),var(--g-rest) var(--p) 100%)}
 .bp-gauge > span{display:block;font-size:11.5px;font-weight:800;color:var(--muted)}
 .bp-gauge > b{display:block;margin-top:2px;font-size:16px;font-weight:900;color:var(--ink)}
 .bp-gauge p{margin:3px 0 0;font-size:12.5px;color:var(--ink)}
 .bp-gauge p b{font-weight:900}
-.bp-gauge em{font-style:normal;font-weight:900;color:var(--c-green);font-size:14px}
+.bp-gauge em{font-style:normal;font-weight:900;color:var(--g-ink);font-size:14px}
 .bp-gauge i{font-style:normal;opacity:.7;margin-left:4px}
-.mr-gauge{position:relative;margin:5px 0 0;padding:3px 8px;border-radius:7px;font-size:12px;line-height:1.5;overflow:hidden;
-  border:1px solid var(--line-soft);background:linear-gradient(90deg,var(--c-green-bg) 0 var(--p),transparent var(--p) 100%)}
-.mr-gauge::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:var(--p);background:var(--c-green)}
-.mr-gauge span{color:var(--muted);font-weight:700;margin-right:5px}
-.mr-gauge b{font-weight:900}
-.mr-gauge em{float:right;font-style:normal;font-weight:900;color:var(--c-green)}
-.mr-gauge.full em::before{content:"✓ "}
+/* 연한 게이지 — 왼쪽 받은 금액, 오른쪽 받을 금액 */
+:root{--g-fill:#d6f1e4;--g-rest:#f4f6f8;--g-ink:#0b6b52}
+@media (prefers-color-scheme:dark){:root{--g-fill:#1c3b33;--g-rest:#1d2126;--g-ink:#8fe0c6}}
+.mr-gauge,.tg{position:relative;display:flex;justify-content:space-between;align-items:center;gap:8px;overflow:hidden;
+  border-radius:8px;border:1px solid var(--line-soft);
+  background:linear-gradient(90deg,var(--g-fill) 0 var(--p),var(--g-rest) var(--p) 100%)}
+.mr-gauge{margin:5px 0 0;padding:3px 8px;font-size:12px;line-height:1.5}
+.tg-l,.tg-r{white-space:nowrap;font-weight:700;color:var(--muted)}
+.tg-l b{color:var(--g-ink);font-weight:900}
+.tg-r b{color:var(--ink);font-weight:900}
+.mcol-t2{flex:1;min-width:0;display:grid;gap:5px}
+.mcol-t2 h3 small{font-size:12.5px;font-weight:800;color:var(--muted);margin-left:4px}
+.tg-col{padding:4px 9px;font-size:12px}
+.tg-sum{grid-column:1 / -1;margin-top:4px;padding:2px 6px;font-size:10.5px;border-radius:6px}
 @media (max-width:600px){.mr-gauge{padding:2px 7px;font-size:11.5px}.bp-gauge{padding:7px 9px}.bp-gauge > b{font-size:14px}}
 .bp-step.claim b{color:var(--c-green)}
