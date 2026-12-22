@@ -3437,8 +3437,34 @@ function paintGraphs() {
 }
 
 /* ---------------- 내공고 열기 ---------------- */
+/* 테스트 고객(테스트 환경)에만 — 관리자가 ?seed=sample 로 열면 데모의 관리 대상 샘플을 그대로 넣는다.
+   나중에 지우기 쉽게 이름 앞에 [샘플]을 붙인다. 실제 고객에게는 동작하지 않는다. */
+const SEED_UID = "test-customer-0001";
+async function seedSamples() {
+  if (state.demo || !state.adminMode || state.viewUid !== SEED_UID) return false;
+  if (new URLSearchParams(location.search).get("seed") !== "sample") return false;
+  const { db, F } = await getFirebase();
+  const bids = demoBids()["demo-uid"], tracks = demoTracks()["demo-uid"];
+  let n = 0;
+  for (const [no, d] of Object.entries(bids)) {
+    if (!d.stage || d.stage === "lost") continue;
+    const nm = /^\[샘플\]/.test(d.noticeName) ? d.noticeName : "[샘플] " + d.noticeName;
+    await F.setDoc(F.doc(db, "customers", SEED_UID, "bids", no), { ...d, noticeName: nm, updatedAt: F.serverTimestamp() });
+    if (tracks[no]) {
+      await F.setDoc(F.doc(db, "customers", SEED_UID, "track", no), {
+        noticeNo: no, noticeName: nm, noticeOrg: d.noticeOrg || "", events: tracks[no].events, updatedAt: F.serverTimestamp(),
+      });
+    }
+    n++;
+  }
+  toast(`샘플 ${n}건을 넣었습니다.`);
+  history.replaceState(null, "", location.pathname + "?uid=" + SEED_UID + "&no=" + (state.viewNo || "1"));
+  return true;
+}
+
 async function openApp() {
   show("app");
+  try { await seedSamples(); } catch (e) { console.error(e); toast("샘플 넣기 실패 — " + (e.code || e.message), true); }
   $("#view-app").innerHTML = `<div class="cu-card">
     <div class="cu-skel" style="width:38%;height:24px"></div>
     <div class="cu-skel"></div><div class="cu-skel" style="width:70%"></div></div>`;

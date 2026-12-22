@@ -119,12 +119,30 @@ service cloud.firestore {
           return ['noticeNo', 'noticeName', 'noticeOrg', 'noticeClose',
                   'amount', 'analysisDone', 'analysisAt', 'savedAt', 'updatedAt'];
         }
+        function ownerBidFields() {
+          return ['noticeNo', 'noticeName', 'noticeOrg', 'noticeClose',
+                  'amount', 'savedAt', 'updatedAt'];
+        }
+        // 관리 대상 진행 칸 (2026-12-22 · 관리 대상 팝업): 투찰 표시·단계·단계 날짜·담당자·
+        // 보증서·공동도급·다음 일정·메모·지난 공고 처리. 그 고객 본인과 관리자만 씁니다.
+        function manageBidFields() {
+          return ['bid', 'bidAt', 'stage', 'stageAt', 'manualStage', 'stageDates',
+                  'wasSecond', 'succeededAt', 'archived', 'archivedAt', 'endReason',
+                  'pipeDone', 'doneAt', 'joint', 'bond', 'nextAt', 'nextNote',
+                  'memo', 'contact', 'contactHist', 'endDate'];
+        }
 
         allow read: if isOwner(uid) || isAdmin();
-        allow create, update: if isOwner(uid)
-          && request.resource.data.keys()
-               .hasOnly(['noticeNo', 'noticeName', 'noticeOrg', 'noticeClose',
-                         'amount', 'savedAt', 'updatedAt'])
+        // 본인: create 는 문서 전체 키를, update 는 '이번에 바뀐 키'만 제한 (관리자가 넣은 칸은 그대로 통과)
+        allow create: if isOwner(uid)
+          && request.resource.data.keys().hasOnly(ownerBidFields().concat(manageBidFields()))
+          && request.resource.data.noticeNo == noticeNo
+          && request.resource.data.amount is number
+          && request.resource.data.amount > 0
+          && request.resource.data.amount < 1000000000000
+          && request.resource.data.updatedAt == request.time;
+        allow update: if isOwner(uid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(ownerBidFields().concat(manageBidFields()))
           && request.resource.data.noticeNo == noticeNo
           && request.resource.data.amount is number
           && request.resource.data.amount > 0
@@ -136,7 +154,7 @@ service cloud.firestore {
         //    (고객이 이미 넣어 둔 bid · stage · stageAt · manualStage 는 건드리지 않고 통과).
         //  · 금액 0원 초과 1조 미만 · noticeNo == 문서번호 · updatedAt == 서버 시각.
         allow create: if isAdmin()
-          && request.resource.data.keys().hasOnly(adminBidFields())
+          && request.resource.data.keys().hasOnly(adminBidFields().concat(manageBidFields()))
           && request.resource.data.noticeNo == noticeNo
           && request.resource.data.amount is number
           && request.resource.data.amount > 0
@@ -144,7 +162,7 @@ service cloud.firestore {
           && request.resource.data.updatedAt == request.time;
 
         allow update: if isAdmin()
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(adminBidFields())
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(adminBidFields().concat(manageBidFields()))
           && request.resource.data.noticeNo == noticeNo
           && request.resource.data.amount is number
           && request.resource.data.amount > 0
@@ -170,15 +188,20 @@ service cloud.firestore {
 
       // ---- 관공서 서류 자동화 진행 상황 (공고 1건 = 문서 1개 · 2026-12-22) ----
       //  · 옵션 2(paidDoc) 고객이 낙찰된 공고의 관리 모드 단계(0~6)를 적는 곳.
-      //  · stage = 마친 단계 수(0~6). 그 고객 본인과 관리자만 읽고 씁니다.
+      //  · stage = 마친 단계 수(0~6), events = 진행 기록 목록. 그 고객 본인과 관리자만 읽고 씁니다.
       match /track/{noticeNo} {
         allow read: if isOwner(uid) || isAdmin();
         allow create, update: if (isOwner(uid) || isAdmin())
-          && request.resource.data.keys().hasOnly(['noticeNo', 'noticeName', 'noticeOrg', 'stage', 'stageAt', 'updatedAt'])
+          && request.resource.data.keys().hasOnly(['noticeNo', 'noticeName', 'noticeOrg', 'stage', 'stageAt', 'events', 'updatedAt'])
           && request.resource.data.noticeNo == noticeNo
-          && request.resource.data.stage is int
-          && request.resource.data.stage >= 0
-          && request.resource.data.stage <= 6
+          && (!('stage' in request.resource.data)
+              || (request.resource.data.stage is int
+                  && request.resource.data.stage >= 0
+                  && request.resource.data.stage <= 6))
+          // events: 진행 기록(계약·착수·선금·기성·준공·청구·정지·재착수·설계변경·공기연장…) 목록, 300건까지
+          && (!('events' in request.resource.data)
+              || (request.resource.data.events is list
+                  && request.resource.data.events.size() <= 300))
           && request.resource.data.updatedAt == request.time;
         allow delete: if isOwner(uid) || isAdmin();
       }
