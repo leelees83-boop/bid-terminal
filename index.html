@@ -441,6 +441,13 @@ footer{margin-top:90px;border-top:1px solid #33373c;padding:46px 0 50px;font-siz
 .ins .r{grid-template-rows:auto auto auto}
 .ins .r .gtitle{font-weight:800;font-size:clamp(30px,2.8vw,46px);line-height:1.08;letter-spacing:.4px;color:#fff;margin:0 0 4px}
 @media(max-width:900px){.ins .r .gtitle{font-size:clamp(24px,7.4vw,30px)}}
+/* Bid Insights 줄: 왼쪽·오른쪽 영어 제목 같은 크기, 같은 높이에서 시작 */
+.ins .r{align-content:start}
+.ins .l .stitle,.ins .r .gtitle{font-family:var(--en);font-weight:800;font-size:clamp(30px,2.8vw,46px);line-height:1.08;letter-spacing:.4px;text-transform:uppercase;margin-top:0}
+@media(max-width:900px){.ins .l .stitle,.ins .r .gtitle{font-size:clamp(24px,7.4vw,30px)}}
+/* More About 칸: 위아래 검은 여백 같게 */
+.sec{padding:84px 0}
+@media(max-width:900px){.sec{padding:56px 0}}
 </style>
 </head>
 <body>
