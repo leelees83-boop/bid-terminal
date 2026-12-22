@@ -1099,3 +1099,4 @@ details.bp-jt[open] > summary{margin-bottom:8px}
   #dg-print .dp{width:210mm;height:297mm;aspect-ratio:auto;padding:20mm 18mm;font-size:11pt;border-radius:0;page-break-after:always;break-after:page}
   @page{size:A4;margin:0}
 }
+.bp-sum .bp-gauge p b{display:inline;font-size:inherit;margin:0}.bp-sum .bp-gauge em{display:inline}
