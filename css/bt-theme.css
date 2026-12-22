@@ -52,3 +52,14 @@ input,select,textarea{color-scheme:dark}
 .home-bay .bay-deck .rtab.on,.home-bay .bay-deck .dobars .rtab.on{background:rgba(46,230,197,.14);border-color:#2ee6c5}
 .home-bay .bay-deck .stat .k{color:#8e949b}
 .home-bay table.grid th{background:#2b2e33;color:#c9ccd1}
+
+/* ============ 가이드 (guide/*) ============ */
+html[data-pg="guide"]{--navy:#25282c;--mint-l:#2ee6c5}
+html[data-pg="guide"] .bar{background:rgba(29,31,34,.94);border-bottom-color:#3a3e44}
+html[data-pg="guide"] .brand{color:#fff}
+html[data-pg="guide"] .badge{color:#2ee6c5;background:rgba(46,230,197,.12);border-color:rgba(46,230,197,.35)}
+html[data-pg="guide"] .note{background:rgba(242,196,98,.10);border-color:rgba(242,196,98,.35);color:#e6e8eb}
+html[data-pg="guide"] .note b{color:#f2c462}
+html[data-pg="guide"] .cta{border:1px solid #3a3e44}
+html[data-pg="guide"] table th{background:#2b2e33;color:#c9ccd1}
+html[data-pg="guide"] table td,html[data-pg="guide"] table th{border-color:#3a3e44}
