@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<script src="js/vault.js?v=20261221-4"></script>
+<script type="module" src="js/vault-gate.js?v=20261221-4" data-mode="page"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>수집 관제실 · 관리자 전용 | 입찰터미널</title>
+<!--
+  입찰터미널 · 수집 관제실 (미니앱)
+  ------------------------------------------------------------------
+  이 페이지는 아래 두 곳 중 하나의 JSON만 보고 전체 화면을 그린다.
+    1) localStorage["snapshot"]  — `mini-app state set <id> snapshot --value <JSON>` 로 갱신한 값(우선)
+    2) 페이지 하단 <script id="snapshot-default" type="application/json"> 의 기본 스냅숏
+  값이 없거나 깨져 있으면 기본 스냅숏으로 그린다.
+
+  snapshot 스키마 (v1)
+  {
+    "updated_at": "2026-12-16T16:05:00+09:00",  // 스냅숏 생성 시각 (KST ISO)
+    "db": {                                     // deploy-bid-terminal/data 실제 파일에서 계산
+      "bids": 66256,                            // data/bid-index.json 의 n
+      "period": "2023-01-02~2026-12-16",        // bid-index 공고일 최소~최대
+      "awards_companies": 52,                   // data/awards.json meta.companyCount
+      "awards_bids": 638,                       // data/awards.json meta.bidCount
+      "awards_period": "2026-01-05~2026-12-09", // data/awards.json meta.periodStart~periodEnd
+      "open_notices": 622                       // data/open-notices.json count
+    },
+    "summary": {
+      "agencies_total": 7,                      // 기관 수
+      "agencies_done": 4,                       // status=="done" 기관 수
+      "collected": 4669,                        // 7개 기관 확보(closed+open) 합계
+      "closed": 4656,                           // 개찰·마감 포함 건수
+      "open": 13,                               // 진행 중(미마감)
+      "remaining": 687,                         // 남은 수집 건수 합계(숫자 remaining 합)
+      "awarded_amount": 877621594892,           // 낙찰금액 합계(원)
+      "amount_known": 2250,                     // 낙찰금액 확인 건수
+      "failed": 254,                            // 유찰
+      "result_pending": 2152                    // 결과 미확정
+    },
+    "agencies": [                               // 기관 배열 (표시 순서대로)
+      {
+        "id": "lh",
+        "name": "한국토지주택공사",            // 기관명
+        "short": "LH",                         // 신호판용 짧은 이름
+        "method": "OpenAPI",                   // 수집 방식: "OpenAPI" | "수동"
+        "status": "done",                      // "done" | "active" | "wait"
+        "status_label": "완료",                // 상태 배지 문구: 완료 | 진행 중 | 대기
+        "collected": 994,                      // 확보 건수 = closed + open
+        "closed": 993,                         // 개찰·마감
+        "open": 1,                             // 진행 중
+        "amount_known": 846,                   // 낙찰금액 확인
+        "failed": 129,                         // 유찰
+        "result_pending": 18,                  // 결과 미확정
+        "coverage": "2023-01~2026-12",         // 기간 커버리지
+        "remaining": 0,                        // 남은 건수(숫자). 모르면 null → '대기' 막대
+        "remaining_label": "남은 범위 없음",   // 남은 범위 표시 문구
+        "last_run": "2026-12-16 14:51",        // 마지막 수집 시각
+        "note": "…"                            // 한계·메모 (없으면 빈 문자열)
+      }
+    ],
+    "last_run": {
+      "at": "2026-12-16 15:56",                // 마지막 수집 시각
+      "text": "…",                             // 마지막 자동 수집 결과 한 줄
+      "next": "매일 새벽 01:00"                // 다음 자동 수집
+    },
+    "pipeline": {                               // 6단계 순차 파이프라인 (artifacts/g2b-all/state.json)
+      "window": {"start":"01:00","safe_end":"03:50","end":"04:00","label":"매일 01:00~04:00"},
+      "budget": {"daily_limit":900,"today":"2026-12-16","today_calls":0,"today_left":900},
+      "range": {"start":"2026-01-01","end":"2026-12-16","days_total":350},
+      "active_stage": "servc",                  // 지금 먼저 도는 단계 id (없으면 null)
+      "active_label": "3단계 용역",
+      "active_note": "…",
+      "stages": [                               // 6단계 (건폐 → 폐 → 용역 → 공사 → 물품 → 외자)
+        {"id":"gunpye","order":1,"label":"건폐","name":"건설폐기물","kind":"waste",
+         "store":"deploy-bid-terminal/data","status":"active","status_label":"진행 중",
+         "collected":21303,"remaining":687,"pct":null,"note":"…"},
+        {"id":"pye","order":2,"label":"폐","name":"일반폐기물","kind":"waste",
+         "store":"deploy-bid-terminal/data","status":"active","status_label":"진행 중",
+         "collected":44953,"remaining":687,"pct":null,"note":"…"},
+        {"id":"servc","order":3,"label":"용역","name":"전 업종 용역","kind":"g2b",
+         "store":"artifacts/g2b-all/servc","status":"pending","status_label":"대기",
+         "collected":0,"pct":0,"days_done":0,"days_total":350,"days_remaining":350,
+         "windows_done":0,"windows_total":150,"calls":0,"range":"2026-01-01~2026-12-16",
+         "tracks":[{"id":"openg","label":"개찰결과","op":"getOpengResultListInfoServc","got":0,"pct":0,"status":"pending","status_label":"대기"}]}
+      ],
+      "waste": {"total":66256,"gunpye":21303,"pye":44953,"remaining":687},
+      "last_run": null
+    }
+  }
+-->
+<style>
+  :root{
+    --bg:#050a11;
+    --bg-2:#081220;
+    --panel:#0c1725;
+    --panel-2:#102132;
+    --line:#1c3147;
+    --line-2:#132539;
+    --ink:#e9f5f2;
+    --ink-2:#c2d6d4;
+    --muted:#85a0a4;
+    --dim:#5a7580;
+    --mint:#2ee6c5;
+    --mint-deep:#17bfa4;
+    --mint-soft:rgba(46,230,197,.13);
+    --violet:#9d8cff;
+    --violet-soft:rgba(157,140,255,.16);
+    --amber:#ffc857;
+    --amber-soft:rgba(255,200,87,.14);
+    --hot:#ff8a70;
+    --track:rgba(255,255,255,.08);
+    --grid:rgba(46,230,197,.045);
+    --r:16px;
+    --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+    --cond:"Barlow Condensed","Pretendard",sans-serif;
+    --sans:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    --display:"Black Han Sans","Pretendard",sans-serif;
+  }
+  @media (prefers-color-scheme: light){
+    :root{
+      --bg:#eef3f1;
+      --bg-2:#e5eeeb;
+      --panel:#ffffff;
+      --panel-2:#f2f7f5;
+      --line:#cfddda;
+      --line-2:#dfe9e6;
+      --ink:#0a1823;
+      --ink-2:#24333e;
+      --muted:#586d76;
+      --dim:#7f939c;
+      --mint:#0e8c78;
+      --mint-deep:#0a6b5b;
+      --mint-soft:rgba(14,140,120,.11);
+      --violet:#6f5fd0;
+      --violet-soft:rgba(111,95,208,.11);
+      --amber:#8f6400;
+      --amber-soft:rgba(143,100,0,.11);
+      --hot:#b8442a;
+      --track:rgba(10,24,35,.08);
+      --grid:rgba(14,140,120,.05);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  html,body{margin:0}
+  body{
+    min-height:100vh;
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:15px;
+    line-height:1.5;
+    word-break:keep-all;
+    overflow-wrap:anywhere;
+    -webkit-font-smoothing:antialiased;
+    background:
+      radial-gradient(900px 420px at 50% -180px, var(--mint-soft), transparent 70%),
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+      var(--bg);
+    background-size:auto, 36px 36px, 36px 36px, auto;
+    padding:0 0 calc(34px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:580px;margin:0 auto;padding:18px 14px 0;display:grid;gap:14px;min-width:0}
+  @media (min-width:760px){
+    html[data-wide] .wrap{max-width:1080px;padding:28px 24px 0;gap:16px}
+  }
+
+  /* ── 상단 헤더 ── */
+  .top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .brand{display:grid;gap:2px;min-width:0}
+  .eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;color:var(--mint);text-transform:uppercase}
+  h1{
+    margin:2px 0 0;font-family:var(--display);font-weight:400;
+    font-size:30px;line-height:1.15;letter-spacing:.01em;color:var(--ink);
+  }
+  .sub{margin:4px 0 0;font-size:13px;color:var(--muted)}
+  .live{
+    flex:0 0 auto;display:flex;align-items:center;gap:6px;margin-top:4px;
+    font-family:var(--mono);font-size:11px;color:var(--muted);
+    padding:5px 9px;border:1px solid var(--line);border-radius:999px;background:var(--panel);
+    white-space:nowrap;flex-wrap:nowrap;
+  }
+  .live span{white-space:nowrap}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 3px var(--mint-soft);animation:pulse 2.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+  @media (prefers-reduced-motion:reduce){.dot,.scan{animation:none!important}}
+
+  /* ── 히어로 게이지 ── */
+  .hero{
+    position:relative;overflow:hidden;
+    display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;
+    padding:18px 16px;border:1px solid var(--line);border-radius:20px;
+    background:
+      linear-gradient(140deg, var(--mint-soft) 0%, transparent 46%),
+      linear-gradient(180deg, var(--panel-2), var(--panel));
+    box-shadow:0 1px 0 rgba(255,255,255,.04) inset, 0 18px 40px rgba(0,0,0,.25);
+  }
+  .hero::before{
+    content:"";position:absolute;inset:0 0 auto;height:2px;
+    background:linear-gradient(90deg,var(--mint),var(--violet),transparent 92%);
+  }
+  .hero::after{
+    content:"MISSION CONTROL";position:absolute;right:12px;top:10px;
+    font-family:var(--mono);font-size:9px;letter-spacing:.22em;color:var(--dim);opacity:.8;
+  }
+  .ringbox{position:relative;width:132px;height:132px;flex:0 0 auto}
+  .ring{width:100%;height:100%;display:block;overflow:visible}
+  .ring-bg{fill:none;stroke:var(--track);stroke-width:9}
+  .ring-orbit{fill:none;stroke:var(--mint);stroke-width:1.2;stroke-dasharray:1.5 6;opacity:.45;transform-origin:60px 60px;animation:spin 26s linear infinite}
+  .ring-fg{fill:none;stroke:url(#gr);stroke-width:9;stroke-linecap:round;transform:rotate(-90deg);transform-origin:60px 60px;transition:stroke-dasharray .8s cubic-bezier(.2,.7,.2,1)}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.ring-orbit{animation:none}}
+  .ringc{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}
+  .ringc b{font-family:var(--cond);font-weight:700;font-size:38px;line-height:1;letter-spacing:.01em}
+  .ringc b small{font-size:18px;font-weight:600;margin-left:1px;color:var(--muted)}
+  .ringc span{display:block;margin-top:4px;font-size:11px;color:var(--muted);font-family:var(--mono)}
+
+  .hstats{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;min-width:0;align-content:center}
+  .hstat{
+    display:flex;align-items:baseline;justify-content:space-between;gap:8px;
+    padding:4px 10px;border:1px solid var(--line-2);border-radius:10px;
+    background:color-mix(in srgb,var(--panel) 72%,transparent);min-width:0;
+  }
+  .hstat span{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap}
+  .hstat b{display:block;font-family:var(--cond);font-weight:700;font-size:21px;line-height:1.15;letter-spacing:.01em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow-wrap:normal}
+  .hstat b small{font-family:var(--sans);font-size:11px;font-weight:600;color:var(--muted);margin-left:2px}
+  @media (min-width:760px){
+    html[data-wide] .hstats{grid-template-columns:1fr 1fr;gap:8px}
+    html[data-wide] .hstat{display:block;padding:10px 12px}
+    html[data-wide] .hstat b{font-size:24px}
+    html[data-wide] .hstat b small{font-size:11.5px}
+  }
+  .hstat.accent b{color:var(--mint)}
+  .hstat.warn b{color:var(--amber)}
+
+  /* ── 신호판 ── */
+  .signal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;min-width:0}
+  .sig{
+    display:grid;justify-items:center;gap:3px;padding:9px 2px 8px;
+    border:1px solid var(--line);border-radius:12px;background:var(--panel);
+    text-decoration:none;color:inherit;min-width:0;
+  }
+  .sig .led{width:7px;height:7px;border-radius:50%;background:var(--dim)}
+  .sig b{font-family:var(--cond);font-weight:700;font-size:17px;line-height:1;font-variant-numeric:tabular-nums}
+  .sig span{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .sig.done .led{background:var(--mint);box-shadow:0 0 8px var(--mint)}
+  .sig.done b{color:var(--mint)}
+  .sig.active .led{background:var(--amber);box-shadow:0 0 8px var(--amber);animation:pulse 1.8s ease-in-out infinite}
+  .sig.active b{color:var(--amber)}
+  .sig.wait .led{background:var(--violet)}
+  .sig.wait b{color:var(--violet)}
+
+  /* ── 기관 카드 ── */
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:6px 2px 0}
+  .sec-head h2{margin:0;font-size:16px;font-weight:800;letter-spacing:-.01em}
+  .sec-head span{font-family:var(--mono);font-size:10.5px;color:var(--dim);letter-spacing:.08em}
+  .agencies{display:grid;grid-template-columns:minmax(0,1fr);gap:11px;min-width:0}
+  @media (min-width:760px){
+    html[data-wide] .agencies{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (min-width:1180px){
+    html[data-wide] .agencies{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+  .acard{
+    position:relative;overflow:hidden;min-width:0;
+    padding:15px 15px 13px;border:1px solid var(--line);border-radius:var(--r);
+    background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    display:grid;gap:11px;
+  }
+  .acard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--dim);opacity:.7}
+  .acard.done::before{background:var(--mint)}
+  .acard.active::before{background:var(--amber)}
+  .acard.wait::before{background:var(--violet)}
+  .acard header{display:flex;align-items:center;gap:8px;min-width:0}
+  .acard .num{font-family:var(--mono);font-size:11px;color:var(--dim);flex:0 0 auto}
+  .acard h3{margin:0;font-size:16.5px;font-weight:800;letter-spacing:-.01em;flex:1 1 auto;min-width:0}
+  .badge{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;
+    padding:3px 9px 3px 7px;border-radius:999px;border:1px solid transparent;
+    font-size:11px;font-weight:700;white-space:nowrap;
+  }
+  .badge .bd{width:6px;height:6px;border-radius:50%}
+  .badge.done{color:var(--mint);background:var(--mint-soft);border-color:color-mix(in srgb,var(--mint) 34%,transparent)}
+  .badge.done .bd{background:var(--mint)}
+  .badge.active{color:var(--amber);background:var(--amber-soft);border-color:color-mix(in srgb,var(--amber) 34%,transparent)}
+  .badge.active .bd{background:var(--amber);animation:pulse 1.8s ease-in-out infinite}
+  .badge.wait{color:var(--violet);background:var(--violet-soft);border-color:color-mix(in srgb,var(--violet) 36%,transparent)}
+  .badge.wait .bd{background:var(--violet)}
+
+  .mid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:end}
+  .big{line-height:1}
+  .big b{display:block;font-family:var(--cond);font-weight:700;font-size:42px;letter-spacing:.01em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow-wrap:normal}
+  .big span{display:block;margin-top:2px;font-size:11.5px;color:var(--muted)}
+  .prog{min-width:0;padding-bottom:3px}
+  .prog-top{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-bottom:5px;font-size:11px;color:var(--muted)}
+  .prog-top b{font-family:var(--cond);font-size:19px;font-weight:700;color:var(--ink)}
+  .bar{height:8px;border-radius:999px;background:var(--track);overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--mint-deep),var(--mint));transition:width .7s cubic-bezier(.2,.7,.2,1)}
+  .acard.active .bar i{background:linear-gradient(90deg,var(--mint-deep),var(--amber))}
+  .acard.wait .bar{height:8px;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--violet) 48%,transparent) 0 5px,transparent 5px 11px)}
+  .acard.wait .bar i{display:none}
+  .remain{margin-top:6px;font-size:12px;color:var(--ink-2);font-weight:600;line-height:1.4}
+  .acard.active .remain{color:var(--amber)}
+
+  .substats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  .substats li{display:flex;align-items:baseline;justify-content:space-between;gap:6px;padding:6px 9px;border:1px solid var(--line-2);border-radius:9px;background:color-mix(in srgb,var(--panel) 65%,transparent);min-width:0}
+  .substats span{display:block;font-size:11px;color:var(--muted);line-height:1.3;white-space:nowrap}
+  .substats b{display:block;font-family:var(--cond);font-size:19px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+  .meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-top:10px;border-top:1px dashed var(--line)}
+  .meta div{min-width:0}
+  .meta span{display:block;font-size:10px;color:var(--dim);letter-spacing:.02em}
+  .meta b{display:block;margin-top:1px;font-size:12px;font-weight:700;color:var(--ink-2);line-height:1.35}
+  .meta b.mono{font-family:var(--mono);font-size:11px;font-weight:500}
+  .note{margin:0;font-size:11.5px;line-height:1.5;color:var(--muted)}
+
+  /* ── 집계 패널 ── */
+  .panel{
+    padding:16px 15px;border:1px solid var(--line);border-radius:18px;
+    background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    display:grid;gap:13px;min-width:0;
+  }
+  .panel h2{margin:0;font-size:16px;font-weight:800;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .panel h2 small{font-family:var(--mono);font-weight:400;font-size:10.5px;color:var(--dim);letter-spacing:.04em}
+  .amount{display:flex;flex-direction:column;gap:2px}
+  .amount span{font-size:11.5px;color:var(--muted)}
+  .amount b{font-family:var(--cond);font-weight:700;font-size:38px;line-height:1.1;letter-spacing:.01em;color:var(--mint)}
+  .amount small{font-family:var(--mono);font-size:11px;color:var(--dim)}
+  .stack{display:flex;height:12px;border-radius:999px;overflow:hidden;background:var(--track);gap:2px}
+  .stack i{display:block;height:100%;min-width:3px}
+  .seg-amt{background:var(--mint)}
+  .seg-fail{background:var(--amber)}
+  .seg-pend{background:var(--dim)}
+  .legend{display:flex;flex-wrap:wrap;gap:5px 14px;font-size:11.5px;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:5px}
+  .legend i{width:8px;height:8px;border-radius:2px;display:inline-block}
+  .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+  .tiles div{padding:10px 8px;border:1px solid var(--line-2);border-radius:11px;background:var(--panel);min-width:0}
+  .tiles span{display:block;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tiles b{display:block;margin-top:2px;font-family:var(--cond);font-weight:700;font-size:25px;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap;overflow-wrap:normal}
+  .tiles .t-amt b{color:var(--mint)}
+  .tiles .t-fail b{color:var(--amber)}
+  .tiles .t-pend b{color:var(--ink-2)}
+
+  /* ── 마지막 자동 수집 ── */
+  .last{padding:15px 15px 14px;border:1px solid var(--line);border-radius:18px;background:var(--panel);display:grid;gap:10px;min-width:0}
+  .pipe{display:flex;flex-wrap:wrap;gap:4px 2px;align-items:center;font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:.02em}
+  .pipe span{padding:3px 6px;border:1px solid var(--line-2);border-radius:6px;background:var(--panel-2);white-space:nowrap}
+  .pipe em{font-style:normal;color:var(--dim);opacity:.6}
+  .runline{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted)}
+  .runline b{color:var(--ink-2)}
+  .runline time{font-family:var(--mono);font-size:11px}
+  .runtxt{margin:0;font-size:14px;font-weight:700;line-height:1.5;color:var(--ink)}
+  .next{margin:0;font-size:12px;color:var(--muted)}
+  .next b{color:var(--mint);font-family:var(--mono);font-weight:600}
+
+  footer{font-size:10.5px;color:var(--dim);line-height:1.6;padding:2px 4px 0}
+  footer b{color:var(--muted);font-weight:600}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* ── 6단계 순차 파이프라인 ── */
+  .pipeline{
+    position:relative;overflow:hidden;
+    padding:16px 15px 14px;border:1px solid var(--line);border-radius:18px;
+    background:
+      linear-gradient(135deg, var(--violet-soft) 0%, transparent 46%),
+      linear-gradient(180deg,var(--panel-2),var(--panel));
+    display:grid;gap:11px;min-width:0;
+  }
+  .pipeline::before{content:"";position:absolute;inset:0 0 auto;height:2px;
+    background:linear-gradient(90deg,var(--violet),var(--mint),transparent 94%)}
+  .pl-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;min-width:0}
+  .pl-title{min-width:0}
+  .pl-title h2{margin:2px 0 0;font-size:17px;font-weight:800;letter-spacing:-.01em}
+  .pl-active{
+    flex:0 1 auto;max-width:60%;display:inline-flex;align-items:center;gap:5px;min-width:0;
+    padding:4px 9px;border-radius:999px;
+    border:1px solid color-mix(in srgb,var(--amber) 42%,transparent);
+    background:var(--amber-soft);color:var(--amber);
+    font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .pl-active .bd{flex:0 0 auto;width:6px;height:6px;border-radius:50%;background:var(--amber);animation:pulse 1.8s ease-in-out infinite}
+  .pl-stages{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;min-width:0}
+  @media (min-width:760px){
+    html[data-wide] .pl-stages{grid-template-columns:repeat(6,minmax(0,1fr))}
+  }
+  .pl-node{
+    position:relative;min-width:0;padding:8px 8px 7px;border:1px solid var(--line);border-radius:12px;
+    background:var(--panel);display:grid;gap:2px;
+  }
+  .pl-node .pn-top{display:flex;align-items:center;gap:5px;min-width:0}
+  .pl-node .pn-ord{
+    flex:0 0 auto;width:18px;height:18px;border-radius:50%;display:grid;place-content:center;
+    font-family:var(--mono);font-size:10px;font-weight:700;background:var(--track);color:var(--muted);
+  }
+  .pl-node .pn-lb{font-size:14px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;min-width:0}
+  .pl-node .pn-ct{
+    font-family:var(--cond);font-weight:700;font-size:18px;line-height:1.1;
+    font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;
+  }
+  .pl-node .pn-ct small{font-family:var(--sans);font-size:10px;font-weight:600;color:var(--muted);margin-left:1px}
+  .pl-node .pn-st{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pl-node.done{border-color:color-mix(in srgb,var(--mint) 34%,transparent)}
+  .pl-node.done .pn-ord{background:var(--mint-soft);color:var(--mint)}
+  .pl-node.done .pn-ct{color:var(--mint)}
+  .pl-node.active{border-color:color-mix(in srgb,var(--amber) 52%,transparent);
+    background:linear-gradient(180deg,var(--amber-soft),var(--panel))}
+  .pl-node.active .pn-ord{background:var(--amber-soft);color:var(--amber)}
+  .pl-node.active .pn-ct{color:var(--amber)}
+  .pl-node.active .pn-st{color:var(--amber);font-weight:700}
+  .pl-node.pending .pn-ct{color:var(--muted)}
+  .pl-meta{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:11.5px;color:var(--muted)}
+  .pl-meta b{color:var(--ink-2);font-family:var(--mono);font-weight:600;font-size:11.5px}
+  .pl-note{margin:0;font-size:11.5px;line-height:1.5;color:var(--muted)}
+
+  /* ── 전 업종 분리 DB (3~6단계) ── */
+  .g2bgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:11px;min-width:0}
+  @media (min-width:760px){
+    html[data-wide] .g2bgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  .gcard h3 small{font-size:11px;font-weight:600;color:var(--muted);margin-left:3px;letter-spacing:0}
+  .substats.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .substats.three li{flex-direction:column;align-items:flex-start;gap:1px}
+  @media (max-width:359px){
+    .substats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .hero{grid-template-columns:minmax(0,1fr);justify-items:center}
+    .hstats{width:100%}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <span class="eyebrow">BID TERMINAL · COLLECTOR</span>
+      <h1>수집 관제실</h1>
+      <p class="sub">6단계 순차 수집 관제 · 건폐 → 폐 → 용역 → 공사 → 물품 → 외자</p>
+    </div>
+    <div class="live" id="live"><i class="dot"></i><span id="liveTxt">가동 중</span></div>
+    <a href="admin.html" style="margin-left:14px;font-size:12.5px;font-weight:700;color:#4b5563;text-decoration:none;border:1px solid currentColor;border-radius:99px;padding:4px 12px">← 관리자</a>
+  </header>
+
+  <section class="pipeline" aria-label="6단계 순차 파이프라인">
+    <div class="pl-head">
+      <div class="pl-title">
+        <span class="eyebrow">COLLECTION PIPELINE</span>
+        <h2>6단계 순차 파이프라인</h2>
+      </div>
+      <span class="pl-active" id="plActive"><i class="bd"></i>—</span>
+    </div>
+    <ol class="pl-stages" id="plStages"></ol>
+    <div class="pl-meta">
+      <span>운용 시간 <b id="plWindow">매일 01:00~04:00</b></span>
+      <span>안전 종료 <b id="plSafe">03:50</b></span>
+      <span>오늘 호출 <b id="plCalls">— / 900</b></span>
+    </div>
+    <p class="pl-note" id="plNote"></p>
+  </section>
+
+  <div class="sec-head"><h2>전 업종 분리 DB · 3~6단계</h2><span id="g2bCount">4 STAGES</span></div>
+  <main class="g2bgrid" id="g2bCards" aria-label="전 업종 분리 DB 현황"></main>
+
+  <div class="sec-head"><h2>기존 폐기물 DB · 1~2단계 건폐·폐</h2><span id="wasteCount"></span></div>
+  <section class="hero" aria-label="전체 진행률">
+    <div class="ringbox">
+      <svg class="ring" viewBox="0 0 120 120" role="img" aria-label="전체 진행률">
+        <defs>
+          <linearGradient id="gr" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="var(--mint)"/>
+            <stop offset="1" stop-color="var(--violet)"/>
+          </linearGradient>
+        </defs>
+        <circle class="ring-orbit" cx="60" cy="60" r="57"/>
+        <circle class="ring-bg" cx="60" cy="60" r="48"/>
+        <circle class="ring-fg" id="ringFg" cx="60" cy="60" r="48" pathLength="100" stroke-dasharray="0 100"/>
+      </svg>
+      <div class="ringc">
+        <b id="ovPct">0<small>%</small></b>
+        <span id="ovSub">0 / 0 기관 완료</span>
+      </div>
+    </div>
+    <div class="hstats" id="hstats"></div>
+  </section>
+
+  <nav class="signal" id="signal" aria-label="기관별 신호판"></nav>
+
+  <div class="sec-head"><h2>기관별 수집 현황</h2><span id="agCount">7 AGENCIES</span></div>
+  <main class="agencies" id="agencies"></main>
+
+  <section class="panel" aria-label="결과 요약">
+    <h2>관제 집계 <small id="sumNote"></small></h2>
+    <div class="amount">
+      <span>낙찰금액 합계</span>
+      <b id="amountMain">—</b>
+      <small id="amountExact"></small>
+    </div>
+    <div class="stack" id="stack" aria-hidden="true"></div>
+    <div class="legend" id="legend"></div>
+    <div class="tiles" id="tiles"></div>
+  </section>
+
+  <section class="last" aria-label="마지막 자동 수집">
+    <div class="pipe" aria-hidden="true">
+      <span>① 수집</span><em>›</em><span>② 중복 대조</span><em>›</em><span>③ 백업</span><em>›</em>
+      <span>④ 병합</span><em>›</em><span>⑤ 로컬 검증</span><em>›</em><span>⑥ 커밋·배포</span><em>›</em><span>⑦ 현황판 갱신</span>
+    </div>
+    <div class="runline"><i class="dot"></i><b>마지막 자동 수집</b><time id="runAt"></time></div>
+    <p class="runtxt" id="runTxt"></p>
+    <p class="next">다음 자동 수집 <b id="runNext"></b></p>
+  </section>
+
+  <footer id="foot"></footer>
+</div>
+
+<script id="snapshot-default" type="application/json">{"updated_at":"2026-12-22T15:33:07+09:00","db":{"bids":68944,"period":"2022-01-01~2026-12-17","awards_companies":52,"awards_bids":638,"awards_period":"2026-01-05~2026-12-09","open_notices":634},"summary":{"agencies_total":7,"agencies_done":6,"collected":5142,"closed":5130,"open":12,"remaining":0,"awarded_amount":954442968178,"amount_known":2443,"failed":269,"result_pending":2418},"agencies":[{"id":"lh","name":"한국토지주택공사","short":"LH","method":"OpenAPI","status":"done","status_label":"완료","collected":994,"closed":993,"open":1,"amount_known":846,"failed":129,"result_pending":18,"coverage":"2023-01~2026-12","remaining":0,"remaining_label":"남은 범위 없음","last_run":"2026-12-16 14:51","note":"낙찰자·낙찰금액 846/993 · 사정률 951/993 · 투찰행 포함"},{"id":"kwater","name":"한국수자원공사","short":"수자원","method":"OpenAPI","status":"done","status_label":"완료","collected":1574,"closed":1573,"open":1,"amount_known":946,"failed":0,"result_pending":627,"coverage":"2023-01~2026-12","remaining":0,"remaining_label":"남은 범위 없음","last_run":"2026-12-16 13:44","note":"예정가격·투찰업체 내역 없음(API 한계) · 낙찰금액만 확보"},{"id":"d2b","name":"방위사업청","short":"방산청","method":"OpenAPI","status":"wait","status_label":"대기","collected":540,"closed":538,"open":2,"amount_known":0,"failed":115,"result_pending":423,"coverage":"2023-01~2026-12","remaining":null,"remaining_label":"낙찰자·금액 상세 API 권한 필요","last_run":"2026-12-16 14:47","note":"낙찰자·낙찰금액 없음 — 상세·참가업체 API 별도 신청 필요 · 공고 API는 2026-10 이후만 제공"},{"id":"kogas","name":"한국가스공사","short":"가스","method":"OpenAPI","status":"done","status_label":"완료","collected":77,"closed":77,"open":0,"amount_known":76,"failed":0,"result_pending":1,"coverage":"2023-01~2026-12","remaining":0,"remaining_label":"남은 범위 없음","last_run":"2026-12-16 13:44","note":"낙찰금액 76/77 확보"},{"id":"ex","name":"한국도로공사","short":"도로","method":"수동","status":"done","status_label":"완료","collected":629,"closed":627,"open":2,"amount_known":382,"failed":0,"result_pending":245,"coverage":"2023-01~2026-12","remaining":0,"remaining_label":"남은 범위 없음","last_run":"2026-12-16 14:38","note":"투찰금액 비공개 · 설계금액·참여업체 명단까지 공개"},{"id":"kepco","name":"한국전력공사","short":"한전","method":"수동","status":"done","status_label":"완료","collected":1016,"closed":1010,"open":6,"amount_known":0,"failed":25,"result_pending":985,"coverage":"2023-01~2026-12 (부분)","remaining":0,"remaining_label":"남은 범위 없음","last_run":"2026-12-18 01:14","note":"공고 화면에 낙찰자·낙찰금액 없음(추정가격·상태만)"},{"id":"kr","name":"국가철도공단","short":"철도","method":"수동","status":"done","status_label":"완료","collected":312,"closed":312,"open":0,"amount_known":193,"failed":0,"result_pending":119,"coverage":"2023-01~2026-12","remaining":0,"remaining_label":"남은 범위 없음","last_run":"2026-12-18 01:35","note":"개찰·낙찰결과 상세에서 예정가격·투찰업체·낙찰금액 확보"}],"pipeline":{"window":{"start":"01:00","safe_end":"03:50","end":"04:00","label":"매일 01:00~04:00"},"budget":{"daily_limit":900,"today":"2026-12-22","today_calls":39,"today_left":861},"range":{"start":"2026-01-01","end":"2026-12-21","days_total":355},"active_stage":null,"active_label":"역순 확장 · 2025년 용역","active_note":"2025년 → 2015년 역순 확장 중 · 2025년 용역 개찰결과 17,352건 확보(2025-02-12까지) · 확보 17,352건 · 호출 22콜","stages":[{"id":"gunpye","order":1,"label":"건폐","name":"건설폐기물","kind":"waste","store":"deploy-bid-terminal/data","status":"done","status_label":"완료","collected":50797,"remaining":0,"pct":null,"note":"기존 폐기물 DB — 공고명 기준 건설폐기물 유형"},{"id":"pye","order":2,"label":"폐","name":"일반폐기물","kind":"waste","store":"deploy-bid-terminal/data","status":"done","status_label":"완료","collected":18147,"remaining":0,"pct":null,"note":"기존 폐기물 DB — 건설폐기물 외 폐기물 유형"},{"id":"servc","order":3,"label":"용역","name":"전 업종 용역","kind":"g2b","store":"artifacts/g2b-all/servc","status":"done","status_label":"완료","collected":493656,"pct":100,"days_done":355,"days_total":355,"days_remaining":0,"windows_done":162,"windows_total":153,"calls":577,"range":"2026-01-01 ~ 2026-12-21","tracks":[{"id":"openg","label":"개찰결과","op":"getOpengResultListInfoServc","status":"done","status_label":"완료","got":168716,"calls":200,"days_done":355,"pct":100,"windows_done":54,"last_at":"2026-12-22T01:03:27+09:00"},{"id":"scsbid","label":"낙찰결과","op":"getScsbidListSttusServc","status":"done","status_label":"완료","got":110787,"calls":136,"days_done":355,"pct":100,"windows_done":54,"last_at":"2026-12-22T01:03:36+09:00"},{"id":"pblanc","label":"입찰공고","op":"getBidPblancListInfoServc","status":"done","status_label":"완료","got":214153,"calls":241,"days_done":355,"pct":100,"windows_done":54,"last_at":"2026-12-22T01:03:54+09:00"}]},{"id":"cnstwk","order":4,"label":"공사","name":"전 업종 공사","kind":"g2b","store":"artifacts/g2b-all/cnstwk","status":"done","status_label":"완료","collected":386888,"pct":100,"days_done":355,"days_total":355,"days_remaining":0,"windows_done":159,"windows_total":153,"calls":469,"range":"2026-01-01 ~ 2026-12-21","tracks":[{"id":"openg","label":"개찰결과","op":"getOpengResultListInfoCnstwk","status":"done","status_label":"완료","got":123553,"calls":150,"days_done":355,"pct":100,"windows_done":53,"last_at":"2026-12-22T01:04:01+09:00"},{"id":"scsbid","label":"낙찰결과","op":"getScsbidListSttusCnstwk","status":"done","status_label":"완료","got":114916,"calls":140,"days_done":355,"pct":100,"windows_done":53,"last_at":"2026-12-22T01:04:07+09:00"},{"id":"pblanc","label":"입찰공고","op":"getBidPblancListInfoCnstwk","status":"done","status_label":"완료","got":148419,"calls":179,"days_done":355,"pct":100,"windows_done":53,"last_at":"2026-12-22T01:04:18+09:00"}]},{"id":"thng","order":5,"label":"물품","name":"전 업종 물품","kind":"g2b","store":"artifacts/g2b-all/thng","status":"done","status_label":"완료","collected":349439,"pct":100,"days_done":355,"days_total":355,"days_remaining":0,"windows_done":158,"windows_total":153,"calls":435,"range":"2026-01-01 ~ 2026-12-21","tracks":[{"id":"openg","label":"개찰결과","op":"getOpengResultListInfoThng","status":"done","status_label":"완료","got":131766,"calls":162,"days_done":355,"pct":100,"windows_done":53,"last_at":"2026-12-22T01:04:25+09:00"},{"id":"scsbid","label":"낙찰결과","op":"getScsbidListSttusThng","status":"done","status_label":"완료","got":80617,"calls":110,"days_done":355,"pct":100,"windows_done":53,"last_at":"2026-12-22T01:04:29+09:00"},{"id":"pblanc","label":"입찰공고","op":"getBidPblancListInfoThng","status":"done","status_label":"완료","got":137056,"calls":163,"days_done":355,"pct":100,"windows_done":52,"last_at":"2026-12-22T01:04:39+09:00"}]},{"id":"frgcpt","order":6,"label":"외자","name":"전 업종 외자","kind":"g2b","store":"artifacts/g2b-all/frgcpt","status":"done","status_label":"완료","collected":3268,"pct":100,"days_done":355,"days_total":355,"days_remaining":0,"windows_done":156,"windows_total":153,"calls":156,"range":"2026-01-01 ~ 2026-12-21","tracks":[{"id":"openg","label":"개찰결과","op":"getOpengResultListInfoFrgcpt","status":"done","status_label":"완료","got":1272,"calls":52,"days_done":355,"pct":100,"windows_done":52,"last_at":"2026-12-22T01:04:43+09:00"},{"id":"scsbid","label":"낙찰결과","op":"getScsbidListSttusFrgcpt","status":"done","status_label":"완료","got":462,"calls":52,"days_done":355,"pct":100,"windows_done":52,"last_at":"2026-12-22T01:04:44+09:00"},{"id":"pblanc","label":"입찰공고","op":"getBidPblancListInfoFrgcptPPSSrch","status":"done","status_label":"완료","got":1534,"calls":52,"days_done":355,"pct":100,"windows_done":52,"last_at":"2026-12-22T01:04:45+09:00"}]}],"waste":{"total":68944,"gunpye":50797,"pye":18147,"remaining":0},"last_run":{"at":"2026-12-22T01:03:14+09:00","date":"2026-12-22","end":"2026-12-21","calls":15,"got":7006,"stopped":"DONE","calls_today":15}},"last_run":{"at":"2026-12-22 15:33","text":"자체 전자조달 7개 기관 5,130건 반영 · 진행 중 12건 · 남은 범위 없음","next":"매일 새벽 01:00"}}</script>
+<script>
+(async function(){
+  'use strict';
+
+  var DEFAULT = null;
+  try { DEFAULT = JSON.parse(document.getElementById('snapshot-default').textContent); } catch (e) {}
+  if (!DEFAULT) DEFAULT = {agencies: [], summary: {}, db: {}, last_run: {}};
+
+  async function readSnapshot(){
+    try {
+      var res = await fetch('data/collect-snapshot.json?t=' + Date.now(), { cache: 'no-store' });
+      if (res.ok) {
+        var v = await res.json();
+        if (v && Array.isArray(v.agencies) && v.summary) return v;
+      }
+    } catch (e) {}
+    return DEFAULT;
+  }
+
+  var S = await readSnapshot();
+  var AG = S.agencies || [];
+  var SUM = S.summary || {};
+  var DB = S.db || {};
+
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = function(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  };
+  var num = function(n){ return Number(n || 0); };
+  var fmt = function(n){ return num(n).toLocaleString('ko-KR'); };
+  var pctTxt = function(p){ return Math.round(p * 100) + '%'; };
+  var ST = {done:{label:'완료', cls:'done'}, active:{label:'진행 중', cls:'active'}, wait:{label:'대기', cls:'wait'}};
+
+  function agencyStatus(a){
+    var k = (a && a.status) || 'wait';
+    return ST[k] || ST.wait;
+  }
+  function agencyLabel(a){
+    if (a.status_label) return a.status_label;
+    return agencyStatus(a).label;
+  }
+  function progressOf(a){
+    if (typeof a.remaining === 'number'){
+      if (a.remaining <= 0) return 1;
+      var tot = num(a.collected) + a.remaining;
+      return tot ? num(a.collected) / tot : 0;
+    }
+    return null;
+  }
+  function fmtWon(w){
+    w = num(w);
+    if (w >= 1e12) return (w / 1e12).toFixed(2).replace(/\.?0+$/, '') + '조원';
+    if (w >= 1e8) return (w / 1e8).toLocaleString('ko-KR', {maximumFractionDigits:1}) + '억원';
+    if (w >= 1e4) return Math.round(w / 1e4).toLocaleString('ko-KR') + '만원';
+    return fmt(w) + '원';
+  }
+
+  /* ── 상단: 전체 진행률 ── */
+  var doneCount = 0, totalCount = AG.length;
+  AG.forEach(function(a){ if (a.status === 'done') doneCount++; });
+  if (typeof SUM.agencies_done === 'number') doneCount = SUM.agencies_done;
+  if (typeof SUM.agencies_total === 'number' && SUM.agencies_total > 0) totalCount = SUM.agencies_total;
+  var doneRatio = totalCount ? doneCount / totalCount : 0;
+
+  $('ringFg').setAttribute('stroke-dasharray', (doneRatio * 100).toFixed(1) + ' 100');
+  $('ovPct').innerHTML = Math.round(doneRatio * 100) + '<small>%</small>';
+  $('ovSub').textContent = doneCount + ' / ' + totalCount + ' 기관 완료';
+
+  var collected = num(SUM.collected);
+  var remaining = num(SUM.remaining);
+  var coverPct = (collected + remaining) ? collected / (collected + remaining) : 0;
+
+  var hs = [
+    {k:'전체 확보', v:fmt(collected), u:'건', cls:'accent'},
+    {k:'남은 범위', v:fmt(remaining), u:'건', cls: remaining > 0 ? 'warn' : ''},
+    {k:'건수 커버리지', v:String(Math.round(coverPct * 100)), u:'%', cls:''},
+    {k:'전체 낙찰 DB', v:fmt(DB.bids), u:'건', cls:''}
+  ];
+  $('hstats').innerHTML = hs.map(function(x){
+    return '<div class="hstat ' + x.cls + '"><span>' + esc(x.k) + '</span><b>' + esc(x.v) + '<small>' + esc(x.u) + '</small></b></div>';
+  }).join('');
+
+  /* ── 신호판 ── */
+  $('signal').innerHTML = AG.map(function(a){
+    var st = agencyStatus(a);
+    var p = progressOf(a);
+    var ptxt = p === null ? '…' : String(Math.round(p * 100));
+    return '<a class="sig ' + st.cls + '" href="#ag-' + esc(a.id) + '" aria-label="' + esc(a.name) + ' ' + esc(agencyLabel(a)) + '">' +
+      '<i class="led"></i><b>' + esc(ptxt) + '<span style="font-size:10px">%</span></b><span>' + esc(a.short || a.name) + '</span></a>';
+  }).join('');
+
+  /* ── 기관 카드 ── */
+  $('agCount').textContent = totalCount + ' AGENCIES';
+  $('agencies').innerHTML = AG.map(function(a, i){
+    var st = agencyStatus(a);
+    var p = progressOf(a);
+    var pWidth = p === null ? 0 : Math.max(2, Math.round(p * 100));
+    var pTxt = p === null ? '대기' : pctTxt(p);
+    var remainTxt = a.remaining_label || (a.remaining === 0 ? '남은 범위 없음' : '');
+    var subs = [
+      ['낙찰금액 확인', a.amount_known],
+      ['유찰', a.failed],
+      ['결과 미확정', a.result_pending],
+      ['진행 중', a.open]
+    ];
+    var subHtml = subs.map(function(s){
+      return '<li><span>' + esc(s[0]) + '</span><b>' + fmt(s[1]) + '</b></li>';
+    }).join('');
+    var note = a.note ? '<p class="note">' + esc(a.note) + '</p>' : '';
+    return '<article class="acard ' + st.cls + '" id="ag-' + esc(a.id) + '">' +
+      '<header>' +
+        '<span class="num">' + String(i + 1).padStart(2, '0') + '</span>' +
+        '<h3>' + esc(a.name) + '</h3>' +
+        '<span class="badge ' + st.cls + '"><i class="bd"></i>' + esc(agencyLabel(a)) + '</span>' +
+      '</header>' +
+      '<div class="mid">' +
+        '<div class="big"><b>' + fmt(a.collected) + '</b><span>건 확보</span></div>' +
+        '<div class="prog">' +
+          '<div class="prog-top"><span>수집 진행률</span><b>' + esc(pTxt) + '</b></div>' +
+          '<div class="bar"><i style="width:' + pWidth + '%"></i></div>' +
+          '<div class="remain">' + esc(remainTxt) + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<ul class="substats">' + subHtml + '</ul>' +
+      '<div class="meta">' +
+        '<div><span>수집 방식</span><b>' + esc(a.method || '—') + '</b></div>' +
+        '<div><span>기간 커버리지</span><b>' + esc(a.coverage || '—') + '</b></div>' +
+        '<div><span>마지막 수집</span><b class="mono">' + esc(a.last_run || '—') + '</b></div>' +
+      '</div>' +
+      note +
+    '</article>';
+  }).join('');
+
+  /* ── 관제 집계 ── */
+  var amountKnown = num(SUM.amount_known), failed = num(SUM.failed), pending = num(SUM.result_pending);
+  var closed = num(SUM.closed) || (amountKnown + failed + pending);
+  $('sumNote').textContent = '개찰·마감 ' + fmt(closed) + '건 기준';
+  $('amountMain').textContent = fmtWon(SUM.awarded_amount);
+  $('amountExact').textContent = fmt(SUM.awarded_amount) + '원';
+
+  var segs = [
+    {cls:'seg-amt', v:amountKnown, label:'낙찰금액 확인'},
+    {cls:'seg-fail', v:failed, label:'유찰'},
+    {cls:'seg-pend', v:pending, label:'결과 미확정'}
+  ];
+  $('stack').innerHTML = segs.map(function(s){
+    var w = closed ? (s.v / closed * 100) : 0;
+    return w > 0 ? '<i class="' + s.cls + '" style="width:' + w.toFixed(2) + '%"></i>' : '';
+  }).join('');
+  $('legend').innerHTML = segs.map(function(s){
+    var color = s.cls === 'seg-amt' ? 'var(--mint)' : (s.cls === 'seg-fail' ? 'var(--amber)' : 'var(--dim)');
+    var pct = closed ? Math.round(s.v / closed * 100) : 0;
+    return '<span><i style="background:' + color + '"></i>' + esc(s.label) + ' <b>' + fmt(s.v) + '</b> · ' + pct + '%</span>';
+  }).join('');
+
+  var tiles = [
+    {cls:'t-amt', k:'낙찰금액 확인', v:amountKnown},
+    {cls:'t-fail', k:'유찰', v:failed},
+    {cls:'t-open', k:'진행 중', v:SUM.open},
+    {cls:'t-pend', k:'결과 미확정', v:pending}
+  ];
+  $('tiles').innerHTML = tiles.map(function(t){
+    return '<div class="' + t.cls + '"><span>' + esc(t.k) + '</span><b>' + fmt(t.v) + '</b></div>';
+  }).join('');
+
+  /* ── 6단계 순차 파이프라인 + 전 업종 분리 DB ── */
+  var PL = S.pipeline || null;
+  if (PL && Array.isArray(PL.stages)) {
+    var pcls = function(s){ return s === 'done' ? 'done' : (s === 'active' ? 'active' : 'pending'); };
+    var pcls2 = function(s){ return s === 'done' ? 'done' : (s === 'active' ? 'active' : 'wait'); };
+    $('plActive').innerHTML = '<i class="bd"></i>' + esc(PL.active_label || '—');
+    $('plWindow').textContent = (PL.window && PL.window.label) || '매일 01:00~04:00';
+    $('plSafe').textContent = (PL.window && PL.window.safe_end) || '03:50';
+    if (PL.budget) $('plCalls').textContent = fmt(PL.budget.today_calls) + ' / ' + fmt(PL.budget.daily_limit);
+    $('plNote').textContent = PL.active_note || '';
+    $('plStages').innerHTML = PL.stages.map(function(st){
+      var c = pcls(st.status);
+      var pct = (st.kind === 'g2b' && st.pct != null) ? (' · ' + num(st.pct) + '%') : '';
+      var stl = (st.status_label || '') + (st.kind === 'waste' ? ' · 기존' : '') + pct;
+      return '<li class="pl-node ' + c + '" title="' + esc(st.name || st.label) + '">' +
+        '<span class="pn-top"><span class="pn-ord">' + esc(st.order) + '</span><span class="pn-lb">' + esc(st.label) + '</span></span>' +
+        '<span class="pn-ct">' + fmt(st.collected) + '<small>건</small></span>' +
+        '<span class="pn-st">' + esc(stl) + '</span></li>';
+    }).join('');
+    if (PL.waste) {
+      $('wasteCount').textContent = '건폐 ' + fmt(PL.waste.gunpye) + ' · 폐 ' + fmt(PL.waste.pye) +
+        ' · 남은 범위 ' + fmt(PL.waste.remaining) + '건';
+    }
+    var gs = PL.stages.filter(function(x){ return x.kind === 'g2b'; });
+    $('g2bCount').textContent = gs.length + ' STAGES';
+    $('g2bCards').innerHTML = gs.map(function(st){
+      var c = pcls2(st.status);
+      var p = num(st.pct);
+      var tr = (st.tracks || []).map(function(t){
+        return '<li><span>' + esc(t.label) + '</span><b>' + fmt(t.got) + '</b></li>';
+      }).join('');
+      var remain = st.days_total ? ('남은 기간 ' + fmt(st.days_remaining) + '일 · 총 ' + fmt(st.days_total) + '일') : '기간 미정';
+      var pTxt = (st.status === 'pending' && !st.collected) ? '대기' : (p + '%');
+      return '<article class="acard gcard ' + c + '" id="g2b-' + esc(st.id) + '">' +
+        '<header><span class="num">' + String(st.order).padStart(2, '0') + '</span>' +
+        '<h3>' + esc(st.label) + '<small>' + esc(st.name) + '</small></h3>' +
+        '<span class="badge ' + c + '"><i class="bd"></i>' + esc(st.status_label || '') + '</span></header>' +
+        '<div class="mid">' +
+          '<div class="big"><b>' + fmt(st.collected) + '</b><span>건 확보</span></div>' +
+          '<div class="prog">' +
+            '<div class="prog-top"><span>수집 진행률</span><b>' + esc(pTxt) + '</b></div>' +
+            '<div class="bar"><i style="width:' + (st.status === 'pending' && !st.collected ? 0 : Math.max(2, p)) + '%"></i></div>' +
+            '<div class="remain">' + esc(remain) + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<ul class="substats three">' + tr + '</ul>' +
+        '<div class="meta">' +
+          '<div><span>수집 기간</span><b>' + esc(st.range || '—') + '</b></div>' +
+          '<div><span>남은 기간</span><b>' + fmt(st.days_remaining) + '일</b></div>' +
+          '<div><span>호출</span><b>' + fmt(st.calls) + '콜</b></div>' +
+        '</div>' +
+        '<p class="note">분리 저장소 · <span style="font-family:var(--mono);font-size:10.5px">' + esc(st.store) + '</span></p>' +
+      '</article>';
+    }).join('');
+  }
+
+  /* ── 마지막 자동 수집 ── */
+  var LR = S.last_run || {};
+  $('runAt').textContent = LR.at || (S.updated_at || '').replace('T', ' ').slice(0, 16);
+  $('runTxt').textContent = LR.text || '아직 자동 수집 기록이 없습니다.';
+  $('runNext').textContent = LR.next || '매일 새벽 01:00';
+
+  var upd = (S.updated_at || '').replace('T', ' ').slice(0, 16);
+  $('liveTxt').textContent = upd ? '갱신 ' + upd.slice(11, 16) : '가동 중';
+  $('live').title = upd ? '스냅숏 ' + upd : '';
+  $('foot').innerHTML =
+    '<b>기준 기간</b> ' + esc(DB.period || '—') +
+    ' · <b>전체 낙찰 DB</b> ' + fmt(DB.bids) + '건' +
+    ' · <b>마감 전 공고</b> ' + fmt(DB.open_notices) + '건' +
+    '<br><b>참고</b> 전북 업체 낙찰 현황 ' + fmt(DB.awards_companies) + '곳 · ' + fmt(DB.awards_bids) + '건 (' + esc(DB.awards_period || '—') + ')' +
+    '<br><b>6단계 순차 파이프라인</b> 1~2단계 기존 폐기물 DB(deploy-bid-terminal/data) · 3~6단계 분리 DB(artifacts/g2b-all/servc·cnstwk·thng·frgcpt)' +
+    '<br>스냅숏 갱신 ' + esc(upd || '—') + ' · 자체 전자조달 7개 기관(OpenAPI 4 · 화면 수집 3)';
+})();
+</script>
+</body>
+</html>

@@ -51,6 +51,7 @@ const ADMIN_MENU = [
   { id: 'space',     label: '이미지 소스', href: '#space', pane: 'space', icon: ICON.space, ready: true },
   /* 분석판은 2026-12-22 님 요청으로 새 창 대신 관리자 화면 안에서 엽니다 */
   { id: 'analysis',  label: '분석판',     href: '#analysis', pane: 'analysis', icon: ICON.analysis, ready: true },
+  { id: 'collect',   label: '수집 관제실', href: 'admin-collect.html', pane: null,   icon: ICON.data,     ready: true, ext: true },
   { id: 'notices',   label: '공고함',     href: 'admin-analysis.html#notices', pane: null, icon: ICON.notice, ready: true, ext: true },
   { id: 'site',      label: '사이트 편집', href: '#site',     pane: null,        icon: ICON.edit,   ready: false },
 ];
