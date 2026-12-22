@@ -267,7 +267,9 @@ function demoBids() {
     amount, savedAt: now - 86400000 * 3, updatedAt: now - 3600000, ...extra,
   });
   const won = (at) => ({ bid: true, analysisDone: true, stage: "won", stageAt: at, manualStage: true });
-  const st = (k, d) => ({ bid: true, analysisDone: true, stage: k, stageAt: Date.parse(d + "T15:00:00"), manualStage: true });
+  const at = (d) => Date.parse(d + "T15:00:00");
+  const st = (k, d, dates) => ({ bid: true, analysisDone: true, stage: k, stageAt: at(d), manualStage: true,
+    stageDates: { [k]: at(d), ...(dates || {}) } });
   const lost = { analysisDone: true, stage: "lost", stageAt: now - 86400000 * 30, manualStage: true };
   return {
     "demo-uid": {
@@ -281,11 +283,16 @@ function demoBids() {
       "SAMPLE-1ST": b("SAMPLE-1ST", "[샘플] 군산 산업단지 진입도로 정비공사 건설폐기물처리용역",
         "전북특별자치도 군산시", "2026-12-19 10:00:00", 54300000, st("first", "2026-12-19")),
       "SAMPLE-DOC": b("SAMPLE-DOC", "[샘플] 익산 하수관로 교체공사 폐기물처리용역",
-        "전북특별자치도 익산시", "2026-12-17 10:00:00", 97800000, st("docs", "2026-12-17")),
+        "전북특별자치도 익산시", "2026-12-17 10:00:00", 97800000, st("docs", "2026-12-18")),
       "SAMPLE-REV": b("SAMPLE-REV", "[샘플] 전주 완산구 노후청사 리모델링 건설폐기물처리용역",
-        "전북특별자치도 전주시", "2026-12-15 10:00:00", 213000000, st("review", "2026-12-15")),
+        "전북특별자치도 전주시", "2026-12-15 10:00:00", 213000000, st("review", "2026-12-19", { docs: at("2026-12-17") })),
       "SAMPLE-2ND": b("SAMPLE-2ND", "[샘플] 김제 지평선산단 배수로 정비공사 폐기물처리용역",
         "전북특별자치도 김제시", "2026-12-12 10:00:00", 41700000, st("second", "2026-12-12")),
+
+      /* 낙찰 확정 · 계약만 함 → 진행 단계 '착수계' 샘플 */
+      "SAMPLE-START": b("SAMPLE-START", "[샘플] 군산 새만금 수변도로 정비공사 건설폐기물처리용역",
+        "전북특별자치도 군산시", "2026-12-08 10:00:00", 67200000,
+        { ...won(at("2026-12-16")), stageDates: { docs: at("2026-12-09"), review: at("2026-12-11"), won: at("2026-12-16") } }),
 
       /* ── 관리 대상: 낙찰 + 진행 기록(구간별·진행률 제각각) ── */
       /* 1억 이하 ①: 계약 → 착수 (막 시작) */
@@ -332,6 +339,7 @@ function demoTracks() {
   const mk = (rows) => ({ events: rows });
   return {
     "demo-uid": {
+      "SAMPLE-START": mk([ev("contract", "2026-12-18")]),
       R26BK01830436: mk([ev("contract", "2026-10-21"), ev("start", "2026-10-29")]),
       R26BK01860521: mk([ev("contract", "2026-09-15"), ev("start", "2026-09-22"), ev("partial", "2026-12-05")]),
       R26BK01758803: mk([ev("contract", "2026-08-21"), ev("start", "2026-08-28"), ev("stop", "2026-10-12"), ev("restart", "2026-11-03")]),
@@ -348,7 +356,7 @@ function demoStore() {
   const BK = "bt.demo.bids";
   const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  const DV = "20261222-5";   /* 데모 자료를 새로 깔 버전 */
+  const DV = "20261222-6";   /* 데모 자료를 새로 깔 버전 */
   const seeded = () => {
     if (read("bt.demo.v", "") !== DV) {
       write(BK, demoBids());
@@ -884,7 +892,7 @@ function renderRejected() {
    col: 결과가 확정됐을 때 어느 칸에 남는지 (2 = 챙길 것, 3 = 과거) */
 const STAGES = [
   { key: "first",  label: "1순위",                short: "1순위",    col: 2, tone: "ok"   },
-  { key: "docs",   label: "서류·적격심사 제출 대기", short: "서류 준비", col: 2, tone: "wait" },
+  { key: "docs",   label: "적격심사 서류 제출",     short: "적격심사", col: 2, tone: "wait" },
   { key: "review", label: "적격심사 진행 중",       short: "심사 중",  col: 2, tone: "wait" },
   { key: "second", label: "차순위 대기",           short: "차순위",   col: 2, tone: "hold" },
   { key: "won",    label: "낙찰 확정",             short: "낙찰",     col: 2, tone: "win"  },
@@ -909,6 +917,89 @@ const TRACK_EV = [
 const TRACK_EV_BY = Object.fromEntries(TRACK_EV.map((e) => [e.key, e]));
 const trackEvents = (tr) => (tr && Array.isArray(tr.events) ? tr.events : []);
 const trackOf = (no) => state.track.get(String(no)) || null;
+
+/* 관리 대상 진행 단계 줄 (2026-12-22) — 카드 제목 위 · 공고 팝업 맨 위에 같은 줄을 그린다.
+   1순위 → 적격심사 → 심사 중 → (차순위) → 착수계 → 수행 중 → 준공·청구 → 완료
+   · 재착수계는 단계가 아니라 착수계 안의 옵션, 준공·청구는 한 단계로 묶는다.
+   · btn: 팝업에서 누르면 아래로 그 내용이 펼쳐지는 단계 */
+const PIPE = [
+  { key: "first",  label: "1순위",    todo: "적격심사 서류 준비" },
+  { key: "jeok",   label: "적격심사", todo: "적격심사 서류 제출", btn: true },
+  { key: "review", label: "심사 중",  todo: "심사 결과 기다리는 중" },
+  { key: "second", label: "차순위",   todo: "1순위 업체 심사 결과 기다리는 중", opt: true },
+  { key: "start",  label: "착수계",   todo: "착수계 제출", btn: true },
+  { key: "doing",  label: "수행 중",  todo: "공사 진행 · 준공 준비" },
+  { key: "close",  label: "준공·청구", todo: "준공계·청구서 제출", btn: true },
+  { key: "done",   label: "완료",     todo: "다 끝났으면 '지난 공고로 보내기'" },
+];
+const PIPE_BY = Object.fromEntries(PIPE.map((p) => [p.key, p]));
+const evAt = (evs, keys, last) => {
+  const hit = evs.filter((e) => keys.includes(e.k));
+  return hit.length ? (last ? hit[hit.length - 1].at : hit[0].at) : null;
+};
+/** 지금 진행 단계 — 결과 단계(STAGES) + 낙찰 뒤 진행 기록(TRACK_EV)으로 정한다 */
+function pipeOf(r) {
+  const st = stageOf(r);
+  if (st === "first") return "first";
+  if (st === "docs") return "jeok";
+  if (st === "review") return "review";
+  if (st === "second") return "second";
+  if (st === "won") {
+    const evs = trackEvents(trackOf(r.no));
+    const has = (k) => evs.some((e) => e.k === k);
+    if (r.doc?.pipeDone || has("paid")) return "done";
+    if (has("junjong") || has("bill")) return "close";
+    if (has("start") || has("restart") || has("partial") || has("stop")) return "doing";
+    return "start";
+  }
+  return null;
+}
+/** 줄에 보일 단계 — 차순위는 차순위였던 공고에만 */
+function pipeSteps(r) {
+  const cur = pipeOf(r);
+  const wasSecond = cur === "second" || !!r.doc?.wasSecond || !!r.doc?.stageDates?.second || r.res?.rank === 2;
+  return PIPE.filter((p) => !p.opt || wasSecond);
+}
+/** 단계마다 날짜(없으면 빈칸) */
+function pipeDates(r) {
+  const d = r.doc || {};
+  const sd = d.stageDates || {};
+  const st = stageOf(r);
+  const evs = trackEvents(trackOf(r.no));
+  const opened = parseDT(String(r.res?.d || r.openg || r.close || "").slice(0, 19))?.getTime() || null;
+  const stg = (k, sk) => sd[sk] || (st === sk ? d.stageAt : null) || null;
+  return {
+    first: sd.first || opened,
+    jeok: stg("jeok", "docs"),
+    review: stg("review", "review"),
+    second: stg("second", "second"),
+    start: evAt(evs, ["start"]) || null,
+    doing: evAt(evs, ["restart", "partial", "stop"], true),
+    close: evAt(evs, ["junjong", "bill"], true),
+    done: evAt(evs, ["paid"], true) || d.doneAt || null,
+  };
+}
+function pipeStripHTML(r, mode) {
+  const cur = pipeOf(r);
+  if (!cur) return "";
+  const steps = pipeSteps(r);
+  const ci = steps.findIndex((p) => p.key === cur);
+  const dates = mode === "pop" ? pipeDates(r) : null;
+  const one = (p, i) => {
+    const cls = `ps${i < ci ? " done" : ""}${i === ci ? " on" : ""}${p.btn && mode === "pop" ? " btn" : ""}`;
+    const inner = `<b>${esc(p.label)}</b>${dates ? `<i>${dates[p.key] ? esc(fmtMD(dates[p.key])) : "—"}</i>` : ""}`;
+    return p.btn && mode === "pop"
+      ? `<button type="button" class="${cls}" data-pop-sec="${p.key}" aria-expanded="false">${inner}</button>`
+      : `<span class="${cls}">${inner}</span>`;
+  };
+  return `<div class="pipe ${mode === "pop" ? "pop" : "card"}" aria-label="진행 단계 — 지금 ${esc(PIPE_BY[cur].label)}">${steps.map(one).join(`<span class="pa" aria-hidden="true"></span>`)}</div>`;
+}
+/* 고객 VIP 단계 — 관리자가 남의 내공고를 볼 때는 VIP 2 이상으로 본다 */
+function vipLevel() {
+  const c = state.customer || {};
+  const lv = c.paidManage === true ? 3 : c.paidDoc === true ? 2 : 1;
+  return state.adminMode && !state.asCustomer ? Math.max(lv, 2) : lv;
+}
 
 /* 관심 업종 — data/customer-notices.json 의 ind 값과 같은 이름 */
 const INDS = ["건설폐기물", "생활폐기물", "지정폐기물", "음식물류", "의료폐기물",
@@ -1106,6 +1197,7 @@ function stageOf(row) {
 function colOf(row, now) {
   const close = parseDT(row.close)?.getTime() || 0;
   if (close > now) return 1;
+  if (row.doc?.archived) return 3;   /* 고객이 '지난 공고로 보내기'를 누른 공고 */
   const st = stageOf(row);
   if (st && STAGE_BY[st].col === 2) return 2;
   return 3;
@@ -1113,6 +1205,7 @@ function colOf(row, now) {
 /** 3번 줄의 한눈 라벨 */
 function lostLabel(row) {
   if (row.src === "past") return "개찰 완료";
+  if (row.doc?.archived) return "관리 끝";
   if (!row.res) return "결과 미확인";
   if (row.res.rank === 0) return "하한 미달";
   if (row.res.rank === -1) return "미참여";
@@ -1286,7 +1379,53 @@ function headHTML(c, data, adminMode) {
 const isBossView = () => ((state.adminMode && !state.asCustomer) || (state.isAdmin && !!state.demo && !state.asCustomer));
 
 /* ---------------- 그리기 : 줄 ---------------- */
+/* 관리 대상(2번 칸) 카드 — 맨 위 진행 단계 줄, 그 아래 상태 버튼, 제목. 누르면 공고 팝업 */
+function manageRowHTML(r) {
+  const doc = r.doc || {};
+  const st = stageOf(r);
+  const S = st ? STAGE_BY[st] : null;
+  const stale = !!(S && S.tone !== "off" && autoStageOf(r.res) === "lost");
+  const win = st === "won" || (S && S.tone === "ok");
+  const cur = pipeOf(r);
+  const price = r.est ?? r.bdgt ?? null;
+  const region = r.reg ? ((REGIONS.find((x) => x[0] === r.reg) || [r.reg, r.reg])[1]) : "";
+  const loc = [region, r.sgg].filter(Boolean).join(" ");
+  const dstr = r.res?.d || r.openg || r.close || "";
+  const myAmt = r.amount || r.doc?.amount || r.res?.amt || 0;
+  const bt = state.prices.get(String(r.no)) || null;
+  const btAmt = bt && Number(bt.price) > 0 ? Number(bt.price) : 0;
+  const stLabel = cur ? PIPE_BY[cur].label : (S ? S.short : "");
+  const tone = cur && ["start", "doing", "close"].includes(cur) ? "win" : cur === "done" ? "off" : (S ? S.tone : "");
+
+  return `<article class="mr mr2${stale ? " off" : ""}${win ? " win" : ""}" data-no="${esc(r.no)}" data-col="2">
+    <div class="mr-main">
+      ${pipeStripHTML(r, "card")}
+      <div class="mr-b">
+        ${S ? `<button type="button" class="mst ${tone}" data-act="stage" aria-expanded="false" title="${esc(S.label)} · 눌러서 단계 바꾸기">${esc(stLabel)}</button>` : ""}
+        ${r.ind ? `<span class="bd ind">${esc(r.ind)}</span>` : ""}
+        ${loc ? `<span class="bd">${esc(loc)}</span>` : ""}
+        ${r.src === "auto" ? `<span class="bd">자동 수집</span>` : ""}
+        ${stale ? `<span class="bd lab bad">낙찰 무산</span>` : ""}
+      </div>
+      <h4><button type="button" class="mr-open" data-act="pop">${esc(r.nm || r.no)}</button></h4>
+      <p class="mr-m">${[esc(r.org || (r.src === "auto" ? "내 업체 1·2순위" : "")),
+        price != null ? (r.win ? "추정 " : "") + "<b>" + fmtWon(price) + "</b>" : "",
+        r.win ? "낙찰 <b>" + fmtWon(r.win) + "</b>" : "",
+        dstr ? `개찰 <b>${esc(String(dstr).slice(0, 10).replace(/-/g, "."))}</b>` : "",
+        myAmt ? "내 투찰 " + nf.format(myAmt) + "원" : ""].filter(Boolean).join(" · ")}</p>
+      ${btAmt ? `<p class="mr-bt"><span class="k">입찰터미널 제공가</span><b>${nf.format(btAmt)}원</b>${bt.note ? `<span class="n">${esc(bt.note)}</span>` : ""}</p>` : ""}
+      ${cur ? `<p class="mr-next"><span>다음 할 일</span>${esc(PIPE_BY[cur].todo)}</p>` : ""}
+    </div>
+    ${S ? `<div class="mstp" hidden>
+      ${STAGES.map((s) => `<button type="button" class="mss ${s.tone}${s.key === st ? " on" : ""}" data-set="${s.key}">${esc(s.short)}</button>`).join("")}
+      <button type="button" class="mss auto" data-set="auto">자동</button>
+      <span class="mss-n">${doc.manualStage ? "손으로 정함" : "자동 판정"}</span>
+    </div>` : ""}
+  </article>`;
+}
+
 function rowHTML(r, col) {
+  if (col === 2) return manageRowHTML(r);
   const doc = r.doc || {};
   const st = stageOf(r);
   const S = st ? STAGE_BY[st] : null;
@@ -1330,6 +1469,7 @@ function rowHTML(r, col) {
       ${trackSummary(r, col)}
       ${col !== 1 && myAmt ? `<div class="mr-g"><button type="button" class="mlink" data-act="graph">낙찰률 위치</button><div data-graph hidden></div></div>` : ""}
       ${isBossView() && col === 1 ? `<p class="mr-a"><button type="button" class="mlink" data-act="price">분석 하기</button></p>` : ""}
+      ${col === 3 && doc.archived ? `<p class="mr-a"><button type="button" class="mlink" data-act="unarchive">관리 대상으로 되돌리기</button></p>` : ""}
     </div>
     <div class="mr-act">
       ${S ? `<button type="button" class="mst ${S.tone}" data-act="stage" aria-expanded="false" title="${esc(S.label)}">${esc(S.short)}</button>` : ""}
@@ -1457,6 +1597,247 @@ async function onMngEvent(e) {
     const next = evs.slice();
     next[i] = { ...next[i], at: new Date(ed.value + "T12:00:00").getTime() };
     await mngSave(next, "날짜를 고쳤습니다 — " + (TRACK_EV_BY[next[i].k]?.label || next[i].k));
+  }
+}
+
+/* ============================================================
+   관리 대상 공고 팝업 (2026-12-22) — 공고 하나를 이 팝업 한 화면에서 관리
+   맨 위 진행 단계 줄(단계 밑 날짜) → 제목 → 요약 → [적격심사·착수계·준공·청구 펼침]
+   → 공고 정보 → 일정·메모·진행 기록 → 지난 공고로 보내기
+   착수계·준공계·청구서 자동 작성은 다음 단계 — 지금은 '준비 중' 자리만 둔다.
+   ============================================================ */
+const bpop = { no: null, sec: null };
+
+function vip2PitchHTML(what) {
+  const v2 = SV_CARDS.find((c) => c.k === "v2");
+  const r = rowOf(bpop.no) || {};
+  return `<div class="bp-vip">
+    <p class="bp-vip-k"><span class="vip v2">VIP 2</span>${esc(what)}는 VIP 2부터 열립니다</p>
+    <ul class="bp-vip-l">${v2.items.map((it) => `<li><b>${esc(it.t)}</b><span>${esc(it.d)}</span></li>`).join("")}
+      <li><b>착수계·재착수계</b><span>낙찰 뒤 착수계를 자동으로 작성합니다(재착수계 포함).</span></li></ul>
+    <div class="bp-vip-p"><span>월 이용료</span><b>가격 안내 준비 중</b></div>
+    <a class="bp-cta" href="sms:010-9947-0078?body=${encodeURIComponent("[VIP 2 문의] " + (r.no || "") + " " + (r.nm || ""))}">VIP 2 문의하기</a>
+  </div>`;
+}
+
+function popSecHTML(r, sec) {
+  if (!sec) return "";
+  const lv = vipLevel();
+  const name = { jeok: "적격심사", start: "착수계", close: "준공·청구" }[sec];
+  if (lv < 2) return `<section class="bp-sec open" data-sec="${sec}"><h3>${esc(name)}</h3>${vip2PitchHTML(name)}</section>`;
+  if (sec === "jeok") {
+    const src = "jeokgyeok.html?embed=1&q=" + encodeURIComponent(r.no || "");
+    return `<section class="bp-sec open" data-sec="jeok"><h3>적격심사 <small>점수 계산 · 과거 이력 · 서류 출력 · 기준표</small></h3>
+      <iframe id="jeok-pop-fr" class="jeok-fr bp-fr" src="${esc(src)}" title="적격심사 관리"></iframe></section>`;
+  }
+  const soon = sec === "start"
+    ? ["착수계 서류 자동 작성", "재착수계는 착수계 안에서 골라 씁니다", "회사 정보(상호·대표·계좌·도장)는 설정에 한 번 저장해 자동으로 채웁니다"]
+    : ["준공계 자동 작성", "대금 청구서 자동 작성", "발주처별 제출 서류 체크리스트"];
+  return `<section class="bp-sec open" data-sec="${sec}"><h3>${esc(name)}</h3>
+    <div class="bp-soon"><span class="bp-soon-t">준비 중</span>
+      <p>${esc(name)} 작성 기능을 만들고 있습니다. 완성되면 이 자리에서 바로 씁니다.</p>
+      <ul>${soon.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div></section>`;
+}
+
+function bidPopHTML(r) {
+  const d = r.doc || {};
+  const cur = pipeOf(r);
+  const st = stageOf(r);
+  const S = st ? STAGE_BY[st] : null;
+  const myAmt = r.amount || d.amount || r.res?.amt || 0;
+  const base = r.est ?? r.bdgt ?? null;
+  const opened = String(r.res?.d || r.openg || r.close || "").slice(0, 16).replace(/-/g, ".");
+  const evs = trackEvents(trackOf(r.no));
+  const ymd = fmtYMD(Date.now());
+  const lv = vipLevel();
+  const info = [
+    ["공고번호", esc(r.no)],
+    ["발주처", esc(r.org || "—")],
+    ["기초금액", base != null ? esc(fmtWon(base)) : "—"],
+    ["개찰일", esc(opened || "—")],
+    ["내 투찰가", myAmt ? `<b>${nf.format(myAmt)}원</b>` : "—"],
+    r.win ? ["낙찰가", esc(fmtWon(r.win))] : null,
+    r.ind ? ["업종", esc(r.ind)] : null,
+  ].filter(Boolean);
+  const demoSw = state.demo ? `<div class="bp-demo"><span>데모 보기</span>
+      <button type="button" class="${lv < 2 ? "on" : ""}" data-pop-vip="1">VIP 1</button>
+      <button type="button" class="${lv >= 2 ? "on" : ""}" data-pop-vip="2">VIP 2</button></div>` : "";
+  return `<div class="bp-b" role="document">
+    <div class="bp-pipe">${pipeStripHTML(r, "pop")}</div>
+    <header class="bp-h">
+      <div class="bp-hl">
+        <div class="bp-chips">${cur ? `<span class="mst ${["start", "doing", "close"].includes(cur) ? "win" : cur === "done" ? "off" : (S?.tone || "")}">${esc(PIPE_BY[cur].label)}</span>` : ""}
+          <span class="vip v${lv}">VIP ${lv}</span>${demoSw}</div>
+        <h2 id="bp-t">${esc(r.nm || r.no)}</h2>
+      </div>
+      <button type="button" class="bp-x" data-pop-close aria-label="닫기">×</button>
+    </header>
+    <div class="bp-sum">
+      <div><span>내 투찰가</span><b>${myAmt ? nf.format(myAmt) + "원" : "—"}</b></div>
+      <div><span>다음 할 일</span><b>${cur ? esc(PIPE_BY[cur].todo) : "—"}</b></div>
+    </div>
+    <p class="bp-hint">위 단계에서 <b>적격심사 · 착수계 · 준공·청구</b>를 누르면 여기 아래로 펼쳐집니다.</p>
+    <div data-pop-sec-box>${popSecHTML(r, bpop.sec)}</div>
+    <section class="bp-sec">
+      <h3>공고 정보</h3>
+      <dl class="bp-info">${info.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+      ${r.url ? `<a class="mlink" href="${esc(r.url)}" target="_blank" rel="noopener">나라장터에서 공고 보기</a>` : ""}
+    </section>
+    <section class="bp-sec">
+      <h3>일정 · 메모</h3>
+      <div class="bp-plan">
+        <label><span>다음 일정</span><input type="date" data-pop-next-at value="${esc(d.nextAt || "")}"></label>
+        <label class="grow"><span>무슨 일</span><input type="text" class="cu-in" data-pop-next-note maxlength="60" placeholder="예: 적격심사 서류 제출" value="${esc(d.nextNote || "")}"></label>
+      </div>
+      <label class="bp-memo"><span>메모</span><textarea data-pop-memo maxlength="1000" rows="3" placeholder="이 공고에 남길 메모">${esc(d.memo || "")}</textarea></label>
+      <button type="button" class="cu-btn sm" data-pop-save>일정·메모 저장</button>
+      ${st === "won" ? `<div class="bp-track">
+        <h4>진행 기록 <small>낙찰 뒤 일어난 일을 날짜와 함께 누르면 위 단계 줄이 따라 움직입니다</small></h4>
+        ${evs.length ? histChips(evs) : `<p class="mng-empty">아직 기록이 없습니다.</p>`}
+        <label class="mtr-date"><span>날짜</span><input type="date" data-pop-date value="${ymd}"></label>
+        <div class="mng-chips">${TRACK_EV.map((e) => `<button type="button" class="mss" data-pop-add="${e.key}">${esc(e.label)}</button>`).join("")}</div>
+        ${evs.length ? `<button type="button" class="mss auto" data-pop-undo>마지막 기록 취소</button>` : ""}
+      </div>` : ""}
+    </section>
+    <footer class="bp-f">
+      <button type="button" class="cu-btn" data-pop-archive>지난 공고로 보내기</button>
+      <button type="button" class="cu-btn ghost" data-pop-close>닫기</button>
+    </footer>
+  </div>`;
+}
+
+function openBidPop(r) {
+  let el = $("#bid-pop");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "bid-pop"; el.className = "cu-modal bpop";
+    el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-labelledby", "bp-t");
+    document.body.appendChild(el);
+    el.addEventListener("click", onPopEvent);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && bpop.no) closeBidPop(); });
+  }
+  if (bpop.no !== String(r.no)) bpop.sec = null;
+  bpop.no = String(r.no);
+  paintBidPop();
+  el.hidden = false;
+  el.scrollTop = 0;
+  document.body.style.overflow = "hidden";
+}
+
+function paintBidPop() {
+  const el = $("#bid-pop");
+  const r = bpop.no && rowOf(bpop.no);
+  if (!el || !r) return;
+  const keep = el.scrollTop;
+  el.innerHTML = bidPopHTML(r);
+  el.scrollTop = keep;
+  markPopSec();
+  scrollPipes(el);
+}
+
+function markPopSec() {
+  $$("#bid-pop [data-pop-sec]").forEach((b) => {
+    const on = b.dataset.popSec === bpop.sec;
+    b.classList.toggle("sel", on);
+    b.setAttribute("aria-expanded", String(on));
+  });
+}
+
+function closeBidPop() {
+  const el = $("#bid-pop");
+  if (!el) return;
+  el.hidden = true; el.innerHTML = "";
+  bpop.no = null; bpop.sec = null;
+  document.body.style.overflow = "";
+}
+
+/* 진행 단계 줄이 길면 지금 단계가 가운데 오게 */
+function scrollPipes(root) {
+  $$(".pipe", root || document).forEach((p) => {
+    const on = p.querySelector(".ps.on");
+    if (on && p.scrollWidth > p.clientWidth) p.scrollLeft = Math.max(0, on.offsetLeft - (p.clientWidth - on.offsetWidth) / 2);
+  });
+}
+
+async function popSave(patch, msg) {
+  const r = rowOf(bpop.no);
+  if (!r) return false;
+  try {
+    await patchBid(r, patch);
+    if (msg) toast(msg);
+    return true;
+  } catch (err) {
+    console.error(err);
+    toast(RULE_HINT, true);
+    return false;
+  }
+}
+
+async function popTrack(evs, msg) {
+  const r = rowOf(bpop.no);
+  if (!r) return;
+  try { await saveTrack(r, evs); toast(msg); }
+  catch (err) { console.error(err); toast("저장하지 못했습니다 — Firebase 콘솔에 firestore.rules(track 규칙)를 게시해야 합니다.", true); }
+  await renderApp({ keepScroll: true });
+  paintBidPop();
+}
+
+async function onPopEvent(e) {
+  const el = $("#bid-pop");
+  if (e.target === el || e.target.closest("[data-pop-close]")) { closeBidPop(); return; }
+  const r = bpop.no && rowOf(bpop.no);
+  if (!r) return;
+
+  const sec = e.target.closest("[data-pop-sec]");
+  if (sec) {
+    bpop.sec = bpop.sec === sec.dataset.popSec ? null : sec.dataset.popSec;
+    const box = el.querySelector("[data-pop-sec-box]");
+    if (box) box.innerHTML = popSecHTML(r, bpop.sec);
+    markPopSec();
+    if (bpop.sec) box?.firstElementChild?.scrollIntoView({ block: "start", behavior: "smooth" });
+    return;
+  }
+
+  /* 데모 전용 — VIP 1/2 화면 바꿔 보기 (브라우저 저장소의 샘플 고객만 바뀜) */
+  const vip = e.target.closest("[data-pop-vip]");
+  if (vip && state.demo) {
+    const on = vip.dataset.popVip === "2";
+    state.customer = { ...state.customer, paidDoc: on, paidManage: on ? state.customer.paidManage : false };
+    try { await state.store.updateCustomer(state.viewUid, { paidDoc: on, paidManage: state.customer.paidManage }); } catch (er) { /* 데모 */ }
+    await renderApp({ keepScroll: true });
+    paintBidPop();
+    toast(on ? "데모를 VIP 2 화면으로 바꿨습니다." : "데모를 VIP 1 화면으로 바꿨습니다.");
+    return;
+  }
+
+  if (e.target.closest("[data-pop-save]")) {
+    const nextAt = el.querySelector("[data-pop-next-at]")?.value || "";
+    const nextNote = (el.querySelector("[data-pop-next-note]")?.value || "").trim().slice(0, 60);
+    const memo = (el.querySelector("[data-pop-memo]")?.value || "").slice(0, 1000);
+    await popSave({ nextAt, nextNote, memo }, "일정·메모를 저장했습니다.");
+    return;
+  }
+
+  const add = e.target.closest("[data-pop-add]");
+  if (add) {
+    const di = el.querySelector("[data-pop-date]");
+    const at = di && di.value ? new Date(di.value + "T12:00:00").getTime() : Date.now();
+    const evs = trackEvents(trackOf(r.no));
+    await popTrack(evs.concat([{ k: add.dataset.popAdd, at: Number.isFinite(at) ? at : Date.now() }]),
+      "기록했습니다 — " + TRACK_EV_BY[add.dataset.popAdd].label);
+    return;
+  }
+  if (e.target.closest("[data-pop-undo]")) {
+    const evs = trackEvents(trackOf(r.no));
+    if (evs.length) await popTrack(evs.slice(0, -1), "마지막 기록을 지웠습니다.");
+    return;
+  }
+
+  if (e.target.closest("[data-pop-archive]")) {
+    const ok = await popSave({ archived: true, archivedAt: Date.now() }, "지난 공고로 보냈습니다 — 지난 공고에서 되돌릴 수 있습니다.");
+    if (!ok) return;
+    closeBidPop();
+    await renderApp({ keepScroll: true });
   }
 }
 
@@ -1614,6 +1995,7 @@ async function renderApp(opts = {}) {
   $("#view-app").innerHTML = headHTML(c, data, adminMode) + listHTML;
   bindApp();
   paintGraphs();
+  scrollPipes($("#view-app"));
   if (opts.keepScroll !== false) window.scrollTo(0, y);
   else window.scrollTo(0, 0);
 }
@@ -1732,8 +2114,9 @@ function vip2ModalHTML(r) {
 window.addEventListener("message", (e) => {
   const d = e.data;
   if (!d || !d.type || d.type.indexOf("jy-") !== 0) return;
-  const fr = document.getElementById("jeok-fr");
-  if (!fr || e.source !== fr.contentWindow) return;
+  const fr = ["jeok-fr", "jeok-pop-fr"].map((id) => document.getElementById(id))
+    .find((f) => f && e.source === f.contentWindow);
+  if (!fr) return;
   if (d.type === "jy-height") {
     const h = Number(d.h) || 0;
     if (h > 200) fr.style.height = Math.min(h, 30000) + "px";
@@ -1846,7 +2229,9 @@ async function onAppClick(e) {
     const key = setBtn.dataset.set;
     const patch = key === "auto"
       ? { stage: "", stageAt: Date.now(), manualStage: false }
-      : { stage: key, stageAt: Date.now(), manualStage: true };
+      : { stage: key, stageAt: Date.now(), manualStage: true,
+          stageDates: { ...(r.doc?.stageDates || {}), [key]: Date.now() } };
+    if (stageOf(r) === "second" && key !== "second") patch.wasSecond = true;
     try {
       await patchBid(r, patch);
       toast(key === "auto" ? "자동 판정으로 되돌렸습니다." : "단계를 바꿨습니다 — " + STAGE_BY[key].label);
@@ -1855,6 +2240,14 @@ async function onAppClick(e) {
       console.error(err);
       toast(RULE_HINT, true);
     }
+    return;
+  }
+
+  /* 관리 대상 카드 — 버튼·링크가 아닌 곳을 눌러도 공고 팝업이 열린다 */
+  const card2 = e.target.closest('.mr[data-col="2"]');
+  if (card2 && !e.target.closest('a, input, textarea, .mstp, [data-act]:not([data-act="pop"])')) {
+    const r2 = rowOf(card2.dataset.no);
+    if (r2) openBidPop(r2);
     return;
   }
 
@@ -1868,6 +2261,14 @@ async function onAppClick(e) {
   const act = btn.dataset.act;
 
   if (act === "manage") { openManageSheet(r); return; }
+  if (act === "unarchive") {
+    try {
+      await patchBid(r, { archived: false, archivedAt: Date.now() });
+      toast("관리 대상으로 되돌렸습니다.");
+      await renderApp({ keepScroll: true });
+    } catch (err) { console.error(err); toast(RULE_HINT, true); }
+    return;
+  }
   if (act === "stage") {
     const panel = art.querySelector(".mstp");
     if (panel) {
