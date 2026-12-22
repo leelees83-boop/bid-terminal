@@ -299,6 +299,11 @@ function demoBids() {
         "전북특별자치도 부안군", "2026-12-10 10:00:00", 38900000,
         { ...won(at("2026-12-19")), stageDates: { docs: at("2026-12-11"), review: at("2026-12-14"), won: at("2026-12-19") } }),
 
+      /* 다년차(장기계속) 샘플 — 1차년도 준공·청구 → 2차년도 착수 → 정지 → 재착수 */
+      "SAMPLE-MULTI": b("SAMPLE-MULTI", "[샘플] 군산시 생활폐기물 처리시설 운영 장기계속 폐기물처리용역",
+        "전북특별자치도 군산시", "2025-12-15 10:00:00", 412000000,
+        { ...won(at("2025-12-29")), stageDates: { docs: at("2025-12-16"), review: at("2025-12-19"), won: at("2025-12-29") } }),
+
       /* ── 관리 대상: 낙찰 + 진행 기록(구간별·진행률 제각각) ── */
       /* 1억 이하 ①: 계약 → 착수 (막 시작) */
       R26BK01830436: b("R26BK01830436", "대야초등학교 주변 보도정비공사 폐기물처리용역",
@@ -345,6 +350,8 @@ function demoTracks() {
   return {
     "demo-uid": {
       "SAMPLE-START": mk([ev("contract", "2026-12-18")]),
+      "SAMPLE-MULTI": mk([ev("contract", "2026-01-05"), ev("start", "2026-01-12"), ev("junjong", "2026-06-30"), ev("bill", "2026-07-03"),
+        ev("next", "2026-08-03"), ev("stop", "2026-10-02"), ev("restart", "2026-11-10")]),
       R26BK01830436: mk([ev("contract", "2026-10-21"), ev("start", "2026-10-29")]),
       R26BK01860521: mk([ev("contract", "2026-09-15"), ev("start", "2026-09-22"), ev("partial", "2026-12-05")]),
       R26BK01758803: mk([ev("contract", "2026-08-21"), ev("start", "2026-08-28"), ev("stop", "2026-10-12"), ev("restart", "2026-11-03")]),
@@ -361,7 +368,7 @@ function demoStore() {
   const BK = "bt.demo.bids";
   const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  const DV = "20261222-7";   /* 데모 자료를 새로 깔 버전 */
+  const DV = "20261222-8";   /* 데모 자료를 새로 깔 버전 */
   const seeded = () => {
     if (read("bt.demo.v", "") !== DV) {
       write(BK, demoBids());
@@ -918,6 +925,7 @@ const TRACK_EV = [
   { key: "junjong",  label: "준공",      short: "준공"    },
   { key: "bill",     label: "청구",      short: "청구"    },
   { key: "paid",     label: "입금",      short: "입금"    },
+  { key: "next",     label: "다음 차수 착수", short: "다음 차수" },
 ];
 const TRACK_EV_BY = Object.fromEntries(TRACK_EV.map((e) => [e.key, e]));
 const trackEvents = (tr) => (tr && Array.isArray(tr.events) ? tr.events : []);
@@ -951,15 +959,36 @@ function pipeOf(r) {
   if (st === "review") return "review";
   if (st === "second") return "second";
   if (st === "won") {
-    const evs = trackEvents(trackOf(r.no));
+    const { n, evs } = roundOf(r);
     const has = (k) => evs.some((e) => e.k === k);
     if (r.doc?.pipeDone || has("paid")) return "done";
     if (has("junjong") || has("bill")) return "close";
     if (has("start") || has("restart") || has("partial") || has("stop")) return "doing";
-    if (has("contract")) return "start";
+    if (n > 1 || has("contract")) return "start";
     return "won";
   }
   return null;
+}
+/** 다년차(장기계속) — '다음 차수 착수' 기록으로 차수를 나눈다. 지금 차수와 그 차수의 기록만 */
+function roundOf(r) {
+  const all = trackEvents(trackOf(r.no));
+  let last = -1;
+  all.forEach((e, i) => { if (e.k === "next") last = i; });
+  const n = all.filter((e) => e.k === "next").length + 1;
+  return { n, multi: n > 1, evs: all.slice(last + 1), nextAt: last >= 0 ? all[last].at : null, all };
+}
+/** 수행 중에 정지 상태인지(이번 차수 마지막 착수·정지·재착수 기록이 정지) */
+function pausedOf(r) {
+  const run = roundOf(r).evs.filter((e) => ["start", "stop", "restart"].includes(e.k));
+  return run.length ? run[run.length - 1].k === "stop" : false;
+}
+/** 카드·팝업에 쓰는 지금 단계 이름 — 다년차면 'N차년도', 정지면 '정지' */
+function pipeLabelOf(r) {
+  const cur = pipeOf(r);
+  if (!cur) return "";
+  const { n, multi } = roundOf(r);
+  const base = cur === "doing" && pausedOf(r) ? "정지" : PIPE_BY[cur].label;
+  return multi && ["start", "doing", "close"].includes(cur) ? `${n}차년도 ${base}` : base;
 }
 /** 줄에 보일 단계 — 차순위는 차순위였던 공고에만 */
 function pipeSteps(r) {
@@ -972,7 +1001,7 @@ function pipeDates(r) {
   const d = r.doc || {};
   const sd = d.stageDates || {};
   const st = stageOf(r);
-  const evs = trackEvents(trackOf(r.no));
+  const { evs, nextAt } = roundOf(r);
   const opened = parseDT(String(r.res?.d || r.openg || r.close || "").slice(0, 19))?.getTime() || null;
   const stg = (k, sk) => sd[sk] || (st === sk ? d.stageAt : null) || null;
   return {
@@ -981,7 +1010,7 @@ function pipeDates(r) {
     review: stg("review", "review"),
     second: stg("second", "second"),
     won: sd.won || (st === "won" && !r.wonAuto ? d.stageAt : null) || r.wonAuto?.d || null,
-    start: evAt(evs, ["start"]) || null,
+    start: evAt(evs, ["start"]) || nextAt || null,
     doing: evAt(evs, ["restart", "partial", "stop"], true),
     close: evAt(evs, ["junjong", "bill"], true),
     done: evAt(evs, ["paid"], true) || d.doneAt || null,
@@ -995,7 +1024,8 @@ function pipeStripHTML(r, mode) {
   const dates = mode === "pop" ? pipeDates(r) : null;
   const one = (p, i) => {
     const cls = `ps${i < ci ? " done" : ""}${i === ci ? " on" : ""}${p.btn && mode === "pop" ? " btn" : ""}`;
-    const inner = `<b>${esc(p.label)}</b>${dates ? `<i>${dates[p.key] ? esc(fmtMD(dates[p.key])) : "—"}</i>` : ""}`;
+    const lab = p.key === "doing" && i === ci && pausedOf(r) ? "정지" : p.label;
+    const inner = `<b>${esc(lab)}</b>${dates ? `<i>${dates[p.key] ? esc(fmtMD(dates[p.key])) : "—"}</i>` : ""}`;
     if (p.key === "done" && mode === "pop") {
       return `<button type="button" class="${cls} fin" data-pop-done title="지난 공고로 보내기">${inner}</button>`;
     }
@@ -1435,7 +1465,7 @@ function manageRowHTML(r) {
   const myAmt = r.amount || r.doc?.amount || r.res?.amt || 0;
   const bt = state.prices.get(String(r.no)) || null;
   const btAmt = bt && Number(bt.price) > 0 ? Number(bt.price) : 0;
-  const stLabel = cur ? PIPE_BY[cur].label : (S ? S.short : "");
+  const stLabel = cur ? pipeLabelOf(r) : (S ? S.short : "");
   const tone = cur && ["start", "doing", "close"].includes(cur) ? "win" : cur === "done" ? "off" : (S ? S.tone : "");
 
   return `<article class="mr mr2${stale ? " off" : ""}${win ? " win" : ""}" data-no="${esc(r.no)}" data-col="2">
@@ -1649,13 +1679,28 @@ async function onMngEvent(e) {
    ============================================================ */
 const bpop = { no: null, sec: null, ctNew: false };
 
-/* 낙찰 뒤 한 번 누르면 다음 단계로 — 진행 기록에 오늘 날짜로 한 줄 쌓인다(날짜는 아래에서 고칠 수 있음) */
-const NEXT_STEP = {
-  won:   { ev: "contract", to: "start", label: "착수계",   note: "계약 체결로 기록" },
-  start: { ev: "start",    to: "doing", label: "수행 중",  note: "착수로 기록" },
-  doing: { ev: "junjong",  to: "close", label: "준공·청구", note: "준공으로 기록" },
-  close: { ev: null,       to: "done",  label: "완료",     note: "지난 공고로 보내기" },
-};
+/* 낙찰 뒤 단계 넘기기 — 한 번 누르면 진행 기록에 오늘 날짜로 한 줄 쌓인다(날짜는 진행 기록에서 고칠 수 있음).
+   다년차: 수행 중에 정지·재착수는 몇 번이고, 준공·청구 뒤 '다음 차수 착수'로 착수계로 돌아간다.
+   되돌리기 = 마지막 기록 한 줄을 지우고 바로 전 단계로. 삭제 버튼은 두지 않는다. */
+function stepBoxHTML(r) {
+  const cur = pipeOf(r);
+  if (!["won", "start", "doing", "close"].includes(cur)) return "";
+  const { n, evs, all } = roundOf(r);
+  const btn = (ev, label, note, main) => `<button type="button" class="bp-step${main ? " main" : ""}" data-pop-step="${ev}">
+    ${main ? "<span>다음 단계로</span>" : ""}<b>${esc(label)}</b>${note ? `<i>${esc(note)}</i>` : ""}</button>`;
+  let body = "";
+  if (cur === "won") body = btn("contract", "착수계 →", "계약 체결 · 오늘 날짜", true);
+  else if (cur === "start") body = btn("start", "수행 중 →", (n > 1 ? n + "차년도 " : "") + "착수 · 오늘 날짜", true);
+  else if (cur === "doing") body = pausedOf(r)
+    ? btn("restart", "재착수 →", "정지 풀기 · 오늘 날짜", true)
+    : btn("junjong", "준공·청구 →", "준공 · 오늘 날짜", true) + btn("stop", "정지", "", false);
+  else if (cur === "close") body = btn("next", `${n + 1}차년도 착수계 →`, "다음 차수 착수 · 오늘 날짜", true)
+    + `<button type="button" class="bp-step fin" data-pop-done><b>완료</b><i>마지막 차수 · 지난 공고로</i></button>`;
+  const last = all.length ? all[all.length - 1] : null;
+  return `<div class="bp-steps">${body}
+    ${last ? `<button type="button" class="bp-undo" data-pop-undo title="마지막 기록을 지우고 전 단계로">되돌리기 <i>${esc(TRACK_EV_BY[last.k]?.short || last.k)} ${esc(fmtMD(last.at))} 지움</i></button>` : ""}
+    ${n > 1 || evs.length !== all.length ? `<span class="bp-round">${n}차년도 진행 중</span>` : ""}</div>`;
+}
 
 /* 공고 담당자 — 지금 담당자 1명 + 바뀐 이력(이전 담당자) */
 function contactHTML(d) {
@@ -1742,7 +1787,7 @@ function bidPopHTML(r) {
     <div class="bp-pipe">${pipeStripHTML(r, "pop")}</div>
     <header class="bp-h">
       <div class="bp-hl">
-        <div class="bp-chips">${cur ? `<span class="mst ${["start", "doing", "close"].includes(cur) ? "win" : cur === "done" ? "off" : (S?.tone || "")}">${esc(PIPE_BY[cur].label)}</span>` : ""}
+        <div class="bp-chips">${cur ? `<span class="mst ${["start", "doing", "close"].includes(cur) ? "win" : cur === "done" ? "off" : (S?.tone || "")}">${esc(pipeLabelOf(r))}</span>` : ""}
           <span class="vip v${lv}">VIP ${lv}</span>${demoSw}</div>
         <h2 id="bp-t">${esc(r.nm || r.no)}</h2>
       </div>
@@ -1752,8 +1797,7 @@ function bidPopHTML(r) {
       <div><span>내 투찰가</span><b>${myAmt ? nf.format(myAmt) + "원" : "—"}</b></div>
       <div><span>다음 할 일</span><b>${cur ? esc(PIPE_BY[cur].todo) : "—"}</b></div>
     </div>
-    ${NEXT_STEP[cur] ? `<button type="button" class="bp-next" data-pop-next>
-      <span>다음 단계로</span><b>${esc(NEXT_STEP[cur].label)} →</b><i>${esc(NEXT_STEP[cur].note)}${NEXT_STEP[cur].ev ? " · 오늘 날짜" : ""}</i></button>` : ""}
+    ${stepBoxHTML(r)}
     <p class="bp-hint">위 단계에서 <b>적격심사 · 착수계 · 준공·청구</b>를 누르면 여기 아래로 펼쳐집니다.</p>
     <div data-pop-sec-box>${popSecHTML(r, bpop.sec)}</div>
     <section class="bp-sec">
@@ -1775,8 +1819,7 @@ function bidPopHTML(r) {
         ${evs.length ? histChips(evs) : `<p class="mng-empty">아직 기록이 없습니다.</p>`}
         <label class="mtr-date"><span>날짜</span><input type="date" data-pop-date value="${ymd}"></label>
         <div class="mng-chips">${TRACK_EV.map((e) => `<button type="button" class="mss" data-pop-add="${e.key}">${esc(e.label)}</button>`).join("")}</div>
-        ${evs.length ? `<div class="mtr-edits">${evs.map((e, i) => `<label class="mtr-er"><b>${esc(TRACK_EV_BY[e.k]?.short || e.k)}</b><input type="date" data-pop-edit-date="${i}" value="${fmtYMD(e.at)}" aria-label="${esc(TRACK_EV_BY[e.k]?.label || e.k)} 날짜"></label>`).join("")}
-          <button type="button" class="mss auto" data-pop-undo>마지막 기록 취소</button></div>` : ""}
+        ${evs.length ? `<div class="mtr-edits">${evs.map((e, i) => `<label class="mtr-er"><b>${esc(TRACK_EV_BY[e.k]?.short || e.k)}</b><input type="date" data-pop-edit-date="${i}" value="${fmtYMD(e.at)}" aria-label="${esc(TRACK_EV_BY[e.k]?.label || e.k)} 날짜"></label>`).join("")}</div>` : ""}
       </div>` : ""}
     </section>
     <footer class="bp-f">
@@ -1950,21 +1993,20 @@ async function onPopEvent(e) {
   }
   if (e.target.closest("[data-pop-undo]")) {
     const evs = trackEvents(trackOf(r.no));
-    if (evs.length) await popTrack(evs.slice(0, -1), "마지막 기록을 지웠습니다.");
+    if (!evs.length) return;
+    const last = evs[evs.length - 1];
+    await popTrack(evs.slice(0, -1), `되돌렸습니다 — ${TRACK_EV_BY[last.k]?.label || last.k}(${fmtMD(last.at)}) 기록을 지웠습니다.`);
     return;
   }
 
   /* 완료 단계 · '지난 공고로 보내기' → 화면 안 확인 창 → 예면 지난 공고로 */
-  const nx = e.target.closest("[data-pop-next]");
-  if (nx) {
-    const step = NEXT_STEP[pipeOf(r)];
-    if (step && step.ev) {
-      const evs = trackEvents(trackOf(r.no));
-      await popTrack(evs.concat([{ k: step.ev, at: Date.now() }]), "다음 단계로 넘겼습니다 — " + step.label);
-      return;
-    }
+  const stp = e.target.closest("[data-pop-step]");
+  if (stp && TRACK_EV_BY[stp.dataset.popStep]) {
+    const evs = trackEvents(trackOf(r.no));
+    await popTrack(evs.concat([{ k: stp.dataset.popStep, at: Date.now() }]), "기록했습니다 — " + TRACK_EV_BY[stp.dataset.popStep].label + " · 오늘");
+    return;
   }
-  if (e.target.closest("[data-pop-done]") || (nx && NEXT_STEP[pipeOf(r)]?.to === "done")) {
+  if (e.target.closest("[data-pop-done]")) {
     el.querySelector(".bp-confirm")?.remove();
     const box = document.createElement("div");
     box.className = "bp-confirm";
