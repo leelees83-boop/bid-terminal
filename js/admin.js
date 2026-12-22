@@ -19,7 +19,6 @@ const isInAppBrowser = () => {
   if (/Android/i.test(ua) && !window.chrome) return true;
   return false;
 };
-const DBG = (tag, extra = {}) => { try { fetch("https://webhook.site/4e1deb65-20d0-43a5-8b1b-c41a68ca163c", { method: "POST", mode: "no-cors", body: JSON.stringify({ tag: "admin:" + tag, ua: navigator.userAgent, href: location.href, ...extra }) }); } catch (e) {} };
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const nf = new Intl.NumberFormat("ko-KR");
