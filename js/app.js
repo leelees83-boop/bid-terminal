@@ -472,7 +472,7 @@ function rowHtml(r, i) {
   const rateWarn = r.rate != null && (r.rate < OUTLIER.min || r.rate > OUTLIER.max) ? " warn" : "";
   return `<tr tabindex="0" data-id="${c.id}" aria-label="${escapeAttr(c.name)} 상세 보기">
     <td class="c"><span class="rank${i < 3 ? " top" : ""}">${i + 1}</span></td>
-    <td><span class="cname">${coNameHtml(c)}</span>${permitBadge(c)}<a class="ana" href="${scopeHref(c)}" data-ana title="${escapeAttr(c.name)} 낙찰 이력">낙찰 이력</a>
+    <td><span class="cname">${coNameHtml(c)}</span>${permitBadge(c)}
       <span class="csub">${escapeHtml(c.ceo || "대표 미상")} · ${escapeHtml(c.region || "소재지 미상")}</span></td>
     <td class="r">${fmtInt(r.count)}<span class="dim">건</span></td>
     <td class="r money big">${eokHtml(r.amount)}</td>
@@ -550,7 +550,64 @@ function renderList() {
     ${state.from || state.to ? `· ${fmtDate(state.from) || "처음"}~${fmtDate(state.to) || "현재"}` : "· 전체 기간"}</span>
     <span class="r">나라장터 API · 2026</span>`;
 
+  renderSide(rows);
   bindRows();
+}
+
+/* 오른쪽 ‘한눈에 보기’ — 지금 목록(공개 집계)에서만 계산 */
+function renderSide(rows) {
+  const el = $("#bd-side");
+  if (!el) return;
+  if (!rows.length) { el.innerHTML = ""; return; }
+  const total = rows.reduce((s, r) => s + (r.amount || 0), 0) || 1;
+  const top10 = rows.slice().sort((a, b) => (b.amount || 0) - (a.amount || 0)).slice(0, 10);
+  const top10Sum = top10.reduce((s, r) => s + (r.amount || 0), 0);
+  const pct = (v) => Math.round((v / total) * 1000) / 10;
+  const bar = (w) => `<i class="bd-bar"><b style="width:${Math.max(2, Math.min(100, w)).toFixed(1)}%"></b></i>`;
+  // 지역
+  const reg = new Map();
+  rows.forEach((r) => { const k = r.c.region || "미상"; const o = reg.get(k) || { a: 0, n: 0 }; o.a += r.amount || 0; o.n += 1; reg.set(k, o); });
+  const regs = [...reg.entries()].sort((a, b) => b[1].a - a[1].a).slice(0, 6);
+  const regMax = regs.length ? regs[0][1].a || 1 : 1;
+  // 낙찰률
+  const bands = [["87% 미만", (x) => x < 87], ["87~88%", (x) => x >= 87 && x < 88], ["88~90%", (x) => x >= 88 && x < 90], ["90~95%", (x) => x >= 90 && x < 95], ["95% 이상", (x) => x >= 95]];
+  const rated = rows.filter((r) => r.rate != null && r.rate >= OUTLIER.min && r.rate <= OUTLIER.max);
+  const bandN = bands.map(([k, f]) => [k, rated.filter((r) => f(r.rate)).length]);
+  const bandMax = Math.max(1, ...bandN.map((x) => x[1]));
+  const med = (() => { const v = rated.map((r) => r.rate).sort((a, b) => a - b); if (!v.length) return null; const m = v.length >> 1; return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; })();
+  // 허가·단가
+  const permitN = rows.filter((r) => hasPermit(r.c)).length;
+  const unitN = rows.reduce((s, r) => s + (r.unit || 0), 0);
+  // 최근 낙찰
+  const recent = rows.filter((r) => r.latest).sort((a, b) => (a.latest < b.latest ? 1 : -1)).slice(0, 5);
+  el.innerHTML = `
+    <section class="bd-box">
+      <h3>TOP 10 SHARE<span>낙찰 합계 중 상위 10곳</span></h3>
+      <div class="bd-big">${pct(top10Sum)}<small>%</small></div>
+      ${bar(pct(top10Sum))}
+      <p class="bd-note">1위 ${escapeHtml(top10[0] ? top10[0].c.name : "—")} 혼자 ${pct(top10[0] ? top10[0].amount || 0 : 0)}%</p>
+    </section>
+    <section class="bd-box">
+      <h3>BY REGION<span>업체 소재지별 낙찰 합계</span></h3>
+      <ul class="bd-list">${regs.map(([k, o]) => `<li><span class="k">${escapeHtml(k)}</span>${bar((o.a / regMax) * 100)}<span class="v">${eokHtml(o.a)}</span></li>`).join("")}</ul>
+    </section>
+    <section class="bd-box">
+      <h3>AWARD RATE<span>업체별 평균 낙찰률 분포${med != null ? ` · 중앙값 ${med.toFixed(1)}%` : ""}</span></h3>
+      <ul class="bd-list">${bandN.map(([k, n]) => `<li><span class="k">${k}</span>${bar((n / bandMax) * 100)}<span class="v">${fmtInt(n)}<small>곳</small></span></li>`).join("")}</ul>
+    </section>
+    <section class="bd-box bd-two">
+      <div><h3>PERMIT</h3><div class="bd-mid">${Math.round((permitN / rows.length) * 100)}<small>%</small></div><p class="bd-note">허가(영업중) ${fmtInt(permitN)}곳</p></div>
+      <div><h3>UNIT PRICE</h3><div class="bd-mid">${fmtInt(unitN)}<small>건</small></div><p class="bd-note">단가계약(합계 제외)</p></div>
+    </section>
+    ${recent.length ? `<section class="bd-box">
+      <h3>LATEST<span>최근 낙찰 업체</span></h3>
+      <ul class="bd-recent">${recent.map((r) => `<li data-id="${r.c.id}" tabindex="0" role="button"><b>${escapeHtml(r.c.name)}</b><span>${fmtDate(r.latest)} · ${escapeHtml(r.c.region || "—")}</span></li>`).join("")}</ul>
+    </section>` : ""}`;
+  el.querySelectorAll(".bd-recent li[data-id]").forEach((li) => {
+    const go = () => { const tr = document.querySelector(`#rows tr[data-id="${li.dataset.id}"], #cards .ccard[data-id="${li.dataset.id}"]`); if (tr) tr.click(); };
+    li.addEventListener("click", go);
+    li.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+  });
 }
 
 /* 업체 분석(scope.html) — 전국 자료 기준. 회사는 사업자번호로 넘긴다. */
@@ -669,7 +726,6 @@ function openDetail(id, push = true) {
     </div>
     ${permitBoxHtml(c)}
     ${coPageHref(c) ? `<a class="copage-wide" href="${escapeAttr(coPageHref(c))}">업체 페이지 — 허가·낙찰 요약 →</a>` : ""}
-    <a class="ana wide" href="${scopeHref(c)}">이 업체 낙찰 이력 →</a>
     <div class="sec">
       <div class="sec-h">
         <h3>낙찰 내역</h3>

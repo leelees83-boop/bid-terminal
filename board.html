@@ -42,7 +42,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text;-moz-use
 </style>
 <link rel="stylesheet" href="css/bt-header.css?v=20261221-logo3">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/bt-theme.css?v=20261222-7">
+<link rel="stylesheet" href="css/bt-theme.css?v=20261222-8">
 </head>
 <body class="home-bay">
 
@@ -229,6 +229,8 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text;-moz-use
   <!-- ───────── 결과 ───────── -->
   <div class="resultbar" id="resultbar"><span>불러오는 중…</span></div>
 
+  <div class="bd-split">
+  <div class="bd-main">
   <div class="tablecard" id="tablecard">
     <table class="grid">
       <thead>
@@ -253,6 +255,9 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text;-moz-use
 
   <div class="cards" id="cards" aria-live="polite"></div>
   <div class="morewrap"><button class="more" id="more" hidden>더 보기</button></div>
+  </div>
+  <aside class="bd-side" id="bd-side" aria-label="한눈에 보기"></aside>
+  </div>
 
   <p class="note permitnote" style="margin-top:12px">
     <b>허가 배지</b> — <span class="pbadge ok demo">허가</span>는 전국 폐기물처리업소 표준데이터·건설폐기물 인허가 기록에서 <b>업체명이 일치</b>하고 영업이 정상이며 허가시설이 같은 시·도에 있는 경우,
@@ -293,7 +298,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text;-moz-use
     </div>
   </div>
   <div class="wrap" style="margin-top:12px;line-height:1.9">
-    <b>입찰 실무 자료</b>: <a href="guide/">입찰 가이드</a> · <a href="waste.html">폐기물 입찰</a> · <a href="agency.html">발주처별 투찰 편차</a> · <a href="yeoga.html">발주처별 예가범위</a> · <a href="diagnose.html">무료 진단</a> · <a href="company/">업체별 낙찰 이력</a>
+    <b>입찰 실무 자료</b>: <a href="guide/">입찰 가이드</a> · <a href="waste.html">폐기물 입찰</a> · <a href="agency.html">발주처별 투찰 편차</a> · <a href="yeoga.html">발주처별 예가범위</a> · <a href="diagnose.html">무료 진단</a>
   </div>
   <div class="wrap">
     <div class="pol">
@@ -321,7 +326,7 @@ input,textarea,select,[contenteditable="true"]{-webkit-user-select:text;-moz-use
 
 <div class="toast" id="toast"></div>
 
-<script type="module" src="js/app.js?v=20261216-1"></script>
+<script type="module" src="js/app.js?v=20261222-1"></script>
 <script type="module" src="js/auth.js?v=20261214-1"></script>
 
 <script src="js/quick-nav.js?v=20261218-1" defer></script>

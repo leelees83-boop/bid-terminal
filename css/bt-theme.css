@@ -53,6 +53,41 @@ input,select,textarea{color-scheme:dark}
 .home-bay .bay-deck .stat .k{color:#8e949b}
 .home-bay table.grid th{background:#2b2e33;color:#c9ccd1}
 
+/* 낙찰판 순위표 — 부드럽게 + 오른쪽 한눈에 보기 (2026-12-22) */
+.home-bay .bd-split{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+@media (min-width:1200px){.home-bay .bd-split{grid-template-columns:minmax(0,1fr) 300px}.home-bay .bd-side{position:sticky;top:84px}}
+@media (min-width:640px) and (max-width:1199px){.home-bay .bd-side{display:grid;grid-template-columns:1fr 1fr;gap:12px}.home-bay .bd-side .bd-box{margin:0}}
+.home-bay .bd-main{min-width:0}
+.home-bay .bd-box{background:#25282c;border:1px solid #3a3e44;border-radius:18px;padding:16px 18px;margin-bottom:12px}
+.home-bay .bd-box h3{margin:0 0 10px;font-family:var(--en),var(--font);font-size:13px;font-weight:700;letter-spacing:.08em;color:#2ee6c5}
+.home-bay .bd-box h3 span{display:block;margin-top:3px;font-family:var(--font);font-size:12px;font-weight:500;letter-spacing:0;color:#8e949b}
+.home-bay .bd-big{font-family:var(--en),var(--font);font-size:38px;font-weight:700;line-height:1;color:#fff;margin:4px 0 10px}
+.home-bay .bd-mid{font-family:var(--en),var(--font);font-size:26px;font-weight:700;line-height:1.1;color:#fff}
+.home-bay .bd-big small,.home-bay .bd-mid small{font-size:.5em;margin-left:2px;color:#c9ccd1}
+.home-bay .bd-note{margin:8px 0 0;font-size:12px;color:#c9ccd1;line-height:1.5}
+.home-bay .bd-bar{display:block;height:6px;border-radius:99px;background:#30343a;overflow:hidden;flex:1 1 auto}
+.home-bay .bd-bar b{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#1fa58e,#2ee6c5)}
+.home-bay .bd-list{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.home-bay .bd-list li{display:flex;align-items:center;gap:10px;font-size:13px}
+.home-bay .bd-list .k{flex:0 0 64px;color:#c9ccd1}
+.home-bay .bd-list .v{flex:0 0 auto;min-width:58px;text-align:right;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+.home-bay .bd-list .v small{font-size:11px;color:#8e949b;margin-left:1px}
+.home-bay .bd-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.home-bay .bd-recent{list-style:none;margin:0;padding:0}
+.home-bay .bd-recent li{padding:9px 0;border-top:1px solid #30343a;cursor:pointer}
+.home-bay .bd-recent li:first-child{border-top:0;padding-top:0}
+.home-bay .bd-recent li b{display:block;font-size:13.5px;color:#fff;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.home-bay .bd-recent li span{font-size:12px;color:#8e949b}
+.home-bay .bd-recent li:hover b{color:#2ee6c5}
+.home-bay .tablecard{border-radius:20px;border-color:#30343a}
+.home-bay table.grid thead th{background:#25282c;border-bottom-color:#30343a}
+.home-bay table.grid tbody td{border-bottom-color:rgba(255,255,255,.05)}
+.home-bay table.grid tbody tr:nth-child(-n+3) td{background:rgba(46,230,197,.045)!important}
+.home-bay table.grid tbody tr:hover td{background:rgba(46,230,197,.07)!important}
+.home-bay .rank{border-radius:99px}
+.home-bay .rank.top{background:#2ee6c5;color:#08131b}
+.home-bay .chip,.home-bay .rtab,.home-bay .sortsel,.home-bay .date-range input{border-radius:99px}
+
 /* ============ 가이드 (guide/*) ============ */
 html[data-pg="guide"]{--navy:#25282c;--mint-l:#2ee6c5}
 html[data-pg="guide"] .bar{background:rgba(29,31,34,.94);border-bottom-color:#3a3e44}

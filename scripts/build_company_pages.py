@@ -459,7 +459,6 @@ def header(prefix, active=""):
 <nav class="bar-nav" aria-label="주요 메뉴">
 <a href="{prefix}">낙찰판</a>
 <a href="{prefix}about.html">소개</a>
-<a href="{prefix}company/" class="{'on' if active == 'company' else ''}">업체 낙찰 이력</a>
 </nav></div></header>"""
 
 
