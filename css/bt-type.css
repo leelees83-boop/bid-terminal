@@ -20,8 +20,11 @@
 .ccard-name{font-size:16.5px;font-weight:800}
 .ccard-ceo{font-size:12.5px}
 .ccard-grid .k{font-size:11.5px}
-.ccard-grid > div:nth-child(2) .v{font-size:17px;font-weight:900;color:var(--mint)}      /* 낙찰 합계 */
-.ccard-grid > div:nth-child(n+4) .v{font-size:12.5px;font-weight:600;color:var(--muted)} /* 보조 정보 */
+.ccard-grid > div:nth-child(2) .v,
+#cards .ccard .ccard-grid > div:nth-child(2) .v{font-size:18px;font-weight:900;color:var(--mint)}   /* 낙찰 합계 */
+.ccard-grid > div:nth-child(n+4) .v,
+#cards .ccard .ccard-grid > div:nth-child(n+4) .v{font-size:12.5px;font-weight:600;color:var(--muted)} /* 보조 정보 */
+#cards .ccard .ccard-grid > div:nth-child(n+4) .k{font-size:11px;color:var(--muted-2)}
 .kpi .k{font-size:11.5px}
 .kpi .v{font-size:18px}
 .kpi.hl .v{font-size:22px;font-weight:900}
