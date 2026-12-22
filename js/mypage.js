@@ -1649,6 +1649,14 @@ async function onMngEvent(e) {
    ============================================================ */
 const bpop = { no: null, sec: null, ctNew: false };
 
+/* 낙찰 뒤 한 번 누르면 다음 단계로 — 진행 기록에 오늘 날짜로 한 줄 쌓인다(날짜는 아래에서 고칠 수 있음) */
+const NEXT_STEP = {
+  won:   { ev: "contract", to: "start", label: "착수계",   note: "계약 체결로 기록" },
+  start: { ev: "start",    to: "doing", label: "수행 중",  note: "착수로 기록" },
+  doing: { ev: "junjong",  to: "close", label: "준공·청구", note: "준공으로 기록" },
+  close: { ev: null,       to: "done",  label: "완료",     note: "지난 공고로 보내기" },
+};
+
 /* 공고 담당자 — 지금 담당자 1명 + 바뀐 이력(이전 담당자) */
 function contactHTML(d) {
   const ct = d.contact && (d.contact.name || d.contact.phone || d.contact.title) ? d.contact : null;
@@ -1744,6 +1752,8 @@ function bidPopHTML(r) {
       <div><span>내 투찰가</span><b>${myAmt ? nf.format(myAmt) + "원" : "—"}</b></div>
       <div><span>다음 할 일</span><b>${cur ? esc(PIPE_BY[cur].todo) : "—"}</b></div>
     </div>
+    ${NEXT_STEP[cur] ? `<button type="button" class="bp-next" data-pop-next>
+      <span>다음 단계로</span><b>${esc(NEXT_STEP[cur].label)} →</b><i>${esc(NEXT_STEP[cur].note)}${NEXT_STEP[cur].ev ? " · 오늘 날짜" : ""}</i></button>` : ""}
     <p class="bp-hint">위 단계에서 <b>적격심사 · 착수계 · 준공·청구</b>를 누르면 여기 아래로 펼쳐집니다.</p>
     <div data-pop-sec-box>${popSecHTML(r, bpop.sec)}</div>
     <section class="bp-sec">
@@ -1765,7 +1775,8 @@ function bidPopHTML(r) {
         ${evs.length ? histChips(evs) : `<p class="mng-empty">아직 기록이 없습니다.</p>`}
         <label class="mtr-date"><span>날짜</span><input type="date" data-pop-date value="${ymd}"></label>
         <div class="mng-chips">${TRACK_EV.map((e) => `<button type="button" class="mss" data-pop-add="${e.key}">${esc(e.label)}</button>`).join("")}</div>
-        ${evs.length ? `<button type="button" class="mss auto" data-pop-undo>마지막 기록 취소</button>` : ""}
+        ${evs.length ? `<div class="mtr-edits">${evs.map((e, i) => `<label class="mtr-er"><b>${esc(TRACK_EV_BY[e.k]?.short || e.k)}</b><input type="date" data-pop-edit-date="${i}" value="${fmtYMD(e.at)}" aria-label="${esc(TRACK_EV_BY[e.k]?.label || e.k)} 날짜"></label>`).join("")}
+          <button type="button" class="mss auto" data-pop-undo>마지막 기록 취소</button></div>` : ""}
       </div>` : ""}
     </section>
     <footer class="bp-f">
@@ -1783,6 +1794,7 @@ function openBidPop(r) {
     el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-labelledby", "bp-t");
     document.body.appendChild(el);
     el.addEventListener("click", onPopEvent);
+    el.addEventListener("change", onPopChange);
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape" || !bpop.no) return;
       const cf = $("#bid-pop .bp-confirm");
@@ -1855,6 +1867,18 @@ async function popTrack(evs, msg) {
   catch (err) { console.error(err); toast("저장하지 못했습니다 — Firebase 콘솔에 firestore.rules(track 규칙)를 게시해야 합니다.", true); }
   await renderApp({ keepScroll: true });
   paintBidPop();
+}
+
+async function onPopChange(e) {
+  const ed = e.target.closest("[data-pop-edit-date]");
+  if (!ed || !ed.value || !bpop.no) return;
+  const r = rowOf(bpop.no);
+  if (!r) return;
+  const evs = trackEvents(trackOf(r.no)).slice();
+  const i = Number(ed.dataset.popEditDate);
+  if (!evs[i]) return;
+  evs[i] = { ...evs[i], at: new Date(ed.value + "T12:00:00").getTime() };
+  await popTrack(evs, "날짜를 고쳤습니다 — " + (TRACK_EV_BY[evs[i].k]?.label || evs[i].k));
 }
 
 async function onPopEvent(e) {
@@ -1931,7 +1955,16 @@ async function onPopEvent(e) {
   }
 
   /* 완료 단계 · '지난 공고로 보내기' → 화면 안 확인 창 → 예면 지난 공고로 */
-  if (e.target.closest("[data-pop-done]")) {
+  const nx = e.target.closest("[data-pop-next]");
+  if (nx) {
+    const step = NEXT_STEP[pipeOf(r)];
+    if (step && step.ev) {
+      const evs = trackEvents(trackOf(r.no));
+      await popTrack(evs.concat([{ k: step.ev, at: Date.now() }]), "다음 단계로 넘겼습니다 — " + step.label);
+      return;
+    }
+  }
+  if (e.target.closest("[data-pop-done]") || (nx && NEXT_STEP[pipeOf(r)]?.to === "done")) {
     el.querySelector(".bp-confirm")?.remove();
     const box = document.createElement("div");
     box.className = "bp-confirm";
