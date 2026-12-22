@@ -283,16 +283,25 @@ function demoBids() {
       "SAMPLE-1ST": b("SAMPLE-1ST", "[샘플] 군산 산업단지 진입도로 정비공사 건설폐기물처리용역",
         "전북특별자치도 군산시", "2026-12-19 10:00:00", 54300000, st("first", "2026-12-19")),
       "SAMPLE-DOC": b("SAMPLE-DOC", "[샘플] 익산 하수관로 교체공사 폐기물처리용역",
-        "전북특별자치도 익산시", "2026-12-17 10:00:00", 97800000, st("docs", "2026-12-18")),
+        "전북특별자치도 익산시", "2026-12-17 10:00:00", 97800000,
+        { ...st("docs", "2026-12-18"), nextAt: fmtYMD(now + 86400000), nextNote: "적격심사 서류 제출" }),   /* 내일 → 빨강 점 */
       "SAMPLE-REV": b("SAMPLE-REV", "[샘플] 전주 완산구 노후청사 리모델링 건설폐기물처리용역",
         "전북특별자치도 전주시", "2026-12-15 10:00:00", 213000000, st("review", "2026-12-19", { docs: at("2026-12-17") })),
       "SAMPLE-2ND": b("SAMPLE-2ND", "[샘플] 김제 지평선산단 배수로 정비공사 폐기물처리용역",
-        "전북특별자치도 김제시", "2026-12-12 10:00:00", 41700000, st("second", "2026-12-12")),
+        "전북특별자치도 김제시", "2026-12-12 10:00:00", 41700000,
+        { ...st("second", "2026-12-12"), nextAt: fmtYMD(now + 86400000 * 4), nextNote: "1순위 심사 결과 발표" }),   /* 4일 뒤 → 주황 점 */
 
       /* 낙찰 확정 · 계약만 함 → 진행 단계 '착수계' 샘플 */
       "SAMPLE-START": b("SAMPLE-START", "[샘플] 군산 새만금 수변도로 정비공사 건설폐기물처리용역",
         "전북특별자치도 군산시", "2026-12-08 10:00:00", 67200000,
-        { ...won(at("2026-12-16")), stageDates: { docs: at("2026-12-09"), review: at("2026-12-11"), won: at("2026-12-16") } }),
+        { ...won(at("2026-12-16")), stageDates: { docs: at("2026-12-09"), review: at("2026-12-11"), won: at("2026-12-16") },
+          bond: { perf: now + 86400000 * 20 } }),   /* 계약보증 D-20 → 주황 */
+
+      /* 지난 공고(완료) · 하자보증 D-5 → 빨강, 들어오면 맨 위 알림 */
+      "SAMPLE-DONE": b("SAMPLE-DONE", "[샘플] 군산 은파호수공원 산책로 정비공사 폐기물처리용역",
+        "전북특별자치도 군산시", "2025-03-10 10:00:00", 23600000,
+        { ...won(at("2025-03-14")), stageDates: { won: at("2025-03-14") }, archived: true, archivedAt: at("2025-07-20"),
+          pipeDone: true, doneAt: at("2025-07-20"), endReason: "done", bond: { defect: now + 86400000 * 5 } }),
 
       /* 낙찰 확정 · 계약 전 → 진행 단계 '낙찰' 샘플 */
       "SAMPLE-WON": b("SAMPLE-WON", "[샘플] 부안 변산 해안도로 정비공사 폐기물처리용역",
@@ -319,7 +328,8 @@ function demoBids() {
         "전북특별자치도 익산시", "2026-07-02 10:00:00", 382000000, won(Date.parse("2026-07-09T10:00:00"))),
       /* 5~10억: 계약 → 착수 → 1차 준공 → 준공 → 청구 */
       R26BK01632718: b("R26BK01632718", "전주 에코시티 하수종말처리장 증설공사 폐기물처리용역",
-        "전북특별자치도 전주시", "2026-06-10 10:00:00", 640000000, won(Date.parse("2026-06-18T10:00:00"))),
+        "전북특별자치도 전주시", "2026-06-10 10:00:00", 640000000,
+        { ...won(Date.parse("2026-06-18T10:00:00")), bond: { perf: now - 86400000 * 3 } }),   /* 계약보증 만료 3일 지남 → 빨강 */
       /* 10억 이상: 계약 → 착수 → 1차 준공 → 준공 → 청구 → 입금 */
       R26BK01526045: b("R26BK01526045", "새만금 남북2축도로 건설공사 3공구 건설폐기물처리용역",
         "새만금개발청", "2026-04-05 10:00:00", 1280000000, won(Date.parse("2026-04-14T10:00:00"))),
@@ -369,7 +379,7 @@ function demoStore() {
   const BK = "bt.demo.bids";
   const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  const DV = "20261222-10";   /* 데모 자료를 새로 깔 버전 */
+  const DV = "20261222-11";   /* 데모 자료를 새로 깔 버전 */
   const seeded = () => {
     if (read("bt.demo.v", "") !== DV) {
       write(BK, demoBids());
@@ -944,7 +954,7 @@ const PIPE = [
   { key: "first",  label: "1순위",    todo: "적격심사 서류 준비" },
   { key: "jeok",   label: "적격심사", todo: "적격심사 서류 제출", btn: true },
   { key: "review", label: "심사 중",  todo: "심사 결과 기다리는 중" },
-  { key: "second", label: "차순위",   todo: "1순위 업체 심사 결과 기다리는 중", opt: true },
+  { key: "second", label: "차순위",   todo: "승계 대기 · 1순위 심사 결과 기다리는 중", opt: true },
   { key: "won",    label: "낙찰",     todo: "계약 체결 · 착수계 준비" },
   { key: "start",  label: "착수계",   todo: "착수계 제출", btn: true },
   { key: "doing",  label: "수행 중",  todo: "공사 진행 · 준공 준비" },
@@ -991,7 +1001,7 @@ function pausedOf(r) {
 function pipeTone(r) {
   const cur = pipeOf(r);
   if (!cur) return "";
-  if (cur === "won") return "t-gold";
+  if (cur === "won") return "t-gold" + (cheerOn(r) ? " shine" : "");   /* 반짝임은 낙찰 당일·다음 날만 */
   if (cur === "done") return "t-green";
   if (cur === "second") return "t-purple";
   if (cur === "doing" && pausedOf(r)) return "t-amber";
@@ -1280,7 +1290,7 @@ function colOf(row, now) {
 /** 3번 줄의 한눈 라벨 */
 function lostLabel(row) {
   if (row.src === "past") return "개찰 완료";
-  if (row.doc?.archived) return ({ done: "완료", quit: "포기", cancel: "해지" })[row.doc.endReason] || (row.doc.pipeDone ? "완료" : "관리 끝");
+  if (row.doc?.archived) return ({ done: "완료", quit: "포기", cancel: "해지", secondEnd: "차순위 종료" })[row.doc.endReason] || (row.doc.pipeDone ? "완료" : "관리 끝");
   if (!row.res) return "결과 미확인";
   if (row.res.rank === 0) return "하한 미달";
   if (row.res.rank === -1) return "미참여";
@@ -1484,6 +1494,7 @@ function manageRowHTML(r) {
   const tone = cur && ["start", "doing", "close"].includes(cur) ? "win" : cur === "done" ? "off" : (S ? S.tone : "");
 
   return `<article class="mr mr2${stale ? " off" : ""}${win ? " win" : ""}" data-no="${esc(r.no)}" data-col="2">
+    ${attDotHTML(r)}
     <div class="mr-main">
       ${pipeStripHTML(r, "card")}
       <div class="mr-b">
@@ -1492,6 +1503,8 @@ function manageRowHTML(r) {
         ${loc ? `<span class="bd">${esc(loc)}</span>` : ""}
         ${r.src === "auto" ? `<span class="bd">자동 수집</span>` : ""}
         ${stale ? `<span class="bd lab bad">낙찰 무산</span>` : ""}
+        ${cur === "first" && doc.succeededAt ? `<span class="bd lab succ">승계</span>` : ""}
+        ${bondBadgeHTML(r)}
       </div>
       <h4><button type="button" class="mr-open" data-act="pop">${esc(r.nm || r.no)}</button></h4>
       <p class="mr-m">${[esc(r.org || (r.src === "auto" ? "내 업체 1·2순위" : "")),
@@ -1537,10 +1550,12 @@ function rowHTML(r, col) {
     : esc(r.nm);
 
   return `<article class="mr${off ? " off" : ""}${win ? " win" : ""}" data-no="${esc(r.no)}" data-col="${col}">
+    ${col === 3 ? attDotHTML(r) : ""}
     <div class="mr-main">
       <div class="mr-b">
         ${dday && !dday.done ? `<span class="bd ${dday.urgent ? "dday" : "soon"}">${esc(dday.label)}</span>` : ""}
-        ${label ? `<span class="bd lab${["미낙찰", "하한 미달", "포기", "해지"].includes(label) ? " bad" : label === "완료" ? " ok" : ""}">${esc(label)}</span>` : ""}
+        ${label ? `<span class="bd lab${["미낙찰", "하한 미달", "포기", "해지"].includes(label) ? " bad" : label === "완료" ? " ok" : label === "차순위 종료" ? " gray" : ""}">${esc(label)}</span>` : ""}
+        ${col === 3 ? bondBadgeHTML(r, true) : ""}
         ${r.ind ? `<span class="bd ind">${esc(r.ind)}</span>` : ""}
         ${loc ? `<span class="bd">${esc(loc)}</span>` : ""}
         ${r.src === "auto" ? `<span class="bd">자동 수집</span>` : ""}
@@ -1723,6 +1738,156 @@ function changeSumHTML(r) {
   </div>`;
 }
 
+/* ── 보증서 기한 — 계약보증(보통 준공까지) · 하자보수보증(준공 뒤 하자 책임 기간) ── */
+const BOND = [{ k: "perf", label: "계약보증" }, { k: "defect", label: "하자보증" }];
+/** 끝나는 날까지 남은 날(한국 시간 날짜 기준). 0 = 오늘 끝남, 음수 = 지남 */
+const bondLeft = (ts) => kstDay(Number(ts)) - kstDay(Date.now());
+/* 체크 알림 규칙 — 한 곳에서 바꾼다. 남은 날 기준(0=오늘, 음수=지남) */
+const ATT = {
+  red: 1,          /* 오늘·내일·지남 → 빨강(빠르게 깜빡) */
+  amber: 7,        /* 7일 안 → 주황 */
+  yellow: 30,      /* 30일 안 → 노랑(천천히) */
+  stopYellow: 30,  /* 정지가 30일 넘게 이어지면 노랑 */
+  stopAmber: 60,   /* 60일 넘으면 주황 */
+  startAmber: 7,   /* 낙찰 뒤 7일 지나도 착수 안 했으면 주황 */
+  startRed: 14,    /* 14일 지나면 빨강 */
+  bannerPast: 30,  /* 지난 지 30일 넘은 보증서는 맨 위 알림에서 뺌 */
+};
+/** 중요도 세 단계 — 오늘·내일·지남 빨강 / 7일 안 주황 / 30일 안 노랑 */
+const bondTone = (left) => (left <= ATT.red ? "red" : left <= ATT.amber ? "amber" : left <= ATT.yellow ? "yellow" : "");
+const TONE_RANK = { red: 0, amber: 1, yellow: 2 };
+const bondTxt = (left) => (left < 0 ? "만료" : left === 0 ? "D-day" : "D-" + left);
+/** 이 공고에서 알릴 보증서 — 지난 공고(완료 등)는 하자보증만 */
+function bondsOf(r) {
+  const b = r.doc?.bond || {};
+  const past = !!r.doc?.archived;
+  return BOND.filter((x) => b[x.k] && (!past || x.k === "defect"))
+    .map((x) => ({ ...x, end: Number(b[x.k]), left: bondLeft(b[x.k]) }));
+}
+/** 카드 뱃지 — 가장 급한 보증서 하나 (지난 공고는 만료된 건 안 띄움) */
+function bondBadgeHTML(r, pastOnly) {
+  const list = bondsOf(r).filter((x) => bondTone(x.left) && (!pastOnly || x.left >= 0)).sort((a, b) => a.left - b.left);
+  if (!list.length) return "";
+  const x = list[0];
+  return `<span class="bd bond ${bondTone(x.left)}" title="${esc(x.label)} ${esc(fmtYMD(x.end))} 끝남">${esc(x.label)} ${esc(bondTxt(x.left))}</span>`;
+}
+const attHideKey = () => "bt.attHide." + (state.viewUid || "");
+/** 들어왔을 때 맨 위 알림 — 빨강·주황인 '체크할 것'을 모두 */
+function attBannerHTML(data) {
+  const list = [];
+  for (const r of [...(data.col2 || []), ...(data.col3 || [])]) {
+    for (const a of attList(r)) if (a.tone === "red" || a.tone === "amber") list.push({ r, ...a });
+  }
+  if (!list.length) return "";
+  try { if (localStorage.getItem(attHideKey()) === String(kstDay(Date.now()))) return ""; } catch (e) { /* 저장소 없음 */ }
+  list.sort((a, b) => TONE_RANK[a.tone] - TONE_RANK[b.tone] || a.left - b.left);
+  return `<section class="att-ban ${list[0].tone}" role="alert">
+    <div class="att-ban-h"><b>지금 챙길 것 ${list.length}건</b>
+      <button type="button" class="att-hide" data-att-hide>오늘 그만 보기</button></div>
+    <ul>${list.map((x) => `<li><button type="button" data-att-go="${esc(x.r.no)}" data-att-sec="${esc(x.sec || "")}">
+      <span class="att a-${x.tone}"></span><b>${esc(x.txt)}</b><em>${esc(x.r.nm || x.r.no)}</em></button></li>`).join("")}</ul>
+  </section>`;
+}
+function bondSecHTML(r) {
+  const b = r.doc?.bond || {};
+  return `<section class="bp-sec bp-bond s-red" id="bp-bond">
+    <h3>보증서 <small>끝나는 날이 다가오면 색으로 알려 줍니다 (30일 안 노랑 · 7일 안 주황 · 내일·지남 빨강)</small></h3>
+    <div class="bp-plan">${BOND.map((x) => {
+      const left = b[x.k] ? bondLeft(b[x.k]) : null;
+      return `<label><span>${x.label} 끝나는 날${left != null && bondTone(left) ? ` <em class="bd bond ${bondTone(left)}">${esc(bondTxt(left))}</em>` : ""}</span>
+        <input type="date" data-bond="${x.k}" value="${b[x.k] ? esc(fmtYMD(b[x.k])) : ""}"></label>`;
+    }).join("")}</div>
+    <button type="button" class="cu-btn sm" data-bond-save>보증서 날짜 저장</button>
+  </section>`;
+}
+
+/* ── 체크할 게 있는 공고 — 카드 모서리 점이 깜빡인다(중요도 빨강·주황·노랑). 그날 한 번 열어 보면 깜빡임만 멈춤 ── */
+/** 이 공고에서 챙길 것 전부 — {tone, left, txt, sec}. 지난 공고는 하자보증만 */
+function attList(r) {
+  const out = [];
+  const add = (tone, left, txt, sec) => { if (tone) out.push({ tone, left, txt, sec: sec || "" }); };
+  const today = kstDay(Date.now());
+  /* 보증서 */
+  for (const x of bondsOf(r)) {
+    if (r.doc?.archived && x.left < -ATT.bannerPast) continue;
+    add(bondTone(x.left), x.left, `${x.label} ${bondTxt(x.left)}`, "bond");
+  }
+  const d = r.doc || {};
+  if (d.archived) return out;
+  const cur = pipeOf(r);
+  /* 다음 일정(적격심사 서류 기한 · 승계 대기 1순위 결과일 · 그 밖의 일정) */
+  if (d.nextAt) {
+    const t = Date.parse(d.nextAt + "T12:00:00");
+    if (t) {
+      const left = kstDay(t) - today;
+      const when = left < 0 ? `${-left}일 지남` : left === 0 ? "오늘" : left === 1 ? "내일" : "D-" + left;
+      const what = d.nextNote || (cur === "second" ? "1순위 심사 결과" : cur === "jeok" || cur === "first" ? "적격심사 서류" : "다음 일정");
+      add(bondTone(left), left, `${what} ${when}`, "plan");
+    }
+  }
+  /* 착수 안 함 — 낙찰(또는 계약) 뒤 며칠 지났는데 착수 기록 없음 */
+  if (cur === "won" || cur === "start") {
+    const { n, nextAt } = roundOf(r);
+    const from = n > 1 ? nextAt : pipeDates(r).won;
+    if (from) {
+      const ago = today - kstDay(from);
+      const tone = ago >= ATT.startRed ? "red" : ago >= ATT.startAmber ? "amber" : "";
+      add(tone, -ago, `착수계 아직 · ${n > 1 ? n + "차년도 " : "낙찰 뒤 "}${ago}일째`, "");
+    }
+  }
+  /* 정지가 오래 감 */
+  if (cur === "doing" && pausedOf(r)) {
+    const st = roundOf(r).evs.filter((e) => e.k === "stop").pop();
+    if (st) {
+      const ago = today - kstDay(st.at);
+      const tone = ago >= ATT.stopAmber ? "amber" : ago >= ATT.stopYellow ? "yellow" : "";
+      add(tone, -ago, `정지 ${ago}일째 · 재착수 아직`, "");
+    }
+  }
+  /* 준공일(공기연장 포함)이 다가옴 */
+  if (cur === "start" || cur === "doing") {
+    const c = changesOf(r);
+    if (c.endNow) {
+      const left = kstDay(c.endNow) - today;
+      add(bondTone(left), left, `준공일${c.days ? "(공기연장)" : ""} ${bondTxt(left)}`, "");
+    }
+  }
+  return out.sort((a, b) => TONE_RANK[a.tone] - TONE_RANK[b.tone] || a.left - b.left);
+}
+const attOf = (r) => attList(r)[0] || null;
+const seenKey = (no) => "bt.seen." + (state.viewUid || "") + "." + no;
+function seenToday(no) { try { return localStorage.getItem(seenKey(no)) === String(kstDay(Date.now())); } catch (e) { return false; } }
+function markSeen(no) {
+  try { localStorage.setItem(seenKey(no), String(kstDay(Date.now()))); } catch (e) { /* 저장소 없음 */ }
+  document.querySelectorAll(`.mr[data-no="${CSS.escape(String(no))}"] .att`).forEach((x) => x.classList.remove("blink"));
+}
+function attDotHTML(r) {
+  const a = attOf(r);
+  if (!a) return "";
+  return `<span class="att a-${a.tone}${seenToday(r.no) ? "" : " blink"}" title="${esc(a.txt)}" aria-label="체크할 것: ${esc(a.txt)}"></span>`;
+}
+
+/* ── 차순위 승계 — 1순위 업체 심사 결과가 나올 때까지 '승계 대기' ── */
+function succBoxHTML(r) {
+  const cur = pipeOf(r);
+  const d = r.doc || {};
+  if (cur === "second") {
+    const since = d.stageDates?.second || d.stageAt;
+    return `<div class="bp-steps bp-succ">
+      <p class="bp-succ-t"><b>승계 대기</b> 1순위 업체 심사 결과 기다리는 중${since ? ` <i>차순위 ${esc(fmtYMD(since))}</i>` : ""}</p>
+      <button type="button" class="bp-step main" data-succ="up"><span>1순위 탈락·포기</span><b>승계 → 1순위</b><i>오늘 날짜 · 다음은 적격심사</i></button>
+      <button type="button" class="bp-step" data-succ="pass"><b>1순위 통과</b><i>차순위 종료 · 지난 공고로</i></button>
+    </div>`;
+  }
+  if (cur === "first" && d.succeededAt) {
+    return `<div class="bp-steps bp-succ">
+      <span class="bp-round">차순위 승계 ${esc(fmtYMD(d.succeededAt))}</span>
+      <button type="button" class="bp-undo" data-succ="undo" title="승계를 취소하고 차순위로">되돌리기 <i>승계 취소 · 차순위로</i></button>
+    </div>`;
+  }
+  return "";
+}
+
 function stepBoxHTML(r) {
   const cur = pipeOf(r);
   if (!["won", "start", "doing", "close"].includes(cur)) return "";
@@ -1830,9 +1995,10 @@ function bidPopHTML(r) {
     <div class="bp-pipe">${pipeStripHTML(r, "pop")}</div>
     <header class="bp-h">
       <div class="bp-hl">
-        <div class="bp-chips">${cur ? `<span class="mst ${pipeTone(r)}">${esc(pipeLabelOf(r))}</span>` : ""}
+        <div class="bp-chips">${cur ? `<span class="mst ${pipeTone(r)}">${esc(cur === "second" ? "차순위 · 승계 대기" : pipeLabelOf(r))}</span>` : ""}${bondBadgeHTML(r)}
           <span class="vip v${lv}">VIP ${lv}</span>${demoSw}</div>
         <h2 id="bp-t">${esc(r.nm || r.no)}</h2>
+        ${(() => { const a = attOf(r); return a ? `<p class="bp-att a-${a.tone}"><span class="att a-${a.tone}"></span>${esc(a.txt)}</p>` : ""; })()}
       </div>
       <button type="button" class="bp-x" data-pop-close aria-label="닫기">×</button>
     </header>
@@ -1841,16 +2007,18 @@ function bidPopHTML(r) {
       <div><span>다음 할 일</span><b>${cur ? esc(cur === "doing" && pausedOf(r) ? "정지 중 · 재착수 기다리는 중" : PIPE_BY[cur].todo) : "—"}</b></div>
     </div>
     ${changeSumHTML(r)}
+    ${succBoxHTML(r)}
     ${stepBoxHTML(r)}
     <p class="bp-hint">위 단계에서 <b>적격심사 · 착수계 · 준공·청구</b>를 누르면 여기 아래로 펼쳐집니다.</p>
     <div data-pop-sec-box>${popSecHTML(r, bpop.sec)}</div>
+    ${st === "won" ? bondSecHTML(r) : ""}
     <section class="bp-sec s-blue">
       <h3>공고 정보</h3>
       <dl class="bp-info">${info.map(([k, v, w]) => `<div${w ? ` class="${w}"` : ""}><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
       ${r.url ? `<a class="mlink" href="${esc(r.url)}" target="_blank" rel="noopener">나라장터에서 공고 보기</a>` : ""}
     </section>
     ${contactHTML(d)}
-    <section class="bp-sec s-amber">
+    <section class="bp-sec s-amber" id="bp-plan">
       <h3>일정 · 메모</h3>
       <div class="bp-plan">
         <label><span>다음 일정</span><input type="date" data-pop-next-at value="${esc(d.nextAt || "")}"></label>
@@ -1894,6 +2062,7 @@ function openBidPop(r) {
   el.hidden = false;
   el.scrollTop = 0;
   document.body.style.overflow = "hidden";
+  markSeen(r.no);
   maybeCelebrate(r);
 }
 
@@ -2155,6 +2324,57 @@ async function onPopEvent(e) {
     return;
   }
 
+  /* 보증서 날짜 저장 */
+  if (e.target.closest("[data-bond-save]")) {
+    const bond = { ...(r.doc?.bond || {}) };
+    el.querySelectorAll("[data-bond]").forEach((inp) => {
+      bond[inp.dataset.bond] = inp.value ? new Date(inp.value + "T12:00:00").getTime() : null;
+    });
+    if (await popSave({ bond }, "보증서 날짜를 저장했습니다.")) { await renderApp({ keepScroll: true }); paintBidPop(); }
+    return;
+  }
+
+  /* 차순위 승계 */
+  const succ = e.target.closest("[data-succ]");
+  if (succ) {
+    const now = Date.now();
+    const sd = { ...(r.doc?.stageDates || {}) };
+    if (succ.dataset.succ === "up") {
+      if (await popSave({ stage: "first", stageAt: now, manualStage: true, wasSecond: true, succeededAt: now,
+        stageDates: { ...sd, first: now } }, "승계했습니다 — 1순위로 올렸습니다. 다음은 적격심사입니다.")) {
+        await renderApp({ keepScroll: true }); paintBidPop();
+      }
+    } else if (succ.dataset.succ === "undo") {
+      delete sd.first;
+      if (await popSave({ stage: "second", stageAt: sd.second || now, manualStage: true, succeededAt: null, stageDates: sd },
+        "승계를 취소했습니다 — 다시 차순위(승계 대기)입니다.")) {
+        await renderApp({ keepScroll: true }); paintBidPop();
+      }
+    } else if (succ.dataset.succ === "pass") {
+      el.querySelector(".bp-confirm")?.remove();
+      const box = document.createElement("div");
+      box.className = "bp-confirm";
+      box.setAttribute("role", "alertdialog");
+      box.setAttribute("aria-label", "지난 공고로 보낼까요?");
+      box.innerHTML = `<div class="bp-confirm-b">
+        <p><b>지난 공고로 보낼까요?</b><span>1순위 업체가 심사를 통과해 차순위가 끝났습니다. 지난 공고에 '차순위 종료'로 표시되고, 지난 공고에서 되돌릴 수 있습니다.</span></p>
+        <div class="bp-confirm-a"><button type="button" class="cu-btn ghost" data-pop-no>아니요</button>
+          <button type="button" class="cu-btn primary" data-succ-yes>예</button></div></div>`;
+      el.appendChild(box);
+      box.querySelector("[data-succ-yes]")?.focus();
+    }
+    return;
+  }
+  if (e.target.closest("[data-succ-yes]")) {
+    const ok = await popSave({ archived: true, archivedAt: Date.now(), endReason: "secondEnd" },
+      "지난 공고로 보냈습니다 — 차순위 종료. 지난 공고에서 되돌릴 수 있습니다.");
+    el.querySelector(".bp-confirm")?.remove();
+    if (!ok) return;
+    closeBidPop();
+    await renderApp({ keepScroll: true });
+    return;
+  }
+
   /* 중도 종료 — 포기·해지 중 고르고 '지난 공고로 보낼까요?' 예 → 진행 기록에 이유·날짜, 지난 공고로 */
   if (e.target.closest("[data-pop-end]")) {
     el.querySelector(".bp-confirm")?.remove();
@@ -2370,7 +2590,7 @@ async function renderApp(opts = {}) {
   <div id="m-set" ${state.tab === "set" ? "" : "hidden"}>${state.tab === "set" ? settingsHTML(c) : ""}</div>
   ${canJeok ? `<div id="m-jeok" ${state.tab === "jeok" ? "" : "hidden"}>${state.tab === "jeok" ? jeokIframeHTML(state.jeokQ) : ""}</div>` : ""}`;
 
-  $("#view-app").innerHTML = headHTML(c, data, adminMode) + listHTML;
+  $("#view-app").innerHTML = headHTML(c, data, adminMode) + attBannerHTML(data) + listHTML;
   bindApp();
   paintGraphs();
   scrollPipes($("#view-app"));
@@ -2541,6 +2761,19 @@ function onAppInput(e) {
 }
 
 async function onAppClick(e) {
+  /* 맨 위 '지금 챙길 것' — 누르면 그 공고 팝업의 해당 칸으로, '오늘 그만 보기'는 오늘만 숨김 */
+  const ago = e.target.closest("[data-att-go]");
+  if (ago) {
+    const r = rowOf(ago.dataset.attGo);
+    const id = { bond: "#bp-bond", plan: "#bp-plan" }[ago.dataset.attSec];
+    if (r) { openBidPop(r); if (id) setTimeout(() => $(id)?.scrollIntoView({ block: "start", behavior: "smooth" }), 60); }
+    return;
+  }
+  if (e.target.closest("[data-att-hide]")) {
+    try { localStorage.setItem(attHideKey(), String(kstDay(Date.now()))); } catch (er) { /* 저장소 없음 */ }
+    e.target.closest(".att-ban")?.remove();
+    return;
+  }
   /* 탭 전환 (내공고 ↔ 설정) */
   const tabBtn = e.target.closest("[data-tab]");
   if (tabBtn) {

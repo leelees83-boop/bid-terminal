@@ -891,8 +891,10 @@ html[data-demo="customers"] #pane-data{display:none!important}
 :root{--c-gold-1:#ffe27a;--c-gold-2:#f5b800;--c-gold-3:#c98a00;--c-gold-ink:#3a2700}
 .mst.t-gold,.bp-chips .mst.t-gold,.pipe.t-gold .ps.on{color:var(--c-gold-ink);border-color:var(--c-gold-2);
   background:linear-gradient(110deg,var(--c-gold-3) 0%,var(--c-gold-2) 30%,var(--c-gold-1) 48%,var(--c-gold-2) 62%,var(--c-gold-3) 100%);
-  background-size:220% 100%;animation:btGold 2.6s linear infinite;box-shadow:0 0 0 3px rgba(245,184,0,.25),0 0 14px rgba(245,184,0,.45);font-weight:900}
+  background-size:220% 100%;box-shadow:0 0 0 3px rgba(245,184,0,.25),0 0 14px rgba(245,184,0,.45);font-weight:900}
 .pipe.t-gold .ps.on{color:var(--c-gold-ink)}
+/* 반짝임은 낙찰 당일·다음 날만(.shine) */
+.mst.t-gold.shine,.pipe.t-gold.shine .ps.on{animation:btGold 2.6s linear infinite}
 @keyframes btGold{0%{background-position:120% 0}100%{background-position:-120% 0}}
 .mr.win h4::after{background:linear-gradient(110deg,var(--c-gold-3),var(--c-gold-1),var(--c-gold-2));color:var(--c-gold-ink)}
 .mr.mr2:has(.mst.t-gold){box-shadow:inset 3px 0 0 var(--c-gold-2)}
@@ -906,3 +908,44 @@ html[data-demo="customers"] #pane-data{display:none!important}
 .bp-cheer.out{opacity:0;transition:opacity .6s}
 @keyframes btCheer{0%{opacity:0;transform:translate(-50%,10px) scale(.8)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
 @media (prefers-reduced-motion: reduce){.mst.t-gold,.bp-chips .mst.t-gold,.pipe.t-gold .ps.on{animation:none}.bp-cheer{animation:none;transform:translate(-50%,0)}}
+
+/* ── 체크할 것 — 점 하나로 통일(빨강 빠르게 · 주황 보통 · 노랑 천천히). 그날 열어 보면 깜빡임만 멈춤 (2026-12-22) ── */
+:root{--att-red:#e0342a;--att-amber:#f08a00;--att-yellow:#e2b800}
+.mr{position:relative}
+.att{display:inline-block;width:12px;height:12px;border-radius:50%;flex:none;background:var(--att-c);box-shadow:0 0 0 2px var(--paper,#fff)}
+.mr > .att{position:absolute;top:9px;right:9px;z-index:2}
+.att.a-red{--att-c:var(--att-red)}.att.a-amber{--att-c:var(--att-amber)}.att.a-yellow{--att-c:var(--att-yellow)}
+.att.blink.a-red{animation:attPulse .8s ease-in-out infinite}
+.att.blink.a-amber{animation:attPulse 1.4s ease-in-out infinite}
+.att.blink.a-yellow{animation:attPulse 2.4s ease-in-out infinite}
+@keyframes attPulse{0%,100%{opacity:1;box-shadow:0 0 0 2px var(--paper,#fff),0 0 0 0 var(--att-c)}50%{opacity:.35;box-shadow:0 0 0 2px var(--paper,#fff),0 0 0 6px transparent}}
+@media (prefers-reduced-motion:reduce){.att.blink{animation:none}}
+.bp-att{display:flex;align-items:center;gap:7px;margin:4px 0 0;font-size:13.5px;font-weight:800}
+.bp-att.a-red{color:var(--att-red)}.bp-att.a-amber{color:#b86200}.bp-att.a-yellow{color:#8a6d00}
+@media (prefers-color-scheme:dark){.bp-att.a-amber{color:#ffb44d}.bp-att.a-yellow{color:#f0d34a}}
+/* 맨 위 '지금 챙길 것' 띠 */
+.att-ban{margin:10px 0 12px;border-radius:12px;padding:10px 12px;border:1.5px solid var(--ab);background:var(--abg)}
+.att-ban.red{--ab:var(--att-red);--abg:var(--c-red-bg)}.att-ban.amber{--ab:var(--att-amber);--abg:var(--c-amber-bg)}.att-ban.yellow{--ab:var(--att-yellow);--abg:var(--c-amber-bg)}
+.att-ban-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.att-ban-h b{font-size:15px}
+.att-hide{border:0;background:none;color:inherit;opacity:.7;font-size:12.5px;text-decoration:underline;cursor:pointer;padding:4px}
+.att-ban ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.att-ban li button{width:100%;display:flex;align-items:center;gap:8px;text-align:left;border:0;border-radius:8px;background:rgba(255,255,255,.55);
+  color:inherit;padding:7px 9px;font:inherit;cursor:pointer}
+@media (prefers-color-scheme:dark){.att-ban li button{background:rgba(0,0,0,.25)}}
+.att-ban li b{white-space:nowrap;font-size:13.5px}
+.att-ban li em{font-style:normal;font-size:13px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+/* 보증서 뱃지 */
+.bd.bond{font-weight:800}
+.bd.bond.red{background:var(--c-red-bg);color:var(--att-red);border-color:var(--att-red)}
+.bd.bond.amber{background:var(--c-amber-bg);color:#b86200;border-color:var(--att-amber)}
+.bd.bond.yellow{background:#fff8d6;color:#7a6000;border-color:var(--att-yellow)}
+@media (prefers-color-scheme:dark){.bd.bond.amber{color:#ffb44d}.bd.bond.yellow{background:#2f2a10;color:#f0d34a}}
+.bp-bond label em.bd{font-style:normal;margin-left:4px;font-size:11.5px;padding:1px 6px}
+/* 차순위 승계 */
+.bd.lab.gray{background:var(--cu-soft,#eef0f3);color:var(--cu-mute,#667)}
+.bd.lab.succ{background:var(--c-purple-bg);color:var(--c-purple);border-color:var(--c-purple)}
+.bp-succ{flex-wrap:wrap}
+.bp-succ-t{flex:1 1 100%;margin:0 0 4px;font-size:13.5px}
+.bp-succ-t b{color:var(--c-purple);margin-right:6px}
+.bp-succ-t i{font-style:normal;opacity:.7;margin-left:4px;font-size:12.5px}
