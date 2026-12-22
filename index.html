@@ -428,6 +428,11 @@ footer{margin-top:90px;border-top:1px solid #33373c;padding:46px 0 50px;font-siz
   .bz .badges{margin-top:28px}
   .bz:not(.on) .body,.bz:not(.on) .badges{display:none}
 }
+/* 발주처 띠: 머리글·민트 배지 빼고, 이름 크게(위 영어 제목과 같은 글꼴), 카드 높이 키움 */
+.orgs{padding:64px 0 68px}.marq{margin-top:0}
+.mk{width:auto;min-width:210px;height:108px;padding:0 30px}
+.mk span{font-family:var(--en);font-size:20px;font-weight:800;letter-spacing:-.2px;color:#1d2a36}
+@media(max-width:900px){.orgs{padding:44px 0 48px}.mk{min-width:140px;height:72px;padding:0 18px}.mk span{font-size:15.5px}}
 </style>
 </head>
 <body>
@@ -595,10 +600,9 @@ footer{margin-top:90px;border-top:1px solid #33373c;padding:46px 0 50px;font-siz
 
 <!-- ================= ORG MARQUEE ================= -->
 <section class="orgs" aria-label="주요 발주기관">
-  <div class="w"><p class="orgcap"><em class="dt"></em>매일 스캔하는 발주기관 <b>중앙부처 · 공공기관 · 교육청</b></p></div>
   <div class="marq" aria-hidden="true">
-    <div class="mrow"><div class="mtrack"><div class="mk"><i>국</i><span>국토교통부</span></div><div class="mk"><i>농</i><span>한국농어촌공사</span></div><div class="mk"><i>LH</i><span>한국토지주택공사</span></div><div class="mk"><i>수</i><span>한국수자원공사</span></div><div class="mk"><i>도</i><span>한국도로공사</span></div><div class="mk"><i>환</i><span>한국환경공단</span></div><div class="mk"><i>가</i><span>한국가스공사</span></div><div class="mk"><i>철</i><span>국가철도공단</span></div><div class="mk"><i>국</i><span>국토교통부</span></div><div class="mk"><i>농</i><span>한국농어촌공사</span></div><div class="mk"><i>LH</i><span>한국토지주택공사</span></div><div class="mk"><i>수</i><span>한국수자원공사</span></div><div class="mk"><i>도</i><span>한국도로공사</span></div><div class="mk"><i>환</i><span>한국환경공단</span></div><div class="mk"><i>가</i><span>한국가스공사</span></div><div class="mk"><i>철</i><span>국가철도공단</span></div></div></div>
-    <div class="mrow rev"><div class="mtrack"><div class="mk"><i>교</i><span>경기도교육청</span></div><div class="mk"><i>해</i><span>해양수산부</span></div><div class="mk"><i>방</i><span>방위사업청</span></div><div class="mk"><i>해</i><span>해양환경공단</span></div><div class="mk"><i>어</i><span>한국어촌어항공단</span></div><div class="mk"><i>공</i><span>국립공원공단</span></div><div class="mk"><i>교</i><span>서울특별시교육청</span></div><div class="mk"><i>교</i><span>경상남도교육청</span></div><div class="mk"><i>교</i><span>경기도교육청</span></div><div class="mk"><i>해</i><span>해양수산부</span></div><div class="mk"><i>방</i><span>방위사업청</span></div><div class="mk"><i>해</i><span>해양환경공단</span></div><div class="mk"><i>어</i><span>한국어촌어항공단</span></div><div class="mk"><i>공</i><span>국립공원공단</span></div><div class="mk"><i>교</i><span>서울특별시교육청</span></div><div class="mk"><i>교</i><span>경상남도교육청</span></div></div></div>
+    <div class="mrow"><div class="mtrack"><div class="mk"><span>국토교통부</span></div><div class="mk"><span>한국농어촌공사</span></div><div class="mk"><span>한국토지주택공사</span></div><div class="mk"><span>한국수자원공사</span></div><div class="mk"><span>한국도로공사</span></div><div class="mk"><span>한국환경공단</span></div><div class="mk"><span>한국가스공사</span></div><div class="mk"><span>국가철도공단</span></div><div class="mk"><span>국토교통부</span></div><div class="mk"><span>한국농어촌공사</span></div><div class="mk"><span>한국토지주택공사</span></div><div class="mk"><span>한국수자원공사</span></div><div class="mk"><span>한국도로공사</span></div><div class="mk"><span>한국환경공단</span></div><div class="mk"><span>한국가스공사</span></div><div class="mk"><span>국가철도공단</span></div></div></div>
+    <div class="mrow rev"><div class="mtrack"><div class="mk"><span>경기도교육청</span></div><div class="mk"><span>해양수산부</span></div><div class="mk"><span>방위사업청</span></div><div class="mk"><span>해양환경공단</span></div><div class="mk"><span>한국어촌어항공단</span></div><div class="mk"><span>국립공원공단</span></div><div class="mk"><span>서울특별시교육청</span></div><div class="mk"><span>경상남도교육청</span></div><div class="mk"><span>경기도교육청</span></div><div class="mk"><span>해양수산부</span></div><div class="mk"><span>방위사업청</span></div><div class="mk"><span>해양환경공단</span></div><div class="mk"><span>한국어촌어항공단</span></div><div class="mk"><span>국립공원공단</span></div><div class="mk"><span>서울특별시교육청</span></div><div class="mk"><span>경상남도교육청</span></div></div></div>
   </div>
 </section>
 
