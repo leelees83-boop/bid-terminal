@@ -51,7 +51,8 @@ const ADMIN_MENU = [
   { id: 'space',     label: '이미지 소스', href: '#space', pane: 'space', icon: ICON.space, ready: true },
   /* 분석판은 2026-12-22 님 요청으로 새 창 대신 관리자 화면 안에서 엽니다 */
   { id: 'analysis',  label: '분석판',     href: '#analysis', pane: 'analysis', icon: ICON.analysis, ready: true },
-  { id: 'collect',   label: '수집 관제실', href: 'admin-collect.html', pane: null,   icon: ICON.data,     ready: true, ext: true },
+  /* 수집 관제실도 2026-12-22 님 요청으로 관리자 화면 안에서 엽니다 */
+  { id: 'collect',   label: '수집 관제실', href: '#collect', pane: 'collect', icon: ICON.data,     ready: true },
   { id: 'notices',   label: '공고함',     href: 'admin-analysis.html#notices', pane: null, icon: ICON.notice, ready: true, ext: true },
   { id: 'site',      label: '사이트 편집', href: '#site',     pane: null,        icon: ICON.edit,   ready: false },
 ];
@@ -199,10 +200,18 @@ function apply(id) {
   if (sp && pane !== 'space') sp.hidden = true;
   const an = $('#pane-analysis');
   if (an) an.hidden = pane !== 'analysis';
+  const co = $('#pane-collect');
+  if (co) co.hidden = pane !== 'collect';
+
+  if (pane === 'collect') {
+    [dash, st, rp, pd, cu, mk, sp, an].forEach((x) => { if (x) x.hidden = true; });
+    const fr = $('#collect-frame');
+    if (fr && !fr.getAttribute('src')) fr.setAttribute('src', 'admin-collect.html?embed=1&v=20261222-1');
+  } else
 
   if (pane === 'analysis') {
     /* 분석판을 관리자 화면 안 칸에서 엽니다 — 같은 주소·같은 로그인이라 관리자 확인과 비공개 자료가 그대로 적용됩니다 */
-    [dash, st, rp, pd, cu, mk, sp].forEach((x) => { if (x) x.hidden = true; });
+    [dash, st, rp, pd, cu, mk, sp, co].forEach((x) => { if (x) x.hidden = true; });
     const fr = $('#analysis-frame');
     if (fr && !fr.getAttribute('src')) fr.setAttribute('src', 'admin-analysis.html?embed=1&v=20261222-3');
   } else
