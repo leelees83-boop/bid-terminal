@@ -1191,12 +1191,12 @@ function headHTML(c, data, adminMode) {
         <h2>내공고 ${no ? `<span class="mno">${esc(no)}번</span>`
           : (c.createdAt ? `<span class="mno join">가입 ${esc(fmtDT(new Date((c.createdAt.seconds || 0) * 1000 || c.createdAt)))}</span>` : "")}</h2>
         <p class="msub">${esc(c.company || "")}${c.adminChecks?.userRegAt ? " · 나라장터 이용자 등록 확인됨" : ""}
-          ${(() => { const v = c.paidDoc === true ? 3 : c.paidManage === true ? 2 : 1; return c.status === "approved" ? ` <span class="vip v${v}">VIP ${v}</span>` : ""; })()}
+          ${(() => { const v = (c.paidManage === true || c.paidDoc === true) ? 2 : 1; return c.status === "approved" ? ` <span class="vip v${v}">VIP ${v}</span>` : ""; })()}
           ${condLine.length ? " · " + esc(condLine.join(" / ")) : ""}</p>
       </div>
       <div class="mtabs" role="tablist">
         <button type="button" role="tab" aria-selected="${state.tab === "list" || !state.tab ? "true" : "false"}" data-tab="list">내공고</button>
-        ${(c.paidManage === true || adminMode) ? `<button type="button" role="tab" aria-selected="${state.tab === "jeok" ? "true" : "false"}" data-tab="jeok">적격심사 관리</button>` : ""}
+        ${(c.paidManage === true || c.paidDoc === true || adminMode) ? `<button type="button" role="tab" aria-selected="${state.tab === "jeok" ? "true" : "false"}" data-tab="jeok">적격심사 관리</button>` : ""}
         <button type="button" role="tab" aria-selected="${state.tab === "set" ? "true" : "false"}" data-tab="set">설정</button>
       </div>
     </div>
@@ -1253,7 +1253,8 @@ function rowHTML(r, col) {
         myAmt ? "내 투찰 " + nf.format(myAmt) + "원" : ""].filter(Boolean).join(" · ")}</p>
       ${btAmt ? `<p class="mr-bt"><span class="k">입찰터미널 제공가</span><b>${nf.format(btAmt)}원</b>${bt.note ? `<span class="n">${esc(bt.note)}</span>` : ""}${col === 1 && myAmt !== btAmt ? `<button type="button" class="mlink" data-act="use-bt">이 금액으로 넣기</button>` : ""}</p>` : ""}
       ${trackBlock(r, st, col)}
-      ${col === 1 ? `<p class="mr-a"><button type="button" class="mlink" data-act="amt">${myAmt ? "투찰가 " + nf.format(myAmt) + "원" : "투찰가 적기"}</button>
+      ${col === 1 ? `<p class="mr-a"><button type="button" class="mlink price" data-act="price">가격 심사</button>
+        <button type="button" class="mlink" data-act="amt">${myAmt ? "투찰가 " + nf.format(myAmt) + "원" : "투찰가 적기"}</button>
         ${myAmt ? `<button type="button" class="mlink" data-act="graph">낙찰률 위치</button>` : ""}</p>
         <div class="mamt" hidden>
           <div class="mamt-row">
@@ -1282,7 +1283,7 @@ function rowHTML(r, col) {
 /* 관공서 서류 자동화(옵션 2) — 낙찰된 공고의 진행 막대. 옵션을 맡긴 고객(paidDoc)이나 관리자 보기에만 보인다 */
 function trackBlock(r, st, col) {
   const c = state.customer;
-  const canDoc = state.adminMode || (c && c.paidDoc === true);
+  const canDoc = state.adminMode || (c && (c.paidDoc === true || c.paidManage === true));
   if (!canDoc || st !== "won") return "";
   const tr = trackOf(r.no);
   const stage = tr ? Math.max(0, Math.min(TRACK_STEPS.length, Number(tr.stage) || 0)) : 0;
@@ -1446,7 +1447,7 @@ async function renderApp(opts = {}) {
     : "";
 
   /* 적격심사 관리 — 월 정액 관리비를 맡긴 고객에게만 탭이 열린다(관리자 보기에서는 항상). 관리자만 켤 수 있다 */
-  const canJeok = c.paidManage === true || adminMode;
+  const canJeok = c.paidManage === true || c.paidDoc === true || adminMode;
   if (state.tab === "jeok" && !canJeok) state.tab = "list";
   const listHTML = `<div id="m-list" ${state.tab === "set" || state.tab === "jeok" ? "hidden" : ""}>
     ${colHTML(1, "투찰 대상", "마감 전 · 개찰 전", data.col1, data.note1, state.show1 || 20)}
@@ -1454,7 +1455,7 @@ async function renderApp(opts = {}) {
     <div id="c3-wrap">${pastHTML}</div>
   </div>
   <div id="m-set" ${state.tab === "set" ? "" : "hidden"}>${state.tab === "set" ? settingsHTML(c) : ""}</div>
-  ${canJeok ? `<div id="m-jeok" ${state.tab === "jeok" ? "" : "hidden"}>${state.tab === "jeok" ? jeokIframeHTML() : ""}</div>` : ""}`;
+  ${canJeok ? `<div id="m-jeok" ${state.tab === "jeok" ? "" : "hidden"}>${state.tab === "jeok" ? jeokIframeHTML(state.jeokQ) : ""}</div>` : ""}`;
 
   $("#view-app").innerHTML = headHTML(c, data, adminMode) + listHTML;
   bindApp();
@@ -1500,8 +1501,46 @@ async function patchBid(r, patch) {
 
 const RULE_HINT = "저장하지 못했습니다 — 보안 규칙에 새 필드가 필요합니다(관리자 확인).";
 
-function jeokIframeHTML() {
-  return `<iframe id="jeok-fr" class="jeok-fr" src="jeokgyeok.html?embed=1" title="적격심사 관리" loading="lazy"></iframe>`;
+function jeokIframeHTML(q) {
+  const src = "jeokgyeok.html?embed=1" + (q ? "&q=" + encodeURIComponent(q) : "");
+  return `<iframe id="jeok-fr" class="jeok-fr" src="${src}" title="적격심사 관리" loading="lazy"></iframe>`;
+}
+
+/* VIP 2 서비스 카드 — 가격 심사 버튼을 누르면 뜨는 상품 안내 */
+const VIP2 = { price: "월 199만 원", title: "가격 심사 · 가격 심사 컨설팅" };
+const VIP2_ITEMS = [
+  { k: "price", t: "가격 심사", d: "낙찰 전 투찰가를 하한·예가와 대조해 통과 여부를 미리 봅니다." },
+  { k: "consult", t: "가격 심사 컨설팅", d: "투찰률을 대표가 직접 잡아 드립니다. 숫자만 주는 게 아니라 이유까지." },
+  { k: "jeok", t: "적격심사 관리", d: "개찰 뒤 적격심사 진행을 추적하고, 탈락 예상이면 지난 공고로 자동 이동." },
+  { k: "doc", t: "관공서 서류 자동화", d: "낙찰 공고마다 진행률·단계, 발주처별 준공계·청구서까지 한 폼으로." },
+];
+function vip2ModalHTML(r) {
+  const body = encodeURIComponent("[VIP 2 신청] " + (r.no || "") + " " + (r.nm || ""));
+  return `<div class="cu-modal" id="vip2-modal" role="dialog" aria-modal="true" aria-labelledby="vip2-t">
+    <div class="cu-modal-b">
+      <button type="button" class="cu-modal-x" data-act="vip2-close" aria-label="닫기">×</button>
+      <div class="sv-hero">
+        <span class="vip v2">VIP 2</span>
+        <p class="sv-k">입찰터미널 유료 서비스</p>
+        <h3 id="vip2-t">${esc(VIP2.title)}</h3>
+        <p class="sv-sub">낙찰 전 가격을 잡고, 낙찰 뒤 서류까지 한 번에</p>
+      </div>
+      <p class="sv-notice"><span>이 공고</span>${esc(r.nm || "")}</p>
+      <ul class="sv-list">
+        ${VIP2_ITEMS.map((it, i) => `<li class="sv-item k-${it.k}">
+          <span class="sv-num">${i + 1}</span>
+          <div><b>${esc(it.t)}</b><p>${esc(it.d)}</p></div>
+        </li>`).join("")}
+      </ul>
+      <div class="sv-price">
+        <span class="sv-price-l">월 정액</span>
+        <b>199만 원</b>
+        <span class="sv-price-n">부가세 별도 · 약정 없이 매월</span>
+      </div>
+      <a class="cu-modal-cta" href="sms:010-9947-0078?body=${body}">문자로 신청하기</a>
+      <p class="cu-modal-n">신청 후 관리자가 VIP 2를 열어 드립니다. 상담은 대표가 직접 받습니다.</p>
+    </div>
+  </div>`;
 }
 
 /* 적격심사 관리 iframe 이 알려 주는 내용 높이에 맞춰 칸 높이를 맞춘다 */
@@ -1559,7 +1598,7 @@ async function onAppClick(e) {
   const tabBtn = e.target.closest("[data-tab]");
   if (tabBtn) {
     const tab = tabBtn.dataset.tab;
-    if (tab === "jeok" && !((state.customer && state.customer.paidManage === true) || state.adminMode)) return;
+    if (tab === "jeok" && !((state.customer && (state.customer.paidManage === true || state.customer.paidDoc === true)) || state.adminMode)) return;
     state.tab = tab;
     const listBox = $("#m-list"), setBox = $("#m-set"), jeokBox = $("#m-jeok");
     if (tab === "set") {
@@ -1709,6 +1748,22 @@ async function onAppClick(e) {
       if (msg) { msg.className = "mamt-msg err"; msg.textContent = "저장하지 못했습니다 — 보안 규칙을 확인해 주세요."; }
       btn.disabled = false;
     }
+    return;
+  }
+  if (act === "price") {
+    const c = state.customer || {};
+    const isVip2 = state.adminMode || c.paidManage === true || c.paidDoc === true;
+    if (!isVip2) {
+      document.getElementById("vip2-modal")?.remove();
+      const host = document.createElement("div");
+      host.innerHTML = vip2ModalHTML(r);
+      document.body.appendChild(host.firstElementChild);
+      return;
+    }
+    state.jeokQ = r.no || "";
+    state.tab = "jeok";
+    await renderApp({ keepScroll: true });
+    window.scrollTo(0, 0);
     return;
   }
   if (act === "graph") {

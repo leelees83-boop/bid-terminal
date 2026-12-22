@@ -488,3 +488,47 @@ html[data-demo="customers"] #pane-data{display:none!important}
 .mr-bt .k{font-weight:800;color:#fff;background:var(--mint-deep,#0e8c78);border-radius:6px;padding:2px 8px;font-size:11.5px}
 .mr-bt b{font-size:15px;font-weight:800;color:var(--ink,#0b1420)}
 .mr-bt .n{color:var(--muted);font-size:12px}
+
+/* ---------------- VIP 2 서비스 카드 ---------------- */
+.cu-modal{position:fixed;inset:0;z-index:95;background:rgba(10,14,24,.62); backdrop-filter:blur(3px);
+  display:flex;align-items:flex-end;justify-content:center;padding:0;overflow:auto}
+.cu-modal-b{position:relative;background:var(--card,#171c2b);border:1px solid var(--line,#2c3448);
+  border-radius:22px 22px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.45);
+  width:100%;max-width:560px;padding:0 0 20px;text-align:center;max-height:92vh;overflow:auto;
+  animation:sv-up .22s ease-out}
+@keyframes sv-up{from{transform:translateY(28px);opacity:.6}to{transform:none;opacity:1}}
+.cu-modal-x{position:absolute;top:12px;right:12px;z-index:2;border:0;background:rgba(255,255,255,.08);
+  width:38px;height:38px;border-radius:50%;font-size:24px;line-height:1;color:var(--ink,#fff);cursor:pointer}
+.sv-hero{padding:20px 22px 14px;background:linear-gradient(150deg,#4c2a8a 0%,#7c3aed 45%,#db2a86 100%);color:#fff;
+  border-radius:22px 22px 0 0}
+.sv-hero .vip.v2{background:#fff;color:#5b21b6;font-size:12px;padding:3px 10px;border-radius:99px;font-weight:900;letter-spacing:.06em}
+.sv-k{margin:10px 0 2px;font-size:13px;font-weight:700;letter-spacing:.08em;opacity:.85}
+.sv-hero h3{margin:0;font-size:23px;line-height:1.25;letter-spacing:-.02em;font-weight:900}
+.sv-sub{margin:6px 0 0;font-size:14.5px;opacity:.9;line-height:1.45}
+.sv-notice{margin:0;padding:11px 20px;font-size:13.5px;color:var(--muted,#9aa3b8);background:rgba(255,255,255,.03);
+  border-bottom:1px solid var(--line-soft,rgba(255,255,255,.08));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sv-notice span{display:inline-block;margin-right:8px;padding:2px 8px;border-radius:6px;background:rgba(255,255,255,.09);
+  font-size:12px;font-weight:700;color:var(--ink,#e7e9f2)}
+.sv-list{list-style:none;margin:0;padding:6px 18px 2px;text-align:left}
+.sv-item{display:flex;gap:11px;padding:10px 2px;border-bottom:0; border-bottom:1px solid var(--line-soft,rgba(255,255,255,.07))}
+.sv-item:last-child{border-bottom:0}
+.sv-num{flex:0 0 auto;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:14px;font-weight:900;
+  color:#fff;background:#7c3aed;margin-top:1px}
+.sv-item.k-consult .sv-num{background:#db2a86}
+.sv-item.k-jeok .sv-num{background:#2563eb}
+.sv-item.k-doc .sv-num{background:#0d9488}
+.sv-item b{display:block;font-size:16px;letter-spacing:-.01em;color:var(--ink,#fff)}
+.sv-item p{margin:2px 0 0;font-size:13.5px;line-height:1.45;color:var(--muted,#a8b1c7);word-break:keep-all}
+.sv-price{margin:6px 18px 12px;padding:12px 16px;border-radius:16px;background:rgba(124,58,237,.12);
+  border:1px solid rgba(124,58,237,.35);display:flex;flex-direction:column;gap:2px}
+.sv-price-l{font-size:13px;font-weight:700;color:var(--muted,#a8b1c7);letter-spacing:.04em}
+.sv-price b{font-size:30px;font-weight:900;letter-spacing:-.03em;line-height:1.1;color:var(--ink,#fff)}
+.sv-price-n{font-size:12.5px;color:var(--muted-2,#8b94aa)}
+.cu-modal-cta{display:block;margin:0 18px;padding:15px;border-radius:14px;background:var(--mint,#2bb3a0);color:#fff;
+  font-size:17px;font-weight:900;text-decoration:none;letter-spacing:-.01em}
+.cu-modal-n{margin:10px 22px 0;font-size:12.5px;line-height:1.5;color:var(--muted-2,#8b94aa)}
+@media (min-width:640px){
+  .cu-modal{align-items:center;padding:20px}
+  .cu-modal-b{border-radius:22px;padding-bottom:22px}
+  .sv-hero{border-radius:22px 22px 0 0}
+}

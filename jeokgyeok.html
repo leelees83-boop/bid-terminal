@@ -2071,6 +2071,17 @@
   renderLookupStatusInit();
   renderResult();
   renderHistory();
+  /* 내공고의 '가격 심사' 버튼에서 넘어오면 ?q=공고번호로 바로 채운다 */
+  (function(){
+    var m = /[?&]q=([^&]+)/.exec(location.search);
+    if (!m) return;
+    var q = decodeURIComponent(m[1].replace(/\+/g, ' ')).trim();
+    if (!q) return;
+    var inp = $('f-lookup');
+    if (!inp) return;
+    inp.value = q;
+    setTimeout(runNoticeLookup, 60);
+  })();
 })();
 </script>
 </body>
