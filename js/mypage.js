@@ -2008,6 +2008,10 @@ function bindAuthUI() {
 
 async function bootDemo(demo) {
   state.demo = demo;
+  /* ?reset=1 — 샘플 자료를 처음 상태로 다시 깐다 */
+  if (new URLSearchParams(location.search).get("reset") === "1") {
+    try { ["bt.demo.customer", "bt.demo.bids", "bt.demo.track", "bt.demo.v"].forEach((k) => localStorage.removeItem(k)); } catch (e) {}
+  }
   state.store = demoStore();
   const cust = await state.store.getCustomer("demo-uid");
   state.user = { uid: "demo-uid", email: "demo@example.com", displayName: "김데모" };
