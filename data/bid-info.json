@@ -1,8 +1,16 @@
 {
   "v": 1,
-  "updated": "2026-12-21",
+  "updated": "2026-12-22",
   "howto": "about.html 입찰정보 박스가 이 파일을 읽는다. 새 글은 items 배열 맨 앞에 넣으면 최신순으로 노출된다. 필수 필드: id, badge, title, summary, href, date. 상세 팝업을 쓰려면 sections[{h,p,ul[]}]를 넣고, 없으면 카드를 누를 때 href로 바로 이동한다.",
   "items": [
+    {
+      "id": "joint-agreement-mistakes",
+      "badge": "공동수급",
+      "title": "공동수급협정서 낼 때 자주 틀리는 5가지 — 전날 18시·구성사 승인·최종제출",
+      "summary": "구성사 승인만 누르고 최종제출을 빼먹으면 입찰 무효가 됩니다. 입찰서 선제출 금지, 제출기한 전날 18시, 재공개 뒤 전원 재승인 등 실수 5가지를 점검표로 정리했습니다.",
+      "date": "2026-12-22",
+      "href": "guide/joint-agreement-mistakes/"
+    },
     {
       "id": "daily-bid-routine",
       "badge": "수주 전략",
