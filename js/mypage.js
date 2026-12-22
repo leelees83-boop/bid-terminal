@@ -246,10 +246,10 @@ function firebaseStore() {
         return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
       } catch (e) { return []; }   // 규칙 게시 전이면 조용히 빈 목록
     },
-    async setTrack(uid, noticeNo, base, stage) {
+    async setTrack(uid, noticeNo, data) {
       const { db, F } = await getFirebase();
       await F.setDoc(F.doc(db, "customers", uid, "track", noticeNo), {
-        ...base, stage, stageAt: Date.now(), updatedAt: F.serverTimestamp(),
+        ...data, updatedAt: F.serverTimestamp(),
       });
     },
   };
@@ -355,10 +355,10 @@ function demoStore() {
       const all = read("bt.demo.track", {});
       return Object.entries(all[uid] || {}).map(([id, v]) => ({ id, ...v }));
     },
-    async setTrack(uid, noticeNo, base, stage) {
+    async setTrack(uid, noticeNo, data) {
       const all = read("bt.demo.track", {});
       all[uid] = all[uid] || {};
-      all[uid][noticeNo] = { ...base, stage, stageAt: Date.now(), updatedAt: Date.now() };
+      all[uid][noticeNo] = { ...data, updatedAt: Date.now() };
       write("bt.demo.track", all);
     },
   };
@@ -827,16 +827,21 @@ const STAGES = [
 const STAGE_BY = Object.fromEntries(STAGES.map((s) => [s.key, s]));
 const stageIdx = (k) => STAGES.findIndex((s) => s.key === k);
 
-/* 관공서 서류 자동화(옵션 2 · paidDoc) — 낙찰된 공고의 관리 모드 단계.
-   stage = 마친 단계 수(0~6). 순서·이름을 바꾸려면 여기만 고치면 된다. */
-const TRACK_STEPS = [
-  { key: "contract", label: "계약 체결",     short: "계약"  },
-  { key: "start",    label: "용역 착수",     short: "착수"  },
-  { key: "junjong",  label: "준공계 제출",   short: "준공계" },
-  { key: "inspect",  label: "준공검사",     short: "검사"  },
-  { key: "bill",     label: "청구서 제출",   short: "청구"  },
-  { key: "paid",     label: "입금 완료",     short: "입금"  },
+/* 관공서 서류 자동화(옵션 2 · paidDoc) — 낙찰 뒤 진행은 고객이 누르는 '기록'이다.
+   3년짜리 공사면 1차 준공 → 재착수 → 중지처럼 순서가 오갈 수 있어서
+   단계 수 대신 누른 일을 시간순으로 events[]에 쌓는다. 순서·이름은 여기만 고치면 된다. */
+const TRACK_EV = [
+  { key: "contract", label: "계약 체결", short: "계약"    },
+  { key: "start",    label: "착수",      short: "착수"    },
+  { key: "stop",     label: "공사 중지", short: "중지"    },
+  { key: "restart",  label: "재착수",    short: "재착수"  },
+  { key: "partial",  label: "1차 준공",  short: "1차 준공" },
+  { key: "junjong",  label: "준공",      short: "준공"    },
+  { key: "bill",     label: "청구",      short: "청구"    },
+  { key: "paid",     label: "입금",      short: "입금"    },
 ];
+const TRACK_EV_BY = Object.fromEntries(TRACK_EV.map((e) => [e.key, e]));
+const trackEvents = (tr) => (tr && Array.isArray(tr.events) ? tr.events : []);
 const trackOf = (no) => state.track.get(String(no)) || null;
 
 /* 관심 업종 — data/customer-notices.json 의 ind 값과 같은 이름 */
@@ -1284,24 +1289,26 @@ function rowHTML(r, col) {
 function trackBlock(r, st, col) {
   const c = state.customer;
   const canDoc = state.adminMode || (c && (c.paidDoc === true || c.paidManage === true));
-  if (!canDoc || st !== "won") return "";
+  if (!canDoc || col !== 2) return "";
   const tr = trackOf(r.no);
-  const stage = tr ? Math.max(0, Math.min(TRACK_STEPS.length, Number(tr.stage) || 0)) : 0;
-  const total = TRACK_STEPS.length;
-  const pct = Math.round((stage / total) * 100);
-  const next = TRACK_STEPS[stage];
-  const aria = `진행 ${stage}/${total}단계, ${pct}%`;
+  const evs = trackEvents(tr);
+  const last = evs.length ? evs[evs.length - 1] : null;
+  const fmt = (at) => { const d = new Date(Number(at) || 0); return Number.isNaN(d.getTime()) ? "" : `${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`; };
+  const ymd = (at) => { const d = new Date(Number(at) || 0); return Number.isNaN(d.getTime()) ? "" : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  const todayYmd = ymd(Date.now());
+  const nowTxt = last ? (TRACK_EV_BY[last.k]?.label || last.k) + " · " + fmt(last.at) : "기록 없음";
   return `<div class="mtr" data-track>
     <div class="mtr-top">
-      <span class="mtr-l">진행 <b>${stage}/${total}</b> · <b>${pct}%</b></span>
-      <span class="mtr-n">${next ? "다음 " + esc(next.label) : "입금까지 끝남"}</span>
-      <button type="button" class="mlink mtr-btn" data-act="track" aria-expanded="false">진행</button>
+      <span class="mtr-l">지금 <b>${esc(nowTxt)}</b></span>
+      <button type="button" class="mlink mtr-btn" data-act="track" aria-expanded="false">상태·날짜 기록</button>
     </div>
-    <div class="mtr-bar" role="img" aria-label="${aria}"><i style="width:${pct}%"></i></div>
-    <div class="mtr-dots" aria-hidden="true">${TRACK_STEPS.map((s, i) => `<span class="${i < stage ? "on" : ""}">${esc(s.short)}</span>`).join("")}</div>
+    ${evs.length ? `<div class="mtr-hist">${evs.map((e) => `<span class="ev${e.k === "stop" ? " stop" : ""}"><b>${esc(TRACK_EV_BY[e.k]?.short || e.k)}</b><i>${esc(fmt(e.at))}</i></span>`).join("")}</div>` : ""}
     <div class="mtr-pick" hidden>
-      ${TRACK_STEPS.map((s, i) => `<button type="button" class="mss${i < stage ? " on" : ""}" data-track-set="${i + 1}">${i + 1}. ${esc(s.label)}</button>`).join("")}
-      <button type="button" class="mss auto" data-track-set="0">처음으로</button>
+      <p class="mtr-hint">날짜를 고른 뒤 일어난 일을 누르면 그 날짜로 기록돼요. 순서는 자유예요.</p>
+      <label class="mtr-date"><span>날짜</span><input type="date" data-track-date value="${todayYmd}"></label>
+      ${TRACK_EV.map((e) => `<button type="button" class="mss" data-track-add="${e.key}">${esc(e.label)}</button>`).join("")}
+      ${evs.length ? `<div class="mtr-edits">${evs.map((e, i) => `<label class="mtr-er"><b>${esc(TRACK_EV_BY[e.k]?.short || e.k)}</b><input type="date" data-track-date-edit="${i}" value="${ymd(e.at)}" aria-label="${esc(e.k)} 날짜"></label>`).join("")}</div>
+      <button type="button" class="mss auto" data-track-undo>마지막 기록 취소</button>` : ""}
     </div>
   </div>`;
 }
@@ -1475,11 +1482,12 @@ function rowOf(no) {
   return state.data.byNo.get(no) || null;
 }
 
-async function saveTrack(r, stage) {
+async function saveTrack(r, events) {
   const uid = state.viewUid;
-  const base = { noticeNo: r.no, noticeName: r.nm || "", noticeOrg: r.org || "" };
-  await state.store.setTrack(uid, r.no, base, stage);
-  state.track.set(String(r.no), { ...base, stage, stageAt: Date.now(), updatedAt: Date.now() });
+  const prev = trackOf(r.no) || {};
+  const base = { noticeNo: r.no, noticeName: r.nm || "", noticeOrg: r.org || "", events };
+  await state.store.setTrack(uid, r.no, base);
+  state.track.set(String(r.no), { ...prev, ...base, updatedAt: Date.now() });
 }
 
 async function patchBid(r, patch) {
@@ -1612,6 +1620,12 @@ function bindApp() {
   root.dataset.bound = "1";
   root.addEventListener("click", onAppClick);
   root.addEventListener("input", onAppInput);
+  root.addEventListener("change", onAppChange);
+}
+
+/* 날짜 입력이 바뀌면 그 자리에서 저장 — 기록한 날짜 고치기 */
+function onAppChange(e) {
+  if (e.target.closest("[data-track-date-edit]")) onAppClick(e);
 }
 
 function onAppInput(e) {
@@ -1681,17 +1695,43 @@ async function onAppClick(e) {
   /* 저장(설정) */
   if (e.target.closest("#s-save")) { await saveSettings(); return; }
 
-  /* 진행 단계 고르기 — 관공서 서류 자동화(옵션 2) */
-  const tSet = e.target.closest("[data-track-set]");
-  if (tSet) {
-    const art = tSet.closest(".mr");
+  /* 진행 기록 — 관공서 서류 자동화(옵션 2). 누르면 그 순간이 바로 events[]에 쌓인다 */
+  const tAdd = e.target.closest("[data-track-add]");
+  const tUndo = e.target.closest("[data-track-undo]");
+  if (tAdd || tUndo) {
+    const art = (tAdd || tUndo).closest(".mr");
     const r = art && rowOf(art.dataset.no);
     if (!r) return;
-    const stage = Math.max(0, Math.min(TRACK_STEPS.length, Number(tSet.dataset.trackSet) || 0));
-    tSet.disabled = true;
+    const evs = trackEvents(trackOf(r.no)).slice();
+    if (tAdd) {
+      const di = art.querySelector("[data-track-date]");
+      const parsed = di && di.value ? new Date(di.value + "T12:00:00").getTime() : Date.now();
+      evs.push({ k: tAdd.dataset.trackAdd, at: Number.isFinite(parsed) ? parsed : Date.now() });
+    } else evs.pop();
+    (tAdd || tUndo).disabled = true;
     try {
-      await saveTrack(r, stage);
-      toast(stage === 0 ? "진행을 처음으로 되돌렸습니다." : "진행을 바꿨습니다 — " + TRACK_STEPS[stage - 1].label);
+      await saveTrack(r, evs);
+      toast(tAdd ? "기록했습니다 — " + TRACK_EV_BY[tAdd.dataset.trackAdd].label : "마지막 기록을 지웠습니다.");
+    } catch (err) {
+      console.error(err);
+      toast("저장하지 못했습니다 — Firebase 콘솔에 firestore.rules(track 규칙)를 게시해야 합니다.", true);
+    }
+    await renderApp({ keepScroll: true });
+    return;
+  }
+  /* 기록한 날짜 고치기 */
+  const tDate = e.target.closest("[data-track-date-edit]");
+  if (tDate && e.type === "change") {
+    const art = tDate.closest(".mr");
+    const r = art && rowOf(art.dataset.no);
+    if (!r) return;
+    const i = Number(tDate.dataset.trackDateEdit);
+    const evs = trackEvents(trackOf(r.no)).slice();
+    if (!evs[i] || !tDate.value) return;
+    evs[i] = { ...evs[i], at: new Date(tDate.value + "T12:00:00").getTime() };
+    try {
+      await saveTrack(r, evs);
+      toast("날짜를 고쳤습니다 — " + (TRACK_EV_BY[evs[i].k]?.label || evs[i].k));
     } catch (err) {
       console.error(err);
       toast("저장하지 못했습니다 — Firebase 콘솔에 firestore.rules(track 규칙)를 게시해야 합니다.", true);
