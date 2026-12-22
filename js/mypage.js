@@ -1769,8 +1769,85 @@ function totalMoney(data) {
 function totGaugeHTML(data, mode) {
   const t = totalMoney(data);
   if (!t.base) return mode === "sum" ? `<small>낙찰 뒤 공고가 생기면 받을 금액이 보여요</small>` : "";
-  return `<div class="tg tg-${mode}" style="--p:${t.pct}%" title="받은 금액 ${nf.format(t.got)}원 · 받을 금액 ${nf.format(t.left)}원 · ${t.pct}%">
+  return `<div class="tg tg-${mode}" data-money style="--p:${t.pct}%" role="button" tabindex="0" title="눌러서 연도별 수금 보기 · "받은 금액 ${nf.format(t.got)}원 · 받을 금액 ${nf.format(t.left)}원 · ${t.pct}%">
     <span class="tg-l">받은 <b>${esc(wonShort(t.got))}</b></span><span class="tg-r">받을 금액 <b>${esc(wonShort(t.left))}</b></span></div>`;
+}
+/* ── 연도별 수금 — 받은 날짜 기준으로 해(1~12월)마다 나눈다. 열 때 계산 ── */
+function paysOf(r) {
+  const all = trackEvents(trackOf(r.no));
+  const base = changesOf(r).amtNow || 0;
+  const out = all.filter((e) => ["adv", "prog", "bill"].includes(e.k) && Number(e.amt) > 0).map((e) => ({ at: e.at, amt: Number(e.amt) }));
+  const paid = all.find((e) => e.k === "paid");
+  const sum = out.reduce((a, x) => a + x.amt, 0);
+  if (paid && base > sum) out.push({ at: paid.at, amt: base - sum });   /* 입금 완료 = 남은 금액을 그날 받음 */
+  return { base, pays: out.sort((a, b) => a.at - b.at) };
+}
+const yearOf = (ts) => new Date(Number(ts) + 9 * 3600000).getUTCFullYear();
+function moneyYearData(year) {
+  const data = state.data || { col2: [], col3: [] };
+  const thisYear = yearOf(Date.now());
+  const rows = [];
+  const years = new Set([thisYear]);
+  for (const r of [...(data.col2 || []), ...(data.col3 || [])]) {
+    if (stageOf(r) !== "won") continue;
+    const { base, pays } = paysOf(r);
+    if (!base) continue;
+    pays.forEach((x) => years.add(yearOf(x.at)));
+    const inYear = pays.filter((x) => yearOf(x.at) === year).reduce((a, x) => a + x.amt, 0);
+    const upto = pays.filter((x) => yearOf(x.at) <= year).reduce((a, x) => a + x.amt, 0);
+    const left = Math.max(0, base - upto);
+    const active = !r.doc?.archived && year === thisYear && left > 0;   /* 올해는 아직 못 받은 진행 중 공고도 */
+    if (!inYear && !active) continue;
+    rows.push({ r, base, got: inYear, left, pct: Math.min(100, Math.round((upto / base) * 100)) });
+  }
+  rows.sort((a, b) => b.got - a.got || b.left - a.left);
+  const tot = rows.reduce((a, x) => ({ base: a.base + x.base, got: a.got + x.got, left: a.left + x.left }), { base: 0, got: 0, left: 0 });
+  return { rows, tot, years: [...years].sort((a, b) => b - a) };
+}
+function moneyPopHTML(year) {
+  const d = moneyYearData(year);
+  const won = (v) => nf.format(Math.round(v)) + "원";
+  return `<div class="bp-b mp" role="document">
+    <header class="bp-h"><div class="bp-hl"><h2 id="mp-t">연도별 수금</h2>
+      <p class="mp-sub">받은 날짜 기준 · 1월~12월</p></div>
+      <button type="button" class="bp-x" data-mp-close aria-label="닫기">×</button></header>
+    <div class="mp-years">${d.years.map((y) => `<button type="button" class="${y === year ? "on" : ""}" data-mp-year="${y}">${y}년</button>`).join("")}</div>
+    ${d.rows.length ? `<ul class="mp-list">${d.rows.map((x) => `<li>
+      <button type="button" data-mp-open="${esc(x.r.no)}"><b class="mp-nm">${esc(x.r.nm || x.r.no)}</b>
+      <span class="mp-g mr-gauge${x.pct >= 100 ? " full" : ""}" style="--p:${x.pct}%"><span class="tg-l">받은 <b>${esc(wonShort(x.got))}</b></span><span class="tg-r">${x.left ? `받을 금액 <b>${esc(wonShort(x.left))}</b>` : "다 받음 ✓"}</span></span>
+      <span class="mp-k">계약금액 ${esc(wonShort(x.base))}${x.r.doc?.archived ? " · 지난 공고" : ""}</span></button></li>`).join("")}</ul>`
+      : `<p class="mng-empty">${year}년에 받은 금액이 없습니다.</p>`}
+    <dl class="mp-tot">
+      <div><dt>계약금액</dt><dd>${won(d.tot.base)}</dd></div>
+      <div><dt>${year}년 받은 금액</dt><dd class="g">${won(d.tot.got)}</dd></div>
+      <div><dt>받을 금액</dt><dd>${won(d.tot.left)}</dd></div>
+    </dl>
+  </div>`;
+}
+function openMoneyPop(year) {
+  let el = $("#money-pop");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "money-pop"; el.className = "cu-modal bpop";
+    el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-labelledby", "mp-t");
+    document.body.appendChild(el);
+    el.addEventListener("click", (e) => {
+      if (e.target === el || e.target.closest("[data-mp-close]")) { el.hidden = true; el.innerHTML = ""; document.body.style.overflow = ""; return; }
+      const y = e.target.closest("[data-mp-year]");
+      if (y) { el.innerHTML = moneyPopHTML(Number(y.dataset.mpYear)); return; }
+      const o = e.target.closest("[data-mp-open]");
+      if (o) {
+        const r = rowOf(o.dataset.mpOpen);
+        el.hidden = true; el.innerHTML = "";
+        if (r) openBidPop(r);
+      }
+    });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !el.hidden) { el.hidden = true; el.innerHTML = ""; document.body.style.overflow = ""; } });
+  }
+  el.innerHTML = moneyPopHTML(year || yearOf(Date.now()));
+  el.hidden = false;
+  el.scrollTop = 0;
+  document.body.style.overflow = "hidden";
 }
 function gaugeHTML(r, mode) {
   const m = moneyOf(r);
@@ -2848,6 +2925,8 @@ function onAppInput(e) {
 }
 
 async function onAppClick(e) {
+  /* 관리 대상 전체 게이지 → 연도별 수금 */
+  if (e.target.closest("[data-money]")) { e.preventDefault(); openMoneyPop(); return; }
   /* 맨 위 '지금 챙길 것' — 누르면 그 공고 팝업의 해당 칸으로, '오늘 그만 보기'는 오늘만 숨김 */
   const ago = e.target.closest("[data-att-go]");
   if (ago) {

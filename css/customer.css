@@ -992,3 +992,25 @@ html[data-demo="customers"] #pane-data{display:none!important}
 .bd.bond.yellow{background:rgba(226,184,0,.12)}
 .bd.bond.red{color:#ff8f72}
 .bd.lab.gray{background:rgba(255,255,255,.08);color:var(--muted)}
+
+/* 전체 게이지는 눌러서 연도별 수금 — 요약 칸에서는 받을 금액만 */
+.tg[data-money]{cursor:pointer}
+.tg-sum .tg-l{display:none}
+.tg-sum{justify-content:flex-end}
+/* 연도별 수금 팝업 */
+.mp-sub{margin:2px 0 0;font-size:12px;color:var(--muted)}
+.mp-years{display:flex;gap:6px;overflow-x:auto;margin:10px 0}
+.mp-years button{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.mp-years button.on{background:var(--mint);color:#06231d;border-color:var(--mint)}
+.mp-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.mp-list button{width:100%;text-align:left;display:grid;gap:4px;padding:9px 10px;border-radius:10px;border:1px solid var(--line-soft);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.mp-nm{font-size:13.5px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mp-g{margin:0}
+.mp-k{font-size:11.5px;color:var(--muted-2)}
+.mp-tot{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0 0;padding:10px;border-radius:12px;
+  background:var(--card);border:1px solid var(--line)}
+.mp-tot div{min-width:0}
+.mp-tot dt{font-size:11px;font-weight:800;color:var(--muted)}
+.mp-tot dd{margin:2px 0 0;font-size:13.5px;font-weight:900;color:var(--ink);word-break:keep-all}
+.mp-tot dd.g{color:var(--g-ink)}
+@media (max-width:480px){.mp-tot{grid-template-columns:1fr 1fr}.mp-tot div:first-child{grid-column:1 / -1}}
