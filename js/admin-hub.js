@@ -48,7 +48,8 @@ const ADMIN_MENU = [
   { id: 'marketing', label: '마케팅 기획', href: '#marketing', pane: 'marketing', icon: ICON.mkt,    ready: true },
   { id: 'data',      label: '업체·낙찰 데이터', href: '#data', pane: 'data',      icon: ICON.data,   ready: true },
   { id: 'space',     label: '이미지 소스', href: '#space', pane: 'space', icon: ICON.space, ready: true },
-  { id: 'analysis',  label: '분석판',     href: 'admin-analysis.html', pane: null,    icon: ICON.analysis, ready: true, ext: true },
+  /* 분석판은 2026-12-22 님 요청으로 새 창 대신 관리자 화면 안에서 엽니다 */
+  { id: 'analysis',  label: '분석판',     href: '#analysis', pane: 'analysis', icon: ICON.analysis, ready: true },
   { id: 'notices',   label: '공고함',     href: 'admin-analysis.html#notices', pane: null, icon: ICON.notice, ready: true, ext: true },
   { id: 'site',      label: '사이트 편집', href: '#site',     pane: null,        icon: ICON.edit,   ready: false },
 ];
@@ -63,7 +64,6 @@ const SITE_LINKS = [
 
 /* 대시보드 ‘바로 가기’ 카드 — 메뉴에서 빠진 분석판까지 한 줄로 */
 const QUICK_LINKS = [
-  { label: '분석판', href: 'admin-analysis.html' },
   ...SITE_LINKS,
 ];
 
@@ -195,6 +195,15 @@ function apply(id) {
   /* 마케팅 기획만 보이게 하는 줄 — 나머지 화면은 아래 분기에서 각각 감춥니다 */
   if (mk) mk.hidden = pane !== 'marketing';
   if (sp && pane !== 'space') sp.hidden = true;
+  const an = $('#pane-analysis');
+  if (an) an.hidden = pane !== 'analysis';
+
+  if (pane === 'analysis') {
+    /* 분석판을 관리자 화면 안 칸에서 엽니다 — 같은 주소·같은 로그인이라 관리자 확인과 비공개 자료가 그대로 적용됩니다 */
+    [dash, st, rp, pd, cu, mk, sp].forEach((x) => { if (x) x.hidden = true; });
+    const fr = $('#analysis-frame');
+    if (fr && !fr.getAttribute('src')) fr.setAttribute('src', 'admin-analysis.html?embed=1');
+  } else
 
   if (pane === 'dash' || pane === 'stats') {
     /* 대시보드 아래에 통계를 이어 붙인다 (2026-12-21 대표님 요청 — 성격이 비슷한 화면은 한 장에) */
@@ -414,7 +423,7 @@ async function loadDash() {
     <article class="dcard">
       <header class="dc-h">
         <h2>낙찰 데이터</h2>
-        <a class="dc-go" href="admin-analysis.html" target="_blank" rel="noopener">분석판 ↗</a>
+        <a class="dc-go" href="#analysis">분석판 →</a>
       </header>
       <div class="dc-kpis">
         <div class="kpi"><div class="k">전체 낙찰</div><div class="v">${fmt(bids)}<small>건</small></div></div>
@@ -426,7 +435,7 @@ async function loadDash() {
         · 자료 ${esc(kstLabel(s?.meta?.builtAt))}
         <span class="age ${ageTone(summaryDays)}">${ageText(summaryDays)}</span></p>
       <div class="dc-links">
-        <a href="admin-analysis.html" target="_blank" rel="noopener">사정률 분석</a>
+        <a href="#analysis">사정률 분석</a>
         <a href="scope.html" target="_blank" rel="noopener">업체 낙찰 이력</a>
         <a href="./" target="_blank" rel="noopener">낙찰판</a>
       </div>
