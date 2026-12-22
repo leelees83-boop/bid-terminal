@@ -188,7 +188,6 @@ async function signIn() {
   const provider = new A.GoogleAuthProvider();
   provider.setCustomParameters({ prompt: "select_account" });
   try {
-    if (isMobile() && !isInAppBrowser()) { await A.signInWithRedirect(auth, provider); return; }
     await A.signInWithPopup(auth, provider);
     leaveAfterLogin();
   } catch (e) {

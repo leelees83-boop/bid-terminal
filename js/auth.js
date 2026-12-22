@@ -150,11 +150,6 @@ async function doSignIn() {
     const provider = new A.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: "select_account" });
     try {
-      if (isMobile() && !isInAppBrowser()) {
-        try { sessionStorage.setItem(REDIRECT_FLAG, "1"); } catch (e) {}
-        await A.signInWithRedirect(auth, provider);
-        return;
-      }
       const cred = await A.signInWithPopup(auth, provider);
       if (cred && cred.user && isAdminEmail(cred.user.email)) {
         location.href = "admin.html";

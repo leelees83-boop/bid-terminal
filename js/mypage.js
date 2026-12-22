@@ -482,7 +482,6 @@ async function doGoogle() {
     const { auth, A } = await getFirebase();
     const provider = new A.GoogleAuthProvider();
     provider.setCustomParameters({ prompt: "select_account" });
-    if (isMobile() && !isInAppBrowser()) { await A.signInWithRedirect(auth, provider); return; }
     try {
       await A.signInWithPopup(auth, provider);
     } catch (e) {
