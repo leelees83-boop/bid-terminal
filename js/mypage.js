@@ -991,7 +991,8 @@ function pausedOf(r) {
 function pipeTone(r) {
   const cur = pipeOf(r);
   if (!cur) return "";
-  if (cur === "won" || cur === "done") return "t-green";
+  if (cur === "won") return "t-gold";
+  if (cur === "done") return "t-green";
   if (cur === "second") return "t-purple";
   if (cur === "doing" && pausedOf(r)) return "t-amber";
   return "t-blue";
@@ -1893,6 +1894,57 @@ function openBidPop(r) {
   el.hidden = false;
   el.scrollTop = 0;
   document.body.style.overflow = "hidden";
+  maybeCelebrate(r);
+}
+
+/* 낙찰 축하 — 낙찰 단계 공고를 처음 열 때 한 번, 금색 가루가 터진다(공고마다 브라우저에 한 번 기록) */
+function maybeCelebrate(r) {
+  if (pipeOf(r) !== "won") return;
+  const key = "bt.cheer." + (state.viewUid || "") + "." + r.no;
+  try { if (localStorage.getItem(key)) return; localStorage.setItem(key, "1"); } catch (e) { /* 저장 못 해도 한 번은 보여 줌 */ }
+  const el = $("#bid-pop");
+  const msg = document.createElement("div");
+  msg.className = "bp-cheer";
+  msg.innerHTML = `<b>낙찰 축하해요!</b><span>${esc(r.nm || "")}</span>`;
+  el.appendChild(msg);
+  setTimeout(() => msg.classList.add("out"), 2600);
+  setTimeout(() => msg.remove(), 3300);
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cv = document.createElement("canvas");
+  cv.className = "bp-confetti";
+  document.body.appendChild(cv);
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const W = innerWidth, H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const ctx = cv.getContext("2d");
+  ctx.scale(dpr, dpr);
+  const golds = ["#ffd54a", "#ffcf33", "#f5b800", "#fff1a8", "#e6a400", "#ffe27a"];
+  const ps = [];
+  const burst = (x, y, n) => {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, v = 4 + Math.random() * 8;
+      ps.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 4, s: 3 + Math.random() * 5, r: Math.random() * 6,
+        vr: (Math.random() - .5) * .4, c: golds[(Math.random() * golds.length) | 0], life: 0, max: 90 + Math.random() * 50, star: Math.random() < .3 });
+    }
+  };
+  burst(W * 0.3, H * 0.35, 70); burst(W * 0.7, H * 0.3, 70);
+  setTimeout(() => burst(W * 0.5, H * 0.25, 90), 250);
+  let t0 = null;
+  const tick = (t) => {
+    if (!t0) t0 = t;
+    ctx.clearRect(0, 0, W, H);
+    for (const p of ps) {
+      p.life++; p.vy += 0.18; p.vx *= 0.985; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      const al = Math.max(0, 1 - p.life / p.max);
+      if (!al) continue;
+      ctx.save(); ctx.globalAlpha = al; ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c;
+      if (p.star) { ctx.beginPath(); for (let k = 0; k < 4; k++) { ctx.rotate(Math.PI / 2); ctx.lineTo(0, p.s * 1.4); ctx.lineTo(p.s * .35, p.s * .35); } ctx.fill(); }
+      else ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+      ctx.restore();
+    }
+    if (t - t0 < 3200) requestAnimationFrame(tick); else cv.remove();
+  };
+  requestAnimationFrame(tick);
 }
 
 function paintBidPop() {
@@ -2714,7 +2766,10 @@ async function bootDemo(demo) {
   state.demo = demo;
   /* ?reset=1 — 샘플 자료를 처음 상태로 다시 깐다 */
   if (new URLSearchParams(location.search).get("reset") === "1") {
-    try { ["bt.demo.customer", "bt.demo.bids", "bt.demo.track", "bt.demo.v"].forEach((k) => localStorage.removeItem(k)); } catch (e) {}
+    try {
+      ["bt.demo.customer", "bt.demo.bids", "bt.demo.track", "bt.demo.v"].forEach((k) => localStorage.removeItem(k));
+      Object.keys(localStorage).filter((k) => k.startsWith("bt.cheer.demo-uid.")).forEach((k) => localStorage.removeItem(k));
+    } catch (e) {}
   }
   state.store = demoStore();
   const cust = await state.store.getCustomer("demo-uid");
