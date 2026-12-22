@@ -2115,13 +2115,270 @@ function popSecHTML(r, sec) {
     return `<section class="bp-sec open" data-sec="jeok"><h3>적격심사 <small>점수 계산 · 과거 이력 · 서류 출력 · 기준표</small></h3>
       <iframe id="jeok-pop-fr" class="jeok-fr bp-fr" src="${esc(src)}" title="적격심사 관리"></iframe></section>`;
   }
-  const soon = sec === "start"
-    ? ["착수계 서류 자동 작성", "재착수계는 착수계 안에서 골라 씁니다", "회사 정보(상호·대표·계좌·도장)는 설정에 한 번 저장해 자동으로 채웁니다"]
-    : ["준공계 자동 작성", "대금 청구서 자동 작성", "발주처별 제출 서류 체크리스트"];
-  return `<section class="bp-sec open" data-sec="${sec}"><h3>${esc(name)}</h3>
-    <div class="bp-soon"><span class="bp-soon-t">준비 중</span>
-      <p>${esc(name)} 작성 기능을 만들고 있습니다. 완성되면 이 자리에서 바로 씁니다.</p>
-      <ul>${soon.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div></section>`;
+  return `<section class="bp-sec open" data-sec="${sec}"><h3>${esc(name)} <small>서류 자동 작성 · 마우스로 고르면 끝</small></h3>${docGenHTML(r, sec)}</section>`;
+}
+
+/* ══════════════ 자동 서류 작성(시안, 2026-12-22) — 착수·재착수·준공·청구, 마우스만으로 ══════════════
+   발주처 8종별 수신처·용어·제출 경로·첨부 목록은 님이 넘겨준 조사(1팀장 정리) 기준.
+   chk: 조사에서 '확인 필요'였거나 공식 원문이 아닌 출처(블로그 등)에서 온 내용 → 화면에 '확인 필요' 표시 */
+const DG_ORGS = [
+  { k: "pps", label: "조달청(나라장터)", re: /조달청|개발청|지방청|국토관리청/, term: "완료", recv: (o) => `${o} 귀하`,
+    jun: "나라장터 완수확인요청서 (감독관 사전 검토 후 송신)", bill: "나라장터 받은문서함 → 완수확인서에서 완수금청구서 작성", chk: true,
+    att: ["청구서(공문)", "계좌정보", "4대 사회보험 완납증명서", "국세·지방세 완납증명서", "하자보증서/각서(해당 시)", "전자세금계산서"],
+    notes: ["수요기관에 따라 완수확인요청서 단계에서 완납증명서를 미리 요구하기도 함"] },
+  { k: "krc", label: "한국농어촌공사", re: /농어촌공사/, term: "준공", recv: (o) => `${o} 귀하`,
+    jun: "누구나(NUGUNA)시스템 (불가 시 이메일)", bill: "누구나시스템 · 상생결제시스템 지급 가능",
+    att: ["용역 준공계·준공검사원", "청구서", "전자세금계산서", "국세·지방세·4대보험 완납증명서"], attChk: "누구나시스템 세부 첨부 목록",
+    notes: ["착수계는 계약일부터 7~10일 안에", "2024.1.29 이후 계약은 확정채권만 채권양도 승인"] },
+  { k: "lh", label: "LH(토지주택공사)", re: /토지주택|LH/, term: "준공", recv: (o) => `${o} 귀하`,
+    jun: "PMIS [준공-준공검사원-준공검사원 제출] (XML 전자문서, 첨부 50MB)", bill: "LH e-Bid › My Bid › 대금지급 (기성금·준공금 신청서)", chk: true,
+    att: ["공사일지", "건설폐기물 관리대장(별지 제22호)", "2차 선별 사진", "올바로 등재용 처리현황내역", "행정정보공유 열람동의(완납증명서 자동 조회)"],
+    notes: ["COTIS·계량전산화 적용 지구는 계량시스템 출력물만 인정, 웹카메라 사진으로 현장사진 대체"] },
+  { k: "kw", label: "한국수자원공사", re: /수자원공사|K-?water/i, term: "준공", recv: (o) => `${o} 귀하`,
+    jun: "CTS 건설사업관리시스템 (감독관에게 계정 먼저 발급 요청)", bill: "K-water 전자조달(ebid.kwater.or.kr) 전자청구", chk: true,
+    att: ["준공신고서(준공사진첩)", "공사감독자 감독조서(별지 제10호)", "준공검사 내역서(별지 제19호)", "자재·장비대금·노임 체불현황(별지 제18호)"],
+    notes: ["상생결제·하도급지킴이 연동 — 노무비·자재비 지급 증빙 요구 가능", "용역에서 공사성 서류 생략 범위는 과업지시서 확인"] },
+  { k: "ex", label: "한국도로공사", re: /도로공사/, term: "준공", recv: (o) => `${o} 귀하`,
+    jun: "도로공사 전자조달 (일부 본부는 문서24)", bill: "① 사업부서에 검사원 송신 → ② 계약부서에 청구서 송신·전자서명 (2단계)", chk: true,
+    att: ["하도급지킴이 지급계획 입력(해당 시)"], attChk: "용역 준공계·청구서 세부 필드",
+    notes: ["등기우편 청구는 우편 도달일부터 지급기한 계산"] },
+  { k: "kr", label: "국가철도공단", re: /국가철도/, term: "준공", recv: (o) => `${o} 귀하`,
+    jun: "CPMS 정형문서 기안 → 발송대기함에서 발신", bill: "KR전자조달(ebid.kr.or.kr) 기성·준공청구서 + 전자서명",
+    att: ["기성·준공내역서", "전자세금계산서", "국세·지방세 완납증명서"],
+    notes: ["4대보험 완납증명서는 행정정보공동이용으로 자동 첨부(2025.4~)", "체불e제로 전자대금지급"] },
+  { k: "korail", label: "한국철도공사(코레일)", re: /철도공사|코레일/, term: "준공", recv: (o) => `${o} 귀하`,
+    jun: "사업부서에 준공검사원 제출 → 검사 후 계약부서에 준공통지", bill: "사업부서 경유 → 계약부서 지급 (09. 대금청구서 양식)",
+    att: ["전자세금계산서", "통장 사본", "국세·지방세 납세증명서", "건강·연금 보험료 완납증명서", "하자보증증권(해당 시)"], attChk: "폐기물처리용역 전용 추가 서식",
+    notes: [] },
+  { k: "local", label: "지자체", re: /시$|군$|구$|도$|특별자치|시청|군청|구청|도청|광역시|교육청/, term: "준공", recv: (o) => `${o} (분임)재무관 귀하`,
+    jun: "나라장터 완수확인요청서 + 문서24 (수신처 부서명까지 지정, 예: 군산시 회계과)", bill: "나라장터 / e호조+빌 (2027.1.1부터 의무)",
+    att: ["공문", "사진대지(전·중·후)", "준공내역서(정산내역서)", "전자세금계산서", "통장사본", "국세·지방세·건강·연금 완납증명서(공동이용 동의 시 생략)", "하자보증서/각서(해당 시)"],
+    notes: ["전북 지역개발공채 매입 — 군산시 공고 기준 계약금액의 2.5%", "군산시: 추정가격 3천만원 초과 용역은 체불방지 조례 적용", "e호조+빌 2027.1.1 의무 — 첨부 PDF 파일당 10MB 이하, 공동인증서 계좌 검증"],
+    chkNotes: [2] },
+];
+const DG_ORG_BY = Object.fromEntries(DG_ORGS.map((o) => [o.k, o]));
+const DG_DOCS = {
+  start: [["start", "착수계"], ["sched", "착수 일정표"]],
+  restart: [["restart", "재착수계"], ["sched2", "변경 일정표"]],
+  jun: [["jun", "준공계"], ["insp", "준공검사원"], ["detail", "준공내역서"]],
+  bill: [["bill", "대금청구서"]],
+};
+const dg = { no: null, mode: null, org: null, term: null, kind: "fin", rate: 30, tons: 0, endDays: 0, picks: null, prev: true };
+function dgReset(r, sec) {
+  if (dg.no !== String(r.no) || !dg.mode || (sec === "start") !== ["start", "restart"].includes(dg.mode)) {
+    dg.no = String(r.no);
+    dg.mode = sec === "start" ? (pausedOf(r) || roundOf(r).evs.some((e) => e.k === "stop") ? "restart" : "start") : (pipeOf(r) === "close" ? "bill" : "jun");
+    dg.org = null; dg.term = null; dg.picks = null; dg.endDays = 0;
+  }
+  if (!dg.picks) dg.picks = new Set(DG_DOCS[dg.mode].map((d) => d[0]));
+}
+const dgOrgOf = (r) => DG_ORG_BY[dg.org] || DG_ORGS.find((o) => o.re.test(String(r.org || "").trim())) || DG_ORG_BY.pps;
+const dgCoKey = () => "bt.co." + (state.viewUid || "");
+function dgCo() {
+  let c = {};
+  try { c = JSON.parse(localStorage.getItem(dgCoKey()) || "{}") || {}; } catch (e) { c = {}; }
+  if (!c.name) c.name = state.customer?.company || state.customer?.history?.name || "";
+  return c;
+}
+function hangulWon(n) {
+  n = Math.round(Number(n) || 0);
+  if (n <= 0) return "영";
+  const d = ["", "일", "이", "삼", "사", "오", "육", "칠", "팔", "구"], u = ["", "십", "백", "천"], big = ["", "만", "억", "조"];
+  let s = "", i = 0;
+  while (n > 0) {
+    const ch = n % 10000;
+    if (ch) { let c = ""; for (let j = 0; j < 4; j++) { const x = Math.floor(ch / 10 ** j) % 10; if (x) c = d[x] + u[j] + c; } s = c + big[i] + s; }
+    n = Math.floor(n / 10000); i++;
+  }
+  return s;
+}
+const wonKo = (n) => `금 ${hangulWon(n)}원정 (₩${nf.format(Math.round(n || 0))})`;
+const ymdKo = (ts) => { if (!ts) return "____년 __월 __일"; const d = new Date(Number(ts)); return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일`; };
+/** 문서에 들어갈 값 모으기 — 공고·진행 기록·공동도급 */
+function dgCtx(r) {
+  const all = trackEvents(trackOf(r.no));
+  const { evs } = roundOf(r);
+  const c = changesOf(r);
+  const m = moneyOf(r);
+  const org = dgOrgOf(r);
+  const term = dg.term || org.term;
+  const sum = (k) => all.filter((e) => e.k === k && Number(e.amt) > 0).reduce((a, e) => a + Number(e.amt), 0);
+  const startAt = evAt(evs, ["start"]) || roundOf(r).nextAt || null;
+  const endAt = c.endNow || (startAt && dg.endDays ? startAt + dg.endDays * 86400000 : null);
+  const adv = sum("adv"), prog = sum("prog");
+  const base = m.base;
+  let claim = 0, advSettle = 0, progAmt = 0;
+  if (dg.kind === "adv") claim = Math.round(base * dg.rate / 100);
+  else if (dg.kind === "prog") { progAmt = Math.round(base * dg.rate / 100); advSettle = Math.round(adv * dg.rate / 100); claim = Math.max(0, progAmt - prog - advSettle); }
+  else { advSettle = adv; claim = Math.max(0, base - prog - adv); }
+  return {
+    r, org, term, co: dgCo(), recv: org.recv(r.org || "발주처"), share: shareOf(r), lead: r.doc?.joint?.lead || "",
+    amtAll: c.amtNow || 0, base, supply: Math.round(base / 1.1), vat: base - Math.round(base / 1.1),
+    contractAt: evAt(all, ["contract"]) || pipeDates(r).won, startAt, endAt, endOrig: c.endOrig, extDays: c.days,
+    stopAt: evAt(evs, ["stop"], true), restartAt: evAt(evs, ["restart"], true) || Date.now(),
+    junAt: evAt(evs, ["junjong"], true) || Date.now(), today: Date.now(), tons: dg.tons, adv, prog, advSettle, progAmt, claim,
+    kindLabel: { adv: "선금", prog: "기성금", fin: "준공금" }[dg.kind],
+  };
+}
+/* ── A4 한 장 ── */
+function dgSign(x, label) {
+  const co = x.co;
+  return `<div class="dp-sign"><p class="dp-date">${ymdKo(x.today)}</p>
+    <table class="dp-co"><tr><th>상 호</th><td>${esc(co.name || "")}</td></tr><tr><th>사업자번호</th><td>${esc(co.bizno || "")}</td></tr>
+    <tr><th>주 소</th><td>${esc(co.addr || "")}</td></tr><tr><th>대 표 자</th><td>${esc(co.ceo || "")} <span class="dp-seal">${co.seal ? `<img src="${esc(co.seal)}" alt="인감">` : "(인)"}</span></td></tr></table>
+    ${label ? `<p class="dp-to">${esc(label)}</p>` : ""}</div>`;
+}
+function dgRows(rows) { return `<table class="dp-t">${rows.filter(Boolean).map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join("")}</table>`; }
+function dgPage(title, body) { return `<section class="dp"><h1>${title}</h1>${body}</section>`; }
+function dgBaseRows(x) {
+  return [
+    ["용 역 명", esc(x.r.nm || "")], ["공고번호", esc(x.r.no || "")],
+    ["계약금액", `${wonKo(x.base)}<br><small>공급가액 ${nf.format(x.supply)}원 · 부가세 ${nf.format(x.vat)}원${x.share < 1 ? ` · 공동도급 내 지분 ${Math.round(x.share * 100)}% (대표사 ${esc(x.lead)})` : ""}</small>`],
+    ["계약일자", ymdKo(x.contractAt)],
+  ];
+}
+function dgSchedule(x, from, to, title) {
+  const steps = ["착수 · 현장 확인", "폐기물 수집 · 운반", "중간처리 · 재활용", `${x.term} 정리 · 검사`];
+  const span = from && to && to > from ? (to - from) / steps.length : 0;
+  return dgPage(title, `${dgRows([["용 역 명", esc(x.r.nm || "")], ["기 간", `${ymdKo(from)} ~ ${to ? ymdKo(to) : "(준공기한 고르기)"}`]])}
+    <table class="dp-t dp-sc"><tr><th>순서</th><th>내용</th><th>기간(예정)</th></tr>
+    ${steps.map((s, i) => `<tr><td>${i + 1}</td><td>${s}</td><td>${span ? `${fmtYMD(from + span * i)} ~ ${fmtYMD(from + span * (i + 1))}` : "—"}</td></tr>`).join("")}</table>
+    <p class="dp-n">※ 기간은 계약기간을 고르게 나눈 예정치입니다. 실제 일정에 맞게 고쳐 제출하세요.</p>`);
+}
+function dgDoc(k, x) {
+  const T = x.term;
+  if (k === "start") return dgPage("착 수 계", dgRows([...dgBaseRows(x), ["착수일자", ymdKo(x.startAt || x.today)], ["준공기한", x.endAt ? ymdKo(x.endAt) : "—"]])
+    + `<p class="dp-p">위 용역을 계약 내용에 따라 착수하였기에 착수계를 제출합니다.</p>${dgSign(x, x.recv)}`);
+  if (k === "sched") return dgSchedule(x, x.startAt || x.today, x.endAt, "착 수 일 정 표");
+  if (k === "restart") {
+    const days = x.stopAt ? Math.max(0, Math.round((x.restartAt - x.stopAt) / 86400000)) : 0;
+    return dgPage("재 착 수 계", dgRows([...dgBaseRows(x), ["정지일자", ymdKo(x.stopAt)], ["재착수일자", ymdKo(x.restartAt)], ["정지기간", days ? days + "일" : "—"],
+      ["준공기한", x.endAt ? ymdKo(x.endAt) + (x.extDays ? ` (공기연장 +${x.extDays}일)` : "") : "—"]])
+      + `<p class="dp-p">위 용역의 정지 사유가 해소되어 재착수하였기에 재착수계를 제출합니다.</p>${dgSign(x, x.recv)}`);
+  }
+  if (k === "sched2") return dgSchedule(x, x.restartAt, x.endAt, "변 경 일 정 표");
+  if (k === "jun") return dgPage(`${T.split("").join(" ")} 계`, dgRows([...dgBaseRows(x), ["착수일자", ymdKo(x.startAt)], [`${T}일자`, ymdKo(x.junAt)], ["폐기물 처리량", x.tons ? `${x.tons}톤` : "—"]])
+    + `<p class="dp-p">위 용역을 ${T}하였기에 ${T}계를 제출합니다.</p>${dgSign(x, x.recv)}`);
+  if (k === "insp") return dgPage(`${T} 검 사 원`, dgRows([...dgBaseRows(x), [`${T}일자`, ymdKo(x.junAt)], ["처리량", x.tons ? `${x.tons}톤` : "—"]])
+    + `<p class="dp-p">위 용역을 ${T}하였으므로 ${T}검사를 받고자 검사원을 제출합니다.</p>${dgSign(x, x.recv)}`);
+  if (k === "detail") return dgPage(`${T} 내 역 서`, `<table class="dp-t dp-sc"><tr><th>구분</th><th>금액(원)</th><th>비고</th></tr>
+    <tr><td>최초 계약금액</td><td>${nf.format(Math.round(x.amtAll * x.share))}</td><td>${x.share < 1 ? `내 지분 ${Math.round(x.share * 100)}%` : ""}</td></tr>
+    <tr><td>${T}(정산)금액</td><td>${nf.format(x.base)}</td><td>${x.base !== Math.round(x.amtAll * x.share) ? "설계변경 반영" : ""}</td></tr>
+    <tr><td>선금 수령액</td><td>${nf.format(x.adv)}</td><td></td></tr><tr><td>기성 수령액</td><td>${nf.format(x.prog)}</td><td></td></tr>
+    <tr><td>잔여 청구 예정액</td><td>${nf.format(Math.max(0, x.base - x.adv - x.prog))}</td><td></td></tr></table>
+    ${dgRows([["폐기물 총 반출량", x.tons ? `${x.tons}톤 (${x.tons >= 5 ? "5톤 이상" : "5톤 미만"})` : "—"]])}${dgSign(x, "")}`);
+  if (k === "bill") {
+    const co = x.co;
+    return dgPage(`대 금 청 구 서 <small>(${x.kindLabel})</small>`, dgRows([
+      ["계 약 명", esc(x.r.nm || "")], ["계약금액", `${nf.format(x.base)}원`], ["준공금액", x.kindLabel === "준공금" ? `${nf.format(x.base)}원` : "—"],
+      ["선금지급금액", `${nf.format(x.adv)}원`], ["선금정산금액", `${nf.format(x.advSettle)}원`], ["기성 수령액", `${nf.format(x.prog)}원`],
+      x.kindLabel === "기성금" ? ["기성금액(누계)", `${nf.format(x.progAmt)}원 (${dg.rate}%)`] : null,
+      ["청구금액", `<b>${wonKo(x.claim)}</b><br><small>공급가액 ${nf.format(Math.round(x.claim / 1.1))}원 · 부가세 ${nf.format(x.claim - Math.round(x.claim / 1.1))}원</small>`],
+      ["검 사 일", x.kindLabel === "선금" ? "—" : ymdKo(x.junAt)], ["은 행 명", esc(co.bank || "")], ["계좌번호", esc(co.acct || "")], ["예 금 주", esc(co.holder || "")],
+    ]) + `<p class="dp-p">위 금액을 청구하오니 지급하여 주시기 바랍니다.</p>${dgSign(x, x.recv)}`);
+  }
+  return "";
+}
+/* ── 팝업 안 작성 화면 ── */
+function docGenHTML(r, sec) {
+  dgReset(r, sec);
+  const x = dgCtx(r);
+  const org = x.org;
+  const autoOrg = DG_ORGS.find((o) => o.re.test(String(r.org || "").trim()));
+  const modes = sec === "start" ? [["start", "착수"], ["restart", "재착수"]] : [["jun", "준공"], ["bill", "청구"]];
+  const chip = (attr, v, on, label) => `<button type="button" class="dg-c${on ? " on" : ""}" ${attr}="${v}">${label}</button>`;
+  const big = x.tons >= 5;
+  const waste = big ? ["올바로 인계서", "처리실적보고서(신고 완료 확인)", "계량증명서", "건설폐기물 처리확인서"] : ["계량증명서", "수집운반 처리확인서"];
+  const co = x.co;
+  const coIn = (k, label, ph) => `<label><span>${label}</span><input type="text" class="cu-in" data-dg-co="${k}" value="${esc(co[k] || "")}" placeholder="${ph}"></label>`;
+  return `<div class="dg">
+    <div class="dg-row"><span class="dg-k">업무</span>${modes.map(([v, l]) => chip("data-dg-mode", v, dg.mode === v, l)).join("")}</div>
+    ${dg.mode === "bill" ? `<div class="dg-row"><span class="dg-k">청구</span>${[["adv", "선금"], ["prog", "기성금"], ["fin", "준공금"]].map(([v, l]) => chip("data-dg-kind", v, dg.kind === v, l)).join("")}</div>
+      ${dg.kind !== "fin" ? `<div class="dg-row"><span class="dg-k">${dg.kind === "adv" ? "선금률" : "기성률"}</span>${(dg.kind === "adv" ? [10, 20, 30, 50, 70] : [20, 40, 50, 60, 80]).map((p) => chip("data-dg-rate", p, dg.rate === p, p + "%")).join("")}</div>` : ""}
+      <p class="dg-sum">금회 청구 <b>${nf.format(x.claim)}원</b> <small>${dg.kind === "fin" ? `= 준공금액 ${nf.format(x.base)} − 기성 수령 ${nf.format(x.prog)} − 선금 정산 ${nf.format(x.advSettle)}` : dg.kind === "prog" ? `= 기성금액 ${nf.format(x.progAmt)} − 기성 수령 ${nf.format(x.prog)} − 선금 정산 ${nf.format(x.advSettle)}` : `= 계약금액 × ${dg.rate}%`}</small><br><span>${esc(wonKo(x.claim))}</span></p>` : ""}
+    <div class="dg-row wrap"><span class="dg-k">발주처</span><select class="cu-in dg-sel" data-dg-org>${DG_ORGS.map((o) => `<option value="${o.k}"${o.k === org.k ? " selected" : ""}>${esc(o.label)}${autoOrg && autoOrg.k === o.k ? " (자동)" : ""}</option>`).join("")}</select>
+      ${["jun", "bill"].includes(dg.mode) ? ["준공", "완료"].map((t) => chip("data-dg-term", t, x.term === t, t)).join("") : ""}</div>
+    ${["start", "restart"].includes(dg.mode) && !changesOf(r).endNow ? `<div class="dg-row"><span class="dg-k">준공기한</span>${[30, 60, 90, 180].map((d) => chip("data-dg-end", d, dg.endDays === d, `착수 +${d}일`)).join("")}</div>` : ""}
+    ${["jun", "bill"].includes(dg.mode) ? `<div class="dg-row"><span class="dg-k">반출량</span><button type="button" class="dg-c" data-dg-tons="-1">−</button><b class="dg-tons">${x.tons}톤</b><button type="button" class="dg-c" data-dg-tons="1">＋</button>${[1, 5, 10, 30, 100].map((t) => chip("data-dg-tset", t, x.tons === t, t + "톤")).join("")}</div>` : ""}
+    <div class="dg-row wrap"><span class="dg-k">서류</span>${DG_DOCS[dg.mode].map(([k, l]) => `<label class="dg-ck"><input type="checkbox" data-dg-pick="${k}"${dg.picks.has(k) ? " checked" : ""}> ${esc(l.replace("준공", x.term))}</label>`).join("")}</div>
+    <div class="dg-act"><button type="button" class="cu-btn primary" data-dg-print>인쇄 · PDF 저장</button><button type="button" class="cu-btn ghost sm" data-dg-prev>${dg.prev ? "미리보기 접기" : "미리보기"}</button></div>
+    <div class="dg-info">
+      <p><b>제출 경로</b> ${esc(dg.mode === "bill" ? org.bill : org.jun)}${org.chk ? ` <em class="dg-chk">확인 필요</em>` : ""}</p>
+      <p><b>수신</b> ${esc(x.recv)}${org.k !== "local" ? ` <em class="dg-chk">확인 필요</em>` : ""}</p>
+      ${["jun", "bill"].includes(dg.mode) ? `<div class="dg-list"><b>첨부 체크</b>
+        ${[...org.att, ...waste].map((a) => `<label class="dg-ck"><input type="checkbox"> ${esc(a)}</label>`).join("")}
+        ${org.attChk ? `<span class="dg-ck">${esc(org.attChk)} <em class="dg-chk">확인 필요</em></span>` : ""}
+        <small>폐기물 ${big ? "5톤 이상 — 올바로 인계서·실적보고서 필수" : "5톤 미만 — 계량증명서·처리확인서"}</small></div>` : ""}
+      ${org.notes.map((n, i) => `<p class="dg-note">※ ${esc(n)}${(org.chkNotes || []).includes(i) || org.chk ? ` <em class="dg-chk">확인 필요</em>` : ""}</p>`).join("")}
+      <p class="dg-note">※ 시안입니다. 기관 공식 서식과 공고·과업지시서로 제출 전에 확인하세요.</p>
+    </div>
+    <details class="dg-co"${co.name && co.ceo ? "" : " open"}><summary>회사·계좌 정보 <small>한 번 적어 두면 모든 서류에 들어갑니다</small></summary>
+      <div class="bp-plan">${coIn("name", "상호", "")}${coIn("bizno", "사업자번호", "000-00-00000")}${coIn("ceo", "대표자", "")}${coIn("addr", "주소", "")}
+        ${coIn("bank", "은행", "")}${coIn("acct", "계좌번호", "")}${coIn("holder", "예금주", "")}
+        <label><span>인감 이미지</span><input type="file" accept="image/*" data-dg-seal></label></div>
+      ${co.seal ? `<p class="dg-note">인감 저장됨 <button type="button" class="mlink" data-dg-seal-del>지우기</button></p>` : ""}
+    </details>
+    ${dg.prev ? `<div class="dg-prev">${[...dg.picks].map((k) => dgDoc(k, x)).join("")}</div>` : ""}
+  </div>`;
+}
+function dgRepaint(r) {
+  const box = $("#bid-pop [data-pop-sec-box]");
+  if (box) box.innerHTML = popSecHTML(r, bpop.sec);
+}
+function dgPrint(r) {
+  const x = dgCtx(r);
+  const pages = [...dg.picks].map((k) => dgDoc(k, x)).join("");
+  if (!pages) { toast("출력할 서류를 골라 주세요.", true); return; }
+  let p = $("#dg-print");
+  if (!p) { p = document.createElement("div"); p.id = "dg-print"; document.body.appendChild(p); }
+  p.innerHTML = pages;
+  document.body.classList.add("dg-printing");
+  const done = () => { document.body.classList.remove("dg-printing"); p.innerHTML = ""; window.removeEventListener("afterprint", done); };
+  window.addEventListener("afterprint", done);
+  setTimeout(() => window.print(), 50);
+}
+/** 팝업 클릭 — 처리했으면 true */
+function dgClick(e, r) {
+  const t = e.target;
+  const set = (fn) => { fn(); dgRepaint(r); return true; };
+  const m = t.closest("[data-dg-mode]");
+  if (m) return set(() => { dg.mode = m.dataset.dgMode; dg.picks = new Set(DG_DOCS[dg.mode].map((d) => d[0])); });
+  const kd = t.closest("[data-dg-kind]");
+  if (kd) return set(() => { dg.kind = kd.dataset.dgKind; dg.rate = dg.kind === "adv" ? 30 : 50; });
+  const rt = t.closest("[data-dg-rate]");
+  if (rt) return set(() => { dg.rate = Number(rt.dataset.dgRate); });
+  const tm = t.closest("[data-dg-term]");
+  if (tm) return set(() => { dg.term = tm.dataset.dgTerm; });
+  const en = t.closest("[data-dg-end]");
+  if (en) return set(() => { dg.endDays = Number(en.dataset.dgEnd); });
+  const tn = t.closest("[data-dg-tons]");
+  if (tn) return set(() => { dg.tons = Math.max(0, dg.tons + Number(tn.dataset.dgTons)); });
+  const ts = t.closest("[data-dg-tset]");
+  if (ts) return set(() => { dg.tons = Number(ts.dataset.dgTset); });
+  if (t.closest("[data-dg-prev]")) return set(() => { dg.prev = !dg.prev; });
+  if (t.closest("[data-dg-print]")) { dgPrint(r); return true; }
+  if (t.closest("[data-dg-seal-del]")) return set(() => { const c = dgCo(); delete c.seal; localStorage.setItem(dgCoKey(), JSON.stringify(c)); });
+  return false;
+}
+/** 팝업 값 바꿈(고르기·체크·회사 정보) — 처리했으면 true */
+function dgChange(e, r) {
+  const t = e.target;
+  if (t.matches("[data-dg-org]")) { dg.org = t.value; dg.term = null; dgRepaint(r); return true; }
+  if (t.matches("[data-dg-pick]")) { const k = t.dataset.dgPick; if (t.checked) dg.picks.add(k); else dg.picks.delete(k); dgRepaint(r); return true; }
+  if (t.matches("[data-dg-co]")) {
+    const c = dgCo(); c[t.dataset.dgCo] = t.value.trim().slice(0, 80);
+    try { localStorage.setItem(dgCoKey(), JSON.stringify(c)); } catch (er) { toast("저장하지 못했습니다.", true); }
+    dgRepaint(r); return true;
+  }
+  if (t.matches("[data-dg-seal]") && t.files && t.files[0]) {
+    const f = t.files[0];
+    if (f.size > 400000) { toast("인감 이미지는 400KB 이하로 올려 주세요.", true); return true; }
+    const rd = new FileReader();
+    rd.onload = () => { const c = dgCo(); c.seal = String(rd.result); try { localStorage.setItem(dgCoKey(), JSON.stringify(c)); } catch (er) { toast("저장하지 못했습니다.", true); } dgRepaint(r); };
+    rd.readAsDataURL(f);
+    return true;
+  }
+  return false;
 }
 
 function bidPopHTML(r) {
@@ -2340,6 +2597,7 @@ async function popTrack(evs, msg) {
 }
 
 async function onPopChange(e) {
+  if (e.target.closest("[data-dg-org], [data-dg-pick], [data-dg-co], [data-dg-seal]")) { const r0 = bpop.no && rowOf(bpop.no); if (r0) dgChange(e, r0); return; }
   const jt = e.target.closest("[data-jt-on]");
   if (jt) { const f = $("#bid-pop .bp-jt-f"); if (f) f.hidden = !jt.checked; return; }
   const ed = e.target.closest("[data-pop-edit-date]");
@@ -2359,6 +2617,7 @@ async function onPopEvent(e) {
   const r = bpop.no && rowOf(bpop.no);
   if (!r) return;
 
+  if (e.target.closest(".dg") && dgClick(e, r)) return;
   const sec = e.target.closest("[data-pop-sec]");
   if (sec) {
     bpop.sec = bpop.sec === sec.dataset.popSec ? null : sec.dataset.popSec;

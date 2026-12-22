@@ -1056,3 +1056,46 @@ details.bp-jt[open] > summary{margin-bottom:8px}
 /* 수행 중 = 사이트 기본 민트(눈에 안 띄게) */
 .mst.t-mint,.bp-chips .mst.t-mint{color:var(--mint,#2ee6c5);background:rgba(46,230,197,.08);border-color:rgba(46,230,197,.35)}
 .pipe.t-mint .ps.on{background:rgba(46,230,197,.85);border-color:var(--mint,#2ee6c5);color:#06231d;box-shadow:0 0 0 3px rgba(46,230,197,.1)}
+
+/* ── 자동 서류 작성(시안) ── */
+.dg{display:grid;gap:8px}
+.dg-row{display:flex;align-items:center;gap:6px;overflow-x:auto;padding-bottom:2px}
+.dg-row.wrap{flex-wrap:wrap;overflow:visible}
+.dg-k{flex:none;width:52px;font-size:11.5px;font-weight:800;color:var(--muted)}
+.dg-c{flex:none;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.dg-c.on{background:var(--mint);border-color:var(--mint);color:#06231d}
+.dg-tons{min-width:44px;text-align:center}
+.dg-sel{max-width:210px;padding:6px 8px}
+.dg-ck{display:inline-flex;align-items:center;gap:5px;font-size:13px;margin-right:8px;cursor:pointer}
+.dg-ck input{accent-color:var(--mint);width:16px;height:16px}
+.dg-sum{margin:0;padding:8px 10px;border-radius:10px;background:var(--g-fill);font-size:13px}
+.dg-sum b{font-size:15px}.dg-sum small{color:var(--muted)}.dg-sum span{font-weight:800;color:var(--g-ink)}
+.dg-act{display:flex;gap:8px;flex-wrap:wrap}
+.dg-info{padding:9px 11px;border-radius:10px;border:1px solid var(--line-soft);font-size:12.5px;display:grid;gap:4px}
+.dg-info p{margin:0}.dg-list{display:flex;flex-wrap:wrap;gap:3px 6px;align-items:center}.dg-list small{flex:1 1 100%;color:var(--muted-2)}
+.dg-note{color:var(--muted);font-size:12px}
+.dg-chk{font-style:normal;font-size:10.5px;font-weight:800;color:#f0d34a;background:rgba(226,184,0,.12);border-radius:5px;padding:1px 5px;white-space:nowrap}
+.dg-co summary{cursor:pointer;font-weight:800;font-size:13px}.dg-co summary small{color:var(--muted-2);font-weight:600}
+.dg-prev{display:grid;gap:10px;container-type:inline-size}
+/* A4 문서(미리보기·인쇄 공통) */
+.dp{background:#fff;color:#111;aspect-ratio:210/297;padding:7% 8%;font-family:"Batang","Noto Serif KR",serif;font-size:2.1cqw;line-height:1.55;border-radius:4px;overflow:hidden;box-sizing:border-box}
+.dp h1{text-align:center;font-size:2.2em;letter-spacing:.15em;margin:0 0 1.2em}.dp h1 small{font-size:.5em;letter-spacing:0}
+.dp-t{width:100%;border-collapse:collapse;margin:0 0 1em}
+.dp-t th,.dp-t td{border:1px solid #333;padding:.45em .6em;text-align:left;vertical-align:top}
+.dp-t th{width:24%;background:#f2f2f2;font-weight:700;white-space:nowrap}
+.dp-sc th{width:auto;text-align:center}.dp-sc td:first-child{text-align:center}
+.dp-t small{color:#444}
+.dp-p{margin:1.4em 0;text-align:center}
+.dp-n{font-size:.85em;color:#444}
+.dp-sign{margin-top:1.5em}.dp-date{text-align:center;margin:0 0 1em}
+.dp-co{margin-left:auto;border-collapse:collapse}.dp-co th{text-align:left;padding:.2em .8em .2em 0;font-weight:700;white-space:nowrap}.dp-co td{padding:.2em 0;min-width:12em}
+.dp-seal{display:inline-block;margin-left:.6em;vertical-align:middle}.dp-seal img{height:3em;width:3em;object-fit:contain}
+.dp-to{margin-top:1.5em;font-size:1.2em;font-weight:700}
+#dg-print{display:none}
+@media print{
+  body.dg-printing > *:not(#dg-print){display:none !important}
+  body.dg-printing{background:#fff !important}
+  body.dg-printing #dg-print{display:block}
+  #dg-print .dp{width:210mm;height:297mm;aspect-ratio:auto;padding:20mm 18mm;font-size:11pt;border-radius:0;page-break-after:always;break-after:page}
+  @page{size:A4;margin:0}
+}
