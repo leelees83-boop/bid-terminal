@@ -1191,7 +1191,7 @@ function headHTML(c, data, adminMode) {
         <h2>내공고 ${no ? `<span class="mno">${esc(no)}번</span>`
           : (c.createdAt ? `<span class="mno join">가입 ${esc(fmtDT(new Date((c.createdAt.seconds || 0) * 1000 || c.createdAt)))}</span>` : "")}</h2>
         <p class="msub">${esc(c.company || "")}${c.adminChecks?.userRegAt ? " · 나라장터 이용자 등록 확인됨" : ""}
-          ${(() => { const v = (c.paidManage === true || c.paidDoc === true) ? 2 : 1; return c.status === "approved" ? ` <span class="vip v${v}">VIP ${v}</span>` : ""; })()}
+          ${(() => { const v = c.paidManage === true ? 3 : c.paidDoc === true ? 2 : 1; return c.status === "approved" ? ` <span class="vip v${v}">VIP ${v}</span>` : ""; })()}
           ${condLine.length ? " · " + esc(condLine.join(" / ")) : ""}</p>
       </div>
       <div class="mtabs" role="tablist">
@@ -1253,7 +1253,7 @@ function rowHTML(r, col) {
         myAmt ? "내 투찰 " + nf.format(myAmt) + "원" : ""].filter(Boolean).join(" · ")}</p>
       ${btAmt ? `<p class="mr-bt"><span class="k">입찰터미널 제공가</span><b>${nf.format(btAmt)}원</b>${bt.note ? `<span class="n">${esc(bt.note)}</span>` : ""}${col === 1 && myAmt !== btAmt ? `<button type="button" class="mlink" data-act="use-bt">이 금액으로 넣기</button>` : ""}</p>` : ""}
       ${trackBlock(r, st, col)}
-      ${col === 1 ? `<p class="mr-a"><button type="button" class="mlink price" data-act="price">가격 심사</button>
+      ${col === 1 ? `<p class="mr-a"><button type="button" class="mlink price" data-act="price">적격 심사</button>
         <button type="button" class="mlink" data-act="amt">${myAmt ? "투찰가 " + nf.format(myAmt) + "원" : "투찰가 적기"}</button>
         ${myAmt ? `<button type="button" class="mlink" data-act="graph">낙찰률 위치</button>` : ""}</p>
         <div class="mamt" hidden>
@@ -1506,39 +1506,69 @@ function jeokIframeHTML(q) {
   return `<iframe id="jeok-fr" class="jeok-fr" src="${src}" title="적격심사 관리" loading="lazy"></iframe>`;
 }
 
-/* VIP 2 서비스 카드 — 가격 심사 버튼을 누르면 뜨는 상품 안내 */
-const VIP2 = { price: "월 199만 원", title: "가격 심사 · 가격 심사 컨설팅" };
-const VIP2_ITEMS = [
-  { k: "price", t: "가격 심사", d: "낙찰 전 투찰가를 하한·예가와 대조해 통과 여부를 미리 봅니다." },
-  { k: "consult", t: "가격 심사 컨설팅", d: "투찰률을 대표가 직접 잡아 드립니다. 숫자만 주는 게 아니라 이유까지." },
-  { k: "jeok", t: "적격심사 관리", d: "개찰 뒤 적격심사 진행을 추적하고, 탈락 예상이면 지난 공고로 자동 이동." },
-  { k: "doc", t: "관공서 서류 자동화", d: "낙찰 공고마다 진행률·단계, 발주처별 준공계·청구서까지 한 폼으로." },
+
+/* VIP 서비스 카드 2장 — 적격 심사 버튼을 누르면 뜨는 상품 안내 */
+const SV_CARDS = [
+  { k: "v2", level: "VIP 2", name: "자동화 프로그램", price: "월 49만 원",
+    sub: "대표 손 안 가게, 프로그램만 그대로 드리는 상품",
+    items: [
+      { c: "p", t: "적격 심사", d: "낙찰 전 투찰가가 하한·예가를 통과하는지 미리 대조합니다.",
+        sub: ["발주처·공고별 적격심사 기준 자동 판정",
+              "투찰률별 통과·탈락 여부 한눈에 확인",
+              "하한 미달·과다 배제 사유 조기 경고",
+              "과거 낙찰률 위치 그래프로 근거 제시"] },
+      { c: "d", t: "관공서 서류 자동화", d: "낙찰 뒤 준공·대금청구 서류를 발주처 기준으로 뽑아 드립니다.",
+        sub: ["낙찰 공고마다 진행률·단계 자동 관리",
+              "발주처 8곳별 준공·청구 절차·서류 체크리스트",
+              "준공계·청구서·기성 신청서 자동 작성",
+              "계약 체결 → 착공 → 준공 → 대금 입금까지 추적"] },
+    ],
+    cta: "VIP 2 신청하기" },
+  { k: "v3", level: "VIP 3", name: "적격심사 진단·컨설팅", price: "월 199만 원",
+    sub: "대표가 직접 다루는 상품 · VIP 2의 자동화 프로그램 모두 포함",
+    items: [
+      { c: "c", t: "적격심사 진단·컨설팅", d: "대표가 직접 기업 점수와 투찰가를 진단하고 잡아 드립니다.",
+        sub: ["신용·경영상태·기술능력 점수 항목별 진단",
+              "부족한 점수 보완·가점 확보 방안 제시",
+              "공고별 최적 투찰률 설계와 경쟁사 예측",
+              "개찰 전 모의 적격심사, 서류 오류 사전 점검",
+              "예상과 어긋났을 때 대응까지 상담"] },
+      { c: "p", t: "적격 심사", d: "VIP 2의 적격심사 계산기를 그대로 씁니다.", sub: [] },
+      { c: "d", t: "관공서 서류 자동화", d: "VIP 2의 준공·청구 서류 자동화를 그대로 씁니다.", sub: [] },
+    ],
+    cta: "VIP 3 신청하기" },
 ];
 function vip2ModalHTML(r) {
-  const body = encodeURIComponent("[VIP 2 신청] " + (r.no || "") + " " + (r.nm || ""));
+  const card = (c) => `<section class="sv-card sv-${c.k}">
+    <header class="sv-head">
+      <span class="vip ${c.k}">${c.level}</span>
+      <h3>${esc(c.name)}</h3>
+      <p class="sv-lead">${esc(c.sub)}</p>
+    </header>
+    <ul class="sv-list">
+      ${c.items.map((it, i) => `<li class="sv-item">
+        <span class="sv-num k-${it.c}">${i + 1}</span>
+        <div><b>${esc(it.t)}</b><p>${esc(it.d)}</p>
+          ${it.sub && it.sub.length ? `<ul class="sv-sub">${it.sub.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+        </div>
+      </li>`).join("")}
+    </ul>
+    <div class="sv-foot">
+      <span class="sv-price-l">월 정액</span>
+      <b>${esc(c.price)}</b>
+      <span class="sv-vat">부가세 별도 · 약정 없이 매월</span>
+      <a class="cu-modal-cta" href="sms:010-9947-0078?body=${encodeURIComponent("[" + c.level + " 신청] " + (r.no || "") + " " + (r.nm || ""))}">${esc(c.cta)}</a>
+    </div>
+  </section>`;
   return `<div class="cu-modal" id="vip2-modal" role="dialog" aria-modal="true" aria-labelledby="vip2-t">
-    <div class="cu-modal-b">
+    <div class="cu-modal-b sv-two">
       <button type="button" class="cu-modal-x" data-act="vip2-close" aria-label="닫기">×</button>
-      <div class="sv-hero">
-        <span class="vip v2">VIP 2</span>
+      <div class="sv-top">
         <p class="sv-k">입찰터미널 유료 서비스</p>
-        <h3 id="vip2-t">${esc(VIP2.title)}</h3>
-        <p class="sv-sub">낙찰 전 가격을 잡고, 낙찰 뒤 서류까지 한 번에</p>
+        <h2 id="vip2-t">어디까지 맡기시겠어요?</h2>
+        <p class="sv-now"><span>이 공고</span>${esc(r.nm || "")}</p>
       </div>
-      <p class="sv-notice"><span>이 공고</span>${esc(r.nm || "")}</p>
-      <ul class="sv-list">
-        ${VIP2_ITEMS.map((it, i) => `<li class="sv-item k-${it.k}">
-          <span class="sv-num">${i + 1}</span>
-          <div><b>${esc(it.t)}</b><p>${esc(it.d)}</p></div>
-        </li>`).join("")}
-      </ul>
-      <div class="sv-price">
-        <span class="sv-price-l">월 정액</span>
-        <b>199만 원</b>
-        <span class="sv-price-n">부가세 별도 · 약정 없이 매월</span>
-      </div>
-      <a class="cu-modal-cta" href="sms:010-9947-0078?body=${body}">문자로 신청하기</a>
-      <p class="cu-modal-n">신청 후 관리자가 VIP 2를 열어 드립니다. 상담은 대표가 직접 받습니다.</p>
+      <div class="sv-grid">${SV_CARDS.map(card).join("")}</div>
     </div>
   </div>`;
 }
