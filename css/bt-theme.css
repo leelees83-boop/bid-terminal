@@ -255,3 +255,4 @@ html[data-pg="custlist"] .cv-st{background:#2b2e33;color:#c9ccd1}
 html[data-pg="custlist"] .cv-st.approved{background:rgba(46,230,197,.14);color:#2ee6c5}
 html[data-pg="custlist"] .cv-st.rejected{background:rgba(240,138,60,.14);color:#ff8f72}
 html[data-pg="custlist"] .cv-go{color:#2ee6c5}
+.home-bay table.grid .money{white-space:nowrap}
