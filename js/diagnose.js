@@ -710,30 +710,7 @@
   }
 
   /* ───────── 입력 · 실행 ───────── */
-  function setMode(m) {
-    state.mode = m;
-    $$(".dg-tabs button").forEach(function (b) {
-      var on = b.getAttribute("data-mode") === m;
-      b.classList.toggle("on", on);
-      b.setAttribute("aria-selected", on ? "true" : "false");
-    });
-    var q = $("#dg-q");
-    if (m === "biz") {
-      $("#dg-q-label").textContent = "사업자등록번호 10자리";
-      q.setAttribute("inputmode", "numeric");
-      q.setAttribute("placeholder", "000-00-00000");
-      q.setAttribute("maxlength", "12");
-      $("#dg-q-hint").textContent = "숫자만 넣어도 됩니다. 하이픈은 저절로 붙습니다.";
-    } else {
-      $("#dg-q-label").textContent = "업체명";
-      q.setAttribute("inputmode", "text");
-      q.setAttribute("placeholder", "예: 하나에너지");
-      q.setAttribute("maxlength", "40");
-      $("#dg-q-hint").textContent = "이름 일부만 넣어도 됩니다. 여러 곳이 나오면 골라 주세요.";
-    }
-    q.value = "";
-    q.focus();
-  }
+  function setMode(m) { state.mode = m; }  /* 입력칸 하나로 합침 — 번호/이름은 입력값으로 판단 */
 
   function err(msg) {
     var e = $("#dg-err");
@@ -744,7 +721,9 @@
   function run() {
     err("");
     var q = $("#dg-q").value.trim();
-    if (state.mode === "biz") {
+    var numOnly = /^[0-9\s-]+$/.test(q);
+    setMode(numOnly ? "biz" : "name");
+    if (numOnly) {
       var digits = q.replace(/[^0-9]/g, "");
       if (digits.length !== 10) { err("사업자등록번호는 숫자 10자리입니다. " + (digits.length ? "지금 " + digits.length + "자리 넣으셨습니다." : "")); return; }
       startBiz(digits);
@@ -827,7 +806,7 @@
       b.addEventListener("click", function () { setMode(b.getAttribute("data-mode")); });
     });
     $("#dg-q").addEventListener("input", function () {
-      if (state.mode === "biz") {
+      if (/^[0-9-]+$/.test(this.value)) {
         var d = this.value.replace(/[^0-9]/g, "").slice(0, 10);
         this.value = d.length > 5 ? d.slice(0, 3) + "-" + d.slice(3, 5) + "-" + d.slice(5)
           : d.length > 3 ? d.slice(0, 3) + "-" + d.slice(3) : d;
@@ -864,7 +843,6 @@
       }, 1200);
     });
 
-    renderExamples();
 
     var qs = new URLSearchParams(location.search);
     var biz = (qs.get("biz") || "").replace(/[^0-9]/g, "");

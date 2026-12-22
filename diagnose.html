@@ -75,29 +75,20 @@ document.querySelector('meta[name="viewport"]').setAttribute("content","width=12
     <span class="dg-kick"><i aria-hidden="true"></i>무료 진단 · 가입 없음</span>
     <h1>우리 회사 낙찰,<br><span>어디서 새고 있나</span></h1>
     <p class="dg-lead">나라장터 폐기물 용역 개찰 <b>77,671건</b> · 투찰 <b>1,359,634건</b>에서
-      <b>우리 업체 기록만</b> 뽑아 봅니다. 사업자등록번호만 있으면 됩니다.</p>
+      <b>우리 업체 기록만</b> 뽑아 봅니다. 사업자등록번호나 업체명만 있으면 됩니다.</p>
 
     <form class="dg-form" id="dg-form" novalidate>
-      <div class="dg-tabs" role="tablist" aria-label="찾는 방법">
-        <button type="button" role="tab" class="on" data-mode="biz" aria-selected="true">사업자등록번호</button>
-        <button type="button" role="tab" data-mode="name" aria-selected="false">업체명</button>
-      </div>
 
       <div class="dg-field">
-        <label for="dg-q" id="dg-q-label">사업자등록번호 10자리</label>
-        <input id="dg-q" name="q" type="text" inputmode="numeric" autocomplete="off"
-               placeholder="000-00-00000" maxlength="12" aria-describedby="dg-q-hint">
-        <p class="dg-hint" id="dg-q-hint">숫자만 넣어도 됩니다. 하이픈은 저절로 붙습니다.</p>
+        <label for="dg-q" id="dg-q-label">사업자등록번호 또는 업체명</label>
+        <input id="dg-q" name="q" type="text" inputmode="text" autocomplete="off"
+               placeholder="000-00-00000 또는 업체명" maxlength="40" aria-describedby="dg-q-hint">
+        <p class="dg-hint" id="dg-q-hint">번호 10자리나 업체명 아무거나 넣으세요. 이름은 일부만 넣어도 됩니다.</p>
       </div>
 
       <button type="submit" class="dg-go" id="dg-go">무료로 진단하기</button>
       <p class="dg-err" id="dg-err" role="alert" hidden></p>
     </form>
-
-    <div class="dg-eg" id="dg-eg">
-      <span class="dg-eg-k">예시로 먼저 보기</span>
-      <div class="dg-eg-row" id="dg-eg-row"></div>
-    </div>
 
     <p class="dg-priv">
       <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="2.4"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>
@@ -288,7 +279,7 @@ document.querySelector('meta[name="viewport"]').setAttribute("content","width=12
   </div>
 </footer>
 
-<script src="js/diagnose.js?v=20261221-1" defer></script>
+<script src="js/diagnose.js?v=20261222-1" defer></script>
 <script src="js/quick-nav.js?v=20261218-1" defer></script>
 <script src="js/counter.js" defer></script>
 <script src="js/bt-header.js?v=20261221-logo3"></script>
