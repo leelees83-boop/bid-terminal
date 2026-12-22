@@ -206,3 +206,25 @@ h2{font-size:20px}
 .rkt td.rk::before,.rkt td[data-l="업체"]::before{content:attr(data-l)}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ===== 메인 홈페이지 스타일 (2026-12-22 님 요청 "전부 다 바꾸자") — 어두운 바탕 · 민트 · Outfit/Pretendard ===== */
+:root{--paper:#1d1f22;--paper2:#25282c;--card:#25282c;--ink:#fff;--ink2:#c9ccd1;--muted:#8e949b;--line:#3a3e44;
+--mint:#2ee6c5;--mint-deep:#2ee6c5;--mint-soft:rgba(46,230,197,.12);--violet:#a99bff;--violet-soft:rgba(111,95,208,.18);
+--amber:#f2c462;--amber-soft:rgba(242,196,98,.12);--hot:#ff8f72;--bar:#1d1f22;--bar-ink:#fff;--bar-muted:#c9ccd1;
+--disp:"Pretendard Variable",Pretendard,sans-serif;--en:"Outfit","Pretendard Variable",Pretendard,sans-serif;color-scheme:dark}
+h1{font-weight:800;letter-spacing:-.03em}
+.kicker,.eyebrow{font-family:var(--en);letter-spacing:.14em;text-transform:uppercase}
+.badge.mid{border-color:rgba(46,230,197,.45)}
+.badge.haul{color:#cfc6ff;border-color:rgba(169,155,255,.4)}
+.badge.recy{border-color:rgba(242,196,98,.4)}
+.badge.on{background:rgba(46,230,197,.12);color:#2ee6c5;border-color:rgba(46,230,197,.45)}
+.board,.final{background:linear-gradient(168deg,#25282c 0%,#1d1f22 100%);border-color:#3a3e44;box-shadow:none}
+.warn{color:#ffb39e;background:rgba(240,138,60,.12);border-color:rgba(240,138,60,.35)}
+th,td{border-bottom-color:#30343a}
+th{background:#2b2e33;color:#c9ccd1}
+tbody tr:hover td{background:#2b2e33}
+.grid-t th{background:#2b2e33}
+.grid-t th,.grid-t td{border-right-color:#30343a}
+.btn.ghost{border-color:#3a3e44;color:#e6e8eb}
+h2{font-weight:800;letter-spacing:-.02em}
+.btn{border-radius:999px}
+.card{box-shadow:none}
