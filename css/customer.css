@@ -1115,4 +1115,4 @@ details.bp-jt[open] > summary{margin-bottom:8px}
 .mr2 .mr-gauge{margin-top:3px;padding:1px 8px}
 .mr2 .mr-b .mr-next{margin:0 0 0 2px;font-size:11.5px;font-weight:700;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .mr2 .mr-b .mr-next span{padding:1px 6px;margin-right:4px}
-.mr-act .mb.ana{color:var(--mint-deep);border-color:color-mix(in srgb,var(--mint) 45%,transparent)}
+.mr-act .mb.mb-ana{color:var(--mint-deep);border-color:color-mix(in srgb,var(--mint) 45%,transparent)}

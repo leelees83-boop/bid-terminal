@@ -1578,7 +1578,7 @@ function rowHTML(r, col) {
       ${S ? `<button type="button" class="mst ${S.tone}" data-act="stage" aria-expanded="false" title="${esc(S.label)}">${esc(S.short)}</button>` : ""}
       ${isBossView() ? `<span class="mb st${anaDone ? " on" : ""}" title="${anaDone ? "투찰가가 들어 있어 분석 완료" : "투찰가를 넣으면 분석 완료"}">${anaDone ? "분석 완료" : "미분석"}</span>
       ${(anaDone || doc.bid) ? `<button type="button" class="mb${doc.bid ? " on bid" : ""}" data-act="bid">${doc.bid ? "투찰 완료" : "투찰하기"}</button>` : ""}
-      ${col === 1 ? `<button type="button" class="mb ana" data-act="price">분석 하기</button>` : ""}` : ""}
+      ${col === 1 ? `<button type="button" class="mb mb-ana" data-act="price">분석 하기</button>` : ""}` : ""}
     </div>
     ${S ? `<div class="mstp" hidden>
       ${STAGES.map((s) => `<button type="button" class="mss ${s.tone}${s.key === st ? " on" : ""}" data-set="${s.key}">${esc(s.short)}</button>`).join("")}
