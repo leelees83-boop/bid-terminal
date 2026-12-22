@@ -267,7 +267,7 @@ function demoBids() {
     amount, savedAt: now - 86400000 * 3, updatedAt: now - 3600000, ...extra,
   });
   const won = (at) => ({ bid: true, analysisDone: true, stage: "won", stageAt: at, manualStage: true });
-  const lost = { bid: true, analysisDone: true, stage: "lost", stageAt: now - 86400000 * 30, manualStage: true };
+  const lost = { analysisDone: true, stage: "lost", stageAt: now - 86400000 * 30, manualStage: true };
   return {
     "demo-uid": {
       /* ── 투찰 대상(마감 전) ── */
@@ -337,7 +337,7 @@ function demoStore() {
   const BK = "bt.demo.bids";
   const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  const DV = "20261222-2";   /* 데모 자료를 새로 깔 버전 */
+  const DV = "20261222-3";   /* 데모 자료를 새로 깔 버전 */
   const seeded = () => {
     if (read("bt.demo.v", "") !== DV) {
       write(BK, demoBids());
