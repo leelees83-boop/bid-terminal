@@ -63,3 +63,23 @@ html[data-pg="guide"] .note b{color:#f2c462}
 html[data-pg="guide"] .cta{border:1px solid #3a3e44}
 html[data-pg="guide"] table th{background:#2b2e33;color:#c9ccd1}
 html[data-pg="guide"] table td,html[data-pg="guide"] table th{border-color:#3a3e44}
+
+/* ============ 업체 이력 (scope.html) — 어두운 테마 고정 ============ */
+html[data-pg="scope"] #theme{display:none}
+html[data-pg="scope"] body{background:#1d1f22}
+
+/* ============ 투찰 분석 · 여가 (agency.html · yeoga.html) ============ */
+html[data-pg="agency"] body{background:#1d1f22;font-family:"Pretendard Variable",Pretendard,system-ui,sans-serif}
+html[data-pg="agency"] .card,html[data-pg="agency"] .stat{background:#25282c}
+html[data-pg="agency"] .seg button,html[data-pg="agency"] .sum span{background:transparent;color:#c9ccd1}
+html[data-pg="agency"] .seg button[aria-pressed="true"]{background:#2ee6c5;color:#08131b;border-color:#2ee6c5}
+html[data-pg="agency"] .row,html[data-pg="agency"] th,html[data-pg="agency"] td,html[data-pg="agency"] .orgs li{border-bottom-color:#30343a}
+html[data-pg="agency"] th{background:#2b2e33}
+html[data-pg="agency"] .bar,html[data-pg="agency"] .gbar{background:#3a3e44}
+html[data-pg="agency"] .sgb,html[data-pg="agency"] q{background:#1d1f22}
+html[data-pg="agency"] .warn{background:rgba(242,196,98,.10);border-color:rgba(242,196,98,.35);color:#f2c462}
+html[data-pg="agency"] h1,html[data-pg="agency"] h2{color:#fff}
+
+/* ============ 폐기물 입찰 (waste.html) — 원래 어두운 화면, 홈페이지 색으로 맞춤 ============ */
+html[data-pg="waste"]{--bg:#1d1f22}
+html[data-pg="waste"] .kpi{background:#25282c}
