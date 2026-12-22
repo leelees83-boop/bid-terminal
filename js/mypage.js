@@ -926,6 +926,8 @@ const TRACK_EV = [
   { key: "bill",     label: "청구",      short: "청구"    },
   { key: "paid",     label: "입금",      short: "입금"    },
   { key: "next",     label: "다음 차수 착수", short: "다음 차수" },
+  { key: "quit",     label: "중도 포기",  short: "포기"    },
+  { key: "cancel",   label: "계약 해지",  short: "해지"    },
 ];
 const TRACK_EV_BY = Object.fromEntries(TRACK_EV.map((e) => [e.key, e]));
 const trackEvents = (tr) => (tr && Array.isArray(tr.events) ? tr.events : []);
@@ -1265,7 +1267,7 @@ function colOf(row, now) {
 /** 3번 줄의 한눈 라벨 */
 function lostLabel(row) {
   if (row.src === "past") return "개찰 완료";
-  if (row.doc?.archived) return "관리 끝";
+  if (row.doc?.archived) return ({ done: "완료", quit: "포기", cancel: "해지" })[row.doc.endReason] || (row.doc.pipeDone ? "완료" : "관리 끝");
   if (!row.res) return "결과 미확인";
   if (row.res.rank === 0) return "하한 미달";
   if (row.res.rank === -1) return "미참여";
@@ -1525,7 +1527,7 @@ function rowHTML(r, col) {
     <div class="mr-main">
       <div class="mr-b">
         ${dday && !dday.done ? `<span class="bd ${dday.urgent ? "dday" : "soon"}">${esc(dday.label)}</span>` : ""}
-        ${label ? `<span class="bd lab${label === "미낙찰" || label === "하한 미달" ? " bad" : ""}">${esc(label)}</span>` : ""}
+        ${label ? `<span class="bd lab${["미낙찰", "하한 미달", "포기", "해지"].includes(label) ? " bad" : label === "완료" ? " ok" : ""}">${esc(label)}</span>` : ""}
         ${r.ind ? `<span class="bd ind">${esc(r.ind)}</span>` : ""}
         ${loc ? `<span class="bd">${esc(loc)}</span>` : ""}
         ${r.src === "auto" ? `<span class="bd">자동 수집</span>` : ""}
@@ -1698,6 +1700,7 @@ function stepBoxHTML(r) {
     + `<button type="button" class="bp-step fin" data-pop-done><b>완료</b><i>마지막 차수 · 지난 공고로</i></button>`;
   const last = all.length ? all[all.length - 1] : null;
   return `<div class="bp-steps">${body}
+    <button type="button" class="bp-undo bp-end" data-pop-end title="중도 포기·계약 해지로 지난 공고에 보내기">중도 종료</button>
     ${last ? `<button type="button" class="bp-undo" data-pop-undo title="마지막 기록을 지우고 전 단계로">되돌리기 <i>${esc(TRACK_EV_BY[last.k]?.short || last.k)} ${esc(fmtMD(last.at))} 지움</i></button>` : ""}
     ${n > 1 || evs.length !== all.length ? `<span class="bp-round">${n}차년도 진행 중</span>` : ""}</div>`;
 }
@@ -2006,6 +2009,44 @@ async function onPopEvent(e) {
     await popTrack(evs.concat([{ k: stp.dataset.popStep, at: Date.now() }]), "기록했습니다 — " + TRACK_EV_BY[stp.dataset.popStep].label + " · 오늘");
     return;
   }
+  /* 중도 종료 — 포기·해지 중 고르고 '지난 공고로 보낼까요?' 예 → 진행 기록에 이유·날짜, 지난 공고로 */
+  if (e.target.closest("[data-pop-end]")) {
+    el.querySelector(".bp-confirm")?.remove();
+    const box = document.createElement("div");
+    box.className = "bp-confirm";
+    box.setAttribute("role", "alertdialog");
+    box.setAttribute("aria-label", "중도 종료");
+    box.innerHTML = `<div class="bp-confirm-b">
+      <p><b>중도 종료 — 지난 공고로 보낼까요?</b><span>이유를 고르면 오늘 날짜로 진행 기록에 남고, 지난 공고에 표시됩니다.</span></p>
+      <div class="bp-end-pick"><button type="button" data-end-pick="quit">중도 포기</button><button type="button" data-end-pick="cancel">계약 해지</button></div>
+      <div class="bp-confirm-a"><button type="button" class="cu-btn ghost" data-pop-no>아니요</button>
+        <button type="button" class="cu-btn primary" data-end-yes disabled>예</button></div></div>`;
+    el.appendChild(box);
+    return;
+  }
+  const pick = e.target.closest("[data-end-pick]");
+  if (pick) {
+    const box = el.querySelector(".bp-confirm");
+    box?.querySelectorAll("[data-end-pick]").forEach((b) => b.classList.toggle("on", b === pick));
+    const yes = box?.querySelector("[data-end-yes]");
+    if (yes) { yes.disabled = false; yes.dataset.reason = pick.dataset.endPick; yes.textContent = "예 · " + TRACK_EV_BY[pick.dataset.endPick].short + "로 보내기"; }
+    return;
+  }
+  const endYes = e.target.closest("[data-end-yes]");
+  if (endYes && endYes.dataset.reason) {
+    const reason = endYes.dataset.reason;
+    const now = Date.now();
+    try {
+      await saveTrack(r, trackEvents(trackOf(r.no)).concat([{ k: reason, at: now }]));
+    } catch (err) { console.error(err); toast("진행 기록을 저장하지 못했습니다.", true); return; }
+    const ok = await popSave({ archived: true, archivedAt: now, endReason: reason },
+      `지난 공고로 보냈습니다 — ${TRACK_EV_BY[reason].label}. 지난 공고에서 되돌릴 수 있습니다.`);
+    el.querySelector(".bp-confirm")?.remove();
+    if (!ok) return;
+    closeBidPop();
+    await renderApp({ keepScroll: true });
+    return;
+  }
   if (e.target.closest("[data-pop-done]")) {
     el.querySelector(".bp-confirm")?.remove();
     const box = document.createElement("div");
@@ -2023,7 +2064,7 @@ async function onPopEvent(e) {
   if (e.target.closest("[data-pop-no]")) { el.querySelector(".bp-confirm")?.remove(); return; }
   if (e.target.closest("[data-pop-yes]")) {
     const now = Date.now();
-    const ok = await popSave({ archived: true, archivedAt: now, pipeDone: true, doneAt: r.doc?.doneAt || now },
+    const ok = await popSave({ archived: true, archivedAt: now, pipeDone: true, doneAt: r.doc?.doneAt || now, endReason: "done" },
       "지난 공고로 보냈습니다 — 지난 공고에서 되돌릴 수 있습니다.");
     el.querySelector(".bp-confirm")?.remove();
     if (!ok) return;
@@ -2454,7 +2495,7 @@ async function onAppClick(e) {
   if (act === "manage") { openManageSheet(r); return; }
   if (act === "unarchive") {
     try {
-      await patchBid(r, { archived: false, archivedAt: Date.now() });
+      await patchBid(r, { archived: false, archivedAt: Date.now(), endReason: "" });
       toast("관리 대상으로 되돌렸습니다.");
       await renderApp({ keepScroll: true });
     } catch (err) { console.error(err); toast(RULE_HINT, true); }

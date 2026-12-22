@@ -816,3 +816,12 @@ html[data-demo="customers"] #pane-data{display:none!important}
   .bp-step.main b{font-size:15px}
   .bp-undo{font-size:12px;padding:4px 2px}
 }
+
+/* 중도 종료(포기·해지) · 지난 공고 끝난 이유 뱃지 */
+.bp-end{color:var(--hot)}
+.bp-end-pick{display:flex;gap:6px;margin-top:12px}
+.bp-end-pick button{flex:1;min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--paper);
+  font:inherit;font-size:14px;font-weight:800;color:var(--ink-2);cursor:pointer}
+.bp-end-pick button.on{border-color:var(--hot);background:var(--hot-soft);color:var(--hot)}
+.bp-confirm-a .cu-btn:disabled{opacity:.45;cursor:not-allowed}
+.bd.lab.ok{background:var(--mint-soft);color:var(--mint-deep)}
