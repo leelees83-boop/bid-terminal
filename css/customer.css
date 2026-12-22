@@ -1100,3 +1100,19 @@ details.bp-jt[open] > summary{margin-bottom:8px}
   @page{size:A4;margin:0}
 }
 .bp-sum .bp-gauge p b{display:inline;font-size:inherit;margin:0}.bp-sum .bp-gauge em{display:inline}
+
+/* ── 2026-12-22 밤: 목록 높이 줄이기 · 지난 공고를 요약 상자로 ── */
+.mtop .mtitle h2::before{display:none;content:none}
+.mtop .mtitle{margin-bottom:8px;align-items:center}
+.msum{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr)}
+.msum .mpast-box small{grid-column:2;font-size:10.5px;font-weight:700;color:var(--muted-2);white-space:nowrap}
+.msum .mpast-box.on{border-color:var(--mint)}
+.mr.mr2{padding:7px 12px;gap:0}
+.mr2 .pipe.card .ps{padding:2px 7px}
+.mr2 .mr-b{margin-top:4px;row-gap:3px}
+.mr2 h4{margin:2px 0 1px;-webkit-line-clamp:1}
+.mr2 .mr-m{line-height:1.4}
+.mr2 .mr-gauge{margin-top:3px;padding:1px 8px}
+.mr2 .mr-b .mr-next{margin:0 0 0 2px;font-size:11.5px;font-weight:700;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.mr2 .mr-b .mr-next span{padding:1px 6px;margin-right:4px}
+.mr-act .mb.ana{color:var(--mint-deep);border-color:color-mix(in srgb,var(--mint) 45%,transparent)}

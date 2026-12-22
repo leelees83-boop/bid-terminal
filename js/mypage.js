@@ -1454,9 +1454,6 @@ function headHTML(c, data, adminMode) {
       <div>
         <h2>내공고 ${no ? `<span class="mno">${esc(no)}번</span>`
           : (c.createdAt ? `<span class="mno join">가입 ${esc(fmtDT(new Date((c.createdAt.seconds || 0) * 1000 || c.createdAt)))}</span>` : "")}</h2>
-        <p class="msub">${esc(c.company || "")}${c.adminChecks?.userRegAt ? " · 나라장터 이용자 등록 확인됨" : ""}
-          ${(() => { const v = c.paidManage === true ? 3 : c.paidDoc === true ? 2 : 1; return c.status === "approved" ? ` <span class="vip v${v}">VIP ${v}</span>` : ""; })()}
-          ${condLine.length ? " · " + esc(condLine.join(" / ")) : ""}</p>
       </div>
       <div class="mtabs" role="tablist">
         <button type="button" role="tab" aria-selected="${state.tab === "list" || !state.tab ? "true" : "false"}" data-tab="list">내공고</button>
@@ -1466,12 +1463,12 @@ function headHTML(c, data, adminMode) {
     </div>
     ${infNote}
     <div class="msum">
-      <a href="#c1" class="w2"><i>1</i><b>투찰 대상</b><em>${data.col1.length}</em><small>마감 전 · 마감 3일 안 ${urgent}</small></a>
+      <a href="#c1"><i>1</i><b>투찰 대상</b><em>${data.col1.length}</em><small>마감 전 · 마감 3일 안 ${urgent}</small></a>
       <a href="#c2"><i>2</i><b>관리 대상</b><em>${data.col2.length}</em>${totGaugeHTML(data, "sum")}</a>
+      <button type="button" class="msum-btn mpast-box${state.pastOpen ? " on" : ""}" data-past="toggle" aria-expanded="${state.pastOpen ? "true" : "false"}">
+        <i>3</i><b>지난 공고</b><em>${data.col3.length}</em><small>${state.pastOpen ? "접기" : "눌러서 펼치기"}</small>
+      </button>
     </div>
-    <button type="button" class="mpast" data-past="toggle" aria-expanded="${state.pastOpen ? "true" : "false"}">
-      <b>지난 공고</b><em>${state.pastOpen ? "접기" : "눌러서 펼치기"}</em>
-    </button>
   </div>`;
 }
 
@@ -1503,6 +1500,7 @@ function manageRowHTML(r) {
       ${pipeStripHTML(r, "card")}
       <div class="mr-b">
         ${S ? `<button type="button" class="mst ${tone} ${pipeTone(r)}" data-act="stage" aria-expanded="false" title="${esc(S.label)} · 눌러서 단계 바꾸기">${esc(stLabel)}</button>` : ""}
+        ${cur ? `<span class="mr-next"><span>다음 할 일</span>${esc(PIPE_BY[cur].todo)}</span>` : ""}
         ${r.ind ? `<span class="bd ind">${esc(r.ind)}</span>` : ""}
         ${loc ? `<span class="bd">${esc(loc)}</span>` : ""}
         ${r.src === "auto" ? `<span class="bd">자동 수집</span>` : ""}
@@ -1519,7 +1517,6 @@ function manageRowHTML(r) {
         myAmt ? "내 투찰 " + nf.format(myAmt) + "원" : ""].filter(Boolean).join(" · ")}</p>
       ${btAmt ? `<p class="mr-bt"><span class="k">입찰터미널 제공가</span><b>${nf.format(btAmt)}원</b>${bt.note ? `<span class="n">${esc(bt.note)}</span>` : ""}</p>` : ""}
       ${st === "won" ? gaugeHTML(r, "card") : ""}
-      ${cur ? `<p class="mr-next"><span>다음 할 일</span>${esc(PIPE_BY[cur].todo)}</p>` : ""}
     </div>
     ${S ? `<div class="mstp" hidden>
       ${STAGES.map((s) => `<button type="button" class="mss ${s.tone}${s.key === st ? " on" : ""}" data-set="${s.key}">${esc(s.short)}</button>`).join("")}
@@ -1575,13 +1572,13 @@ function rowHTML(r, col) {
       ${btAmt ? `<p class="mr-bt"><span class="k">입찰터미널 제공가</span><b>${nf.format(btAmt)}원</b>${bt.note ? `<span class="n">${esc(bt.note)}</span>` : ""}</p>` : ""}
       ${trackSummary(r, col)}
       ${col !== 1 && myAmt ? `<div class="mr-g"><button type="button" class="mlink" data-act="graph">낙찰률 위치</button><div data-graph hidden></div></div>` : ""}
-      ${isBossView() && col === 1 ? `<p class="mr-a"><button type="button" class="mlink" data-act="price">분석 하기</button></p>` : ""}
       ${col === 3 && doc.archived ? `<p class="mr-a"><button type="button" class="mlink" data-act="unarchive">관리 대상으로 되돌리기</button></p>` : ""}
     </div>
     <div class="mr-act">
       ${S ? `<button type="button" class="mst ${S.tone}" data-act="stage" aria-expanded="false" title="${esc(S.label)}">${esc(S.short)}</button>` : ""}
       ${isBossView() ? `<span class="mb st${anaDone ? " on" : ""}" title="${anaDone ? "투찰가가 들어 있어 분석 완료" : "투찰가를 넣으면 분석 완료"}">${anaDone ? "분석 완료" : "미분석"}</span>
-      ${(anaDone || doc.bid) ? `<button type="button" class="mb${doc.bid ? " on bid" : ""}" data-act="bid">${doc.bid ? "투찰 완료" : "투찰하기"}</button>` : ""}` : ""}
+      ${(anaDone || doc.bid) ? `<button type="button" class="mb${doc.bid ? " on bid" : ""}" data-act="bid">${doc.bid ? "투찰 완료" : "투찰하기"}</button>` : ""}
+      ${col === 1 ? `<button type="button" class="mb ana" data-act="price">분석 하기</button>` : ""}` : ""}
     </div>
     ${S ? `<div class="mstp" hidden>
       ${STAGES.map((s) => `<button type="button" class="mss ${s.tone}${s.key === st ? " on" : ""}" data-set="${s.key}">${esc(s.short)}</button>`).join("")}
