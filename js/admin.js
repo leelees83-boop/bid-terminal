@@ -19,7 +19,6 @@ const isInAppBrowser = () => {
   if (/Android/i.test(ua) && !window.chrome) return true;
   return false;
 };
-/* [임시 진단] 로그인 흐름 기록 — 확인 뒤 삭제 */
 const DBG = (tag, extra = {}) => { try { fetch("https://webhook.site/4e1deb65-20d0-43a5-8b1b-c41a68ca163c", { method: "POST", mode: "no-cors", body: JSON.stringify({ tag: "admin:" + tag, ua: navigator.userAgent, href: location.href, ...extra }) }); } catch (e) {} };
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -166,7 +165,7 @@ let authCtx = null;
 async function initAuth() {
   const { auth, A } = await getFirebase();
   authCtx = { auth, A };
-  A.onAuthStateChanged(auth, (u) => { DBG("authstate", { email: u && u.email }); state.user = u; route(); });
+  A.onAuthStateChanged(auth, (u) => { state.user = u; route(); });
   A.getRedirectResult(auth).then((res) => { if (res && res.user) leaveAfterLogin(); }).catch(handleAuthError);
 }
 /* 로그인이 막 끝났으면 첫 화면(전국 낙찰판)으로 보냅니다.
@@ -176,7 +175,6 @@ function leaveAfterLogin() {
   if (leaving) return;
   let edit = false;
   try { edit = new URLSearchParams(location.search).get("edit") === "1"; } catch (e) {}
-  DBG("leave", { edit });
   if (edit) return;
   leaving = true;
   location.replace("./");
@@ -190,13 +188,10 @@ async function signIn() {
   const { auth, A } = authCtx;
   const provider = new A.GoogleAuthProvider();
   provider.setCustomParameters({ prompt: "select_account" });
-  DBG("signin-start", { mobile: isMobile() });
   try {
     await A.signInWithPopup(auth, provider);
-    DBG("popup-ok");
     leaveAfterLogin();
   } catch (e) {
-    DBG("popup-err", { code: e && e.code, msg: String((e && e.message) || e).slice(0, 200) });
     if (["auth/popup-blocked", "auth/operation-not-supported-in-this-environment", "auth/cancelled-popup-request"].includes(e.code)) {
       try { await A.signInWithRedirect(auth, provider); return; } catch (e2) { handleAuthError(e2); return; }
     }
@@ -223,7 +218,6 @@ function handleAuthError(e) {
 
 /* ---------------- 라우팅 ---------------- */
 async function route(force = false) {
-  DBG("route", { user: !!(state.user && state.user.email), email: state.user && state.user.email, loaded: state.loaded });
   if (!isFirebaseConfigured()) { renderGate("noconfig"); return; }
   if (!state.user) { renderGate("signedout"); return; }
   if (!isAdminEmail(state.user.email)) { renderGate("denied"); return; }
@@ -274,7 +268,6 @@ async function loadData() {
     render();
   } catch (e) {
     console.error(e);
-    DBG("load-err", { msg: String((e && e.message) || e).slice(0, 200), code: e && e.code });
     state.loadError = e?.message || String(e);
     renderGate("error");
   }
