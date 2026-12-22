@@ -1514,7 +1514,7 @@ function manageRowHTML(r) {
         price != null ? (r.win ? "추정 " : "") + "<b>" + fmtWon(price) + "</b>" : "",
         r.win ? "낙찰 <b>" + fmtWon(r.win) + "</b>" : "",
         dstr ? `개찰 <b>${esc(String(dstr).slice(0, 10).replace(/-/g, "."))}</b>` : "",
-        myAmt ? "내 투찰 " + nf.format(myAmt) + "원" : ""].filter(Boolean).join(" · ")}</p>
+        myAmt ? "내 투찰 <b class=\"amt\">" + nf.format(myAmt) + "원</b>" : ""].filter(Boolean).join(" · ")}</p>
       ${btAmt ? `<p class="mr-bt"><span class="k">입찰터미널 제공가</span><b>${nf.format(btAmt)}원</b>${bt.note ? `<span class="n">${esc(bt.note)}</span>` : ""}</p>` : ""}
       ${st === "won" ? gaugeHTML(r, "card") : ""}
     </div>
@@ -1568,7 +1568,7 @@ function rowHTML(r, col) {
       <p class="mr-m">${[esc(r.org || (r.src === "auto" ? "내 업체 1·2순위" : "")),
         price != null ? (r.win ? "추정 " : "") + "<b>" + fmtWon(price) + "</b>" : "",
         r.win ? "낙찰 <b>" + fmtWon(r.win) + "</b>" : "", when,
-        myAmt ? "내 투찰 " + nf.format(myAmt) + "원" : ""].filter(Boolean).join(" · ")}</p>
+        myAmt ? "내 투찰 <b class=\"amt\">" + nf.format(myAmt) + "원</b>" : ""].filter(Boolean).join(" · ")}</p>
       ${btAmt ? `<p class="mr-bt"><span class="k">입찰터미널 제공가</span><b>${nf.format(btAmt)}원</b>${bt.note ? `<span class="n">${esc(bt.note)}</span>` : ""}</p>` : ""}
       ${trackSummary(r, col)}
       ${col !== 1 && myAmt ? `<div class="mr-g"><button type="button" class="mlink" data-act="graph">낙찰률 위치</button><div data-graph hidden></div></div>` : ""}

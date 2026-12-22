@@ -1,0 +1,48 @@
+/* ============================================================
+   입찰터미널 공통 글자 위계 (2026-12-22 님 요청)
+   · 제목은 크고 굵게, 금액·건수 같은 핵심 숫자는 크고 밝게, 설명·라벨은 작고 흐리게
+   · 색 테마(어두운 바탕 + 민트)·배치·기능은 그대로. 각 페이지 CSS 맨 뒤에 불러옵니다.
+   ============================================================ */
+
+/* ── 숫자 줄맞춤 ── */
+.money,.amt,.stat .v,.kpi .v,.ccard-grid .v,.msum em,.cust-grid dd{font-variant-numeric:tabular-nums}
+
+/* ── 공통 섹션 제목 · 라벨 ── */
+.sec-h h3{font-size:16px;letter-spacing:-.01em}
+.sec-h .hint{font-size:12px}
+.hero-kicker{font-size:12px}
+.hero-meta{font-size:12.5px}
+.hero-meta b{font-size:14.5px;color:var(--ink);font-weight:800}
+
+/* ── 낙찰판(board) ── */
+.periodbar .rb-k,.home-bay .rb-k{font-size:15px;font-weight:800;color:var(--ink)}
+.stat .k{font-size:12px}
+.ccard-name{font-size:16.5px;font-weight:800}
+.ccard-ceo{font-size:12.5px}
+.ccard-grid .k{font-size:11.5px}
+.ccard-grid > div:nth-child(2) .v{font-size:17px;font-weight:900;color:var(--mint)}      /* 낙찰 합계 */
+.ccard-grid > div:nth-child(n+4) .v{font-size:12.5px;font-weight:600;color:var(--muted)} /* 보조 정보 */
+.kpi .k{font-size:11.5px}
+.kpi .v{font-size:18px}
+.kpi.hl .v{font-size:22px;font-weight:900}
+@media (max-width:640px){
+  /* 기간·연도 버튼: 한 줄에 3개, 높이 줄임 */
+  .pseg button,.pseg.years button{flex:1 1 calc(33.333% - 7px);font-size:13.5px;padding:7px 4px;min-height:40px}
+  .pseg button .n{font-size:10.5px}
+  .pseg-lab{padding-top:10px}
+}
+
+/* ── 고객 내공고(my) ── */
+.mcol-h h3{font-size:19px;font-weight:900}
+.mcol-h p{font-size:12px}
+.mr h4{font-size:15px}
+.mr-m{font-size:12.5px}
+.mr-m .amt{font-size:14px;font-weight:900;color:var(--ink)}
+.mr-gauge b{font-size:13px;font-weight:900}
+.msum a b,.msum .msum-btn b{font-size:12px;color:var(--ink-2)}
+.msum a em,.msum .msum-btn em{font-size:22px}
+
+/* ── 관리자 고객 상세(admin) ── */
+.cust-body h5{color:var(--ink);font-size:15.5px;font-weight:800;padding-left:9px;border-left:3px solid var(--mint);letter-spacing:0}
+.cust-grid dt{font-size:12.5px}
+.cust-grid dd{font-size:16px;font-weight:800}
