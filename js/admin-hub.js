@@ -206,14 +206,14 @@ function apply(id) {
   if (pane === 'collect') {
     [dash, st, rp, pd, cu, mk, sp, an].forEach((x) => { if (x) x.hidden = true; });
     const fr = $('#collect-frame');
-    if (fr && !fr.getAttribute('src')) fr.setAttribute('src', 'admin-collect.html?embed=1&v=20261222-1');
+    if (fr && !fr.getAttribute('src')) fr.setAttribute('src', 'admin-collect.html?embed=1&v=20261222-2');
   } else
 
   if (pane === 'analysis') {
     /* 분석판을 관리자 화면 안 칸에서 엽니다 — 같은 주소·같은 로그인이라 관리자 확인과 비공개 자료가 그대로 적용됩니다 */
     [dash, st, rp, pd, cu, mk, sp, co].forEach((x) => { if (x) x.hidden = true; });
     const fr = $('#analysis-frame');
-    if (fr && !fr.getAttribute('src')) fr.setAttribute('src', 'admin-analysis.html?embed=1&v=20261222-3');
+    if (fr && !fr.getAttribute('src')) fr.setAttribute('src', 'admin-analysis.html?embed=1&v=20261222-4');
   } else
 
   if (pane === 'dash' || pane === 'stats') {

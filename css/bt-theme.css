@@ -108,3 +108,42 @@ html[data-pg="guide"] h2{color:#fff}
 /* ============ 관리자 (admin.html) ============ */
 .adminh-menu a[aria-current="page"],.st-tabs button[aria-pressed="true"]{background:#2ee6c5;border-color:#2ee6c5;color:#08131b}
 .toast{background:#2ee6c5;color:#08131b}
+html[data-pg="guide"] input,html[data-pg="guide"] select,html[data-pg="guide"] textarea{background:#1d1f22;border-color:#3a3e44;color:#fff}
+html[data-pg="guide"] .out div b{color:#fff}
+html[data-pg="guide"] .out .big b{color:#2ee6c5}
+
+/* ============ 관리자 · 분석판 (admin-analysis.html) ============ */
+html[data-pg="analysis"]{--line2:#30343a;--navy:#2ee6c5;--orange-soft:rgba(240,138,60,.14);--grey:#5a6068;--sh:none}
+html[data-pg="analysis"] body{background:#1d1f22}
+html[data-pg="analysis"] .card,html[data-pg="analysis"] .fmore,html[data-pg="analysis"] button.agmore,html[data-pg="analysis"] .notebox,
+html[data-pg="analysis"] .tg-cus,html[data-pg="analysis"] .chip.miss,html[data-pg="analysis"] .m2-dev,html[data-pg="analysis"] .m2x-panel,
+html[data-pg="analysis"] .px-notice,html[data-pg="analysis"] .nd-row,html[data-pg="analysis"] .target,html[data-pg="analysis"] .btip,
+html[data-pg="analysis"] .cp-k,html[data-pg="analysis"] details.notes code{background:#25282c;color:#fff}
+html[data-pg="analysis"] .gap:hover,html[data-pg="analysis"] .rc:hover,html[data-pg="analysis"] .nb-item:hover,
+html[data-pg="analysis"] .dkhelp>summary:hover,html[data-pg="analysis"] .cwrst:hover{background:#2b2e33}
+html[data-pg="analysis"] button.b[aria-pressed="true"],html[data-pg="analysis"] button.agq[aria-expanded="true"],
+html[data-pg="analysis"] button.g[aria-pressed="true"],html[data-pg="analysis"] .chipag,html[data-pg="analysis"] .tg-lab,
+html[data-pg="analysis"] .tg-match button[aria-pressed="true"],html[data-pg="analysis"] .cp-seg button[aria-pressed="true"],
+html[data-pg="analysis"] .m2-k,html[data-pg="analysis"] .m2x-btn.on{color:#08131b}
+html[data-pg="analysis"] input,html[data-pg="analysis"] select,html[data-pg="analysis"] textarea{background:#1d1f22;color:#fff;border-color:#3a3e44}
+html[data-pg="analysis"] button{color:inherit}
+
+/* ============ 관리자 · 수집 관제실 (admin-collect.html) — 어두운 화면 고정 ============ */
+html[data-pg="collect"]{--bg:#1d1f22;--bg-2:#1d1f22;--panel:#25282c;--panel-2:#2b2e33;--line:#3a3e44;--line-2:#30343a;
+  --ink:#fff;--ink-2:#c9ccd1;--muted:#8e949b;--dim:#6b7178;--track:rgba(255,255,255,.08);--grid:rgba(46,230,197,.04)}
+
+/* ============ 관리자 · 자료 가져오기 (admin-import.html) ============ */
+html[data-pg="import"] .card{background:#25282c}
+html[data-pg="import"] button{background:#2ee6c5;color:#08131b}
+html[data-pg="import"] button.ghost{background:transparent;color:#fff;border-color:#3a3e44}
+html[data-pg="import"] .bar{background:#3a3e44}
+html[data-pg="import"] .bar i{background:#2ee6c5}
+
+/* ============ 관리자 · 고객 화면 목록 (customers.html) ============ */
+html[data-pg="custlist"] .cv-item{background:#25282c;border-color:#3a3e44}
+html[data-pg="custlist"] .cv-tools input{background:#1d1f22;border-color:#3a3e44;color:#fff}
+html[data-pg="custlist"] .cv-no{background:#2ee6c5;color:#08131b}
+html[data-pg="custlist"] .cv-st{background:#2b2e33;color:#c9ccd1}
+html[data-pg="custlist"] .cv-st.approved{background:rgba(46,230,197,.14);color:#2ee6c5}
+html[data-pg="custlist"] .cv-st.rejected{background:rgba(240,138,60,.14);color:#ff8f72}
+html[data-pg="custlist"] .cv-go{color:#2ee6c5}
