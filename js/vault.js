@@ -10,7 +10,7 @@
 (function () {
   'use strict';
   /* 분석판 자료(관리자 전용 adminVault) + 비공개 입찰 자료(privateData: 관리자·승인 고객) */
-  var RX = /\/data\/(analysis-summary|analysis-sajeong|bid-index|agency-class|companies|rate-dist|company-index|company-awards|awards|bar-companies|gap-companies|bid-info|open-notices|yeoga|seed)\.json$|\/data\/detail\/(\d{4}-\d{2})\.json$/;
+  var RX = /\/data\/(analysis-summary|analysis-sajeong|bid-index|agency-class|companies|rate-dist|company-index|company-awards|awards|bar-companies|gap-companies|bid-info|open-notices|yeoga|seed)\.json$|\/data\/detail\/(\d{4}-\d{2})\.json$|\/data\/national\/bids\.json$/;
   var origFetch = window.fetch.bind(window);
   var loader = null, admin = false, /* admin = 이 화면을 열 자격(관리자 또는 승인 고객) */ failFast = false, resolveReady, listeners = [], note = '';
   var ready = new Promise(function (r) { resolveReady = r; });
@@ -25,7 +25,7 @@
     var p; try { p = new URL(url, location.href).pathname; } catch (e) { p = url; }
     var m = p.match(RX);
     if (!m) return origFetch(input, init);
-    var name = m[1] || ('detail-' + m[2]);
+    var name = m[1] || (m[2] ? ('detail-' + m[2]) : 'national-bids');
     var wait = failFast
       ? Promise.race([ready, new Promise(function (r) { setTimeout(function () { r(null); }, 9000); })])
       : ready;

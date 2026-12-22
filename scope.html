@@ -9,6 +9,8 @@ try{var t=Math.min(screen.width||0,screen.height||0),ph=t<=900||(navigator.maxTo
 if(ph&&localStorage.getItem("bt.view.v2")==="pc"){var v=Math.min(1,Math.max(.25,(Math.min(screen.width,screen.height)||360)/1280));v=Math.round(v*1000)/1000;
 document.querySelector('meta[name="viewport"]').setAttribute("content","width=1280, initial-scale="+v+", minimum-scale="+v);}}catch(e){}</script>
 <script src="js/view-mode.js?v=20261214-1"></script>
+<script src="js/vault.js?v=20261223-1"></script>
+<script type="module" src="js/vault-gate.js?v=20261223-1" data-mode="inline"></script>
 <title>업체 낙찰 이력 · 관리자 | 입찰 터미널</title>
 <link rel="canonical" href="https://leelees83-boop.github.io/bid-terminal/scope.html">
 <meta name="robots" content="noindex,nofollow">
@@ -16,12 +18,9 @@ document.querySelector('meta[name="viewport"]').setAttribute("content","width=12
 <link rel="icon" type="image/svg+xml" href="assets/brand.svg">
 <script>
 (function(){
-/* ?nat=사업자번호(또는 ?src=nat)로 들어온 '전국' 분석은 로그인 없이 여는 공개 화면이다.
-   전북 52곳(기존) 자료는 예전처럼 관리자 계정만 본다(html.locked 유지). */
+/* 2026-12-23 — 전국 자료도 관리자 로그인 전용(vault 압축 조각에서 읽음). ?nat= 공개 경로 닫음. */
 var pub=false;
-try{var q=new URLSearchParams(location.search);pub=q.has('nat')||q.get('src')==='nat';}catch(e){}
-if(pub){document.documentElement.classList.remove('locked');document.documentElement.setAttribute('data-public','nat');document.title='업체 낙찰 이력 · 입찰 터미널';}
-else{document.documentElement.classList.add('locked');}
+document.documentElement.classList.add('locked');
 try{var s=JSON.parse(sessionStorage.getItem('scope.v1')||'{}');var t='dark'; /* 2026-12-22 홈페이지 스타일: 어두운 화면 고정 */document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();
 </script>
 <style>
@@ -1618,12 +1617,7 @@ let settled = false;
 let booted = false;
 
 /* 공개 범위: 전국(nat/src=nat)만 로그인 없이 연다. */
-const PUBLIC_NAT = (function () {
-  try {
-    const p = new URLSearchParams(location.search);
-    return p.has("nat") || p.get("src") === "nat";
-  } catch (e) { return false; }
-})();
+const PUBLIC_NAT = false;   /* 2026-12-23 — 전국 자료도 관리자 로그인 전용 */
 
 const isOwner = (u) => !!u && !!u.email && u.email.trim().toLowerCase() === OWNER_EMAIL;
 

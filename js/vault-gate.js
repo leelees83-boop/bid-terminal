@@ -26,7 +26,7 @@ const CHUNK = 900000;   // 문서 1개 1MiB 한도 안쪽
    · privateData : 그 밖의 비공개 입찰 자료 — tier 'customer' 는 승인 고객도, 'admin' 은 관리자만
    옮기기 원본: 잠그기 직전 공개 커밋 (옮긴 뒤 이 코드와 공개 파일은 지웁니다) */
 const RAW = "https://raw.githubusercontent.com/leelees83-boop/bid-terminal/";
-const ANALYSIS = ["analysis-summary", "analysis-sajeong", "bid-index", "agency-class", "companies"];
+const ANALYSIS = ["analysis-summary", "analysis-sajeong", "bid-index", "agency-class", "companies", "national-bids"];
 for (let y = 2022; y <= 2026; y++) for (let m = 1; m <= 12; m++) ANALYSIS.push(`detail-${y}-${String(m).padStart(2, "0")}`);
 const PRIV_CUSTOMER = ["rate-dist", "company-index", "company-awards", "awards"];
 const PRIV_ADMIN = ["bar-companies", "gap-companies", "bid-info", "open-notices", "yeoga", "seed"];
@@ -35,7 +35,7 @@ const STORES = {
   privateData: { names: PRIV_CUSTOMER.concat(PRIV_ADMIN), tierOf: (n) => (PRIV_CUSTOMER.includes(n) ? "customer" : "admin"), src: "542cace", label: "비공개 입찰 자료" },
 };
 const storeOf = (n) => (STORES.privateData.names.includes(n) ? "privateData" : "adminVault");
-const srcPath = (n) => n.startsWith("detail-") ? `detail/${n.slice(7)}.json` : `${n}.json`;
+const srcPath = (n) => n === "national-bids" ? "national/bids.json" : n.startsWith("detail-") ? `detail/${n.slice(7)}.json` : `${n}.json`;
 
 const css = `
 #vg{position:fixed;inset:0;z-index:2147483000;background:#071019;color:#e8f1f7;display:flex;align-items:center;justify-content:center;font:15px/1.6 Pretendard,system-ui,sans-serif;padding:20px}
