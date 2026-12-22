@@ -1014,3 +1014,7 @@ html[data-demo="customers"] #pane-data{display:none!important}
 .mp-tot dd{margin:2px 0 0;font-size:13.5px;font-weight:900;color:var(--ink);word-break:keep-all}
 .mp-tot dd.g{color:var(--g-ink)}
 @media (max-width:480px){.mp-tot{grid-template-columns:1fr 1fr}.mp-tot div:first-child{grid-column:1 / -1}}
+.att-ban,.att-ban *{box-sizing:border-box}
+.att-ban li,.att-ban ul{min-width:0}
+.att-ban li button{overflow:hidden;max-width:100%}
+.att-ban li b{flex:none}
