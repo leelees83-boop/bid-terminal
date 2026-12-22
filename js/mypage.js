@@ -1330,7 +1330,7 @@ function rowHTML(r, col) {
     <div class="mr-act">
       ${S ? `<button type="button" class="mst ${S.tone}" data-act="stage" aria-expanded="false" title="${esc(S.label)}">${esc(S.short)}</button>` : ""}
       <button type="button" class="mb${doc.analysisDone ? " on" : ""}" data-act="analysis">${doc.analysisDone ? "분석 완료" : "미분석"}</button>
-      <button type="button" class="mb${doc.bid ? " on bid" : ""}" data-act="bid">${doc.bid ? "투찰함" : "투찰하기"}</button>
+      ${(doc.analysisDone || doc.bid) ? `<button type="button" class="mb${doc.bid ? " on bid" : ""}" data-act="bid">${doc.bid ? "투찰 완료" : "투찰하기"}</button>` : ""}
     </div>
     ${S ? `<div class="mstp" hidden>
       ${STAGES.map((s) => `<button type="button" class="mss ${s.tone}${s.key === st ? " on" : ""}" data-set="${s.key}">${esc(s.short)}</button>`).join("")}
@@ -1937,6 +1937,13 @@ async function onAppClick(e) {
       await patchBid(r, { analysisDone: on, analysisAt: Date.now() });
       btn.classList.toggle("on", on);
       btn.textContent = on ? "분석 완료" : "미분석";
+      /* 분석 완료일 때만 투찰하기가 뜬는다 */
+      const bbtn = art.querySelector('[data-act="bid"]');
+      if (on && !bbtn) {
+        const nb = document.createElement("button");
+        nb.type = "button"; nb.className = "mb"; nb.dataset.act = "bid"; nb.textContent = "투찰하기";
+        btn.insertAdjacentElement("afterend", nb);
+      } else if (!on && bbtn && !r.doc?.bid) bbtn.remove();
       toast(on ? "분석 완료로 표시했습니다." : "미분석으로 되돌렸습니다.");
     } catch (err) {
       console.error(err);
@@ -1945,14 +1952,15 @@ async function onAppClick(e) {
     return;
   }
   if (act === "bid") {
+    if (!r.doc?.analysisDone && !r.doc?.bid) return;   /* 미분석이면 아무 반응 없음 */
     const on = !r.doc?.bid;
     btn.disabled = true;
     try {
       await patchBid(r, { bid: on, bidAt: Date.now() });
       btn.classList.toggle("on", on);
       btn.classList.toggle("bid", on);
-      btn.textContent = on ? "투찰함" : "투찰하기";
-      toast(on ? "투찰함으로 표시했습니다." : "투찰하기로 되돌렸습니다.");
+      btn.textContent = on ? "투찰 완료" : "투찰하기";
+      toast(on ? "투찰 완료로 표시했습니다." : "투찰하기로 되돌렸습니다.");
     } catch (err) {
       console.error(err);
       toast(RULE_HINT, true);
