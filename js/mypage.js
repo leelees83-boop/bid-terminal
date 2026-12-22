@@ -1008,6 +1008,7 @@ function pipeTone(r) {
   if (cur === "done") return "t-green";
   if (cur === "second") return "t-purple";
   if (cur === "doing" && pausedOf(r)) return "t-amber";
+  if (cur === "doing") return "t-mint";   /* 수행 중은 눈에 안 띄게 — 사이트 기본 민트 */
   return "t-blue";
 }
 /** 카드·팝업에 쓰는 지금 단계 이름 — 다년차면 'N차년도', 정지면 '정지' */
