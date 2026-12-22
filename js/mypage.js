@@ -267,6 +267,7 @@ function demoBids() {
     amount, savedAt: now - 86400000 * 3, updatedAt: now - 3600000, ...extra,
   });
   const won = (at) => ({ bid: true, analysisDone: true, stage: "won", stageAt: at, manualStage: true });
+  const st = (k, d) => ({ bid: true, analysisDone: true, stage: k, stageAt: Date.parse(d + "T15:00:00"), manualStage: true });
   const lost = { analysisDone: true, stage: "lost", stageAt: now - 86400000 * 30, manualStage: true };
   return {
     "demo-uid": {
@@ -275,6 +276,16 @@ function demoBids() {
         "익산지방국토관리청", "2026-12-24 10:00:00", 15500000, { bid: true, bidAt: now - 600000, analysisDone: true, analysisAt: now - 900000 }),
       R26BK01856706: b("R26BK01856706", "한국수산자원공단 서해본부 청사 증축공사 폐기물 처리 용역",
         "한국수산자원공단 서해본부", "2026-12-26 10:00:00", 0, {}),   /* 투찰가 없음 → 미분석 샘플 */
+
+      /* ── 관리 대상: 적격 단계별 샘플(1순위 · 서류 대기 · 적격심사 중 · 차순위) ── */
+      "SAMPLE-1ST": b("SAMPLE-1ST", "[샘플] 군산 산업단지 진입도로 정비공사 건설폐기물처리용역",
+        "전북특별자치도 군산시", "2026-12-19 10:00:00", 54300000, st("first", "2026-12-19")),
+      "SAMPLE-DOC": b("SAMPLE-DOC", "[샘플] 익산 하수관로 교체공사 폐기물처리용역",
+        "전북특별자치도 익산시", "2026-12-17 10:00:00", 97800000, st("docs", "2026-12-17")),
+      "SAMPLE-REV": b("SAMPLE-REV", "[샘플] 전주 완산구 노후청사 리모델링 건설폐기물처리용역",
+        "전북특별자치도 전주시", "2026-12-15 10:00:00", 213000000, st("review", "2026-12-15")),
+      "SAMPLE-2ND": b("SAMPLE-2ND", "[샘플] 김제 지평선산단 배수로 정비공사 폐기물처리용역",
+        "전북특별자치도 김제시", "2026-12-12 10:00:00", 41700000, st("second", "2026-12-12")),
 
       /* ── 관리 대상: 낙찰 + 진행 기록(구간별·진행률 제각각) ── */
       /* 1억 이하 ①: 계약 → 착수 (막 시작) */
@@ -337,7 +348,7 @@ function demoStore() {
   const BK = "bt.demo.bids";
   const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  const DV = "20261222-4";   /* 데모 자료를 새로 깔 버전 */
+  const DV = "20261222-5";   /* 데모 자료를 새로 깔 버전 */
   const seeded = () => {
     if (read("bt.demo.v", "") !== DV) {
       write(BK, demoBids());
