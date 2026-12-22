@@ -297,7 +297,7 @@ function demoBids() {
       /* 낙찰 확정 · 계약 전 → 진행 단계 '낙찰' 샘플 */
       "SAMPLE-WON": b("SAMPLE-WON", "[샘플] 부안 변산 해안도로 정비공사 폐기물처리용역",
         "전북특별자치도 부안군", "2026-12-10 10:00:00", 38900000,
-        { ...won(at("2026-12-19")), stageDates: { docs: at("2026-12-11"), review: at("2026-12-14"), won: at("2026-12-19") } }),
+        { ...won(now - 7200000), stageDates: { docs: now - 86400000 * 8, review: now - 86400000 * 5, won: now - 7200000 } }),   /* 낙찰일 = 오늘(데모 깔 때 기준) → 축하가 뜸 */
 
       /* 다년차(장기계속) 샘플 — 1차년도 준공·청구 → 2차년도 착수 → 정지 → 재착수 */
       "SAMPLE-MULTI": b("SAMPLE-MULTI", "[샘플] 군산시 생활폐기물 처리시설 운영 장기계속 폐기물처리용역",
@@ -369,7 +369,7 @@ function demoStore() {
   const BK = "bt.demo.bids";
   const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  const DV = "20261222-9";   /* 데모 자료를 새로 깔 버전 */
+  const DV = "20261222-10";   /* 데모 자료를 새로 깔 버전 */
   const seeded = () => {
     if (read("bt.demo.v", "") !== DV) {
       write(BK, demoBids());
@@ -1897,11 +1897,18 @@ function openBidPop(r) {
   maybeCelebrate(r);
 }
 
-/* 낙찰 축하 — 낙찰 단계 공고를 처음 열 때 한 번, 금색 가루가 터진다(공고마다 브라우저에 한 번 기록) */
+/* 낙찰 축하 — 낙찰일(한국 시간) 당일과 다음 날에는 공고를 열 때마다 금색 가루가 터진다.
+   밤늦게 낙찰된 건도 다음 날 아침에 볼 수 있게 이틀. 그 뒤로는 안 뜬다. */
+const kstDay = (ts) => Math.floor((ts + 9 * 3600000) / 86400000);
+function cheerOn(r) {
+  if (r.doc?.archived || pipeOf(r) === "done") return false;
+  const w = pipeDates(r).won;
+  if (!w) return false;
+  const gap = kstDay(Date.now()) - kstDay(w);
+  return gap === 0 || gap === 1;
+}
 function maybeCelebrate(r) {
-  if (pipeOf(r) !== "won") return;
-  const key = "bt.cheer." + (state.viewUid || "") + "." + r.no;
-  try { if (localStorage.getItem(key)) return; localStorage.setItem(key, "1"); } catch (e) { /* 저장 못 해도 한 번은 보여 줌 */ }
+  if (!cheerOn(r)) return;
   const el = $("#bid-pop");
   const msg = document.createElement("div");
   msg.className = "bp-cheer";
