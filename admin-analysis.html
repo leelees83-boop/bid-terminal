@@ -254,6 +254,9 @@ button.tg-box[aria-expanded="true"]{background:var(--mint-d);border-color:var(--
 .nb-closed summary b{color:var(--mint-d);font-variant-numeric:tabular-nums}
 .nb-closed .nb-list{margin-top:7px;max-height:260px}
 .tg-tags span.openb{background:#eaf3ff;color:#1f5fa8}
+.tg-cus{font-size:11.5px;font-weight:800;color:#7a4b00;background:#fff4dc;border:1px solid #f0d58f;border-radius:9px;padding:5px 9px;white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.tg-cus[hidden]{display:none}
+select.nb-q{cursor:pointer}
 @media(max-width:520px){.nb-list{max-height:46vh}button.tg-box{font-size:11px;padding:6px 8px}}
 .tg-pop{position:absolute;left:0;right:0;top:calc(100% + 5px);z-index:40;background:#fff;
   border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(11,34,57,.16);
@@ -681,6 +684,8 @@ details.notes p{margin:8px 0 0}
         <div class="tg-pop" id="tgPop" role="listbox" hidden></div>
       </div>
       <button type="button" class="tg-box" id="tgBoxBtn" aria-expanded="false" aria-controls="noteBox">공고함에서 불러오기</button>
+      <button type="button" class="tg-box" id="tgCusBtn" aria-expanded="false" aria-controls="cusBox">고객 내 공고에서 불러오기</button>
+      <span class="tg-cus" id="tgCusTag" hidden></span>
       <button type="button" class="tg-clear" id="tgClear" hidden>선택 해제</button>
     </div>
     <!-- 내 공고함 — 마감 전 공고(open) + 접힌 최근 개찰 공고(closed) -->
@@ -695,6 +700,15 @@ details.notes p{margin:8px 0 0}
         <summary>최근 개찰 공고 <b id="nbClosedN">—</b>건 — 개찰 끝난 공고도 여기서 올립니다</summary>
         <div class="nb-list" id="nbClosedList"></div>
       </details>
+    </div>
+    <!-- 고객 내 공고 — 승인된 고객을 고르고, 그 고객이 내 공고에 담은 공고 중 하나를 분석 대상으로 올린다 (관리자만 읽힘) -->
+    <div class="notebox" id="cusBox" hidden>
+      <div class="nb-top">
+        <div class="nb-title">고객 내 공고 <b id="cusN">—</b><small>승인 고객 · 내 공고에 담은 공고</small></div>
+        <button type="button" class="nb-x" id="cusClose" aria-label="고객 내 공고 닫기">✕</button>
+      </div>
+      <select class="nb-q" id="cusSel" aria-label="고객 고르기"><option value="">고객 불러오는 중…</option></select>
+      <div class="nb-list" id="cusList"><div class="nb-empty">고객을 고르면 그 고객의 내 공고가 여기 뜹니다.</div></div>
     </div>
     <div class="tg-body empty" id="tgBody">분석할 공고를 하나 올리면 그 공고와 같은 조건의 공고를 모아 사정률 분포를 바로 보여 줍니다.</div>
   </section>
@@ -3633,6 +3647,89 @@ function renderNotes(){
 load().catch(e=>{ $("#scopeLine").textContent="데이터를 불러오지 못했습니다: "+e.message; });
 </script>
 
+<script type="module">
+/* 고객 내 공고에서 불러오기 — customers/{uid} (status 'approved') → customers/{uid}/bids/{공고번호}
+   읽기는 firestore.rules 가 관리자·본인만 허용한다. 여기서는 읽기만 하고 아무것도 쓰지 않는다. */
+import { FIREBASE_CONFIG, FIREBASE_SDK_VERSION } from "./js/firebase-config.js";
+const SDK=`https://www.gstatic.com/firebasejs/${FIREBASE_SDK_VERSION}/`;
+const $c=s=>document.querySelector(s);
+const escc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let FB=null, CUS=null, BIDS=new Map(), PICKED=null;
+async function fb(){
+  if(FB) return FB;
+  const [appMod,A,F]=await Promise.all([import(`${SDK}firebase-app.js`),import(`${SDK}firebase-auth.js`),import(`${SDK}firebase-firestore.js`)]);
+  let app; try{ app=appMod.getApp(); }catch(e){ app=appMod.initializeApp(FIREBASE_CONFIG); }
+  const auth=A.getAuth(app);
+  await new Promise(r=>{ const u=A.onAuthStateChanged(auth,()=>{ u(); r(); }); });
+  FB={db:F.getFirestore(app),F,auth}; return FB;
+}
+const bizFmt=b=>{ const d=String(b||"").replace(/\D/g,""); return d.length===10?`${d.slice(0,3)}-${d.slice(3,5)}-${d.slice(5)}`:d; };
+async function loadCus(){
+  if(CUS) return CUS;
+  const {db,F}=await fb();
+  const snap=await F.getDocs(F.collection(db,"customers"));
+  CUS=snap.docs.map(d=>({uid:d.id,...d.data()})).filter(c=>c.status==="approved")
+    .sort((a,b)=>String(a.company||"").localeCompare(String(b.company||""),"ko"));
+  return CUS;
+}
+async function loadBids(uid){
+  if(BIDS.has(uid)) return BIDS.get(uid);
+  const {db,F}=await fb();
+  const snap=await F.getDocs(F.collection(db,"customers",uid,"bids"));
+  const b=snap.docs.map(d=>({id:d.id,...d.data()}));
+  b.sort((x,y)=>String(x.noticeClose||"").localeCompare(String(y.noticeClose||"")) * -1);
+  BIDS.set(uid,b); return b;
+}
+function paintSel(){
+  const sel=$c("#cusSel");
+  if(!CUS.length){ sel.innerHTML='<option value="">승인된 고객이 아직 없습니다</option>'; $c("#cusN").textContent="0"; return; }
+  sel.innerHTML='<option value="">고객 고르기 ('+CUS.length+'곳)</option>'+CUS.map(c=>
+    `<option value="${escc(c.uid)}">${escc(c.company||c.displayName||c.email||"(이름 없음)")} · ${escc(bizFmt(c.bizNo))}</option>`).join("");
+  $c("#cusN").textContent=String(CUS.length);
+  if(PICKED) sel.value=PICKED.uid;
+}
+async function paintList(uid){
+  const el=$c("#cusList");
+  if(!uid){ el.innerHTML='<div class="nb-empty">고객을 고르면 그 고객의 내 공고가 여기 뜹니다.</div>'; return; }
+  el.innerHTML='<div class="nb-empty">내 공고 불러오는 중…</div>';
+  try{
+    const b=await loadBids(uid);
+    if(!b.length){ el.innerHTML='<div class="nb-empty">이 고객은 내 공고에 담은 공고가 아직 없습니다.</div>'; return; }
+    el.innerHTML=b.map(x=>`<button type="button" class="nb-item" data-cno="${escc(x.noticeNo||x.id)}">
+      <span class="nb-nm">${escc(x.noticeName||x.noticeNo||x.id)}</span>
+      <span class="nb-due">${escc(String(x.noticeClose||"").slice(0,16)||"마감일 미상")}</span>
+      <span class="nb-org">${escc(x.noticeOrg||"")}</span>
+      <span class="nb-meta">${escc(x.noticeNo||x.id)}</span></button>`).join("");
+  }catch(e){ console.error(e); el.innerHTML='<div class="nb-empty">내 공고를 읽지 못했어요. 관리자로 로그인했는지 확인하고 새로고침해 주세요.</div>'; }
+}
+async function openCus(){
+  const box=$c("#cusBox"); box.hidden=false; $c("#tgCusBtn").setAttribute("aria-expanded","true");
+  try{ if(typeof closeNoticeBox==="function") closeNoticeBox(); }catch(e){}
+  try{ await loadCus(); paintSel(); if(PICKED) paintList(PICKED.uid); }
+  catch(e){ console.error(e); $c("#cusSel").innerHTML='<option value="">고객 목록을 읽지 못했어요 (관리자 로그인 확인)</option>'; }
+}
+function closeCus(){ $c("#cusBox").hidden=true; $c("#tgCusBtn").setAttribute("aria-expanded","false"); }
+async function pickNotice(uid,no){
+  const c=(CUS||[]).find(x=>x.uid===uid), b=(BIDS.get(uid)||[]).find(x=>(x.noticeNo||x.id)===no);
+  if(!b) return;
+  await loadNoticeBox();
+  const inOpen=((NBOX&&NBOX.open)||[]).some(x=>x.no===no);
+  const inClosed=((NBOX&&NBOX.closed)||[]).some(x=>x.no===no) || NOTICES.some(x=>x.no===no);
+  if(inOpen) nbPick(no,false);
+  else if(inClosed) nbPick(no,true);
+  else selectTarget(nbNoticeToTarget({no, nm:b.noticeName||no, org:b.noticeOrg||"", close:b.noticeClose||""}),"ir");
+  PICKED={uid, company:(c&&(c.company||c.displayName))||"", no};
+  window.BT_CUS_PICK=PICKED;
+  const tag=$c("#tgCusTag"); tag.textContent="고객: "+PICKED.company; tag.title=PICKED.company+" 내 공고에서 올림"; tag.hidden=false;
+  closeCus();
+}
+$c("#tgCusBtn").addEventListener("click",()=>{ $c("#cusBox").hidden?openCus():closeCus(); });
+$c("#cusClose").addEventListener("click",closeCus);
+$c("#cusSel").addEventListener("change",e=>paintList(e.target.value));
+$c("#cusList").addEventListener("click",e=>{ const it=e.target.closest(".nb-item"); if(!it) return; pickNotice($c("#cusSel").value,it.dataset.cno); });
+$c("#tgBoxBtn").addEventListener("click",()=>closeCus());
+const clr=$c("#tgClear"); if(clr) clr.addEventListener("click",()=>{ PICKED=null; window.BT_CUS_PICK=null; $c("#tgCusTag").hidden=true; });
+</script>
 <script src="js/quick-nav.js?v=20261218-1" defer></script>
 
 <script>if(location.hash==="#notices"){addEventListener("load",function(){var b=document.getElementById("tgBoxBtn");if(b&&b.getAttribute("aria-expanded")!=="true")b.click();});}</script>
