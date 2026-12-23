@@ -2298,6 +2298,7 @@
         if (!NT.rate && it.rate) NT.rate = it.rate;
         if (!NT.close && it.date) NT.close = it.date;
         if (!$('f-org').value.trim() && it.org) $('f-org').value = it.org;
+        if (!$('f-name').value.trim() && it.name) $('f-name').value = it.name;
         applyNotice({ org: $('f-org').value });
       }).catch(function(){});
       return;
