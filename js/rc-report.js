@@ -241,7 +241,7 @@
     /* 요약 */
     var ws = wb.addWorksheet('요약', { views: [{ showGridLines: false }], pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
     ws.columns = [{ width: 2 }].concat(Array.from({ length: 16 }, function () { return { width: 9.5 }; }));
-    ws.mergeCells('B1:Q1'); var t1 = ws.getCell('B1'); t1.value = '입찰 터미널 · ' + f.year + ' 전국 폐기물 업체 낙찰 기록'; t1.font = { bold: true, size: 22, color: { argb: 'FFFFFFFF' } };
+    ws.mergeCells('B1:Q1'); var t1 = ws.getCell('B1'); t1.value = '입찰 터미널 · ' + f.year + ' 전국 업체별 낙찰 통계'; t1.font = { bold: true, size: 22, color: { argb: 'FFFFFFFF' } };
     t1.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: G } }; t1.alignment = { vertical: 'middle', indent: 1 }; ws.getRow(1).height = 46;
     ws.mergeCells('B2:Q2'); var t2 = ws.getCell('B2'); t2.value = c.name + '   ·   ' + bizFmt(c.biz) + '   ·   ' + (c.act || c.reg || UN);
     t2.font = { bold: true, size: 15, color: { argb: 'FF1B1B1B' } }; t2.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: GOLD } }; t2.alignment = { vertical: 'middle', indent: 1 }; ws.getRow(2).height = 30;
