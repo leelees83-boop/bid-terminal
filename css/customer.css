@@ -1134,3 +1134,5 @@ details.bp-jt[open] > summary{margin-bottom:8px}
 /* 투찰 대상 금액 · 내 투찰 금액 크게 (2026-12-23) */
 .mr .mr-m .amt-p{font-size:15.5px;font-weight:900;color:#fff}
 .mr .mr-m .amt{font-size:15px;font-weight:900;color:#fff}
+/* 미분석·분석 완료·분석 하기 상자 글씨 가운데로 (2026-12-23) */
+.mr-act .mb{display:flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;min-height:28px;padding:0 6px;line-height:1.1}
