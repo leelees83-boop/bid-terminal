@@ -652,7 +652,6 @@ details.notes p{margin:8px 0 0}
 .redtog{margin-left:auto;font:inherit;font-size:11.5px;font-weight:800;color:#f8a5a1;background:rgba(242,96,90,.10);
   border:1px solid rgba(242,96,90,.45);border-radius:999px;padding:4px 11px;cursor:pointer}
 .redtog[aria-pressed="true"]{background:rgba(242,96,90,.22);color:#fff}
-body:not(.redon) .lgRed{display:none}
 body:not(.redon) #gapSec{display:none}
 .trendbox{margin:6px 14px 0;padding:8px 12px 6px;border:1px solid #2a3240;border-radius:10px;background:#11151c}
 .tb-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:12.5px;color:#c8d3df;margin-bottom:4px}
@@ -804,7 +803,7 @@ body:not(.redon) #gapSec{display:none}
         <span id="lgTarget" hidden><i class="ln dash" style="border-color:#22e6c5"></i>분석 대상 공고 사정률</span>
         <span id="lgMine" hidden><i style="background:#ff9f43"></i>내 회사가 쓴 사정률(아래 주황 점)</span>
         <span class="ax">x축: 사정률-100 (%p, 0=기초금액)</span>
-        <button type="button" class="redtog" id="redTog" aria-pressed="false" title="빨간 점선과 유리 구간을 펼치거나 접습니다">빨간 점선·유리 구간 펼치기 ▾</button>
+        <button type="button" class="redtog" id="redTog" aria-pressed="false" title="그래프 아래 '낙찰에 유리한 구간' 목록을 펼치거나 접습니다">유리 구간 목록 펼치기 ▾</button>
       </div>
     </div>
     <div class="cohbar" id="cohBar" hidden>
@@ -1820,7 +1819,7 @@ function renderChart(P, A){
   }
   // 빨간 점선(미분) 높이 — 빨간 실선(yL(curve))을 0으로 두고 미분(명)만큼 위(+)·아래(−)로 띄운다.
   // 회색 기둥 1명 = ih/maxR 이므로 같은 키로 붙여, 기둥 한 칸 차이와 눈으로 바로 비교된다.
-  const hasD = REDON && !!(A && A.diff && A.diff.length===nB && P.curve);
+  const hasD = !!(A && A.diff && A.diff.length===nB && P.curve);
   /* 빨간 점선의 미분 — 최근 가중이 켜져 있으면(MW.diffS) 민트 막대와 같은 총량으로 다시 잰 미분을 쓴다.
      t=0 이면 MW 가 없으므로 예전 그대로 A.diff(균등) — 화면이 완전히 같다. */
   const dArr = hasD ? (MW ? MW.diffS : A.diff) : null;
@@ -1846,7 +1845,7 @@ function renderChart(P, A){
     });
   }
   // 유리 구간 — 미분이 +인 칸(점선이 빨간 실선 위로 뜬 자리). 누르면 그 구간 공고가 아래에 펼쳐진다
-  if(REDON) placed.forEach(o=>{
+  placed.forEach(o=>{
     const wid=Math.max(1.6, o.x1-o.x0);
     s+=`<rect data-seg="${o.idx}" x="${o.x0.toFixed(1)}" y="${T}" width="${wid.toFixed(1)}" height="${ih}" fill="#f2605a" fill-opacity=".05"><title>유리 구간 ${f1(C+o.sg.d0)}~${f1(C+o.sg.d1)}% · 유리 지수 ${fs1(o.sg.score)}명(모자람) · 기대 ${fmt(Math.round(o.sg.e))}명 대비 실제 ${fmt(o.sg.n)}명(기대의 ${Math.round(o.sg.n/Math.max(1,o.sg.e)*100)}%)</title></rect>`;
     s+=`<line x1="${o.x0.toFixed(1)}" y1="${T}" x2="${o.x0.toFixed(1)}" y2="${T+ih}" stroke="#f2605a" stroke-opacity=".30" stroke-dasharray="3 3"/>`;
@@ -1965,7 +1964,7 @@ let REDON=false;
 try{ REDON=localStorage.getItem("bt_an_red")==="1"; }catch(e){}
 function redApply(){
   document.body.classList.toggle("redon",REDON);
-  const b=$("#redTog"); if(b){ b.setAttribute("aria-pressed",String(REDON)); b.textContent=REDON?"빨간 점선·유리 구간 접기 ▴":"빨간 점선·유리 구간 펼치기 ▾"; }
+  const b=$("#redTog"); if(b){ b.setAttribute("aria-pressed",String(REDON)); b.textContent=REDON?"유리 구간 목록 접기 ▴":"유리 구간 목록 펼치기 ▾"; }
 }
 const sgn2=v=>(v>=0?"+":"−")+Math.abs(v).toFixed(2);
 function renderTrend(P){
@@ -3788,7 +3787,7 @@ function renderNotes(){
 }
 
 redApply();
-$("#redTog").addEventListener("click",()=>{ REDON=!REDON; try{ localStorage.setItem("bt_an_red",REDON?"1":"0"); }catch(e){} redApply(); renderAll(); });
+$("#redTog").addEventListener("click",()=>{ REDON=!REDON; try{ localStorage.setItem("bt_an_red",REDON?"1":"0"); }catch(e){} redApply(); });
 { let mt=null; $("#mineName").addEventListener("input",()=>{ clearTimeout(mt); mt=setTimeout(()=>renderAll(),350); }); }
 load().catch(e=>{ $("#scopeLine").textContent="데이터를 불러오지 못했습니다: "+e.message; });
 </script>
