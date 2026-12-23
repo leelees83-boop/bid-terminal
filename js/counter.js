@@ -8,7 +8,10 @@
      IP·UA·referrer·쿼리스트링·쿠키는 보내지도 저장하지도 않습니다.
    · 방문자 수(uv)는 브라우저마다 하루 한 번만 셉니다(localStorage bt_vid / bt_vlast).
    · 실패는 조용히 — 오류·타임아웃(2초)이어도 페이지에는 아무 영향이 없습니다.
-   · 제외: ?noTrack=1 · localhost/127.0.0.1/file: · 봇 의심 UA · admin.html(관리자 화면)
+   · 제외: ?noTrack=1 · localhost/127.0.0.1/file: · 봇 의심 UA · 관리자 화면(admin*.html, customers.html)
+     · 자동화 브라우저(navigator.webdriver) · 다른 화면 안에 끼워 연 화면(iframe)
+     · 데모·테스트 주소(?demo= ?uid= ?seed= ?embed= ?as=)
+     · 관리자로 한 번이라도 로그인한 브라우저(localStorage bt_noTrack=1, 관리자 화면·내공고가 남김)
    ============================================================ */
 (function () {
   'use strict';
@@ -34,7 +37,12 @@
     var ua = (navigator.userAgent || '').toLowerCase();
     if (/bot|crawler|spider|headless|slurp|bingpreview|facebookexternalhit/.test(ua)) return;
     /* 관리자 화면은 세지 않습니다 — 관리자 본인 방문이 섞이지 않게 */
-    if (/\/admin\.html?$/i.test(location.pathname || '')) return;
+    if (/\/(admin[a-z0-9_-]*|customers)\.html?$/i.test(location.pathname || '')) { lsSet('bt_noTrack', '1'); return; }
+    /* 사용자 본인·비서(자동 브라우저)·테스트로 연 건 세지 않습니다 */
+    if (lsGet('bt_noTrack') === '1') return;
+    if (navigator.webdriver) return;
+    try { if (window.self !== window.top) return; } catch (e) { return; }
+    if (/(^|[?&])(demo|uid|seed|embed|as)=/i.test(location.search || '')) return;
 
     var page = pageOf(location.pathname || '/');
     if (!page) return;

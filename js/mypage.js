@@ -629,6 +629,7 @@ async function route() {
   paintAuth();
   if (!state.user) { show("auth"); return; }
   state.isAdmin = isAdminEmail(state.user.email);
+  if (state.isAdmin) try { localStorage.setItem('bt_noTrack', '1'); } catch (e) {} /* 관리자 브라우저는 방문 통계에서 뺌 */
 
   /* 관리자 로그인 시 자동으로 관리자 페이지(admin.html)로 이동 (단, ?uid= 로 다른 고객 공고 조회 중인 경우는 제외) */
   const q = new URLSearchParams(location.search);

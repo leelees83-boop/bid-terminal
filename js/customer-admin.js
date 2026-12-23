@@ -800,6 +800,7 @@ async function boot() {
     A.onAuthStateChanged(auth, async (u) => {
       if (!u || !isAdminEmail(u.email)) { $("#atabs")?.setAttribute("hidden", ""); return; }
       state.adminEmail = u.email;
+      try { localStorage.setItem('bt_noTrack', '1'); } catch (e) {} /* 관리자 브라우저는 방문 통계에서 뺌 */
       $("#atabs")?.removeAttribute("hidden");
       state.rows = await fetchRows().catch(() => []);
       const pending = state.rows.filter((r) => r.status === "pending").length;

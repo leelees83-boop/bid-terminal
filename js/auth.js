@@ -107,6 +107,7 @@ function toast(msg, isErr) {
 
 function paint(user) {
   const admin = !!user && isAdminEmail(user.email);
+  if (admin) try { localStorage.setItem('bt_noTrack', '1'); } catch (e) {} /* 관리자 브라우저는 방문 통계에서 뺌 */
   if (user) {
     loginBtn.hidden = true;
     whoEl.hidden = false;
