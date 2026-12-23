@@ -74,6 +74,7 @@ button.b.all[aria-pressed="true"]{background:var(--mint-d);border-color:var(--mi
   background:#fbfdff;min-width:0;max-width:300px}
 .fbwrap{display:flex;flex-direction:column;gap:6px;min-width:0}
 /* 기간 버튼 줄 안에서 연도 묶음 앞에 놓는 작은 이름표 — 버튼이 줄바꿈해도 묶음이 읽히게 */
+.fbline{display:flex;flex-wrap:wrap;gap:5px;width:100%;align-items:center}
 .fyl{font-size:11px;font-weight:800;color:#a6b5c5;align-self:center;padding:0 1px 0 5px;white-space:nowrap}
 .fyl::before{content:"";display:inline-block;width:1px;height:16px;background:var(--line);margin-right:6px;vertical-align:-3px}
 /* ── 발주처 3단(대분류 › 중분류 › 기관) ── */
@@ -637,6 +638,11 @@ details.notes p{margin:8px 0 0}
 .gate button[disabled]{opacity:.5;cursor:default}
 @media(max-width:420px){.gate p{font-size:14.5px}.gate button{width:100%;padding:12px 20px;font-size:14px}}
 /* ── 같은 사정률 폭 구간 비교 · 로딩 표시 ── */
+.cus-tabs{display:flex;gap:6px;margin:8px 0 6px}
+.cus-tab{font:inherit;font-size:12.5px;font-weight:800;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink2);cursor:pointer}
+.cus-tab[aria-selected="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.cus-tab i{font-style:normal;opacity:.75;margin-left:3px}
+.nb-past{font-size:11px;font-weight:800;color:#b45309;margin-left:6px}
 .redtog{margin-left:auto;font:inherit;font-size:11.5px;font-weight:800;color:#f8a5a1;background:rgba(242,96,90,.10);
   border:1px solid rgba(242,96,90,.45);border-radius:999px;padding:4px 11px;cursor:pointer}
 .redtog[aria-pressed="true"]{background:rgba(242,96,90,.22);color:#fff}
@@ -701,6 +707,7 @@ body:not(.redon) #gapSec{display:none}
       </div>
       <button type="button" class="tg-box" id="tgBoxBtn" aria-expanded="false" aria-controls="noteBox">공고함에서 불러오기</button>
       <button type="button" class="tg-box" id="tgCusBtn" aria-expanded="false" aria-controls="cusBox">고객 내 공고에서 불러오기</button>
+      <button type="button" class="tg-box" id="tgPastBtn" aria-expanded="false" aria-controls="cusBox">지난 공고에서 가져오기</button>
       <span class="tg-cus" id="tgCusTag" hidden></span>
       <button type="button" class="tg-clear" id="tgClear" hidden>선택 해제</button>
     </div>
@@ -720,10 +727,11 @@ body:not(.redon) #gapSec{display:none}
     <!-- 고객 내 공고 — 승인된 고객을 고르고, 그 고객이 내 공고에 담은 공고 중 하나를 분석 대상으로 올린다 (관리자만 읽힘) -->
     <div class="notebox" id="cusBox" hidden>
       <div class="nb-top">
-        <div class="nb-title">고객 내 공고 <b id="cusN">—</b><small>승인 고객 · 내 공고에 담은 공고</small></div>
+        <div class="nb-title"><span id="cusTitle">고객 내 공고</span> <b id="cusN">—</b><small id="cusSub">승인 고객 · 내 공고에 담은 공고</small></div>
         <button type="button" class="nb-x" id="cusClose" aria-label="고객 내 공고 닫기">✕</button>
       </div>
       <select class="nb-q" id="cusSel" aria-label="고객 고르기"><option value="">고객 불러오는 중…</option></select>
+      <div class="cus-tabs" role="tablist"><button type="button" class="cus-tab" data-cmode="open" aria-selected="true">내 공고 <i id="cusCntO"></i></button><button type="button" class="cus-tab" data-cmode="past" aria-selected="false">지난 공고 <i id="cusCntP"></i></button></div>
       <div class="nb-list" id="cusList"><div class="nb-empty">고객을 고르면 그 고객의 내 공고가 여기 뜹니다.</div></div>
     </div>
     <div class="tg-body empty" id="tgBody">분석할 공고를 하나 올리면 그 공고와 같은 조건의 공고를 모아 사정률 분포를 바로 보여 줍니다.</div>
@@ -920,11 +928,10 @@ body:not(.redon) #gapSec{display:none}
         <div class="m2x-btns">
           <button type="button" class="m2x-btn" id="m2BagBtn" aria-expanded="false" aria-controls="m2BagPanel">
             공고함에 담기 <i id="m2BagCnt">0</i></button>
-          <button type="button" class="m2x-btn go" id="m2LockBtn" aria-expanded="false" aria-controls="m2LockPanel">
-            금액 확정 <i id="m2LockCnt">0</i></button>
         </div>
         <div class="m2x-panel" id="m2BagPanel" hidden></div>
-        <div class="m2x-panel" id="m2LockPanel" hidden></div>
+        <!-- 2026-12-23: 가운데 '금액 확정' 버튼을 없애고, 회사별 금액 칸을 늘 펼쳐 둔다(사정률을 옮기면 금액이 바로 바뀜) -->
+        <div class="m2x-panel" id="m2LockPanel"></div>
       </div>
       </div>
 
@@ -1453,6 +1460,13 @@ function rebuildRows(){
   {
     const els=[]; const tot=ROWS?nBids("band"):agg().kpi.bids;
     els.push(btn("__all","전체",tot,{all:true,pressed:F.band.size===0}));
+    // 1억 이상 — '1억 미만'을 뺀 나머지 가격대를 한 번에 고른다(2026-12-23)
+    {
+      const up=BANDS.slice(1);
+      const nUp=up.reduce((a,k)=>a+(ROWS?BIDS.filter(b=>b.band===k && pass(b,"band")).length:cntOf("band",k)),0);
+      const on=F.band.size===up.length && up.every(k=>F.band.has(k));
+      els.push(btn("__ge1","1억 이상",nUp,{pressed:on,title:"추정가격 1억 이상 전부 (1~2억 … 30억 이상)"}));
+    }
     BANDS.forEach(k=>{
       const n=ROWS?BIDS.filter(b=>b.band===k && pass(b,"band")).length:cntOf("band",k);
       els.push(btn(k,k,n,{pressed:F.band.has(k),title:"추정가격(기초금액÷1.1) "+k}));
@@ -1462,10 +1476,11 @@ function rebuildRows(){
   // ⑥ 기간 + 연도 — 연도 버튼은 기간 버튼 바로 뒤에 같은 줄로 붙인다
   {
     const APPX = "원본 투찰내역을 불러오기 전 요약 집계로 낸 잠정 건수입니다 — 버튼을 누르면 정확히 셉니다";
-    const els=PERIODS.map(([m,l])=>{
+    const pe=PERIODS.map(([m,l])=>{
       const p=periodN(m);
       return btn(m,l,p.n,{pressed:F.period===m, approx:!p.exact, title:p.exact?"":APPX});
     });
+    const els=[];      // 2026-12-23: 기간 줄과 연도 줄을 위아래로 나눈다
     if(YEARS.length){
       els.push(`<span class="fyl">연도</span>`);
       YEARS.forEach(y=>{
@@ -1474,7 +1489,7 @@ function rebuildRows(){
           title:(p.exact?"":APPX+" · ")+"개찰일 "+(pr?pr.from+" ~ "+pr.to:y+"-01-01 ~ "+y+"-12-31")}));
       });
     }
-    $("#fbPeriod").innerHTML=els.join("");
+    $("#fbPeriod").innerHTML=`<div class="fbline">${pe.join("")}</div>`+(els.length?`<div class="fbline">${els.join("")}</div>`:"");
   }
   // ⑦ 최근 건수
   {
@@ -1540,6 +1555,11 @@ $("#filters").addEventListener("click", async e=>{
   if(k==="__clear"){
     if(row==="sgg") F.sgg.clear();
     if(row==="ag") F.ag.clear();
+    GAPSEL=null; renderAll(); return;
+  }
+  if(row==="band" && k==="__ge1"){
+    const up=BANDS.slice(1), on=F.band.size===up.length && up.every(x=>F.band.has(x));
+    F.band.clear(); if(!on) up.forEach(x=>F.band.add(x));
     GAPSEL=null; renderAll(); return;
   }
   if(row==="period"){ F.period=k; syncPeriodURL(); renderAll(); return; }
@@ -2570,13 +2590,13 @@ function m2BagRender(){
         <div class="px-nm">${esc(c.nm)}<small>${esc(c.biz)} · ${esc(c.reg)}</small></div>
         <span class="px-st">${on?"담김":"안 담김"}</span></li>`;
     }).join("")}</ul>
-    <div class="px-foot">담김 <b>${bag.size}</b>곳 · 회사별 투찰가는 <b>금액 확정</b>에서 따로 넣습니다.</div>`;
+    <div class="px-foot">담김 <b>${bag.size}</b>곳 · 회사별 투찰가는 아래 칸에 바로 뜹니다.</div>`;
 }
 function m2LockRender(){
   const el=$("#m2LockPanel"); if(!el || el.hidden) return;
   if(!TARGET){ el.innerHTML=`<div class="px-note">분석 대상 공고가 없습니다. 위쪽 ‘분석 대상 공고’에서 공고를 먼저 올려 주세요.</div>`; return; }
   const bag=bagOf(TARGET.no);
-  if(!bag.size){ el.innerHTML=`<div class="px-note">아직 담긴 회사가 없습니다 — 먼저 <b>공고함에 담기</b>로 회사를 고르세요.</div>`; return; }
+  if(!bag.size){ el.innerHTML=`<div class="px-note">아직 담긴 회사가 없습니다 — <b>공고함에 담기</b>로 회사를 고르면 여기 회사별 투찰가가 바로 뜹니다.</div>`; m2xSync(); return; }
   const rows=MOCK_COS.filter(c=>bag.has(c.id)).map(c=>{
     const st=bag.get(c.id);
     const dev=+(M2DEV+c.dev).toFixed(4);
@@ -2613,19 +2633,16 @@ function m2LockSync(){
   });
 }
 function m2xToggle(which){
-  const bag=$("#m2BagPanel"), lock=$("#m2LockPanel"), bb=$("#m2BagBtn"), lb=$("#m2LockBtn");
+  const bag=$("#m2BagPanel"), lock=$("#m2LockPanel"), bb=$("#m2BagBtn");
   if(!bag||!lock) return;
   const openBag = which==="bag" && bag.hidden;
-  const openLock= which==="lock" && lock.hidden;
-  bag.hidden=!openBag; lock.hidden=!openLock;
+  bag.hidden=!openBag; lock.hidden=false;
   if(bb){ bb.classList.toggle("on",openBag); bb.setAttribute("aria-expanded",String(openBag)); }
-  if(lb){ lb.classList.toggle("on",openLock); lb.setAttribute("aria-expanded",String(openLock)); }
   if(openBag) m2BagRender();
-  if(openLock) m2LockRender();
+  m2LockRender();
 }
 if($("#rwRange")||$("#mwRange")) rwInit();
 if($("#m2BagBtn")) $("#m2BagBtn").addEventListener("click", ()=>m2xToggle("bag"));
-if($("#m2LockBtn")) $("#m2LockBtn").addEventListener("click", ()=>m2xToggle("lock"));
 if($("#m2BagPanel")) $("#m2BagPanel").addEventListener("click", e=>{
   const li=e.target.closest("li[data-co]"); if(!li || !TARGET) return;
   const bag=bagOf(TARGET.no), id=li.dataset.co;
@@ -3307,7 +3324,8 @@ function applyTargetFilters(){
   T_WIDE="";
   if(!TARGET || TMODE==="none") return;
   const tb=targetBand(), tk=targetBandKey();
-  if(tb && BAND_AUTO!==tk){ F.band.clear(); F.band.add(tb); BAND_AUTO=tk; }   // 새 공고 기준으로 교체(한 번만)
+  // 2026-12-23: 대상 공고가 1억 이상이면 '1억 이상'(1억 미만을 뺀 전부), 1억 미만이면 '1억 미만'을 기본으로 고른다
+  if(tb && BAND_AUTO!==tk){ F.band.clear(); (tb===BANDS[0]?[BANDS[0]]:BANDS.slice(1)).forEach(x=>F.band.add(x)); BAND_AUTO=tk; }   // 새 공고 기준으로 교체(한 번만)
   if(!ROWS) return;   // 원본 투찰내역이 오면 다시 맞춘다
   const ind=matchInd(TARGET.ind);
   const regs=targetRegs();
@@ -3770,7 +3788,22 @@ import { FIREBASE_CONFIG, FIREBASE_SDK_VERSION } from "./js/firebase-config.js";
 const SDK=`https://www.gstatic.com/firebasejs/${FIREBASE_SDK_VERSION}/`;
 const $c=s=>document.querySelector(s);
 const escc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let FB=null, CUS=null, BIDS=new Map(), PICKED=null;
+let FB=null, CUS=null, BIDS=new Map(), PICKED=null, CMODE="open";
+/* 지난 공고 — 고객 화면(내 공고 3번 칸)과 같은 기준: 마감이 지났고, '지난 공고로 보내기'를 눌렀거나 관리 단계가 없는 공고 */
+const MANAGE_ST={has:k=>!!k && k!=="lost"};   // 1순위·서류·심사·차순위·낙찰(이후 진행 포함) = 관리 대상, 'lost'만 지난 공고
+function isPast(x){
+  const c=Date.parse(String(x.noticeClose||"").replace(" ","T")); if(!c || c>Date.now()) return false;
+  if(x.archived) return true;
+  return !(x.stage && MANAGE_ST.has(x.stage));
+}
+function setMode(m){
+  CMODE=m;
+  document.querySelectorAll(".cus-tab").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.cmode===m)));
+  $c("#cusTitle").textContent = m==="past" ? "고객 지난 공고" : "고객 내 공고";
+  $c("#cusSub").textContent = m==="past" ? "승인 고객 · 마감이 지난 공고와 지난 공고로 보낸 공고" : "승인 고객 · 내 공고에 담은 공고";
+  $c("#tgCusBtn").setAttribute("aria-expanded",String(!$c("#cusBox").hidden && m==="open"));
+  $c("#tgPastBtn").setAttribute("aria-expanded",String(!$c("#cusBox").hidden && m==="past"));
+}
 async function fb(){
   if(FB) return FB;
   const [appMod,A,F]=await Promise.all([import(`${SDK}firebase-app.js`),import(`${SDK}firebase-auth.js`),import(`${SDK}firebase-firestore.js`)]);
@@ -3809,22 +3842,25 @@ async function paintList(uid){
   if(!uid){ el.innerHTML='<div class="nb-empty">고객을 고르면 그 고객의 내 공고가 여기 뜹니다.</div>'; return; }
   el.innerHTML='<div class="nb-empty">내 공고 불러오는 중…</div>';
   try{
-    const b=await loadBids(uid);
-    if(!b.length){ el.innerHTML='<div class="nb-empty">이 고객은 내 공고에 담은 공고가 아직 없습니다.</div>'; return; }
+    const all=await loadBids(uid);
+    const pastN=all.filter(isPast).length;
+    $c("#cusCntO").textContent=String(all.length-pastN); $c("#cusCntP").textContent=String(pastN);
+    const b=all.filter(x=>CMODE==="past"?isPast(x):!isPast(x));
+    if(!b.length){ el.innerHTML=`<div class="nb-empty">${CMODE==="past"?"이 고객은 지난 공고가 아직 없습니다.":"이 고객은 진행 중인 내 공고가 없습니다. 지난 공고 탭을 눌러 보세요."}</div>`; return; }
     el.innerHTML=b.map(x=>`<button type="button" class="nb-item" data-cno="${escc(x.noticeNo||x.id)}">
-      <span class="nb-nm">${escc(x.noticeName||x.noticeNo||x.id)}</span>
+      <span class="nb-nm">${escc(x.noticeName||x.noticeNo||x.id)}${x.archived?'<span class="nb-past">지난 공고로 보냄</span>':""}</span>
       <span class="nb-due">${escc(String(x.noticeClose||"").slice(0,16)||"마감일 미상")}</span>
       <span class="nb-org">${escc(x.noticeOrg||"")}</span>
       <span class="nb-meta">${escc(x.noticeNo||x.id)}</span></button>`).join("");
   }catch(e){ console.error(e); el.innerHTML='<div class="nb-empty">내 공고를 읽지 못했어요. 관리자로 로그인했는지 확인하고 새로고침해 주세요.</div>'; }
 }
-async function openCus(){
-  const box=$c("#cusBox"); box.hidden=false; $c("#tgCusBtn").setAttribute("aria-expanded","true");
+async function openCus(mode){
+  const box=$c("#cusBox"); box.hidden=false; setMode(mode||"open");
   try{ if(typeof closeNoticeBox==="function") closeNoticeBox(); }catch(e){}
   try{ await loadCus(); paintSel(); if(PICKED) paintList(PICKED.uid); }
   catch(e){ console.error(e); $c("#cusSel").innerHTML='<option value="">고객 목록을 읽지 못했어요 (관리자 로그인 확인)</option>'; }
 }
-function closeCus(){ $c("#cusBox").hidden=true; $c("#tgCusBtn").setAttribute("aria-expanded","false"); }
+function closeCus(){ $c("#cusBox").hidden=true; $c("#tgCusBtn").setAttribute("aria-expanded","false"); $c("#tgPastBtn").setAttribute("aria-expanded","false"); }
 async function pickNotice(uid,no){
   const c=(CUS||[]).find(x=>x.uid===uid), b=(BIDS.get(uid)||[]).find(x=>(x.noticeNo||x.id)===no);
   if(!b) return;
@@ -3840,7 +3876,9 @@ async function pickNotice(uid,no){
   const tag=$c("#tgCusTag"); tag.textContent="고객: "+PICKED.company; tag.title=PICKED.company+" 내 공고에서 올림"; tag.hidden=false;
   closeCus();
 }
-$c("#tgCusBtn").addEventListener("click",()=>{ $c("#cusBox").hidden?openCus():closeCus(); });
+$c("#tgCusBtn").addEventListener("click",()=>{ (!$c("#cusBox").hidden && CMODE==="open")?closeCus():openCus("open"); });
+$c("#tgPastBtn").addEventListener("click",()=>{ (!$c("#cusBox").hidden && CMODE==="past")?closeCus():openCus("past"); });
+document.querySelectorAll(".cus-tab").forEach(b=>b.addEventListener("click",()=>{ setMode(b.dataset.cmode); paintList($c("#cusSel").value); }));
 $c("#cusClose").addEventListener("click",closeCus);
 $c("#cusSel").addEventListener("change",e=>paintList(e.target.value));
 $c("#cusList").addEventListener("click",e=>{ const it=e.target.closest(".nb-item"); if(!it) return; pickNotice($c("#cusSel").value,it.dataset.cno); });
