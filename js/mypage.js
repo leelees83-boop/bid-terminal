@@ -1565,7 +1565,7 @@ function rowHTML(r, col) {
       </div>
       <h4>${titleLink}</h4>
       <p class="mr-m">${[esc(r.org || (r.src === "auto" ? "내 업체 1·2순위" : "")),
-        price != null ? (r.win ? "추정 " : "") + "<b>" + fmtWon(price) + "</b>" : "",
+        price != null ? (r.win ? "추정 " : "") + "<b class=\"amt-p\">" + fmtWon(price) + "</b>" : "",
         r.win ? "낙찰 <b>" + fmtWon(r.win) + "</b>" : "", when,
         myAmt ? "내 투찰 <b class=\"amt\">" + nf.format(myAmt) + "원</b>" : ""].filter(Boolean).join(" · ")}</p>
       ${btAmt ? `<p class="mr-bt"><span class="k">입찰터미널 제공가</span><b>${nf.format(btAmt)}원</b>${bt.note ? `<span class="n">${esc(bt.note)}</span>` : ""}</p>` : ""}

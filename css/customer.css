@@ -1131,3 +1131,6 @@ details.bp-jt[open] > summary{margin-bottom:8px}
 .tg.tg-sum{padding:4px 8px;font-size:12px;margin-top:5px}
 .tg.tg-sum .tg-r{color:#dffbf4;font-weight:800}
 .tg.tg-sum b{font-size:14px;color:#7ff7de}
+/* 투찰 대상 금액 · 내 투찰 금액 크게 (2026-12-23) */
+.mr .mr-m .amt-p{font-size:15.5px;font-weight:900;color:#fff}
+.mr .mr-m .amt{font-size:15px;font-weight:900;color:#fff}
