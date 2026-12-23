@@ -621,12 +621,6 @@
     var lines = [
       "[입찰터미널 무료 진단 · 상담 신청]",
       "회사명: " + c.name,
-      "사업자등록번호: " + bizFmt(c.biz),
-      "진단: 수록 기간 참여 " + fmtInt(c.p) + "건 · 1순위 낙찰 " + fmtInt(c.w) + "건",
-      "최근 12개월: 낙찰 " + fmtInt(c.w12) + "건 · " + eokText(c.amt12) + " (성공률 " + pct1(info.wrNow) + ")",
-      "위치: " + topTxt + (amtTxt ? " · " + amtTxt : ""),
-      "실점: 하한 미달 " + fmtInt(c.u12) + "건 · 2순위 " + fmtInt(c.r212) + "건 (최근 12개월)",
-      "관심: " + (c.act || c.reg || "지역 무관") + (inds ? " · " + inds : ""),
       "연락처: "
     ];
     return lines.join("\n");

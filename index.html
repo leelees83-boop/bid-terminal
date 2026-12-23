@@ -373,9 +373,14 @@ footer{margin-top:90px;border-top:1px solid #33373c;padding:46px 0 50px;font-siz
 
 .rcm-head{display:flex;align-items:center;gap:14px;justify-content:space-between;padding-right:44px;margin-top:6px}
 .rcm-head h3{margin-top:0;padding-right:0}
-.rcm-dl{flex-shrink:0;min-height:84px;min-width:200px;padding:12px 26px;border-radius:18px;background:#f3c969;color:#1b1b1b;font-weight:900;font-size:19px;line-height:1.3;letter-spacing:-.2px;box-shadow:0 6px 18px rgba(0,0,0,.35);animation:rcGlow 2.4s ease-in-out infinite}
-.rcm-dl:hover{background:#ffd97f}.rcm-dl[disabled]{opacity:.7;cursor:progress}.rcm-dl small{display:block;font-size:12px;font-weight:700;opacity:.75;margin-top:2px}.rcm-dl:focus-visible{outline:3px solid #fff;outline-offset:2px}
-@media(max-width:600px){.rcm-head{flex-direction:column;align-items:stretch;padding-right:40px}.rcm-dl{width:100%;min-height:68px;font-size:18px}.rcm-dl br{display:none}}
+.rcm-dls{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.rcm-yrs{display:flex;flex-direction:column;gap:5px}
+.rcm-yb{min-width:58px;padding:5px 10px;border-radius:999px;background:rgba(243,201,105,.14);color:#f3c969;border:1px solid rgba(243,201,105,.5);font-weight:800;font-size:12.5px;line-height:1.2;cursor:pointer}
+.rcm-yb:hover{background:rgba(243,201,105,.28)}.rcm-yb[disabled]{opacity:.7;cursor:progress}.rcm-yb.no{opacity:.45;border-style:dashed}.rcm-yb:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.rcm-ymsg{margin:8px 0 0;font-size:13px;color:#f3c969;text-align:right;min-height:0}
+.rcm-dl{flex-shrink:0;min-height:108px;min-width:250px;padding:14px 30px;border-radius:20px;background:#f3c969;color:#1b1b1b;font-weight:900;font-size:24px;line-height:1.3;letter-spacing:-.2px;box-shadow:0 6px 18px rgba(0,0,0,.35);animation:rcGlow 2.4s ease-in-out infinite}
+.rcm-dl:hover{background:#ffd97f}.rcm-dl[disabled]{opacity:.7;cursor:progress}.rcm-dl small{display:block;font-size:14px;font-weight:700;opacity:.75;margin-top:2px}.rcm-dl:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media(max-width:600px){.rcm-head{flex-direction:column;align-items:stretch;padding-right:40px}.rcm-dls{flex-direction:column;align-items:stretch}.rcm-yrs{flex-direction:row;flex-wrap:wrap;order:2}.rcm-yb{flex:1}.rcm-dl{width:100%;min-height:76px;font-size:21px}.rcm-dl br{display:none}.rcm-ymsg{text-align:left}}
 @media (prefers-reduced-motion:reduce){.rcm-dl{animation:none}}
 .h-txt h1 .hdot{display:inline-block;margin:0 .08em;font-weight:900;transform:scale(1.35);transform-origin:center}
 
@@ -790,7 +795,9 @@ stage();
     const loss=thin?'최근 12개월 참여 기록이 없습니다.':'하한 미달 <b>'+num(c.u12)+'건</b> · 2순위로 아깝게 놓친 건 <b>'+num(c.r212)+'건</b> (최근 12개월)';
     body.innerHTML='<div class="rcm-eye">MERRY CHRISTMAS · 2026 입찰 성적표</div>'+
       '<div class="rcm-head"><div><h3 id="rcmTitle">'+esc(c.name)+'</h3><p class="rcm-sub">'+esc(bizFmt(c.biz))+(c.act||c.reg?' · '+esc(c.act||c.reg):'')+'</p></div>'+
-      '<button type="button" class="rcm-dl" id="rcmDl">2026 통계 자료<br>내려받기<small>엑셀 파일</small></button></div>'+
+      '<div><div class="rcm-dls"><div class="rcm-yrs" aria-label="지난 연도 통계 자료">'+
+      ['2022','2023','2024','2025'].map(y=>'<button type="button" class="rcm-yb'+(yrs.indexOf(y)<0?' no':'')+'" data-y="'+y+'">'+y+'</button>').join('')+
+      '</div><button type="button" class="rcm-dl" id="rcmDl">2026 통계 자료<br>내려받기<small>엑셀 파일</small></button></div><p class="rcm-ymsg" id="rcmYmsg" role="status"></p></div></div>'+
       '<div class="rcm-kpis">'+
       '<div class="rcm-kpi"><span>'+(thin?'수록 기간 참여':'최근 12개월 참여')+'</span><b>'+num(thin?c.p:c.p12)+'<small>건</small></b><em>낙찰 '+num(thin?c.w:c.w12)+'건</em></div>'+
       '<div class="rcm-kpi"><span>낙찰 성공률</span><b>'+pct(wr)+'</b><em>'+esc(rank(wrTop)||'순위 확인 불가')+'</em></div>'+
@@ -800,8 +807,11 @@ stage();
       '<div class="rcm-sec"><h4>연도별 기록</h4>'+yr+'</div>'+
       '<div class="rcm-sec"><h4>아까운 건</h4><p class="rcm-line">'+loss+'</p>'+(ind?'<p class="rcm-line">주력 분야: '+ind+'</p>':'')+'</div>'+
       src()+
-      '<div class="rcm-btns"><a class="a1" href="diagnose.html?biz='+encodeURIComponent(c.biz)+'">자세한 진단 보기</a><a class="a2" href="sms:010-9947-0078">문자 상담</a></div>';
-    $('#rcmDl').onclick=()=>download(c);
+      '<div class="rcm-btns"><a class="a1" href="diagnose.html?biz='+encodeURIComponent(c.biz)+'">자세한 진단 보기</a><a class="a2" href="sms:010-9947-0078?body='+encodeURIComponent('회사명: '+c.name+'\n연락처: ')+'">문자 상담</a></div>';
+    $('#rcmDl').onclick=()=>download(c,'2026');
+    $$('.rcm-yb').forEach(b=>b.onclick=()=>{const y=b.dataset.y,mEl=$('#rcmYmsg');
+      if(yrs.indexOf(y)<0){mEl.textContent=y+'년 자료는 아직 공개 집계에 없습니다(확인 불가).';return}
+      mEl.textContent='';download(c,y,b)});
   }
   /* 2026 통계 자료 — 공개 집계(diagnose-index.json)만으로 엑셀 파일을 만든다. 엑셀 도구를 못 받으면 CSV로 */
   let xlP=null;
@@ -824,16 +834,16 @@ stage();
       years:yrs.map((y,i)=>[y,n((c.pYear||[])[i]),c.wYear?n(c.wYear[i]):un,n((c.amtYear||[])[i])]),
       fields:(c.inds||[]).map(x=>[inds[x[0]]||'기타',x[1],x[2]])};
   }
-  const fname=(c,ext)=>'입찰성적표_'+String(c.name).replace(/[\\/:*?"<>|\s]+/g,'')+'_2026.'+ext;
+  const fname=(c,ext,y)=>'입찰성적표_'+String(c.name).replace(/[\\/:*?"<>|\s]+/g,'')+'_'+(y||'2026')+'.'+ext;
   function save(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
     document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
-  function csv(c){
+  function csv(c,y){
     const f=facts(c),rows=[['구분','항목','값','단위','비고'],['기본','업체명',c.name,'',''],['기본','사업자번호',bizFmt(c.biz),'',''],['기본','지역',f.n(c.act||c.reg),'','']];
-    f.y26.forEach(r=>rows.push(['2026년',...r]));f.r12.forEach(r=>rows.push(['최근 12개월',...r]));
+    (y&&y!=='2026'?(f.years.filter(r=>r[0]===y).map(r=>[['참여 건수',r[1],'건',y+'.01.01~'+y+'.12.31'],['낙찰 건수',r[2],'건',''],['낙찰액',r[3],'만원','단가계약 제외']])[0]||[]):f.y26).forEach(r=>rows.push([(y||'2026')+'년',...r]));f.r12.forEach(r=>rows.push(['최근 12개월',...r]));
     f.years.forEach(r=>rows.push(['연도별',r[0]+'년','참여 '+r[1]+' / 낙찰 '+r[2]+' / 낙찰액 '+r[3],'건 / 건 / 만원','']));
     f.fields.forEach(r=>rows.push(['주력 분야',r[0],'참여 '+r[1]+' / 낙찰 '+r[2],'건','']));
     rows.push(['자료','나라장터 폐기물 용역 개찰결과 · 입찰 터미널 집계',f.from+'~'+f.to,'','']);
-    save(new Blob(['\ufeff'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),fname(c,'csv'));
+    save(new Blob(['\ufeff'+rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),fname(c,'csv',y));
   }
   const loadJS=(src,test)=>new Promise((ok,no)=>{if(test())return ok();const sc=document.createElement('script');sc.src=src;
     sc.onload=()=>test()?ok():no(new Error('load'));sc.onerror=()=>no(new Error('load'));document.head.appendChild(sc)});
@@ -841,14 +851,14 @@ stage();
     try{const pg=await (await fetch('data/company-pages.json',{cache:'force-cache'})).json();const slug=pg&&pg.p&&pg.p[biz];if(!slug)return [];
       const r=await fetch('company/'+slug,{cache:'force-cache'});return r.ok?BTReport.parseAwards(await r.text()):[]}catch(e){return []}
   }
-  async function download(c){
-    const btn=$('#rcmDl');if(btn){btn.disabled=true;btn.dataset.t=btn.innerHTML;btn.innerHTML='엑셀 만드는 중…<small>그래프 6개 · 자료 시트</small>'}
+  async function download(c,y,yb){
+    y=y||'2026';const btn=yb||$('#rcmDl');if(btn){btn.disabled=true;btn.dataset.t=btn.innerHTML;btn.innerHTML=yb?'만드는 중…':'엑셀 만드는 중…<small>그래프 6개 · 자료 시트</small>'}
     try{
-      await Promise.all([loadXL(),loadJS('js/rc-report.js?v=20261221-3',()=>!!window.BTReport)]);
+      await Promise.all([loadXL(),loadJS('js/rc-report.js?v=20261223-1',()=>!!window.BTReport)]);
       const awards=await companyAwards(c.biz);
-      const buf=await BTReport.build({ExcelJS:window.ExcelJS,c,data,awards});
-      save(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),fname(c,'xlsx'));
-    }catch(e){console.warn(e);csv(c)}
+      const buf=await BTReport.build({ExcelJS:window.ExcelJS,c,data,awards,year:y});
+      save(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),fname(c,'xlsx',y));
+    }catch(e){console.warn(e);csv(c,y)}
     finally{if(btn){btn.disabled=false;if(btn.dataset.t)btn.innerHTML=btn.dataset.t}}
   }
   function pick(list){

@@ -28,7 +28,16 @@
   function bizFmt(b) { b = String(b || ''); return b.length === 10 ? b.slice(0, 3) + '-' + b.slice(3, 5) + '-' + b.slice(5) : b; }
 
   /* ---------- 자료 정리 ---------- */
-  function facts(c, data) {
+  /* 지난 연도 성적표: 그 해 참여·낙찰·낙찰액은 그 연도 값, 평균 낙찰률은 수록 기간 값 */
+  function yearKpi(c, yrs, y) {
+    var i = yrs.indexOf(y), p = i >= 0 ? (c.pYear || [])[i] : null, w = i >= 0 && c.wYear ? c.wYear[i] : null, a = i >= 0 ? (c.amtYear || [])[i] : null;
+    return [[y + '년 참여', p == null ? UN : nf(p) + '건'], [y + '년 낙찰', w == null ? UN : nf(w) + '건'],
+      [y + '년 낙찰 비율', p && w != null ? (Math.round(1000 * w / p) / 10).toFixed(1) + '%' : UN],
+      [y + '년 낙찰액', a == null ? UN : (a ? won(a) + '원' : '0원')],
+      ['평균 낙찰률(수록 기간)', c.rateAvg != null ? c.rateAvg.toFixed(1) + '%' : UN],
+      ['자료 기간', y + '.01.01~' + y + '.12.31']];
+  }
+  function facts(c, data, year) {
     var m = data.meta || {}, base = data.base || {}, yrs = m.years || [], inds = m.indList || [], orgList = m.orgList || [];
     var bk = (base.buckets || [])[c.bIdx] || null;
     var p12 = c.p12 || 0, w12 = c.w12 || 0, r2 = c.r212 || 0, u = c.u12 || 0;
@@ -42,8 +51,8 @@
       mixTotal: p12,
       inds: (c.inds || []).map(function (x) { return { k: inds[x[0]] || '기타', p: x[1], w: x[2] }; }),
       orgs: (c.orgs || []).map(function (o) { return { k: orgList[o[0]] || '기타', p: o[1], w: o[2], gap: o[3] }; }),
-      bucket: bk, base: base, avgWin: avgWin,
-      kpi: [
+      bucket: bk, base: base, avgWin: avgWin, year: year || '2026',
+      kpi: (year && year !== '2026') ? yearKpi(c, yrs, year) : [
         ['최근 12개월 참여', nf(c.p12) + '건'], ['최근 12개월 낙찰', nf(c.w12) + '건'],
         ['낙찰 성공률', c.p12 ? (c.wr12 != null ? c.wr12.toFixed(1) + '%' : UN) : UN],
         ['최근 12개월 낙찰액', c.amt12 ? won(c.amt12) + '원' : '0원'],
@@ -207,7 +216,7 @@
   /* ---------- 엑셀 ---------- */
   async function build(opts) {
     var XL = opts.ExcelJS, c = opts.c, data = opts.data, doc = opts.doc || root.document;
-    var f = facts(c, data), wb = new XL.Workbook();
+    var f = facts(c, data, opts.year), wb = new XL.Workbook();
     wb.creator = '입찰 터미널'; wb.created = new Date();
     var G = 'FF0B3D2E', GOLD = 'FFF3C969', MINT = 'FFE8F7F2', LINE = 'FFD5DDE1';
     function box(cell) { cell.border = { top: { style: 'thin', color: { argb: LINE } }, bottom: { style: 'thin', color: { argb: LINE } }, left: { style: 'thin', color: { argb: LINE } }, right: { style: 'thin', color: { argb: LINE } } }; }
@@ -232,7 +241,7 @@
     /* 요약 */
     var ws = wb.addWorksheet('요약', { views: [{ showGridLines: false }], pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
     ws.columns = [{ width: 2 }].concat(Array.from({ length: 16 }, function () { return { width: 9.5 }; }));
-    ws.mergeCells('B1:Q1'); var t1 = ws.getCell('B1'); t1.value = '입찰 터미널 · 2026 입찰 성적표'; t1.font = { bold: true, size: 22, color: { argb: 'FFFFFFFF' } };
+    ws.mergeCells('B1:Q1'); var t1 = ws.getCell('B1'); t1.value = '입찰 터미널 · ' + f.year + ' 입찰 성적표'; t1.font = { bold: true, size: 22, color: { argb: 'FFFFFFFF' } };
     t1.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: G } }; t1.alignment = { vertical: 'middle', indent: 1 }; ws.getRow(1).height = 46;
     ws.mergeCells('B2:Q2'); var t2 = ws.getCell('B2'); t2.value = c.name + '   ·   ' + bizFmt(c.biz) + '   ·   ' + (c.act || c.reg || UN);
     t2.font = { bold: true, size: 15, color: { argb: 'FF1B1B1B' } }; t2.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: GOLD } }; t2.alignment = { vertical: 'middle', indent: 1 }; ws.getRow(2).height = 30;
