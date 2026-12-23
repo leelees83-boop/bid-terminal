@@ -522,16 +522,12 @@
 
   .hide { display: none !important; }
   .chart-box svg { width: 100%; height: auto; display: block; }
-  .drop { display: block; position: relative; border: 1.5px dashed var(--fill-2); border-radius: 14px; padding: 12px; text-align: center;
-    font-size: 13px; cursor: pointer; background: var(--fill); }
-  .drop span { color: var(--quiet); font-size: 12px; }
-  .drop.over { border-color: var(--key); background: var(--key-soft); }
-  .drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-  .att-item { display: flex; align-items: center; gap: 8px; padding: 6px 2px; border-bottom: 1px solid var(--line); font-size: 12.5px; }
-  .att-item b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .att-item small { color: var(--quiet); }
-  .att-item button { appearance: none; border: 0; background: transparent; color: var(--bad); font: inherit; font-weight: 700; cursor: pointer; padding: 2px 6px; }
-  .print-only { display: none; }
+  .chk-row { display: flex; gap: 8px; align-items: flex-start; }
+  .chk-row .chk-item { flex: 1; min-width: 0; }
+  .chk-go { flex: none; align-self: center; font-size: 11.5px; font-weight: 700; color: var(--key); text-decoration: none;
+    border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px; white-space: nowrap; }
+  .chk-go.na { color: var(--faint); border-style: dashed; }
+  .chk-due { display: block; font-size: 11.5px; color: var(--warn); font-weight: 700; }
   details.sec { background: var(--card); border-radius: var(--r-card); margin-bottom: 10px; }
   details.sec > summary { list-style: none; cursor: pointer; padding: 12px 14px; display: flex; align-items: baseline; gap: 8px; font-size: 14.5px; font-weight: 800; }
   details.sec > summary::-webkit-details-marker { display: none; }
@@ -624,9 +620,6 @@
     header.top, nav.tabs, .no-print, #tab-calc, #tab-hist, #tab-ref, .toast, details.sec > summary { display: none !important; }
     #tab-doc { display: block !important; }
     #prev-card { display: block !important; }
-    .print-only { display: block !important; }
-    .att-page { page-break-before: always; break-before: page; text-align: center; }
-    .att-page img { max-width: 100%; max-height: 26cm; }
     .card { padding: 0 !important; margin: 0 !important; background: #fff !important; }
     .paper { border: 0 !important; padding: 0 !important; }
   }
@@ -1114,24 +1107,17 @@
     <summary><span>📄 서류 출력</span> <small>자기평가표 인쇄·저장 · 제출 서류 체크</small></summary>
     <div class="card no-print">
       <h2>서류 출력 · 다운로드</h2>
-      <p class="note" style="margin:0 0 8px">자기평가표(별지 제3호)는 위 점수 계산 값으로 채워져 있습니다. 같이 낼 서류를 아래에 끌어다 놓으면 한 번에 출력됩니다.</p>
-      <label class="drop" id="drop-zone">
-        <input type="file" id="f-attach" accept="application/pdf,image/*" multiple>
-        <b>서류 파일 끌어다 놓기</b> <span>또는 눌러서 고르기 · PDF·사진(JPG·PNG)</span>
-      </label>
-      <div id="attach-list"></div>
-      <p class="note" style="margin:4px 0 8px">파일은 이 화면에서만 쓰고 서버에 올리지 않습니다. 한글(HWP)은 PDF로 저장해서 넣어 주세요.</p>
+      <p class="note" style="margin:0 0 8px">자기평가표(별지 제3호)는 위 점수 계산 값으로 채워져 있습니다. 나머지 서류는 아래 목록의 발급처 바로가기에서 순서대로 뽑으세요.</p>
       <div class="btns" style="margin-top:0">
-        <button type="button" class="btn primary" id="btn-print">한꺼번에 인쇄 / PDF 저장</button>
+        <button type="button" class="btn primary" id="btn-print">인쇄 / PDF 저장</button>
         <button type="button" class="btn" id="btn-prev-toggle" aria-expanded="false">미리보기</button>
-        <a class="btn" id="btn-dl" href="#" download="자기평가표.html">자기평가표만 파일로</a>
+        <a class="btn" id="btn-dl" href="#" download="자기평가표.html">파일로 저장</a>
       </div>
     </div>
 
     <div class="card hide" id="prev-card">
       <div class="paper" id="doc-preview"></div>
     </div>
-    <div class="print-only" id="attach-print"></div>
 
     <div class="card no-print">
       <h2>제출 서류 체크리스트 <span class="pill-badge" id="chk-progress">0 / 0</span></h2>
@@ -1169,7 +1155,7 @@
       extras: ['허가증 사본', '4대보험 가입자명부'] },
     { id: 'kr', name: '국가철도공단 (KR)', rule: 'env', badge: '철도공단',
       note: '환경부 고시 + 철도공단 자체 기준 보충 적용. 건설기계등록원부는 발급 3개월 이내본을 권장합니다.',
-      extras: ['건설기계등록원부 (발급 3개월 이내 권장)', '수탁처리능력확인서'] }
+      extras: ['건설기계등록원부 (발급 3개월 이내 권장)|gov', '수탁처리능력확인서'] }
   ];
 
   var ENV_TIERS = {
@@ -1253,20 +1239,26 @@
     { id:'d_2', val:-15, label:'△15 부도·파산·재무위험' }
   ];
 
+  /* 발급처 바로가기 — 공식 누리집만 (2026-12-23 확인). 서식(별지)은 국가법령정보센터 고시 원문의 첨부 서식. */
+  var GO = {
+    law: { u: 'https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000266582&chrClsCd=010202&urlMode=admRulLsInfoP', t: '서식 받기' },
+    ins: { u: 'https://www.4insure.or.kr', t: '4대보험 정보연계센터' },
+    gov: { u: 'https://plus.gov.kr', t: '정부24' }
+  };
   var BASE_DOCS = [
-    { id:'doc_1', t:'별지 제1호 적격업체평가신청서', s:'하단 접수증 포함' },
-    { id:'doc_2', t:'별지 제2호 각서', s:'서명·날인' },
+    { id:'doc_1', go:'law', t:'별지 제1호 적격업체평가신청서', s:'하단 접수증 포함' },
+    { id:'doc_2', go:'law', t:'별지 제2호 각서', s:'서명·날인' },
     { id:'doc_3', t:'별지 제3호 자기평가 및 종합평가표', s:'이 앱에서 바로 인쇄/PDF 가능' },
-    { id:'doc_4', t:'별지 제4호 용역이행 실적증명서', s:'수집·운반 / 중간처리 구분' },
-    { id:'doc_5', t:'별지 제5호 신기술·특허 현황', s:'해당 시' },
-    { id:'doc_6', t:'별지 제6호 시설보유·적용기술 현황', s:'기술적용시설 설치확인서 1년 이내' },
-    { id:'doc_7', t:'별지 제7호 장비보유 현황', s:'등록원부 첨부' },
-    { id:'doc_8', t:'별지 제8호 용역이행능력 평가등급 증명서', s:'협회 공시본' },
-    { id:'doc_cr', t:'신용평가등급 확인서', s:'공고일 이전 최근 평가 유효기간 내' },
-    { id:'doc_cd', t:'신인도 확인서 · 부적정처리 확인서', s:'가점·감점 증빙' },
-    { id:'doc_gis', t:'협회 GIS 거리평가 확인서', s:'지역제한 만점 시 생략 가능' },
-    { id:'doc_lic', t:'허가증 사본 · 수탁처리능력확인서', s:'개찰일 기준 최신본' },
-    { id:'doc_ins', t:'4대보험 가입증명서', s:'마감일 전일 기준' }
+    { id:'doc_4', go:'law', t:'별지 제4호 용역이행 실적증명서', s:'수집·운반 / 중간처리 구분' },
+    { id:'doc_5', go:'law', t:'별지 제5호 신기술·특허 현황', s:'해당 시' },
+    { id:'doc_6', go:'law', t:'별지 제6호 시설보유·적용기술 현황', s:'기술적용시설 설치확인서 1년 이내' },
+    { id:'doc_7', go:'law', t:'별지 제7호 장비보유 현황', s:'등록원부 첨부' },
+    { id:'doc_8', go:'law', t:'별지 제8호 용역이행능력 평가등급 증명서', s:'협회 공시본' },
+    { id:'doc_cr', t:'신용평가등급 확인서', s:'신용평가회사 발급 · 공고일 기준', na:'평가받은 신용평가회사' },
+    { id:'doc_cd', t:'신인도 확인서 · 부적정처리 확인서', s:'허가관청·관계기관·협회 확인 · 가점·감점 있을 때만', na:'허가관청·협회' },
+    { id:'doc_gis', t:'협회 GIS 거리평가 확인서', s:'건설폐기물법 제55조 협회 확인', na:'협회(주소 확인 불가)' },
+    { id:'doc_lic', t:'허가증 사본 · 수탁처리능력확인서', s:'개찰일 기준 최신본', na:'허가관청' },
+    { id:'doc_ins', go:'ins', t:'4대보험 가입증명서', s:'마감일 전일 기준' }
   ];
 
   /* ====== STATE (one localStorage key per item) ====== */
@@ -1652,15 +1644,23 @@
 
   function renderChecklist(){
     var extras = getAgency().extras.map(function(x, i){
-      return { id:'ext_' + S.agency + '_' + i, t:'[발주처 추가] ' + x, s:getAgency().name };
+      var parts = String(x).split('|');
+      return { id:'ext_' + S.agency + '_' + i, t:'[발주처 추가] ' + parts[0], s:getAgency().name, go: parts[1] || '' };
     });
     var list = BASE_DOCS.concat(extras);
+    /* 신인도 가점·감점이 '없음'이면 신인도 증빙은 낼 필요 없음 */
+    if (!S.bonus.size && !S.penalty.size) list = list.filter(function(d){ return d.id !== 'doc_cd'; });
+    var dl = addDays($('f-notice-date').value, 7);
     var done = 0;
     $('doc-checklist').innerHTML = list.map(function(item){
       var checked = safeGet('chk_' + item.id) === '1';
       if (checked) done++;
-      return '<label class="chk-item"><input type="checkbox" data-chk="' + item.id + '"' + (checked ? ' checked' : '') + '>'
-        + '<span class="chk-txt"><b>' + esc(item.t) + '</b><span>' + esc(item.s) + '</span></span></label>';
+      var g = item.go && GO[item.go];
+      var go = g ? '<a class="chk-go" href="' + g.u + '" target="_blank" rel="noopener">' + esc(g.t) + ' ↗</a>'
+        : (item.na ? '<span class="chk-go na">' + esc(item.na) + '</span>' : '');
+      return '<div class="chk-row"><label class="chk-item"><input type="checkbox" data-chk="' + item.id + '"' + (checked ? ' checked' : '') + '>'
+        + '<span class="chk-txt"><b>' + esc(item.t) + '</b><span>' + esc(item.s) + '</span>'
+        + (!checked && dl ? '<span class="chk-due">제출 마감 ' + dl + '</span>' : '') + '</span></label>' + go + '</div>';
     }).join('');
     $('chk-progress').textContent = done + ' / ' + list.length;
   }
@@ -1942,88 +1942,7 @@
     if (on) renderDoc();
   });
 
-  /* 같이 낼 서류 — 이 화면 안에서만 들고 있다가 자기평가표 뒤에 붙여 한 번에 인쇄 (서버 저장 없음) */
-  var ATT = [];
-  var PDFJS_P = null;
-  function loadPdfJs(){
-    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
-    if (PDFJS_P) return PDFJS_P;
-    PDFJS_P = new Promise(function(ok, no){
-      var sc = document.createElement('script');
-      sc.src = 'assets/vendor/pdfjs/pdf.min.js';
-      sc.onload = function(){
-        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'assets/vendor/pdfjs/pdf.worker.min.js';
-        ok(window.pdfjsLib);
-      };
-      sc.onerror = function(){ PDFJS_P = null; no(new Error('pdf.js')); };
-      document.head.appendChild(sc);
-    });
-    return PDFJS_P;
-  }
-  function readAsDataURL(f){
-    return new Promise(function(ok, no){ var r = new FileReader(); r.onload = function(){ ok(r.result); }; r.onerror = no; r.readAsDataURL(f); });
-  }
-  function pdfToImages(f){
-    return loadPdfJs().then(function(lib){
-      return f.arrayBuffer().then(function(buf){
-        return lib.getDocument({ data: buf, cMapUrl: 'assets/vendor/pdfjs/cmaps/', cMapPacked: true,
-          standardFontDataUrl: 'assets/vendor/pdfjs/standard_fonts/' }).promise;
-      }).then(function(pdf){
-        var out = [], chain = Promise.resolve();
-        for (var i = 1; i <= Math.min(pdf.numPages, 60); i++) {
-          (function(n){
-            chain = chain.then(function(){ return pdf.getPage(n); }).then(function(pg){
-              var vp = pg.getViewport({ scale: 1.6 });
-              var cv = document.createElement('canvas');
-              cv.width = Math.ceil(vp.width); cv.height = Math.ceil(vp.height);
-              var ctx = cv.getContext('2d');
-              ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
-              return pg.render({ canvasContext: ctx, viewport: vp }).promise.then(function(){
-                out.push(cv.toDataURL('image/jpeg', 0.85));
-              });
-            });
-          })(i);
-        }
-        return chain.then(function(){ return { pages: out, total: pdf.numPages }; });
-      });
-    });
-  }
-  function renderAttach(){
-    $('attach-list').innerHTML = ATT.map(function(a, i){
-      return '<div class="att-item"><b>' + esc(a.name) + '</b><small>' + (a.busy ? '읽는 중…' : a.err ? '못 읽음' : a.pages.length + '쪽') + '</small>'
-        + '<button type="button" data-att-del="' + i + '" aria-label="빼기">빼기</button></div>';
-    }).join('');
-    $('attach-print').innerHTML = ATT.map(function(a){
-      return a.pages.map(function(src){ return '<div class="att-page"><img src="' + src + '" alt=""></div>'; }).join('');
-    }).join('');
-  }
-  function addFiles(list){
-    Array.prototype.forEach.call(list || [], function(f){
-      var isPdf = f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
-      var isImg = /^image\//.test(f.type);
-      if (!isPdf && !isImg) { toast(f.name + ' — PDF나 사진만 넣을 수 있습니다.'); return; }
-      var a = { name: f.name, pages: [], busy: true };
-      ATT.push(a);
-      (isPdf ? pdfToImages(f).then(function(r){ a.pages = r.pages; if (r.total > 60) toast(f.name + ' — 앞 60쪽만 넣었습니다.'); })
-             : readAsDataURL(f).then(function(u){ a.pages = [u]; }))
-        .catch(function(){ a.err = true; toast(f.name + ' — 파일을 읽지 못했습니다.'); })
-        .then(function(){ a.busy = false; renderAttach(); });
-    });
-    renderAttach();
-  }
-  $('f-attach').addEventListener('change', function(){ addFiles(this.files); this.value = ''; });
-  var dz = $('drop-zone');
-  ['dragenter','dragover'].forEach(function(t){ dz.addEventListener(t, function(e){ e.preventDefault(); dz.classList.add('over'); }); });
-  ['dragleave','drop'].forEach(function(t){ dz.addEventListener(t, function(){ dz.classList.remove('over'); }); });
-  dz.addEventListener('drop', function(e){ e.preventDefault(); addFiles(e.dataTransfer && e.dataTransfer.files); });
-  $('attach-list').addEventListener('click', function(e){
-    var b = e.target.closest('[data-att-del]');
-    if (!b) return;
-    ATT.splice(Number(b.dataset.attDel), 1);
-    renderAttach();
-  });
-
-  /* 인쇄할 땐 서류 칸을 잠시 펼쳐 자기평가표 + 붙인 서류를 한 번에 낸다 */
+  /* 인쇄할 땐 서류 칸을 잠시 펼쳐 자기평가표를 낸다 */
   var printOpenState = null;
   window.addEventListener('beforeprint', function(){
     printOpenState = $('tab-doc').open;
@@ -2035,7 +1954,6 @@
     printOpenState = null;
   });
   $('btn-print').addEventListener('click', function(){
-    if (ATT.some(function(a){ return a.busy; })) { toast('서류를 아직 읽는 중입니다. 잠시 뒤 다시 눌러 주세요.'); return; }
     $('tab-doc').open = true; renderDoc(); window.print();
   });
 
