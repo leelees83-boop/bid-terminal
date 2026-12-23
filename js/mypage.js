@@ -2160,22 +2160,66 @@ const DG_DOCS = {
   jun: [["jun", "준공계"], ["insp", "준공검사원"], ["detail", "준공내역서"]],
   bill: [["bill", "대금청구서"]],
 };
-const dg = { no: null, mode: null, org: null, term: null, kind: "fin", rate: 30, tons: 0, endDays: 0, picks: null, prev: true };
+const dg = { no: null, mode: null, org: null, term: null, kind: "fin", rate: 30, tons: 0, endDays: 0, picks: null, prev: true, from: "" };
 function dgReset(r, sec) {
   if (dg.no !== String(r.no) || !dg.mode || (sec === "start") !== ["start", "restart"].includes(dg.mode)) {
     dg.no = String(r.no);
     dg.mode = sec === "start" ? (pausedOf(r) || roundOf(r).evs.some((e) => e.k === "stop") ? "restart" : "start") : (pipeOf(r) === "close" ? "bill" : "jun");
     dg.org = null; dg.term = null; dg.picks = null; dg.endDays = 0;
+    dgPrefApply(r);
   }
   if (!dg.picks) dg.picks = new Set(DG_DOCS[dg.mode].map((d) => d[0]));
 }
 const dgOrgOf = (r) => DG_ORG_BY[dg.org] || DG_ORGS.find((o) => o.re.test(String(r.org || "").trim())) || DG_ORG_BY.pps;
 const dgCoKey = () => "bt.co." + (state.viewUid || "");
+/* 2026-12-23: 공고 기록 — 화면 행·내 공고 문서·공고 목록·개찰 결과에서 얻을 수 있는 값을 한 곳에 모은다.
+   데이터에 없는 값은 빈칸으로 둔다(지어내지 않는다). 나라장터 계약정보(계약일·계약기간)는 아직 수집하지 않는다. */
+function noticeRec(r) {
+  const d = r.doc || {}, res = r.res || {}, nt = state.notices || {};
+  const n = [...(nt.open || []), ...(nt.closed || [])].find((x) => x.no === r.no) || {};
+  const pick = (...v) => { const x = v.find((y) => y != null && y !== ""); return x == null ? "" : x; };
+  return {
+    no: r.no, ord: pick(r.ord, n.ord), nm: pick(r.nm, d.noticeName, n.nm, res.nm), org: pick(r.org, d.noticeOrg, n.org),
+    ind: pick(r.ind, n.ind, res.ind), reg: pick(r.reg, n.reg, res.rg), sgg: pick(r.sgg, n.sgg),
+    est: Number(pick(r.est, n.est, r.bdgt)) || 0, method: pick(r.method, n.method),
+    close: pick(r.close, d.noticeClose, n.close), openg: pick(r.openg, n.openg, res.d), url: pick(r.url, n.url),
+    myAmt: Number(pick(r.amount, d.amount, res.amt)) || 0, win: Number(r.win) || 0,
+  };
+}
+/** 회사 기본값 — 고객 정보·면허(관리자 입력)·전국 폐기물처리업소 자료에서 가져온다. 고객이 고친 값이 늘 먼저 */
+function dgCoAuto() {
+  const cu = state.customer || {};
+  const hit = state.permits?.[normName(cu.company || "")] || null;
+  const L = licOf(cu);
+  return {
+    name: cu.company || cu.history?.name || "", bizno: cu.bizNo ? fmtBizNo(cu.bizNo) : "",
+    ceo: cu.ceo || cu.ceoName || "", addr: cu.addr || cu.address || (hit && hit[5]) || "",
+    tel: cu.phone || (hit && hit[4]) || "", lic: L.no || "", licOffice: L.office || (hit && String(hit[3] || "").split("|")[0]) || "",
+  };
+}
 function dgCo() {
   let c = {};
   try { c = JSON.parse(localStorage.getItem(dgCoKey()) || "{}") || {}; } catch (e) { c = {}; }
-  if (!c.name) c.name = state.customer?.company || state.customer?.history?.name || "";
+  const a = dgCoAuto();
+  for (const k of Object.keys(a)) if (!c[k] && a[k]) c[k] = a[k];
   return c;
+}
+/* 고른 값 다시 쓰기 — 같은 공고(차수) → 같은 발주처 → 최근 순. 준공기한은 같은 공고에서만 다시 쓴다 */
+const dgPrefKey = () => "bt.dgpref." + (state.viewUid || "");
+function dgPrefRead() { try { return JSON.parse(localStorage.getItem(dgPrefKey()) || "{}") || {}; } catch (e) { return {}; } }
+function dgPrefSave(r) {
+  const p = dgPrefRead(), v = { org: dg.org, term: dg.term, endDays: dg.endDays, kind: dg.kind, rate: dg.rate, at: Date.now() };
+  p.byNo = p.byNo || {}; p.byOrg = p.byOrg || {};
+  p.byNo[String(r.no)] = v; if (r.org) p.byOrg[String(r.org)] = v; p.last = v;
+  try { localStorage.setItem(dgPrefKey(), JSON.stringify(p)); } catch (e) { /* 저장 공간 없음 — 무시 */ }
+}
+function dgPrefApply(r) {
+  const p = dgPrefRead(), byNo = p.byNo?.[String(r.no)], byOrg = r.org ? p.byOrg?.[String(r.org)] : null, v = byNo || byOrg || p.last;
+  dg.from = byNo ? "이 공고" : byOrg ? "같은 발주처" : p.last ? "최근" : "";
+  if (!v) return;
+  if (byNo || byOrg) { dg.org = v.org || null; dg.term = v.term || null; }
+  if (byNo) dg.endDays = Number(v.endDays) || 0;
+  if (v.kind) { dg.kind = v.kind; dg.rate = Number(v.rate) || dg.rate; }
 }
 function hangulWon(n) {
   n = Math.round(Number(n) || 0);
@@ -2209,7 +2253,7 @@ function dgCtx(r) {
   else if (dg.kind === "prog") { progAmt = Math.round(base * dg.rate / 100); advSettle = Math.round(adv * dg.rate / 100); claim = Math.max(0, progAmt - prog - advSettle); }
   else { advSettle = adv; claim = Math.max(0, base - prog - adv); }
   return {
-    r, org, term, co: dgCo(), recv: org.recv(r.org || "발주처"), share: shareOf(r), lead: r.doc?.joint?.lead || "",
+    r, nr: noticeRec(r), org, term, co: dgCo(), recv: org.recv(r.org || "발주처"), share: shareOf(r), lead: r.doc?.joint?.lead || "",
     amtAll: c.amtNow || 0, base, supply: Math.round(base / 1.1), vat: base - Math.round(base / 1.1),
     contractAt: evAt(all, ["contract"]) || pipeDates(r).won, startAt, endAt, endOrig: c.endOrig, extDays: c.days,
     stopAt: evAt(evs, ["stop"], true), restartAt: evAt(evs, ["restart"], true) || Date.now(),
@@ -2222,14 +2266,15 @@ function dgSign(x, label) {
   const co = x.co;
   return `<div class="dp-sign"><p class="dp-date">${ymdKo(x.today)}</p>
     <table class="dp-co"><tr><th>상 호</th><td>${esc(co.name || "")}</td></tr><tr><th>사업자번호</th><td>${esc(co.bizno || "")}</td></tr>
-    <tr><th>주 소</th><td>${esc(co.addr || "")}</td></tr><tr><th>대 표 자</th><td>${esc(co.ceo || "")} <span class="dp-seal">${co.seal ? `<img src="${esc(co.seal)}" alt="인감">` : "(인)"}</span></td></tr></table>
+    <tr><th>주 소</th><td>${esc(co.addr || "")}</td></tr>${co.tel ? `<tr><th>전 화</th><td>${esc(co.tel)}</td></tr>` : ""}${co.lic ? `<tr><th>허가번호</th><td>${esc(co.lic)}${co.licOffice ? ` (${esc(co.licOffice)})` : ""}</td></tr>` : ""}<tr><th>대 표 자</th><td>${esc(co.ceo || "")} <span class="dp-seal">${co.seal ? `<img src="${esc(co.seal)}" alt="인감">` : "(인)"}</span></td></tr></table>
     ${label ? `<p class="dp-to">${esc(label)}</p>` : ""}</div>`;
 }
 function dgRows(rows) { return `<table class="dp-t">${rows.filter(Boolean).map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join("")}</table>`; }
 function dgPage(title, body) { return `<section class="dp"><h1>${title}</h1>${body}</section>`; }
 function dgBaseRows(x) {
   return [
-    ["용 역 명", esc(x.r.nm || "")], ["공고번호", esc(x.r.no || "")],
+    ["용 역 명", esc(x.nr.nm || "")], ["공고번호", esc(x.nr.no || "") + (x.nr.ord ? `-${esc(x.nr.ord)}` : "")],
+    x.nr.org ? ["발주기관", esc(x.nr.org)] : null, x.nr.method ? ["계약방법", esc(x.nr.method)] : null,
     ["계약금액", `${wonKo(x.base)}<br><small>공급가액 ${nf.format(x.supply)}원 · 부가세 ${nf.format(x.vat)}원${x.share < 1 ? ` · 공동도급 내 지분 ${Math.round(x.share * 100)}% (대표사 ${esc(x.lead)})` : ""}</small>`],
     ["계약일자", ymdKo(x.contractAt)],
   ];
@@ -2288,7 +2333,20 @@ function docGenHTML(r, sec) {
   const waste = big ? ["올바로 인계서", "처리실적보고서(신고 완료 확인)", "계량증명서", "건설폐기물 처리확인서"] : ["계량증명서", "수집운반 처리확인서"];
   const co = x.co;
   const coIn = (k, label, ph) => `<label><span>${label}</span><input type="text" class="cu-in" data-dg-co="${k}" value="${esc(co[k] || "")}" placeholder="${ph}"></label>`;
+  /* 자동으로 채운 값 · 직접 넣을 값 */
+  const autoK = [["용역명", x.nr.nm], ["공고번호", x.nr.no], ["발주기관", x.nr.org], ["계약방법", x.nr.method], ["계약금액", x.base],
+    ["상호", co.name], ["사업자번호", co.bizno], ["허가번호", co.lic], ["주소", co.addr], ["전화", co.tel], ["작성일", "오늘"]].filter(([, v]) => v).map(([k]) => k);
+  const need = [];
+  if (!x.contractAt) need.push("계약일 (단계창에서 '착수계 →'를 누른 날로 들어감)");
+  if (["start", "restart"].includes(dg.mode) && !x.endAt) need.push("준공기한 (아래에서 착수 +일수 고르기)");
+  if (!x.base) need.push("계약금액 (내 투찰가가 없음)");
+  if (!co.ceo) need.push("대표자"); if (!co.addr) need.push("주소");
+  if (dg.mode === "bill" && !(co.bank && co.acct)) need.push("은행·계좌");
+  if (["jun", "bill"].includes(dg.mode) && !x.tons) need.push("폐기물 반출량");
+  const prefNote = dg.from ? `<small class="dg-from">고른 값은 ${esc(dg.from)} 서류에서 가져옴</small>` : "";
   return `<div class="dg">
+    <div class="dg-fill"><p><b>자동으로 채움</b> ${esc(autoK.join(" · "))}</p>
+      ${need.length ? `<p class="dg-need"><b>직접 넣을 것</b> ${esc(need.join(" · "))}</p>` : `<p class="dg-need ok"><b>직접 넣을 것</b> 없음 — 날짜만 확인하세요</p>`}${prefNote}</div>
     <div class="dg-row"><span class="dg-k">업무</span>${modes.map(([v, l]) => chip("data-dg-mode", v, dg.mode === v, l)).join("")}</div>
     ${dg.mode === "bill" ? `<div class="dg-row"><span class="dg-k">청구</span>${[["adv", "선금"], ["prog", "기성금"], ["fin", "준공금"]].map(([v, l]) => chip("data-dg-kind", v, dg.kind === v, l)).join("")}</div>
       ${dg.kind !== "fin" ? `<div class="dg-row"><span class="dg-k">${dg.kind === "adv" ? "선금률" : "기성률"}</span>${(dg.kind === "adv" ? [10, 20, 30, 50, 70] : [20, 40, 50, 60, 80]).map((p) => chip("data-dg-rate", p, dg.rate === p, p + "%")).join("")}</div>` : ""}
@@ -2309,8 +2367,8 @@ function docGenHTML(r, sec) {
       ${org.notes.map((n, i) => `<p class="dg-note">※ ${esc(n)}${(org.chkNotes || []).includes(i) || org.chk ? ` <em class="dg-chk">확인 필요</em>` : ""}</p>`).join("")}
       <p class="dg-note">※ 시안입니다. 기관 공식 서식과 공고·과업지시서로 제출 전에 확인하세요.</p>
     </div>
-    <details class="dg-co"${co.name && co.ceo ? "" : " open"}><summary>회사·계좌 정보 <small>한 번 적어 두면 모든 서류에 들어갑니다</small></summary>
-      <div class="bp-plan">${coIn("name", "상호", "")}${coIn("bizno", "사업자번호", "000-00-00000")}${coIn("ceo", "대표자", "")}${coIn("addr", "주소", "")}
+    <details class="dg-co"${co.name && co.ceo ? "" : " open"}><summary>회사·계좌 정보 <small>고객 정보·면허에서 자동으로 채움 · 고치면 모든 서류에 들어갑니다</small></summary>
+      <div class="bp-plan">${coIn("name", "상호", "")}${coIn("bizno", "사업자번호", "000-00-00000")}${coIn("ceo", "대표자", "")}${coIn("addr", "주소", "")}${coIn("tel", "전화", "")}${coIn("lic", "허가번호", "")}
         ${coIn("bank", "은행", "")}${coIn("acct", "계좌번호", "")}${coIn("holder", "예금주", "")}
         <label><span>인감 이미지</span><input type="file" accept="image/*" data-dg-seal></label></div>
       ${co.seal ? `<p class="dg-note">인감 저장됨 <button type="button" class="mlink" data-dg-seal-del>지우기</button></p>` : ""}
@@ -2337,7 +2395,7 @@ function dgPrint(r) {
 /** 팝업 클릭 — 처리했으면 true */
 function dgClick(e, r) {
   const t = e.target;
-  const set = (fn) => { fn(); dgRepaint(r); return true; };
+  const set = (fn) => { fn(); dgPrefSave(r); dgRepaint(r); return true; };
   const m = t.closest("[data-dg-mode]");
   if (m) return set(() => { dg.mode = m.dataset.dgMode; dg.picks = new Set(DG_DOCS[dg.mode].map((d) => d[0])); });
   const kd = t.closest("[data-dg-kind]");
@@ -2360,7 +2418,7 @@ function dgClick(e, r) {
 /** 팝업 값 바꿈(고르기·체크·회사 정보) — 처리했으면 true */
 function dgChange(e, r) {
   const t = e.target;
-  if (t.matches("[data-dg-org]")) { dg.org = t.value; dg.term = null; dgRepaint(r); return true; }
+  if (t.matches("[data-dg-org]")) { dg.org = t.value; dg.term = null; dgPrefSave(r); dgRepaint(r); return true; }
   if (t.matches("[data-dg-pick]")) { const k = t.dataset.dgPick; if (t.checked) dg.picks.add(k); else dg.picks.delete(k); dgRepaint(r); return true; }
   if (t.matches("[data-dg-co]")) {
     const c = dgCo(); c[t.dataset.dgCo] = t.value.trim().slice(0, 80);
@@ -2389,14 +2447,18 @@ function bidPopHTML(r) {
   const evs = trackEvents(trackOf(r.no));
   const ymd = fmtYMD(Date.now());
   const lv = vipLevel();
+  const nrec = noticeRec(r);
   const info = [
-    ["공고번호", esc(r.no)],
+    ["공고번호", esc(r.no) + (nrec.ord ? `-${esc(nrec.ord)}` : "")],
     ["개찰일", esc(opened || "—")],
-    ["기초금액", base != null ? esc(fmtWon(base)) : "—"],
+    ["추정가격", nrec.est ? esc(fmtWon(nrec.est)) : base != null ? esc(fmtWon(base)) : "—"],
     ["내 투찰가", myAmt ? `<b>${nf.format(myAmt)}원</b>` : "—"],
-    ["발주처", esc(r.org || "—"), "wide"],
+    ["발주처", esc(nrec.org || "—"), "wide"],
     r.win ? ["낙찰가", esc(fmtWon(r.win))] : null,
-    r.ind ? ["업종", esc(r.ind)] : null,
+    nrec.ind ? ["업종", esc(nrec.ind)] : null,
+    nrec.method ? ["계약방법", esc(nrec.method)] : null,
+    nrec.reg ? ["지역", esc(nrec.reg + (nrec.sgg ? " " + nrec.sgg : ""))] : null,
+    nrec.close ? ["입찰 마감", esc(String(nrec.close).slice(0, 16).replace(/-/g, "."))] : null,
   ].filter(Boolean);
   const demoSw = state.demo ? `<div class="bp-demo"><span>데모 보기</span>
       <button type="button" class="${lv < 2 ? "on" : ""}" data-pop-vip="1">VIP 1</button>
@@ -2422,11 +2484,11 @@ function bidPopHTML(r) {
     <p class="bp-hint">위 단계에서 <b>적격심사 · 착수계 · 준공·청구</b>를 누르면 여기 아래로 펼쳐집니다.</p>
     <div data-pop-sec-box>${popSecHTML(r, bpop.sec)}</div>
     ${st === "won" ? bondSecHTML(r) + jointSecHTML(r) : ""}
-    <section class="bp-sec s-blue">
-      <h3>공고 정보</h3>
+    <details class="bp-more">
+      <summary>공고 자세히 보기</summary>
       <dl class="bp-info">${info.map(([k, v, w]) => `<div${w ? ` class="${w}"` : ""}><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
-      ${r.url ? `<a class="mlink" href="${esc(r.url)}" target="_blank" rel="noopener">나라장터에서 공고 보기</a>` : ""}
-    </section>
+      ${nrec.url ? `<a class="mlink" href="${esc(nrec.url)}" target="_blank" rel="noopener">나라장터에서 공고 보기</a>` : ""}
+    </details>
     ${contactHTML(d)}
     <section class="bp-sec s-amber" id="bp-plan">
       <h3>일정 · 메모</h3>

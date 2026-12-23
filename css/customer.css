@@ -1142,3 +1142,17 @@ details.bp-jt[open] > summary{margin-bottom:8px}
   #m-list #c3-wrap{grid-column:1 / -1}
   #m-list #c3-wrap:empty{display:none}
 }
+/* 2026-12-23: 서류 — 자동으로 채운 값 / 직접 넣을 것, 공고 자세히 보기(누를 때만) */
+.dg-fill{margin:0 0 10px;padding:9px 11px;border-radius:10px;border:1px solid var(--line-soft);background:rgba(46,230,197,.06);font-size:12.5px;line-height:1.5}
+.dg-fill p{margin:0}
+.dg-fill b{font-weight:900;margin-right:6px;color:var(--ink)}
+.dg-need{margin-top:4px!important;color:#ffb37a}
+.dg-need.ok{color:var(--muted)}
+.dg-from{display:block;margin-top:3px;color:var(--muted);font-size:11.5px}
+.bp-more{margin:10px 0 0}
+.bp-more>summary{display:inline-flex;align-items:center;gap:4px;cursor:pointer;list-style:none;font-size:12px;font-weight:800;color:var(--muted);
+  padding:4px 10px;border:1px solid var(--line-soft);border-radius:999px}
+.bp-more>summary::-webkit-details-marker{display:none}
+.bp-more>summary::after{content:"▾";font-size:10px}
+.bp-more[open]>summary::after{content:"▴"}
+.bp-more[open]>summary{margin-bottom:8px}
