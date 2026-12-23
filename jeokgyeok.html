@@ -616,6 +616,49 @@
   html.embed .wrap { padding-top: 4px; }
   html.embed nav.tabs { position: static; max-width: none; margin: 0 0 12px;
     background: var(--card); border-radius: 14px; padding: 6px; box-shadow: none; border: 1px solid var(--line); }
+
+  /* 세로 압축 (2026-12-23) */
+  .card { padding: 13px 14px; margin-bottom: 10px; }
+  .card h2 { margin-bottom: 8px; font-size: 15px; }
+  .card h3 { margin: 10px 0 6px; font-size: 12.5px; }
+  .card h3 small { font-weight: 600; color: var(--faint); }
+  .field { margin-bottom: 7px; }
+  .field label { margin-bottom: 3px; font-size: 12px; }
+  input[type="text"], input[type="number"], input[type="date"], select { min-height: 38px; font-size: 13.5px; padding: 0 10px; }
+  .chip { min-height: 32px; padding: 0 10px; font-size: 12px; }
+  .row-2, .row-3 { gap: 6px; }
+  .row-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .perf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0 6px; }
+  @media (max-width: 520px) { .row-4, .perf-grid { grid-template-columns: 1fr 1fr; } }
+  .toggle-row { padding: 4px 0; }
+  .nt-sum { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -2px 0 8px; }
+  .nt-sum-t { font-size: 12.5px; color: var(--quiet); line-height: 1.35; min-width: 0; }
+  .nt-sum-t b { color: var(--text); }
+  .nt-more { appearance: none; border: 1px solid var(--line); background: transparent; color: var(--key);
+    font: inherit; font-size: 11.5px; font-weight: 700; padding: 4px 9px; border-radius: 999px; white-space: nowrap; cursor: pointer; }
+  .nt-detail { border-top: 1px dashed var(--line); padding-top: 8px; margin-bottom: 6px; }
+  .nt-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 4px 10px; margin: 2px 0 6px; font-size: 12px; }
+  .nt-facts div { min-width: 0; }
+  .nt-facts dt { color: var(--faint); font-weight: 600; }
+  .nt-facts dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+  details.fold > summary { list-style: none; cursor: pointer; }
+  details.fold > summary::-webkit-details-marker { display: none; }
+  details.fold > summary h2 { margin: 0; }
+  details.fold > summary h2::after { content: "펼치기 ▾"; font-size: 11.5px; font-weight: 700; color: var(--key); margin-left: auto; }
+  details.fold[open] > summary h2::after { content: "접기 ▴"; }
+  details.fold[open] > summary h2 { margin-bottom: 8px; }
+  .fold-sum { font-size: 12px; color: var(--quiet); font-weight: 600; margin-right: auto; margin-left: 6px; }
+  .hero-score { padding: 14px; }
+  .agency-note { font-size: 11.5px !important; line-height: 1.4; margin-bottom: 6px !important; }
+  #cred-card h2 { margin-bottom: 4px; }
+  .yn-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 0; border-top: 1px solid var(--line); }
+  .yn-k { font-size: 13px; font-weight: 700; }
+  .yn-k small { font-weight: 600; color: var(--faint); font-size: 11.5px; margin-left: 4px; }
+  .yn-body { padding: 2px 0 8px; }
+  .seg { display: inline-flex; background: var(--fill); border-radius: 999px; padding: 2px; gap: 2px; flex: none; }
+  .seg button { appearance: none; border: 0; background: transparent; color: var(--quiet); font: inherit; font-size: 12px; font-weight: 700;
+    padding: 4px 12px; border-radius: 999px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--card); color: var(--key); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
 </style>
 </head>
 <body>
@@ -656,38 +699,45 @@
 
         <div class="card">
           <h2>공고 · 투찰 정보 <span id="deadline-badge" class="pill-badge" style="font-size:11px"></span></h2>
-          <div class="lookup-box">
-            <div class="lookup-row">
-              <input type="text" id="f-lookup" placeholder="공고번호(예: R26BK01903345) 또는 공고명 검색">
-              <button type="button" class="lookup-btn" id="btn-lookup">불러오기</button>
-            </div>
-            <div class="lookup-status" id="lookup-status">DB 연동 준비 중…</div>
-            <div class="lookup-results hide" id="lookup-results"></div>
+          <div class="nt-sum" id="nt-sum">
+            <div class="nt-sum-t" id="nt-sum-t">공고를 불러오면 아래 칸이 자동으로 채워집니다.</div>
+            <button type="button" class="nt-more" id="btn-nt-more" aria-expanded="false">공고 자세히 보기</button>
           </div>
-          <div class="field">
-            <label for="f-name">공고명</label>
-            <input type="text" id="f-name" placeholder="예) 군산시 ○○공사 건설폐기물 처리용역">
-          </div>
-          <div class="row-2">
-            <div class="field">
-              <label for="f-no">공고번호</label>
-              <input type="text" id="f-no" placeholder="R26BK00000000">
+          <div class="nt-detail hide" id="nt-detail">
+            <div class="lookup-box">
+              <div class="lookup-row">
+                <input type="text" id="f-lookup" placeholder="공고번호(예: R26BK01903345) 또는 공고명 검색">
+                <button type="button" class="lookup-btn" id="btn-lookup">불러오기</button>
+              </div>
+              <div class="lookup-status" id="lookup-status">DB 연동 준비 중…</div>
+              <div class="lookup-results hide" id="lookup-results"></div>
             </div>
             <div class="field">
-              <label for="f-org">실제 발주기관</label>
-              <input type="text" id="f-org" placeholder="예) 군산시청">
+              <label for="f-name">공고명</label>
+              <input type="text" id="f-name" placeholder="예) 군산시 ○○공사 건설폐기물 처리용역">
             </div>
+            <div class="row-3">
+              <div class="field">
+                <label for="f-no">공고번호</label>
+                <input type="text" id="f-no" placeholder="R26BK00000000">
+              </div>
+              <div class="field">
+                <label for="f-org">실제 발주기관</label>
+                <input type="text" id="f-org" placeholder="예) 군산시청">
+              </div>
+              <div class="field">
+                <label for="f-rank">예비 순위</label>
+                <select id="f-rank">
+                  <option value="1순위">1순위</option>
+                  <option value="2순위">2순위</option>
+                  <option value="3순위">3순위</option>
+                  <option value="시뮬레이션">시뮬레이션</option>
+                </select>
+              </div>
+            </div>
+            <dl class="nt-facts" id="nt-facts"></dl>
           </div>
-          <div class="row-3">
-            <div class="field">
-              <label for="f-rank">예비 순위</label>
-              <select id="f-rank">
-                <option value="1순위">1순위</option>
-                <option value="2순위">2순위</option>
-                <option value="3순위">3순위</option>
-                <option value="시뮬레이션">시뮬레이션</option>
-              </select>
-            </div>
+          <div class="row-4">
             <div class="field">
               <label for="f-notice-date">통보 접수일</label>
               <input type="date" id="f-notice-date">
@@ -696,15 +746,13 @@
               <label for="f-rate">투찰률(%) <small id="floor-hint"></small></label>
               <input type="number" id="f-rate" step="0.001" min="0" max="120" value="85.495">
             </div>
-          </div>
-          <div class="row-2">
             <div class="field">
-              <label for="f-yega">예정가격(원) <small>선택 입력</small></label>
-              <input type="number" id="f-yega" placeholder="예) 800000000">
+              <label for="f-yega">예정가격 <small>개찰 후</small></label>
+              <input type="number" id="f-yega" placeholder="원">
             </div>
             <div class="field">
-              <label for="f-bid">투찰금액(원) <small>입력 시 투찰률 자동</small></label>
-              <input type="number" id="f-bid" placeholder="자동 계산 가능">
+              <label for="f-bid">투찰금액 <small>→ 투찰률</small></label>
+              <input type="number" id="f-bid" placeholder="원">
             </div>
           </div>
         </div>
@@ -714,85 +762,78 @@
 
           <!-- 환경부 고시용 -->
           <div id="perf-env">
-            <div class="row-2">
-              <div class="field">
-                <label for="f-perf-col">최근 3년 실적 (수집·운반)</label>
-                <select id="f-perf-col">
-                  <option value="0">100% 이상 (만점)</option>
-                  <option value="1">80% ~ 100% 미만</option>
-                  <option value="2">80% 미만</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="f-perf-proc">최근 3년 실적 (중간처리)</label>
-                <select id="f-perf-proc">
-                  <option value="0">150% 이상 (만점)</option>
-                  <option value="1">100% ~ 150% 미만</option>
-                  <option value="2">100% 미만</option>
-                </select>
-              </div>
+            <div class="perf-grid">
+            <div class="field">
+              <label for="f-perf-col">최근 3년 실적 (수집·운반)</label>
+              <select id="f-perf-col">
+                <option value="0">100% 이상 (만점)</option>
+                <option value="1">80% ~ 100% 미만</option>
+                <option value="2">80% 미만</option>
+              </select>
             </div>
-            <div class="row-2">
-              <div class="field">
-                <label for="f-cap-col">1일 수집·운반능력</label>
-                <select id="f-cap-col">
-                  <option value="0">100% 이상 (만점)</option>
-                  <option value="1">50% ~ 100% 미만</option>
-                  <option value="2">50% 미만</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="f-cap-proc">1일 처리능력 (중간처리)</label>
-                <select id="f-cap-proc">
-                  <option value="0">150% 이상 (만점)</option>
-                  <option value="1">100% ~ 150% 미만</option>
-                  <option value="2">100% 미만</option>
-                </select>
-              </div>
+            <div class="field">
+              <label for="f-perf-proc">최근 3년 실적 (중간처리)</label>
+              <select id="f-perf-proc">
+                <option value="0">150% 이상 (만점)</option>
+                <option value="1">100% ~ 150% 미만</option>
+                <option value="2">100% 미만</option>
+              </select>
             </div>
-            <div class="row-2">
-              <div class="field">
-                <label for="f-dist">배출현장~처리장 거리</label>
-                <select id="f-dist">
-                  <option value="0">100km 미만 / 지역제한 (만점)</option>
-                  <option value="1">100km ~ 150km 미만</option>
-                  <option value="2">150km ~ 200km 미만</option>
-                  <option value="3">200km 이상</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="f-tech">시설 우수성·기술성</label>
-                <select id="f-tech">
-                  <option value="base">기본점수 (신기술·특허 없음)</option>
-                  <option value="mid_ver">중간처리 신기술 (인·검증)</option>
-                  <option value="mid_cert">중간처리 신기술 (인증)</option>
-                  <option value="etc_ver">기타 신기술 (인·검증)</option>
-                  <option value="etc_cert">기타 신기술 (인증)</option>
-                  <option value="patent">중간처리 특허</option>
-                </select>
-              </div>
+            <div class="field">
+              <label for="f-cap-col">1일 수집·운반능력</label>
+              <select id="f-cap-col">
+                <option value="0">100% 이상 (만점)</option>
+                <option value="1">50% ~ 100% 미만</option>
+                <option value="2">50% 미만</option>
+              </select>
             </div>
-            <div class="row-2">
-              <div class="field">
-                <label for="f-rec">순환골재 품질인증</label>
-                <select id="f-rec">
-                  <option value="base">기본점수 (미인증)</option>
-                  <option value="concrete">콘크리트용 인증 (만점)</option>
-                  <option value="road">도로공사·아스콘용 인증</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="f-eval">용역이행능력평가</label>
-                <select id="f-eval">
-                  <option value="A">A등급</option>
-                  <option value="B">B등급</option>
-                  <option value="C">C등급</option>
-                  <option value="D">D등급</option>
-                  <option value="base" selected>등급 없음 (기본점수)</option>
-                </select>
-              </div>
+            <div class="field">
+              <label for="f-cap-proc">1일 처리능력 (중간처리)</label>
+              <select id="f-cap-proc">
+                <option value="0">150% 이상 (만점)</option>
+                <option value="1">100% ~ 150% 미만</option>
+                <option value="2">100% 미만</option>
+              </select>
             </div>
-
+            <div class="field">
+              <label for="f-dist">배출현장~처리장 거리</label>
+              <select id="f-dist">
+                <option value="0">100km 미만 / 지역제한 (만점)</option>
+                <option value="1">100km ~ 150km 미만</option>
+                <option value="2">150km ~ 200km 미만</option>
+                <option value="3">200km 이상</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-tech">시설 우수성·기술성</label>
+              <select id="f-tech">
+                <option value="base">기본점수 (신기술·특허 없음)</option>
+                <option value="mid_ver">중간처리 신기술 (인·검증)</option>
+                <option value="mid_cert">중간처리 신기술 (인증)</option>
+                <option value="etc_ver">기타 신기술 (인·검증)</option>
+                <option value="etc_cert">기타 신기술 (인증)</option>
+                <option value="patent">중간처리 특허</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-rec">순환골재 품질인증</label>
+              <select id="f-rec">
+                <option value="base">기본점수 (미인증)</option>
+                <option value="concrete">콘크리트용 인증 (만점)</option>
+                <option value="road">도로공사·아스콘용 인증</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-eval">용역이행능력평가</label>
+              <select id="f-eval">
+                <option value="A">A등급</option>
+                <option value="B">B등급</option>
+                <option value="C">C등급</option>
+                <option value="D">D등급</option>
+                <option value="base" selected>등급 없음 (기본점수)</option>
+              </select>
+            </div>
+            </div>
             <div class="toggle-row">
               <div>
                 <b style="font-size:13.5px">공동수급 (분담이행)</b>
@@ -865,13 +906,16 @@
         </div>
 
         <div class="card" id="cred-card">
-          <h2>신인도 · 결격여부 <small style="font-size:12px;color:var(--quiet);font-weight:600">제2조의2 상계 적용</small></h2>
-          <h3>가점 · 가~바는 1개만 인정(중복 불가), 사·아는 별도 합산</h3>
-          <div class="chips" id="bonus-chips"></div>
-          <h3>감점 · 부적정처리 가능성</h3>
-          <div class="chips" id="penalty-chips"></div>
-          <h3>결격여부</h3>
-          <div class="chips" id="disq-chips"></div>
+          <h2>신인도 · 결격여부 <small class="fold-sum" id="cred-sum">모두 없음</small></h2>
+          <div class="yn-row"><span class="yn-k">가점 <small>가~바 중 1개 + 사·아 별도</small></span>
+            <span class="seg" data-yn="bonus"><button type="button" data-v="0" aria-pressed="true">없음</button><button type="button" data-v="1" aria-pressed="false">있음</button></span></div>
+          <div class="chips yn-body hide" id="bonus-chips"></div>
+          <div class="yn-row"><span class="yn-k">감점 <small>부적정처리 가능성</small></span>
+            <span class="seg" data-yn="penalty"><button type="button" data-v="0" aria-pressed="true">없음</button><button type="button" data-v="1" aria-pressed="false">있음</button></span></div>
+          <div class="chips yn-body hide" id="penalty-chips"></div>
+          <div class="yn-row"><span class="yn-k">결격여부</span>
+            <span class="seg" data-yn="disq"><button type="button" data-v="0" aria-pressed="true">없음</button><button type="button" data-v="1" aria-pressed="false">있음</button></span></div>
+          <div class="chips yn-body hide" id="disq-chips"></div>
         </div>
       </div>
 
@@ -917,8 +961,8 @@
           </div>
         </div>
 
-        <div class="card">
-          <h2>내 업체 기본 정보 <small style="font-size:11.5px;color:var(--quiet);font-weight:600">출력 서류에 자동 기입</small></h2>
+        <details class="card fold hide" id="co-card">
+          <summary><h2>내 업체 정보 <small class="fold-sum" id="co-sum">출력 서류에 자동 기입</small></h2></summary>
           <div class="row-2">
             <div class="field">
               <label for="c-name">상호</label>
@@ -943,7 +987,7 @@
             <label for="c-addr">주소</label>
             <input type="text" id="c-addr" placeholder="전북특별자치도 군산시 …">
           </div>
-        </div>
+        </details>
       </div>
     </div>
   </section>
@@ -1250,6 +1294,12 @@
     return ENV_TIERS[S.tier] || ENV_TIERS['5_15'];
   }
 
+  /* 날짜는 한국 시간(브라우저 로컬) 기준 — toISOString()은 UTC라 오전 9시 전엔 하루 밀린다 */
+  function ymd(d){
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+  function r2(x){ return Math.round((Number(x) || 0) * 100 + 1e-9) / 100; } /* 제2조③ 소수점 셋째 자리 반올림 */
+
   function addDays(dateStr, days){
     if (!dateStr) return '';
     var d = new Date(dateStr + 'T00:00:00');
@@ -1259,7 +1309,7 @@
     var dow = d.getDay();
     if (dow === 6) d.setDate(d.getDate() + 2);
     if (dow === 0) d.setDate(d.getDate() + 1);
-    return d.toISOString().slice(0,10);
+    return ymd(d);
   }
 
   /* ====== INIT SELECTS & CHIPS ====== */
@@ -1279,7 +1329,7 @@
     $('f-credit2').value = '6';
     $('p-credit').value = '5';
 
-    $('f-notice-date').value = new Date().toISOString().slice(0,10);
+    $('f-notice-date').value = ymd(new Date());
 
     renderTierChips();
     renderCredChips();
@@ -1369,13 +1419,14 @@
       var techScore = t.tech[$('f-tech').value];
       var recScore = t.rec[$('f-rec').value];
       var evScore = t.ev[$('f-eval').value];
-      perfScore = pCol + pProc + cCol + cProc + distScore + techScore + recScore + evScore;
+      distScore = r2(distScore);
+      perfScore = r2(pCol + pProc + cCol + cProc + distScore + techScore + recScore + evScore);
 
       var cRow = CREDIT_ROWS[+$('f-credit').value] || CREDIT_ROWS[0];
       if (isJv) {
         var share = Math.max(1, Math.min(99, parseFloat($('f-jv-share').value) || 50)) / 100;
         var cRow2 = CREDIT_ROWS[+$('f-credit2').value] || CREDIT_ROWS[0];
-        creditScore = cRow[t.creditCol] * share + cRow2[t.creditCol] * (1 - share);
+        creditScore = r2(cRow[t.creditCol] * share + cRow2[t.creditCol] * (1 - share));
       } else {
         creditScore = cRow[t.creditCol];
       }
@@ -1418,7 +1469,8 @@
     }
 
     // 제2조의2 상계: 가점 합계 + 감점 합계
-    var credNet = credBonus + credPen;
+    credBonus = r2(credBonus); credPen = r2(credPen);
+    var credNet = r2(credBonus + credPen);
     var perfTotalMax = t.perfMax + t.creditMax;
     var perfWithCred = perfScore + creditScore;
     var appliedCred = 0;
@@ -1431,10 +1483,11 @@
       perfWithCred += appliedCred;
     }
 
-    var priceScore = calcPriceScore(rate, t, isPps);
-    var total = Math.max(0, perfWithCred + priceScore + disqPen);
+    perfWithCred = r2(perfWithCred); appliedCred = r2(appliedCred);
+    var priceScore = r2(calcPriceScore(rate, t, isPps));
+    var total = r2(Math.max(0, perfWithCred + priceScore + disqPen));
     var pass = total >= t.pass && disqPen === 0;
-    var gap = total - t.pass;
+    var gap = r2(total - t.pass);
     var needPrice = t.pass - (perfWithCred + disqPen);
     var minRate = solveMinRate(needPrice, t, isPps);
 
@@ -1454,7 +1507,7 @@
     var dl = addDays(nd, 7);
     $('deadline-badge').textContent = dl ? ('제출마감 ' + dl.slice(5)) : '';
     $('chk-deadline-note').textContent = dl
-      ? ('통보 접수일(' + nd + ') 기준 제출 마감일: ' + dl + ' (7일, 말일 토·공휴일 자동 순연). 부적격 재심사는 통보 후 3일 이내.')
+      ? ('통보 접수일(' + nd + ') 기준 제출 마감일: ' + dl + ' (7일, 말일 토·일이면 다음 월요일 · 공휴일은 직접 확인). 부적격 재심사는 통보 후 3일 이내.')
       : '통보 접수일을 넣으면 +7일 마감일을 자동 계산합니다.';
 
     $('res-tier-lbl').textContent = t.full + ' · 통과 ' + t.pass + '점';
@@ -1497,6 +1550,8 @@
       }
     }
     $('res-insight').innerHTML = ins;
+    renderNoticeSummary();
+    renderFoldSums();
     renderDoc(res);
   }
 
@@ -1534,7 +1589,7 @@
       + (res.disqPen < 0 ? '<tr><td>결격여부</td><td class="c">△15</td><td class="r">' + fmt(res.disqPen) + '</td><td class="c"></td></tr>' : '')
       + '<tr><th>합계 / 판정</th><th class="r">100.00</th><th class="r">' + fmt(res.total) + '</th><th class="c">' + (res.pass ? '적격' : '미달') + '</th></tr>'
       + '</tbody></table>'
-      + '<div class="sign">위 내용과 같이 자기평가를 제출합니다.<br><br>작성일: ' + new Date().toISOString().slice(0,10) + '<br>제출자: ' + esc(cn) + ' 대표 ' + esc(ceo) + ' (인)</div>';
+      + '<div class="sign">위 내용과 같이 자기평가를 제출합니다.<br><br>작성일: ' + ymd(new Date()) + '<br>제출자: ' + esc(cn) + ' 대표 ' + esc(ceo) + ' (인)</div>';
   }
 
   function esc(s){
@@ -1666,6 +1721,7 @@
     S.penalty = new Set(st.penalty || []);
     S.disq = new Set(st.disq || []);
     renderCredChips();
+    syncYn();
     renderResult();
     switchTab('calc');
     toast('이력을 불러왔습니다.');
@@ -1904,7 +1960,7 @@
     if (/도로공사/i.test(s)) return 'ex';
     if (/철도공단/i.test(s)) return 'kr';
     if (/조달청/i.test(s)) return 'pps';
-    if (/(특별시|광역시|특별자치|도|시|군|구|교육청|교육지원청)/.test(s)) return 'local';
+    if (/(특별시|광역시|특별자치|교육청|교육지원청|[가-힣](도|시|군|구)(청)?(\s|$))/.test(s)) return 'local';
     return null;
   }
 
@@ -1922,6 +1978,9 @@
 
   function applyNoticeItem(it){
     if (!it) return;
+    if (it.price) NT.price = it.price;
+    if (it.rate) NT.rate = it.rate;
+    if (it.date && !NT.close) NT.close = it.date;
     $('f-name').value = it.name || '';
     $('f-no').value = it.ord ? (it.no + '-' + it.ord) : (it.no || '');
     $('f-org').value = it.org || '';
@@ -2066,21 +2125,161 @@
     }
   }
 
+  /* ====== 공고 정보 자동 채움 (2026-12-23) ======
+     공고함(내 공고)에서 열면 주소 #n= 에 그 공고의 정보(공고번호·공고명·발주처·추정가격·기초금액·지역·업종·
+     마감·개찰·내 투찰금액·예비순위)와 고객 정보(상호·사업자번호·연락처)가 실려 온다. 있는 값만 채우고, 없는 값은 비워 둔다. */
+  var NT = {};
+  function nz(v){ return v !== null && v !== undefined && String(v).trim() !== '' && !(typeof v === 'number' && (isNaN(v) || v <= 0)); }
+  function wonFull(n){ return Number(n).toLocaleString('ko-KR') + '원'; }
+  function dtShort(v){ return String(v || '').replace('T', ' ').slice(0, 16); }
+
+  function applyNotice(N){
+    if (!N) return;
+    ['price','base','reg','ind','close','open','amt','rank','win'].forEach(function(k){ if (nz(N[k])) NT[k] = N[k]; });
+    if (nz(N.nm)) $('f-name').value = N.nm;
+    if (nz(N.no)) $('f-no').value = N.no;
+    if (nz(N.org)) $('f-org').value = N.org;
+    var ag = guessAgency(N.org || $('f-org').value);
+    if (ag) { S.agency = ag; $('f-agency').value = ag; }
+    var tr = guessTier(NT.price, getAgency().rule);
+    if (tr) S.tier = tr;
+    renderTierChips();
+    var rk = Number(N.rank);
+    if (rk >= 1 && rk <= 3) $('f-rank').value = rk + '순위';
+    if (nz(N.amt)) $('f-bid').value = Math.round(Number(N.amt));
+    if (nz(N.yega)) $('f-yega').value = Math.round(Number(N.yega));
+    if (nz($('f-yega').value) && nz($('f-bid').value)) syncBidRate();
+    else $('f-rate').value = nz(NT.rate) ? NT.rate : getTierObj().floor;
+    /* 고객 정보: 가입 정보(상호·사업자번호·연락처, 착수계에 적어 둔 대표자·주소)에서 채운다 */
+    var co = { 'c-name': N.co, 'c-biz': N.biz, 'c-tel': N.tel, 'c-ceo': N.ceo, 'c-addr': N.addr };
+    var touched = false;
+    /* 가입 고객 정보가 기준 — 들어온 값으로 바꾼다 */
+    Object.keys(co).forEach(function(id){ if (nz(co[id])) { $(id).value = co[id]; touched = true; } });
+    if (touched) saveCompany();
+    renderResult();
+    $('lookup-status').textContent = '공고함에서 자동으로 채움' + (NT.price ? ' · 추정 ' + fmtWonShort(NT.price) : '');
+  }
+
+  function renderNoticeSummary(){
+    var nm = $('f-name').value.trim(), no = $('f-no').value.trim(), org = $('f-org').value.trim();
+    var bits = [];
+    if (no) bits.push(no);
+    if (org) bits.push(org);
+    if (NT.price) bits.push('추정 ' + fmtWonShort(NT.price));
+    if (NT.close) bits.push('마감 ' + dtShort(NT.close).slice(5));
+    $('nt-sum-t').innerHTML = (nm || no)
+      ? '<b>' + esc(nm || '(공고명 없음)') + '</b><br>' + esc(bits.join(' · '))
+      : '공고가 아직 없습니다. <b>공고 자세히 보기</b>에서 공고번호로 불러오면 자동으로 채워집니다.';
+    var f = [];
+    if (NT.price) f.push(['추정가격', wonFull(NT.price)]);
+    if (NT.base) f.push(['기초금액', wonFull(NT.base)]);
+    if (NT.rate) f.push(['낙찰하한율', NT.rate + '%']);
+    if (NT.reg) f.push(['지역', NT.reg]);
+    if (NT.ind) f.push(['업종', NT.ind]);
+    if (NT.close) f.push(['입찰마감', dtShort(NT.close)]);
+    if (NT.open) f.push(['개찰', dtShort(NT.open)]);
+    if (NT.amt) f.push(['내 투찰금액', wonFull(NT.amt)]);
+    if (NT.win) f.push(['낙찰금액', wonFull(NT.win)]);
+    $('nt-facts').innerHTML = f.map(function(x){ return '<div><dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('');
+    $('nt-facts').classList.toggle('hide', !f.length);
+  }
+
+  /* 수행능력·경영상태는 처음 한 번 고르면 이 브라우저에 고객별로 기억해 두고 다음 공고에도 그대로 채운다 */
+  var PERF_IDS = ['f-perf-col','f-perf-proc','f-cap-col','f-cap-proc','f-dist','f-tech','f-rec','f-eval',
+    'f-credit','f-jv','f-jv-share','f-credit2','f-dist2','p-perf','p-credit','p-staff','p-net'];
+  var PERF_KEY = 'jy_perf_local';
+  function savePerf(){
+    var o = {};
+    PERF_IDS.forEach(function(id){ var el = $(id); if (el) o[id] = el.type === 'checkbox' ? el.checked : el.value; });
+    safeSet(PERF_KEY, JSON.stringify(o));
+  }
+  function loadPerf(){
+    var o = null;
+    try { o = JSON.parse(safeGet(PERF_KEY) || 'null'); } catch (e) { o = null; }
+    if (!o) return false;
+    PERF_IDS.forEach(function(id){
+      var el = $(id);
+      if (!el || o[id] === undefined) return;
+      if (el.type === 'checkbox') el.checked = !!o[id]; else el.value = o[id];
+    });
+    toggleJv();
+    return true;
+  }
+  PERF_IDS.forEach(function(id){ var el = $(id); if (el) el.addEventListener('change', savePerf); });
+
+  function renderFoldSums(){
+    var n = S.bonus.size + S.penalty.size + S.disq.size;
+    $('cred-sum').textContent = n ? (n + '개 선택') : '모두 없음';
+    var cn = $('c-name').value.trim(), cb = $('c-biz').value.trim();
+    $('co-sum').textContent = cn ? (cn + (cb ? ' · ' + cb : '')) : '출력 서류에 자동 기입';
+  }
+
+  /* 신인도 가점·감점·결격: 기본 '없음', '있음'을 눌러야 항목이 보인다 (2026-12-23) */
+  var YN_SET = { bonus: function(){ return S.bonus; }, penalty: function(){ return S.penalty; }, disq: function(){ return S.disq; } };
+  function setYn(k, on){
+    var seg = document.querySelector('.seg[data-yn="' + k + '"]');
+    if (!seg) return;
+    var bs = seg.querySelectorAll('button');
+    bs[0].setAttribute('aria-pressed', String(!on));
+    bs[1].setAttribute('aria-pressed', String(on));
+    $(k === 'penalty' ? 'penalty-chips' : k + '-chips').classList.toggle('hide', !on);
+  }
+  function syncYn(){ Object.keys(YN_SET).forEach(function(k){ setYn(k, YN_SET[k]().size > 0); }); }
+  $('cred-card').addEventListener('click', function(e){
+    var b = e.target.closest('.seg[data-yn] button');
+    if (!b) return;
+    var k = b.parentNode.dataset.yn, on = b.dataset.v === '1';
+    if (!on) { YN_SET[k]().clear(); renderCredChips(); renderResult(); }
+    setYn(k, on);
+  });
+
+  $('btn-nt-more').addEventListener('click', function(){
+    var open = $('nt-detail').classList.toggle('hide') === false;
+    this.setAttribute('aria-expanded', String(open));
+    this.textContent = open ? '접기' : '공고 자세히 보기';
+  });
+
   /* ====== BOOT ====== */
+  (function(){
+    try {
+      var h = /[#&]n=([^&]+)/.exec(location.hash);
+      var u = h ? (JSON.parse(decodeURIComponent(h[1])) || {}).u : '';
+      if (u) PERF_KEY = 'jy_perf_' + String(u).replace(/[^\w-]/g, '').slice(0, 64);
+    } catch (e) {}
+  })();
   initControls();
+  if (loadPerf()) $('lookup-status').textContent = '수행능력은 지난번 값으로 채웠습니다.';
   renderLookupStatusInit();
   renderResult();
   renderHistory();
-  /* 내공고의 '가격 심사' 버튼에서 넘어오면 ?q=공고번호로 바로 채운다 */
+  /* 공고함에서 넘어오면 #n=(공고 정보) 와 ?q=공고번호로 바로 채운다 */
   (function(){
+    var N = null;
+    try {
+      var h = /[#&]n=([^&]+)/.exec(location.hash);
+      if (h) N = JSON.parse(decodeURIComponent(h[1]));
+    } catch (e) { N = null; }
     var m = /[?&]q=([^&]+)/.exec(location.search);
-    if (!m) return;
-    var q = decodeURIComponent(m[1].replace(/\+/g, ' ')).trim();
-    if (!q) return;
-    var inp = $('f-lookup');
-    if (!inp) return;
-    inp.value = q;
-    setTimeout(runNoticeLookup, 60);
+    var q = m ? decodeURIComponent(m[1].replace(/\+/g, ' ')).trim() : '';
+    if (!q && N && N.no) q = String(N.no);
+    if (q && $('f-lookup')) $('f-lookup').value = q;
+    if (N) {
+      applyNotice(N);
+      /* 공고 색인에 있으면 추정가격·하한율 등 빈 값만 보탠다 */
+      var qn = String(q || '').toUpperCase().replace(/-.*$/, '').replace(/\s/g, '');
+      if (qn) loadJeNotices().then(function(db){
+        var it = null;
+        for (var i = 0; i < db.length; i++) { if (db[i].no === qn) { it = db[i]; break; } }
+        if (!it) return;
+        if (!NT.price && it.price) NT.price = it.price;
+        if (!NT.rate && it.rate) NT.rate = it.rate;
+        if (!NT.close && it.date) NT.close = it.date;
+        if (!$('f-org').value.trim() && it.org) $('f-org').value = it.org;
+        applyNotice({ org: $('f-org').value });
+      }).catch(function(){});
+      return;
+    }
+    if (q) setTimeout(runNoticeLookup, 60);
   })();
 })();
 </script>

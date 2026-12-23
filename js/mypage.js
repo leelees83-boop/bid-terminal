@@ -2108,7 +2108,7 @@ function popSecHTML(r, sec) {
   const name = { jeok: "적격심사", start: "착수계", close: "준공·청구" }[sec];
   if (lv < 2) return `<section class="bp-sec open" data-sec="${sec}"><h3>${esc(name)}</h3>${vip2PitchHTML(name)}</section>`;
   if (sec === "jeok") {
-    const src = "jeokgyeok.html?embed=1&q=" + encodeURIComponent(r.no || "");
+    const src = jeokSrc(r);
     return `<section class="bp-sec open" data-sec="jeok"><h3>적격심사 <small>점수 계산 · 과거 이력 · 서류 출력 · 기준표</small></h3>
       <iframe id="jeok-pop-fr" class="jeok-fr bp-fr" src="${esc(src)}" title="적격심사 관리"></iframe></section>`;
   }
@@ -3160,8 +3160,32 @@ async function patchBid(r, patch) {
 
 const RULE_HINT = "저장하지 못했습니다 — 보안 규칙에 새 필드가 필요합니다(관리자 확인).";
 
+/* 적격심사 iframe 주소 — 공고·고객 정보를 #n= 에 실어 보내 자기평가 칸을 자동으로 채운다 (2026-12-23)
+   있는 값만 보낸다. 고객이 직접 넣는 건 통보 접수일 정도만 남긴다. */
+function jeokSrc(r) {
+  const no = r?.no || "";
+  let src = "jeokgyeok.html?embed=1" + (no ? "&q=" + encodeURIComponent(no) : "");
+  const c = state.customer || {};
+  let co = {};
+  try { co = dgCo(); } catch (e) { co = {}; }
+  const n = {
+    no, nm: r?.nm || "", org: r?.org || "",
+    price: r ? (r.est ?? r.bdgt ?? null) : null, base: r?.base || null,
+    reg: r?.reg ? ((REGIONS.find((x) => x[0] === r.reg) || [r.reg, r.reg])[1]) : "",
+    ind: r?.ind || "", close: r?.close || "", open: String(r?.res?.d || r?.openg || ""),
+    amt: r ? (r.amount || r.doc?.amount || r.res?.amt || null) : null,
+    rank: r?.res?.rank || null, win: r?.win || null,
+    co: co.name || c.company || c.history?.name || "", biz: co.bizno || c.bizNo || "",
+    tel: co.tel || c.phone || "", ceo: co.ceo || "", addr: co.addr || "",
+    u: state.viewUid || "",
+  };
+  for (const k of Object.keys(n)) if (n[k] === null || n[k] === "" || n[k] === undefined) delete n[k];
+  if (Object.keys(n).length) src += "#n=" + encodeURIComponent(JSON.stringify(n));
+  return src;
+}
+
 function jeokIframeHTML(q) {
-  const src = "jeokgyeok.html?embed=1" + (q ? "&q=" + encodeURIComponent(q) : "");
+  const src = q ? jeokSrc(rowOf(q) || { no: q }) : jeokSrc(null);
   return `<iframe id="jeok-fr" class="jeok-fr" src="${src}" title="적격심사 관리" loading="lazy"></iframe>`;
 }
 
