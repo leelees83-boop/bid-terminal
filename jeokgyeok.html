@@ -522,6 +522,16 @@
 
   .hide { display: none !important; }
   .chart-box svg { width: 100%; height: auto; display: block; }
+  .drop { display: block; position: relative; border: 1.5px dashed var(--fill-2); border-radius: 14px; padding: 12px; text-align: center;
+    font-size: 13px; cursor: pointer; background: var(--fill); }
+  .drop span { color: var(--quiet); font-size: 12px; }
+  .drop.over { border-color: var(--key); background: var(--key-soft); }
+  .drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .att-item { display: flex; align-items: center; gap: 8px; padding: 6px 2px; border-bottom: 1px solid var(--line); font-size: 12.5px; }
+  .att-item b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .att-item small { color: var(--quiet); }
+  .att-item button { appearance: none; border: 0; background: transparent; color: var(--bad); font: inherit; font-weight: 700; cursor: pointer; padding: 2px 6px; }
+  .print-only { display: none; }
   details.sec { background: var(--card); border-radius: var(--r-card); margin-bottom: 10px; }
   details.sec > summary { list-style: none; cursor: pointer; padding: 12px 14px; display: flex; align-items: baseline; gap: 8px; font-size: 14.5px; font-weight: 800; }
   details.sec > summary::-webkit-details-marker { display: none; }
@@ -613,6 +623,10 @@
     body { background: #fff !important; color: #000 !important; padding: 0 !important; }
     header.top, nav.tabs, .no-print, #tab-calc, #tab-hist, #tab-ref, .toast, details.sec > summary { display: none !important; }
     #tab-doc { display: block !important; }
+    #prev-card { display: block !important; }
+    .print-only { display: block !important; }
+    .att-page { page-break-before: always; break-before: page; text-align: center; }
+    .att-page img { max-width: 100%; max-height: 26cm; }
     .card { padding: 0 !important; margin: 0 !important; background: #fff !important; }
     .paper { border: 0 !important; padding: 0 !important; }
   }
@@ -1100,16 +1114,24 @@
     <summary><span>📄 서류 출력</span> <small>자기평가표 인쇄·저장 · 제출 서류 체크</small></summary>
     <div class="card no-print">
       <h2>서류 출력 · 다운로드</h2>
-      <p class="note" style="margin:0 0 10px">현재 [점수 계산] 화면의 값이 별지 제3호 서식에 그대로 채워져 있습니다.</p>
+      <p class="note" style="margin:0 0 8px">자기평가표(별지 제3호)는 위 점수 계산 값으로 채워져 있습니다. 같이 낼 서류를 아래에 끌어다 놓으면 한 번에 출력됩니다.</p>
+      <label class="drop" id="drop-zone">
+        <input type="file" id="f-attach" accept="application/pdf,image/*" multiple>
+        <b>서류 파일 끌어다 놓기</b> <span>또는 눌러서 고르기 · PDF·사진(JPG·PNG)</span>
+      </label>
+      <div id="attach-list"></div>
+      <p class="note" style="margin:4px 0 8px">파일은 이 화면에서만 쓰고 서버에 올리지 않습니다. 한글(HWP)은 PDF로 저장해서 넣어 주세요.</p>
       <div class="btns" style="margin-top:0">
-        <button type="button" class="btn primary" id="btn-print">인쇄 / PDF 저장</button>
-        <a class="btn" id="btn-dl" href="#" download="자기평가표.html">파일로 저장</a>
+        <button type="button" class="btn primary" id="btn-print">한꺼번에 인쇄 / PDF 저장</button>
+        <button type="button" class="btn" id="btn-prev-toggle" aria-expanded="false">미리보기</button>
+        <a class="btn" id="btn-dl" href="#" download="자기평가표.html">자기평가표만 파일로</a>
       </div>
     </div>
 
-    <div class="card">
+    <div class="card hide" id="prev-card">
       <div class="paper" id="doc-preview"></div>
     </div>
+    <div class="print-only" id="attach-print"></div>
 
     <div class="card no-print">
       <h2>제출 서류 체크리스트 <span class="pill-badge" id="chk-progress">0 / 0</span></h2>
@@ -1912,7 +1934,110 @@
 
   $('btn-save').addEventListener('click', saveHistory);
   $('btn-go-doc').addEventListener('click', function(){ switchTab('doc'); });
-  $('btn-print').addEventListener('click', function(){ $('tab-doc').open = true; renderDoc(); window.print(); });
+  /* 미리보기는 눌러야 펼친다 (2026-12-23) */
+  $('btn-prev-toggle').addEventListener('click', function(){
+    var on = $('prev-card').classList.toggle('hide') === false;
+    this.setAttribute('aria-expanded', String(on));
+    this.textContent = on ? '미리보기 접기' : '미리보기';
+    if (on) renderDoc();
+  });
+
+  /* 같이 낼 서류 — 이 화면 안에서만 들고 있다가 자기평가표 뒤에 붙여 한 번에 인쇄 (서버 저장 없음) */
+  var ATT = [];
+  var PDFJS_P = null;
+  function loadPdfJs(){
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if (PDFJS_P) return PDFJS_P;
+    PDFJS_P = new Promise(function(ok, no){
+      var sc = document.createElement('script');
+      sc.src = 'assets/vendor/pdfjs/pdf.min.js';
+      sc.onload = function(){
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'assets/vendor/pdfjs/pdf.worker.min.js';
+        ok(window.pdfjsLib);
+      };
+      sc.onerror = function(){ PDFJS_P = null; no(new Error('pdf.js')); };
+      document.head.appendChild(sc);
+    });
+    return PDFJS_P;
+  }
+  function readAsDataURL(f){
+    return new Promise(function(ok, no){ var r = new FileReader(); r.onload = function(){ ok(r.result); }; r.onerror = no; r.readAsDataURL(f); });
+  }
+  function pdfToImages(f){
+    return loadPdfJs().then(function(lib){
+      return f.arrayBuffer().then(function(buf){
+        return lib.getDocument({ data: buf, cMapUrl: 'assets/vendor/pdfjs/cmaps/', cMapPacked: true,
+          standardFontDataUrl: 'assets/vendor/pdfjs/standard_fonts/' }).promise;
+      }).then(function(pdf){
+        var out = [], chain = Promise.resolve();
+        for (var i = 1; i <= Math.min(pdf.numPages, 60); i++) {
+          (function(n){
+            chain = chain.then(function(){ return pdf.getPage(n); }).then(function(pg){
+              var vp = pg.getViewport({ scale: 1.6 });
+              var cv = document.createElement('canvas');
+              cv.width = Math.ceil(vp.width); cv.height = Math.ceil(vp.height);
+              var ctx = cv.getContext('2d');
+              ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+              return pg.render({ canvasContext: ctx, viewport: vp }).promise.then(function(){
+                out.push(cv.toDataURL('image/jpeg', 0.85));
+              });
+            });
+          })(i);
+        }
+        return chain.then(function(){ return { pages: out, total: pdf.numPages }; });
+      });
+    });
+  }
+  function renderAttach(){
+    $('attach-list').innerHTML = ATT.map(function(a, i){
+      return '<div class="att-item"><b>' + esc(a.name) + '</b><small>' + (a.busy ? '읽는 중…' : a.err ? '못 읽음' : a.pages.length + '쪽') + '</small>'
+        + '<button type="button" data-att-del="' + i + '" aria-label="빼기">빼기</button></div>';
+    }).join('');
+    $('attach-print').innerHTML = ATT.map(function(a){
+      return a.pages.map(function(src){ return '<div class="att-page"><img src="' + src + '" alt=""></div>'; }).join('');
+    }).join('');
+  }
+  function addFiles(list){
+    Array.prototype.forEach.call(list || [], function(f){
+      var isPdf = f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
+      var isImg = /^image\//.test(f.type);
+      if (!isPdf && !isImg) { toast(f.name + ' — PDF나 사진만 넣을 수 있습니다.'); return; }
+      var a = { name: f.name, pages: [], busy: true };
+      ATT.push(a);
+      (isPdf ? pdfToImages(f).then(function(r){ a.pages = r.pages; if (r.total > 60) toast(f.name + ' — 앞 60쪽만 넣었습니다.'); })
+             : readAsDataURL(f).then(function(u){ a.pages = [u]; }))
+        .catch(function(){ a.err = true; toast(f.name + ' — 파일을 읽지 못했습니다.'); })
+        .then(function(){ a.busy = false; renderAttach(); });
+    });
+    renderAttach();
+  }
+  $('f-attach').addEventListener('change', function(){ addFiles(this.files); this.value = ''; });
+  var dz = $('drop-zone');
+  ['dragenter','dragover'].forEach(function(t){ dz.addEventListener(t, function(e){ e.preventDefault(); dz.classList.add('over'); }); });
+  ['dragleave','drop'].forEach(function(t){ dz.addEventListener(t, function(){ dz.classList.remove('over'); }); });
+  dz.addEventListener('drop', function(e){ e.preventDefault(); addFiles(e.dataTransfer && e.dataTransfer.files); });
+  $('attach-list').addEventListener('click', function(e){
+    var b = e.target.closest('[data-att-del]');
+    if (!b) return;
+    ATT.splice(Number(b.dataset.attDel), 1);
+    renderAttach();
+  });
+
+  /* 인쇄할 땐 서류 칸을 잠시 펼쳐 자기평가표 + 붙인 서류를 한 번에 낸다 */
+  var printOpenState = null;
+  window.addEventListener('beforeprint', function(){
+    printOpenState = $('tab-doc').open;
+    $('tab-doc').open = true;
+    renderDoc();
+  });
+  window.addEventListener('afterprint', function(){
+    if (printOpenState === false) $('tab-doc').open = false;
+    printOpenState = null;
+  });
+  $('btn-print').addEventListener('click', function(){
+    if (ATT.some(function(a){ return a.busy; })) { toast('서류를 아직 읽는 중입니다. 잠시 뒤 다시 눌러 주세요.'); return; }
+    $('tab-doc').open = true; renderDoc(); window.print();
+  });
 
   $('doc-checklist').addEventListener('change', function(e){
     var chk = e.target.closest('input[data-chk]');
@@ -2197,14 +2322,17 @@
   var PERF_IDS = ['f-perf-col','f-perf-proc','f-cap-col','f-cap-proc','f-dist','f-tech','f-rec','f-eval',
     'f-credit','f-jv','f-jv-share','f-credit2','f-dist2','p-perf','p-credit','p-staff','p-net'];
   var PERF_KEY = 'jy_perf_local';
+  var PERF_ACC = null; /* 고객 계정에 저장된 값(공고함이 #n= 으로 넘겨 줌) */
   function savePerf(){
     var o = {};
     PERF_IDS.forEach(function(id){ var el = $(id); if (el) o[id] = el.type === 'checkbox' ? el.checked : el.value; });
     safeSet(PERF_KEY, JSON.stringify(o));
+    /* 공고함 안이면 고객 계정에도 저장하라고 알린다 (본인·관리자만 읽는 칸) */
+    try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'jy-perf', perf: o }, '*'); } catch (e) {}
   }
   function loadPerf(){
-    var o = null;
-    try { o = JSON.parse(safeGet(PERF_KEY) || 'null'); } catch (e) { o = null; }
+    var o = PERF_ACC;
+    if (!o) { try { o = JSON.parse(safeGet(PERF_KEY) || 'null'); } catch (e) { o = null; } }
     if (!o) return false;
     PERF_IDS.forEach(function(id){
       var el = $(id);
@@ -2256,7 +2384,9 @@
   (function(){
     try {
       var h = /[#&]n=([^&]+)/.exec(location.hash);
-      var u = h ? (JSON.parse(decodeURIComponent(h[1])) || {}).u : '';
+      var N0 = h ? (JSON.parse(decodeURIComponent(h[1])) || {}) : {};
+      var u = N0.u || '';
+      if (N0.perf && typeof N0.perf === 'object') PERF_ACC = N0.perf;
       if (u) PERF_KEY = 'jy_perf_' + String(u).replace(/[^\w-]/g, '').slice(0, 64);
     } catch (e) {}
   })();

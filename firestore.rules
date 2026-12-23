@@ -65,7 +65,9 @@ service cloud.firestore {
         'managerName', 'managerTitle',
         'conditions', 'history',
         'attest', 'oneAccount',
-        'status', 'createdAt', 'updatedAt'
+        'status', 'createdAt', 'updatedAt',
+        // jyPerf: 적격심사 수행능력 선택값(처음 한 번 고르면 다음 공고에 자동) — 본인·관리자만 읽기·쓰기 (2026-12-23)
+        'jyPerf'
       ];
     }
     function adminFields() {

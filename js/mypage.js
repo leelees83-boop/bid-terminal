@@ -3178,6 +3178,7 @@ function jeokSrc(r) {
     co: co.name || c.company || c.history?.name || "", biz: co.bizno || c.bizNo || "",
     tel: co.tel || c.phone || "", ceo: co.ceo || "", addr: co.addr || "",
     u: state.viewUid || "",
+    perf: (c.jyPerf && typeof c.jyPerf === "object") ? c.jyPerf : null,
   };
   for (const k of Object.keys(n)) if (n[k] === null || n[k] === "" || n[k] === undefined) delete n[k];
   if (Object.keys(n).length) src += "#n=" + encodeURIComponent(JSON.stringify(n));
@@ -3268,7 +3269,29 @@ window.addEventListener("message", (e) => {
     if (h > 200) fr.style.height = Math.min(h, 30000) + "px";
   }
   if (d.type === "jy-result") handleJeokResult(d);
+  if (d.type === "jy-perf") saveJeokPerf(d.perf);
 });
+
+/* 적격심사 수행능력 — 처음 한 번 고르면 고객 계정(customers/{uid}.jyPerf, 본인·관리자만)에 저장 (2026-12-23) */
+const JY_PERF_KEYS = ["f-perf-col", "f-perf-proc", "f-cap-col", "f-cap-proc", "f-dist", "f-tech", "f-rec", "f-eval",
+  "f-credit", "f-jv", "f-jv-share", "f-credit2", "f-dist2", "p-perf", "p-credit", "p-staff", "p-net"];
+let jyPerfTimer = null;
+function saveJeokPerf(p) {
+  if (!p || typeof p !== "object" || !state.viewUid || !state.customer) return;
+  const clean = {};
+  for (const k of JY_PERF_KEYS) {
+    const v = p[k];
+    if (typeof v === "boolean") clean[k] = v;
+    else if (typeof v === "string" && v.length <= 12) clean[k] = v;
+  }
+  clearTimeout(jyPerfTimer);
+  jyPerfTimer = setTimeout(async () => {
+    try {
+      await state.store.updateCustomer(state.viewUid, { jyPerf: clean });
+      state.customer.jyPerf = clean;
+    } catch (e) { /* 보안 규칙 게시 전이면 브라우저 저장만 남는다 */ }
+  }, 800);
+}
 
 /* 적격심사 이력 저장 결과 — 탈락 예상이면 그 공고를 자동으로 지난 공고로 옮긴다(lost·수동) */
 async function handleJeokResult(d) {
