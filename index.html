@@ -797,7 +797,7 @@ stage();
     body.innerHTML='<div class="rcm-eye">MERRY CHRISTMAS · 2026 입찰 성적표</div>'+
       '<div class="rcm-head"><div><h3 id="rcmTitle">'+esc(c.name)+'</h3><p class="rcm-sub">'+esc(bizFmt(c.biz))+(c.act||c.reg?' · '+esc(c.act||c.reg):'')+'</p></div>'+
       '<div><div class="rcm-dls"><div class="rcm-yrs" aria-label="지난 연도 통계 자료">'+
-      ['2022','2023','2024','2025'].map(y=>'<button type="button" class="rcm-yb'+(yrs.indexOf(y)<0?' no':'')+'" data-y="'+y+'">'+y+'</button>').join('')+
+      ['2023','2024','2025'].map(y=>'<button type="button" class="rcm-yb'+(yrs.indexOf(y)<0?' no':'')+'" data-y="'+y+'">'+y+'</button>').join('')+
       '</div><button type="button" class="rcm-dl" id="rcmDl">2026 통계 자료<br>내려받기<small>엑셀 파일</small></button></div><p class="rcm-ymsg" id="rcmYmsg" role="status"></p></div></div>'+
       '<div class="rcm-kpis">'+
       '<div class="rcm-kpi"><span>'+(thin?'수록 기간 참여':'최근 12개월 참여')+'</span><b>'+num(thin?c.p:c.p12)+'<small>건</small></b><em>낙찰 '+num(thin?c.w:c.w12)+'건</em></div>'+
