@@ -434,6 +434,12 @@ details.notes p{margin:8px 0 0}
 .m2-dev input:focus{outline:none}
 .m2-dev span{font-size:10.5px;color:var(--muted);font-weight:700}
 .m2-calc{display:grid;grid-template-columns:1.6fr 1fr;gap:8px;margin-bottom:9px}
+.m2-rel{display:flex;align-items:baseline;gap:10px;margin-top:10px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--navy);background:#f4f8fc}
+.m2-rel span{font-size:12px;font-weight:800;color:var(--ink2)}
+.m2-rel b{font-size:30px;font-weight:900;color:var(--navy);font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1}
+.m2-rel b.up{color:#0b7a5c}
+.m2-rel b.dn{color:#c2410c}
+.m2-rel small{font-size:11px;font-weight:700;color:var(--muted)}
 .m2-f{display:flex;flex-direction:column;gap:3px}
 .m2-f label{font-size:10.5px;font-weight:700;color:var(--muted)}
 .m2-f input{border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit;font-size:12.5px;
@@ -912,9 +918,11 @@ body:not(.redon) #gapSec{display:none}
       <div class="m2-calc">
         <div class="m2-f"><label for="m2Base">기초금액</label>
           <input type="number" id="m2Base" inputmode="numeric" placeholder="예: 644600000"></div>
-        <div class="m2-f"><label for="m2Lwr">낙찰하한율 %</label>
+        <div class="m2-f"><label for="m2Lwr">낙찰 하한율 (<b id="m2LwrN">—</b>)</label>
           <input type="number" id="m2Lwr" step="0.001" inputmode="decimal" placeholder="예: 88"></div>
       </div>
+      <!-- 2026-12-23: 낙찰 하한율 기준 위치 — 가운데(사정률 0, 하한선 그대로)=0, 옮기면 ± 로 크게 -->
+      <div class="m2-rel"><span>낙찰 하한율 기준</span><b id="m2Rel">0</b><small>%p · 가운데(하한선 그대로) = 0</small></div>
       <div class="m2-out">
         <div><span>예정가격</span><b id="m2Pnr">—</b></div>
         <div class="hi"><span>이 사정률로 쓸 투찰가</span><b id="m2Bid">—</b></div>
@@ -2441,6 +2449,10 @@ function m2Draw(RW){
 }
 function m2Calc(){
   const base=+(($("#m2Base")||{}).value||0), lwr=+(($("#m2Lwr")||{}).value||0);
+  { const ln=$("#m2LwrN"); if(ln) ln.textContent = lwr>0 ? String(+lwr.toFixed(3)) : "—";
+    const rb=$("#m2Rel"); if(rb){ const z=Math.abs(M2DEV)<0.0005;
+      rb.textContent = z ? "0" : (M2DEV>0?"+":"−")+Math.abs(M2DEV).toFixed(3);
+      rb.className = z ? "" : (M2DEV>0?"up":"dn"); } }
   const pnr=base>0 ? base*(1+M2DEV/100) : null;
   $("#m2Pnr").textContent = pnr!=null ? fmt(Math.round(pnr))+"원" : "—";
   const bid = (pnr!=null && lwr>0) ? Math.round(pnr*(lwr/100)) : null;
