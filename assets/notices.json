@@ -1,97 +1,21 @@
 {
   "meta": {
-    "collected_at": "2026-12-23T07:06:11+09:00",
-    "collected_label": "2026-12-23 07:06",
+    "collected_at": "2026-12-24T07:03:45+09:00",
+    "collected_label": "2026-12-24 07:03",
     "source": "나라장터(국가종합전자조달) 공개 공고",
     "sources_used": [
       "나라장터 입찰공고정보서비스(BidPublicInfoService)",
       "나라장터 개찰결과·낙찰결과정보(ScsbidInfoService)"
     ],
     "scope": "전북특별자치도 · 용역 · 폐기물·건설폐기물",
-    "scan_total": 129,
-    "scan_total_note": "수집 시점에 마감 전으로 집계된 전북 용역 공고 수(전 업종). 이 중 폐기물·건설폐기물 19건을 추렸습니다.",
+    "scan_total": 113,
+    "scan_total_note": "수집 시점에 마감 전으로 집계된 전북 용역 공고 수(전 업종). 이 중 폐기물·건설폐기물 16건을 추렸습니다.",
     "note": "공고번호·발주처·추정가격·마감·낙찰하한율은 나라장터 공개 입찰공고에서 확인한 값입니다. 자격·배점·물량은 공고문과 첨부를 봐야 확정됩니다.",
     "hero_note": "홈 상단은 마감이 급한 순으로 열린 공고 7건을 표시합니다.",
-    "open_note": "2026-12-23 07:06 기준 마감 전 공고 중 취소공고를 뺀 건입니다. 같은 공고의 변경공고는 가장 최근 차수를 썼습니다.",
-    "awards_note": "2026-11-08 이후 전북 지역(발주처 소재지·사업지 기준)의 폐기물·건설폐기물 용역 개찰·낙찰 결과입니다. 낙찰률·참가업체 수는 나라장터 낙찰결과(개찰 당일 공개분은 개찰결과) 표기값 그대로이고, 하한율은 입찰공고의 낙찰하한율입니다."
+    "open_note": "2026-12-24 07:03 기준 마감 전 공고 중 취소공고를 뺀 건입니다. 같은 공고의 변경공고는 가장 최근 차수를 썼습니다.",
+    "awards_note": "2026-11-09 이후 전북 지역(발주처 소재지·사업지 기준)의 폐기물·건설폐기물 용역 개찰·낙찰 결과입니다. 낙찰률·참가업체 수는 나라장터 낙찰결과(개찰 당일 공개분은 개찰결과) 표기값 그대로이고, 하한율은 입찰공고의 낙찰하한율입니다."
   },
   "hero": [
-    {
-      "id": "R26BK01912229-000",
-      "title": "정읍제일고 학교복합문화센터 건립공사 가연성폐기물처리용역 수의계약 안내공고",
-      "org": "정읍교육지원청",
-      "price": 58750000,
-      "price_note": "추정가격",
-      "deadline": "2026-12-23T10:00:00+09:00",
-      "opened": "2026-12-23T11:00:00+09:00",
-      "region": "정읍",
-      "floor_rate": 88.0,
-      "method": "소액수의견적",
-      "tags": [
-        "폐기물",
-        "건설폐기물"
-      ],
-      "point": "하한 88% · 소액수의견적 · 건설폐기물",
-      "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01912229&bidPbancOrd=000",
-      "verified": "나라장터 입찰공고정보서비스(2026-12-23 수집)"
-    },
-    {
-      "id": "R26BK01912702-000",
-      "title": "황등시장 리모델링 공사(건축) 건설폐기물 처리용역",
-      "org": "익산시",
-      "price": 45372727,
-      "price_note": "추정가격",
-      "deadline": "2026-12-23T10:30:00+09:00",
-      "opened": "2026-12-23T11:30:00+09:00",
-      "region": "익산",
-      "floor_rate": 88.0,
-      "method": "소액수의견적",
-      "tags": [
-        "폐기물",
-        "건설폐기물"
-      ],
-      "point": "하한 88% · 소액수의견적 · 건설폐기물",
-      "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01912702&bidPbancOrd=000",
-      "verified": "나라장터 입찰공고정보서비스(2026-12-23 수집)"
-    },
-    {
-      "id": "R26BK01912727-000",
-      "title": "북부시장 주차타워 조성공사 건설폐기물 처리용역",
-      "org": "익산시",
-      "price": 28511818,
-      "price_note": "추정가격",
-      "deadline": "2026-12-23T10:30:00+09:00",
-      "opened": "2026-12-23T11:30:00+09:00",
-      "region": "익산",
-      "floor_rate": 88.0,
-      "method": "소액수의견적",
-      "tags": [
-        "폐기물",
-        "건설폐기물"
-      ],
-      "point": "하한 88% · 소액수의견적 · 건설폐기물",
-      "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01912727&bidPbancOrd=000",
-      "verified": "나라장터 입찰공고정보서비스(2026-12-23 수집)"
-    },
-    {
-      "id": "R26BK01907866-000",
-      "title": "삼기면 화초7교 소교량정비사업 건설폐기물처리용역",
-      "org": "익산시",
-      "price": 16840000,
-      "price_note": "추정가격",
-      "deadline": "2026-12-23T14:00:00+09:00",
-      "opened": "2026-12-23T15:00:00+09:00",
-      "region": "익산",
-      "floor_rate": 90.0,
-      "method": "소액수의견적",
-      "tags": [
-        "폐기물",
-        "건설폐기물"
-      ],
-      "point": "하한 90% · 소액수의견적 · 건설폐기물",
-      "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01907866&bidPbancOrd=000",
-      "verified": "나라장터 입찰공고정보서비스(2026-12-23 수집)"
-    },
     {
       "id": "R26BK01906714-000",
       "title": "KIST 전북 실험실 지정폐기물 운반 및 처리 용역",
@@ -109,7 +33,7 @@
       ],
       "point": "하한 86.245% · 적격심사 · 지정폐기물",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01906714&bidPbancOrd=000",
-      "verified": "나라장터 입찰공고정보서비스(2026-12-23 수집)"
+      "verified": "나라장터 입찰공고정보서비스(2026-12-24 수집)"
     },
     {
       "id": "R26BK01914050-000",
@@ -128,7 +52,7 @@
       ],
       "point": "하한 88% · 소액수의견적 · 폐기물",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01914050&bidPbancOrd=000",
-      "verified": "나라장터 입찰공고정보서비스(2026-12-23 수집)"
+      "verified": "나라장터 입찰공고정보서비스(2026-12-24 수집)"
     },
     {
       "id": "R26BK01915294-000",
@@ -147,74 +71,87 @@
       ],
       "point": "하한 88% · 소액수의견적 · 건설폐기물",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01915294&bidPbancOrd=000",
-      "verified": "나라장터 입찰공고정보서비스(2026-12-23 수집)"
+      "verified": "나라장터 입찰공고정보서비스(2026-12-24 수집)"
+    },
+    {
+      "id": "R26BK01915353-000",
+      "title": "(입찰대행)성산면 산곡지구 농촌공간정비사업 석면철거공사 지정폐기물 처리용역",
+      "org": "군산시",
+      "price": 91330909,
+      "price_note": "추정가격",
+      "deadline": "2026-12-24T10:00:00+09:00",
+      "opened": "2026-12-24T11:00:00+09:00",
+      "region": "군산",
+      "floor_rate": 88.0,
+      "method": "소액수의견적",
+      "tags": [
+        "폐기물",
+        "지정폐기물"
+      ],
+      "point": "하한 88% · 소액수의견적 · 지정폐기물",
+      "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01915353&bidPbancOrd=000",
+      "verified": "나라장터 입찰공고정보서비스(2026-12-24 수집)"
+    },
+    {
+      "id": "R26BK01915468-000",
+      "title": "2027년 음식물류 폐기물(슬러지) 운반처리용역(단가계약)",
+      "org": "정읍시",
+      "price": 474545455,
+      "price_note": "추정가격 · 단가계약",
+      "deadline": "2026-12-24T10:00:00+09:00",
+      "opened": "2026-12-24T11:00:00+09:00",
+      "region": "정읍",
+      "floor_rate": 87.745,
+      "method": "적격심사",
+      "tags": [
+        "폐기물",
+        "음식물류"
+      ],
+      "point": "하한 87.745% · 적격심사 · 음식물류",
+      "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01915468&bidPbancOrd=000",
+      "verified": "나라장터 입찰공고정보서비스(2026-12-24 수집)"
+    },
+    {
+      "id": "R26BK01914881-000",
+      "title": "2027년 동물위생시험소 의료폐기물 위탁처리 용역(질병진단과)(단가계약)",
+      "org": "동물위생시험소",
+      "price": 30000000,
+      "price_note": "추정가격 · 단가계약",
+      "deadline": "2026-12-24T11:00:00+09:00",
+      "opened": "2026-12-24T12:00:00+09:00",
+      "region": "전북",
+      "floor_rate": 88.0,
+      "method": "소액수의견적",
+      "tags": [
+        "폐기물",
+        "의료폐기물",
+        "재공고"
+      ],
+      "point": "하한 88% · 소액수의견적 · 의료폐기물",
+      "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01914881&bidPbancOrd=000",
+      "verified": "나라장터 입찰공고정보서비스(2026-12-24 수집)"
+    },
+    {
+      "id": "R26BK01915153-000",
+      "title": "마이산 지오트레일 조성사업 임목폐기물처리 용역",
+      "org": "진안군",
+      "price": 31127273,
+      "price_note": "추정가격",
+      "deadline": "2026-12-24T15:00:00+09:00",
+      "opened": "2026-12-24T16:00:00+09:00",
+      "region": "진안",
+      "floor_rate": 88.0,
+      "method": "소액수의견적",
+      "tags": [
+        "폐기물",
+        "폐기물"
+      ],
+      "point": "하한 88% · 소액수의견적 · 폐기물",
+      "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01915153&bidPbancOrd=000",
+      "verified": "나라장터 입찰공고정보서비스(2026-12-24 수집)"
     }
   ],
   "waste_open": [
-    {
-      "id": "R26BK01912229-000",
-      "title": "정읍제일고 학교복합문화센터 건립공사 가연성폐기물처리용역 수의계약 안내공고",
-      "org": "정읍교육지원청",
-      "kind": "건설폐기물",
-      "price": 58750000,
-      "price_note": "추정가격",
-      "deadline": "2026-12-23T10:00:00+09:00",
-      "opened": "2026-12-23T11:00:00+09:00",
-      "floor_rate": 88.0,
-      "method": "소액수의견적",
-      "place": "정읍",
-      "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01912229&bidPbancOrd=000",
-      "status": "등록공고",
-      "collected_at": "2026-12-23T07:06:11+09:00"
-    },
-    {
-      "id": "R26BK01912702-000",
-      "title": "황등시장 리모델링 공사(건축) 건설폐기물 처리용역",
-      "org": "익산시",
-      "kind": "건설폐기물",
-      "price": 45372727,
-      "price_note": "추정가격",
-      "deadline": "2026-12-23T10:30:00+09:00",
-      "opened": "2026-12-23T11:30:00+09:00",
-      "floor_rate": 88.0,
-      "method": "소액수의견적",
-      "place": "익산",
-      "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01912702&bidPbancOrd=000",
-      "status": "등록공고",
-      "collected_at": "2026-12-23T07:06:11+09:00"
-    },
-    {
-      "id": "R26BK01912727-000",
-      "title": "북부시장 주차타워 조성공사 건설폐기물 처리용역",
-      "org": "익산시",
-      "kind": "건설폐기물",
-      "price": 28511818,
-      "price_note": "추정가격",
-      "deadline": "2026-12-23T10:30:00+09:00",
-      "opened": "2026-12-23T11:30:00+09:00",
-      "floor_rate": 88.0,
-      "method": "소액수의견적",
-      "place": "익산",
-      "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01912727&bidPbancOrd=000",
-      "status": "등록공고",
-      "collected_at": "2026-12-23T07:06:11+09:00"
-    },
-    {
-      "id": "R26BK01907866-000",
-      "title": "삼기면 화초7교 소교량정비사업 건설폐기물처리용역",
-      "org": "익산시",
-      "kind": "건설폐기물",
-      "price": 16840000,
-      "price_note": "추정가격",
-      "deadline": "2026-12-23T14:00:00+09:00",
-      "opened": "2026-12-23T15:00:00+09:00",
-      "floor_rate": 90.0,
-      "method": "소액수의견적",
-      "place": "익산",
-      "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01907866&bidPbancOrd=000",
-      "status": "등록공고",
-      "collected_at": "2026-12-23T07:06:11+09:00"
-    },
     {
       "id": "R26BK01906714-000",
       "title": "KIST 전북 실험실 지정폐기물 운반 및 처리 용역",
@@ -229,7 +166,7 @@
       "place": "전북",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01906714&bidPbancOrd=000",
       "status": "등록공고",
-      "collected_at": "2026-12-23T07:06:11+09:00"
+      "collected_at": "2026-12-24T07:03:45+09:00"
     },
     {
       "id": "R26BK01914050-000",
@@ -245,7 +182,7 @@
       "place": "군산",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01914050&bidPbancOrd=000",
       "status": "등록공고",
-      "collected_at": "2026-12-23T07:06:11+09:00"
+      "collected_at": "2026-12-24T07:03:45+09:00"
     },
     {
       "id": "R26BK01915294-000",
@@ -261,7 +198,7 @@
       "place": "전북",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01915294&bidPbancOrd=000",
       "status": "등록공고",
-      "collected_at": "2026-12-23T07:06:11+09:00"
+      "collected_at": "2026-12-24T07:03:45+09:00"
     },
     {
       "id": "R26BK01915353-000",
@@ -277,7 +214,7 @@
       "place": "군산",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01915353&bidPbancOrd=000",
       "status": "등록공고",
-      "collected_at": "2026-12-23T07:06:11+09:00"
+      "collected_at": "2026-12-24T07:03:45+09:00"
     },
     {
       "id": "R26BK01915468-000",
@@ -293,7 +230,7 @@
       "place": "정읍",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01915468&bidPbancOrd=000",
       "status": "등록공고",
-      "collected_at": "2026-12-23T07:06:11+09:00"
+      "collected_at": "2026-12-24T07:03:45+09:00"
     },
     {
       "id": "R26BK01914881-000",
@@ -309,7 +246,7 @@
       "place": "전북",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01914881&bidPbancOrd=000",
       "status": "재공고",
-      "collected_at": "2026-12-23T07:06:11+09:00"
+      "collected_at": "2026-12-24T07:03:45+09:00"
     },
     {
       "id": "R26BK01915153-000",
@@ -325,23 +262,7 @@
       "place": "진안",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01915153&bidPbancOrd=000",
       "status": "등록공고",
-      "collected_at": "2026-12-23T07:06:11+09:00"
-    },
-    {
-      "id": "R26BK01919354-000",
-      "title": "진안 연장농공단지 휴폐업공장 리모델링사업 건설폐기물처리용역",
-      "org": "진안군",
-      "kind": "건설폐기물",
-      "price": 217351818,
-      "price_note": "추정가격",
-      "deadline": "2026-12-28T15:00:00+09:00",
-      "opened": "2026-12-28T16:00:00+09:00",
-      "floor_rate": 86.745,
-      "method": "적격심사",
-      "place": "진안",
-      "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01919354&bidPbancOrd=000",
-      "status": "등록공고",
-      "collected_at": "2026-12-23T07:06:11+09:00"
+      "collected_at": "2026-12-24T07:03:45+09:00"
     },
     {
       "id": "R26BK01915948-000",
@@ -357,7 +278,7 @@
       "place": "남원",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01915948&bidPbancOrd=000",
       "status": "등록공고",
-      "collected_at": "2026-12-23T07:06:11+09:00"
+      "collected_at": "2026-12-24T07:03:45+09:00"
     },
     {
       "id": "R26BK01918954-000",
@@ -373,7 +294,7 @@
       "place": "정읍",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01918954&bidPbancOrd=000",
       "status": "등록공고",
-      "collected_at": "2026-12-23T07:06:11+09:00"
+      "collected_at": "2026-12-24T07:03:45+09:00"
     },
     {
       "id": "R26BK01919328-000",
@@ -389,7 +310,7 @@
       "place": "정읍",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01919328&bidPbancOrd=000",
       "status": "등록공고",
-      "collected_at": "2026-12-23T07:06:11+09:00"
+      "collected_at": "2026-12-24T07:03:45+09:00"
     },
     {
       "id": "R26BK01920854-000",
@@ -405,7 +326,7 @@
       "place": "순창",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01920854&bidPbancOrd=000",
       "status": "등록공고",
-      "collected_at": "2026-12-23T07:06:11+09:00"
+      "collected_at": "2026-12-24T07:03:45+09:00"
     },
     {
       "id": "R26BK01915890-000",
@@ -421,7 +342,7 @@
       "place": "익산",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01915890&bidPbancOrd=000",
       "status": "등록공고",
-      "collected_at": "2026-12-23T07:06:11+09:00"
+      "collected_at": "2026-12-24T07:03:45+09:00"
     },
     {
       "id": "R26BK01915912-000",
@@ -437,7 +358,7 @@
       "place": "익산",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01915912&bidPbancOrd=000",
       "status": "등록공고",
-      "collected_at": "2026-12-23T07:06:11+09:00"
+      "collected_at": "2026-12-24T07:03:45+09:00"
     },
     {
       "id": "R26BK01919281-000",
@@ -453,10 +374,146 @@
       "place": "익산",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01919281&bidPbancOrd=000",
       "status": "등록공고",
-      "collected_at": "2026-12-23T07:06:11+09:00"
+      "collected_at": "2026-12-24T07:03:45+09:00"
+    },
+    {
+      "id": "R26BK01921025-000",
+      "title": "2027년도 김제, 금산 공공하수처리시설 하수찌꺼기 수집운반 및 처리용역",
+      "org": "리뉴어스 주식회사",
+      "kind": "슬러지·오니",
+      "price": 717500000,
+      "price_note": "추정가격",
+      "deadline": "2026-12-31T10:00:00+09:00",
+      "opened": "2026-12-31T11:00:00+09:00",
+      "floor_rate": 85.495,
+      "method": "제한적최저가",
+      "place": "김제",
+      "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01921025&bidPbancOrd=000",
+      "status": "등록공고",
+      "collected_at": "2026-12-24T07:03:45+09:00"
+    },
+    {
+      "id": "R26BK01922669-000",
+      "title": "남원하수처리장 노후차집관로 정비공사(1공구 잔여분) 폐기물처리용역 (사업소)",
+      "org": "제주특별자치도",
+      "kind": "건설폐기물",
+      "price": 108723636,
+      "price_note": "추정가격",
+      "deadline": "2026-12-31T10:00:00+09:00",
+      "opened": "2026-12-31T11:00:00+09:00",
+      "floor_rate": 87.745,
+      "method": "적격심사",
+      "place": "남원",
+      "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01922669&bidPbancOrd=000",
+      "status": "등록공고",
+      "collected_at": "2026-12-24T07:03:45+09:00"
     }
   ],
   "awards": [
+    {
+      "date": "2026-12-23",
+      "title": "황등시장 리모델링 공사(건축) 건설폐기물 처리용역",
+      "org": "익산시",
+      "rate": 88.132,
+      "bidders": 9,
+      "winner": "(주)류한환경",
+      "amount_note": "낙찰 43,870,995원",
+      "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01912702&bidPbancOrd=000",
+      "source": "나라장터 개찰결과",
+      "floor_rate": 88.0,
+      "gap": 0.132
+    },
+    {
+      "date": "2026-12-23",
+      "title": "해리면 하련지구 해리양돈장 석면철거공사 특정폐기물 처리 용역",
+      "org": "고창군",
+      "rate": 88.272,
+      "bidders": 6,
+      "winner": "주식회사 넥서스에코텍",
+      "amount_note": "낙찰 43,322,950원",
+      "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01909520&bidPbancOrd=000",
+      "source": "나라장터 낙찰결과",
+      "floor_rate": 88.0,
+      "gap": 0.272
+    },
+    {
+      "date": "2026-12-23",
+      "title": "정읍제일고 학교복합문화센터 건립공사 가연성폐기물처리용역 수의계약 안내공고",
+      "org": "정읍교육지원청",
+      "rate": 88.078,
+      "bidders": 8,
+      "winner": "태영이엔티",
+      "amount_note": "낙찰 56,832,530원",
+      "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01912229&bidPbancOrd=000",
+      "source": "나라장터 개찰결과",
+      "floor_rate": 88.0,
+      "gap": 0.078
+    },
+    {
+      "date": "2026-12-23",
+      "title": "삼기면 화초7교 소교량정비사업 건설폐기물처리용역",
+      "org": "익산시",
+      "rate": 90.191,
+      "bidders": 10,
+      "winner": "유한회사 진영환경",
+      "amount_note": "낙찰 16,541,000원",
+      "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01907866&bidPbancOrd=000",
+      "source": "나라장터 개찰결과",
+      "floor_rate": 90.0,
+      "gap": 0.191
+    },
+    {
+      "date": "2026-12-23",
+      "title": "북부시장 주차타워 조성공사 건설폐기물 처리용역",
+      "org": "익산시",
+      "rate": 88.079,
+      "bidders": 8,
+      "winner": "유한회사 보미",
+      "amount_note": "낙찰 27,577,000원",
+      "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01912727&bidPbancOrd=000",
+      "source": "나라장터 개찰결과",
+      "floor_rate": 88.0,
+      "gap": 0.079
+    },
+    {
+      "date": "2026-12-22",
+      "title": "전주제일고 외 1교(전주여상) 건설폐기물처리용역",
+      "org": "전주교육지원청",
+      "rate": 88.027,
+      "bidders": 41,
+      "winner": "유한회사 가나환경",
+      "amount_note": "낙찰 36,638,784원",
+      "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01907342&bidPbancOrd=000",
+      "source": "나라장터 개찰결과",
+      "floor_rate": 88.0,
+      "gap": 0.027
+    },
+    {
+      "date": "2026-12-22",
+      "title": "공덕지구 수리시설개보수사업 폐기물처리용역",
+      "org": "한국농어촌공사 전북지역본부 동진지사",
+      "rate": 87.75,
+      "bidders": 48,
+      "winner": "유한회사 가나환경",
+      "amount_note": "낙찰 141,533,869원",
+      "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01903345&bidPbancOrd=000",
+      "source": "나라장터 개찰결과",
+      "floor_rate": 87.745,
+      "gap": 0.005
+    },
+    {
+      "date": "2026-12-22",
+      "title": "고창군 반려동물 동반 국민여가 캠핑장 조성사업 건설폐기물처리 용역",
+      "org": "고창군",
+      "rate": 91.361,
+      "bidders": 3,
+      "winner": "주식회사 태경",
+      "amount_note": "낙찰 88,701,800원",
+      "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01909742&bidPbancOrd=000",
+      "source": "나라장터 낙찰결과",
+      "floor_rate": 88.0,
+      "gap": 3.361
+    },
     {
       "date": "2026-12-21",
       "title": "부안군 분뇨(축분병합)공공처리시설 폐기물(탈수찌꺼기) 수집운반 및 처리용역",
@@ -487,14 +544,14 @@
       "date": "2026-12-21",
       "title": "2027년 보은매립장 전처리시설 폐수처리오니 위탁처리 용역",
       "org": "완주군",
-      "rate": 88.011,
+      "rate": 88.518,
       "bidders": 2,
-      "winner": "(유)삼성환경건설",
-      "amount_note": "낙찰 26,617,020원",
+      "winner": "주식회사 이엠케이승경",
+      "amount_note": "낙찰 26,770,200원",
       "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01906396&bidPbancOrd=000",
-      "source": "나라장터 개찰결과",
+      "source": "나라장터 낙찰결과",
       "floor_rate": 88.0,
-      "gap": 0.011
+      "gap": 0.518
     },
     {
       "date": "2026-12-18",
@@ -602,6 +659,19 @@
     },
     {
       "date": "2026-12-14",
+      "title": "전주동중 식생활관 리모델링 건설폐기물 처리용역",
+      "org": "전주교육지원청",
+      "rate": 88.002,
+      "bidders": 42,
+      "winner": "(주)글로벌환경",
+      "amount_note": "낙찰 70,093,000원",
+      "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01882590&bidPbancOrd=000",
+      "source": "나라장터 낙찰결과",
+      "floor_rate": 88.0,
+      "gap": 0.002
+    },
+    {
+      "date": "2026-12-14",
       "title": "운산 자연재해위험개선지구 정비사업 폐기물(폐콘크리트) 처리용역",
       "org": "완주군",
       "rate": 86.946,
@@ -667,6 +737,19 @@
     },
     {
       "date": "2026-12-11",
+      "title": "2027년 탈수슬러지 위탁처리(비상용) 단가계약 용역",
+      "org": "완주군",
+      "rate": 87.864,
+      "bidders": 10,
+      "winner": "(주)엔아이티",
+      "amount_note": "단가계약",
+      "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01880992&bidPbancOrd=001",
+      "source": "나라장터 낙찰결과",
+      "floor_rate": 87.745,
+      "gap": 0.119
+    },
+    {
+      "date": "2026-12-11",
       "title": "2027년 탈수슬러지 수집운반 용역 단가계약",
       "org": "완주군",
       "rate": 88.218,
@@ -677,6 +760,32 @@
       "source": "나라장터 낙찰결과",
       "floor_rate": 88.0,
       "gap": 0.218
+    },
+    {
+      "date": "2026-12-10",
+      "title": "오궁초(폐교) 본관동 외 2개동 건설폐기물처리용역",
+      "org": "임실교육지원청",
+      "rate": 87.807,
+      "bidders": 49,
+      "winner": "유한회사 도형",
+      "amount_note": "낙찰 107,257,198원",
+      "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01861539&bidPbancOrd=000",
+      "source": "나라장터 낙찰결과",
+      "floor_rate": 87.745,
+      "gap": 0.062
+    },
+    {
+      "date": "2026-12-10",
+      "title": "남원시 대산매립장 순환이용 정비사업 건설폐기물 처리 용역 (장기 계속)",
+      "org": "남원시",
+      "rate": 87.745,
+      "bidders": 54,
+      "winner": "유한회사 현영",
+      "amount_note": "낙찰 174,714,000원",
+      "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01874993&bidPbancOrd=000",
+      "source": "나라장터 낙찰결과",
+      "floor_rate": 87.745,
+      "gap": 0.0
     },
     {
       "date": "2026-12-09",
@@ -703,6 +812,19 @@
       "source": "나라장터 낙찰결과",
       "floor_rate": 86.745,
       "gap": 0.012
+    },
+    {
+      "date": "2026-12-09",
+      "title": "부안군 진서면 읍면단위 LPG배관망 구축사업 건설폐기물처리용역",
+      "org": "재단법인 한국엘피지사업관리원",
+      "rate": 87.762,
+      "bidders": 51,
+      "winner": "(유)대한환경",
+      "amount_note": "낙찰 171,065,000원",
+      "url": "https://www.g2b.go.kr/link/PNPE027_01/single/?bidPbancNo=R26BK01870491&bidPbancOrd=000",
+      "source": "나라장터 낙찰결과",
+      "floor_rate": 87.745,
+      "gap": 0.017
     },
     {
       "date": "2026-12-09",
