@@ -1,8 +1,16 @@
 {
   "v": 1,
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "howto": "about.html 입찰정보 박스가 이 파일을 읽는다. 새 글은 items 배열 맨 앞에 넣으면 최신순으로 노출된다. 필수 필드: id, badge, title, summary, href, date. 상세 팝업을 쓰려면 sections[{h,p,ul[]}]를 넣고, 없으면 카드를 누를 때 href로 바로 이동한다.",
   "items": [
+    {
+      "id": "waste-license-codes",
+      "badge": "참가자격·업종코드",
+      "title": "폐기물 입찰 참가 전, 업종코드·영업대상 품목 꼭 확인할 4가지",
+      "summary": "전북 열린 폐기물 공고 19건 중 건설폐기물은 10건이고 나머지 9건은 지정·일반·음식물류·의료·가연성으로 갈립니다. 필수 업종조합, 허용업종 표, 허가증 영업대상 품목, [별표2] 장비기준 대조법을 정리했습니다.",
+      "date": "2026-12-23",
+      "href": "guide/waste-license-codes/"
+    },
     {
       "id": "joint-agreement-mistakes",
       "badge": "공동수급",
