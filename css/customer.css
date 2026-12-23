@@ -1136,3 +1136,9 @@ details.bp-jt[open] > summary{margin-bottom:8px}
 .mr .mr-m .amt{font-size:15px;font-weight:900;color:#fff}
 /* 미분석·분석 완료·분석 하기 상자 글씨 가운데로 (2026-12-23) */
 .mr-act .mb{display:flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;min-height:28px;padding:0 6px;line-height:1.1}
+/* 2026-12-23: 넓은 화면은 투찰 대상·관리 대상 반반. 지난 공고는 펼치면 그 아래 한 줄 통째로 */
+@media (min-width:1080px){
+  #m-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #m-list #c3-wrap{grid-column:1 / -1}
+  #m-list #c3-wrap:empty{display:none}
+}
