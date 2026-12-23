@@ -256,3 +256,13 @@ html[data-pg="custlist"] .cv-st.approved{background:rgba(46,230,197,.14);color:#
 html[data-pg="custlist"] .cv-st.rejected{background:rgba(240,138,60,.14);color:#ff8f72}
 html[data-pg="custlist"] .cv-go{color:#2ee6c5}
 .home-bay table.grid .money{white-space:nowrap}
+
+/* 관리자 메뉴 — 분석판만 눈 편한 무지개색 (2026-12-23 님 요청) */
+.adminh-menu a[data-menu="analysis"]{--rb:linear-gradient(90deg,#e8a3a3,#eac39a,#e6d99c,#aed6a8,#a3c6e6,#bdb0e4);
+  border:1px solid transparent;background:linear-gradient(#1d1f22,#1d1f22) padding-box,var(--rb) border-box}
+.adminh-menu a[data-menu="analysis"] .ah-tx{background:var(--rb);-webkit-background-clip:text;background-clip:text;color:transparent}
+.adminh-menu a[data-menu="analysis"] .ah-ico{color:#bdb0e4}
+.adminh-menu a[data-menu="analysis"]:hover{background:linear-gradient(#25282c,#25282c) padding-box,var(--rb) border-box}
+.adminh-menu a[data-menu="analysis"][aria-current="page"]{background:var(--rb);border-color:transparent;color:#1b1f24}
+.adminh-menu a[data-menu="analysis"][aria-current="page"] .ah-tx{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#1b1f24}
+.adminh-menu a[data-menu="analysis"][aria-current="page"] .ah-ico{color:#1b1f24}
