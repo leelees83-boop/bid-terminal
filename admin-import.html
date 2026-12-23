@@ -29,7 +29,7 @@
 <body>
 <div class="wrap">
   <h1>전국 낙찰 원본 올리기</h1>
-  <p class="lead">data/national/bids.json의 68,944건을 <b>한 건씩 원본 그대로</b> Firestore <code>nationalBids</code>에 넣습니다. 진행 위치를 저장하므로 중간에 끊겨도 이어서 올라갑니다.</p>
+  <p class="lead">Firestore <code>adminVault</code>에 압축 보관된 전국 낙찰 68,944건을 <b>한 건씩 원본 그대로</b> Firestore <code>nationalBids</code>에 넣습니다. 진행 위치를 저장하므로 중간에 끊겨도 이어서 올라갑니다.</p>
 
   <div class="card">
     <div class="row">
@@ -58,7 +58,8 @@
 import { FIREBASE_CONFIG, isAdminEmail, FIREBASE_SDK_VERSION } from "./js/firebase-config.js";
 
 const SDK = `https://www.gstatic.com/firebasejs/${FIREBASE_SDK_VERSION}/`;
-const BIDS_URL = "data/national/bids.json";
+const VAULT_COL = "adminVault";
+const VAULT_NAME = "national-bids";   // 2026-12-23 공개 파일 삭제 — adminVault 압축 조각에서 읽는다
 const COL = "nationalBids";
 const PROG = ["meta", "bidsImport"];
 const CHUNK = 400;          // 한 번에 커밋하는 문서 수
@@ -138,12 +139,24 @@ async function login() {
   run();
 }
 
+async function readNationalVault() {
+  const { db, F } = FB;
+  const ix = await F.getDoc(F.doc(db, VAULT_COL, "__index"));
+  const n = ix.exists() ? Number(((ix.data().files || {})[VAULT_NAME]) || 0) : 0;
+  if (!n) throw new Error("Firestore adminVault에 national-bids 조각이 없습니다");
+  const parts = await Promise.all(Array.from({ length: n }, (_, i) => F.getDoc(F.doc(db, VAULT_COL, `${VAULT_NAME}~${i}`))));
+  const b64s = parts.map((s) => (s.exists() ? String(s.data().z || "") : "")).join("");
+  const bin = atob(b64s);
+  const u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  const txt = await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+  return JSON.parse(txt);
+}
+
 async function loadData() {
   if (DATA) return;
-  log(`원본 읽는 중 — ${BIDS_URL}`);
-  const res = await fetch(BIDS_URL, { cache: "no-store" });
-  if (!res.ok) throw new Error(`bids.json ${res.status}`);
-  DATA = await res.json();
+  log(`Firestore adminVault에서 원본 읽는 중 — ${VAULT_NAME} (조각 ${VAULT_NAME}~0…)`);
+  DATA = await readNationalVault();
   FLAT = decode(DATA);
   $("#total").textContent = FLAT.length.toLocaleString();
   log(`원본 ${FLAT.length.toLocaleString()}건 준비 완료`, "ok");
