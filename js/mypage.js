@@ -1516,7 +1516,6 @@ function manageRowHTML(r) {
         dstr ? `개찰 <b>${esc(String(dstr).slice(0, 10).replace(/-/g, "."))}</b>` : "",
         myAmt ? "내 투찰 <b class=\"amt\">" + nf.format(myAmt) + "원</b>" : ""].filter(Boolean).join(" · ")}</p>
       ${btAmt ? `<p class="mr-bt"><span class="k">입찰터미널 제공가</span><b>${nf.format(btAmt)}원</b>${bt.note ? `<span class="n">${esc(bt.note)}</span>` : ""}</p>` : ""}
-      ${st === "won" ? gaugeHTML(r, "card") : ""}
     </div>
     ${S ? `<div class="mstp" hidden>
       ${STAGES.map((s) => `<button type="button" class="mss ${s.tone}${s.key === st ? " on" : ""}" data-set="${s.key}">${esc(s.short)}</button>`).join("")}
