@@ -228,13 +228,13 @@ service cloud.firestore {
     // '한 번에 +1'만 통과시키고 다른 필드 추가·변경은 막습니다. 읽기는 관리자만.
     // d = 그 문서의 날짜(문서 ID 와 같아야 함) — 카운터가 "없으면 만들기"를 확실히 하려고 함께 씁니다.
     function statPageKeys() {
-      return ['index', 'analysis', 'scope', 'my', 'about', 'waste', 'yeoga', 'agency', 'company'];
+      return ['index', 'analysis', 'scope', 'my', 'about', 'waste', 'yeoga', 'agency', 'company', 'guide', 'diagnose'];
     }
     // 값이 그대로이거나 정확히 1만 늘었는지 (정수 · 줄거나 크게 늘면 거절)
     function statStep(next, prev) {
       return next is int && prev is int && next >= prev && next <= prev + 1;
     }
-    // 페이지별 조회수 9칸 — 없는 칸은 0으로 봅니다
+    // 페이지별 조회수 11칸 — 없는 칸은 0으로 봅니다
     function statPageSteps(d, b) {
       return statStep(d.get('pv_pages', {}).get('index', 0),    b.get('pv_pages', {}).get('index', 0))
           && statStep(d.get('pv_pages', {}).get('analysis', 0), b.get('pv_pages', {}).get('analysis', 0))
@@ -244,12 +244,14 @@ service cloud.firestore {
           && statStep(d.get('pv_pages', {}).get('waste', 0),    b.get('pv_pages', {}).get('waste', 0))
           && statStep(d.get('pv_pages', {}).get('yeoga', 0),    b.get('pv_pages', {}).get('yeoga', 0))
           && statStep(d.get('pv_pages', {}).get('agency', 0),   b.get('pv_pages', {}).get('agency', 0))
-          && statStep(d.get('pv_pages', {}).get('company', 0),  b.get('pv_pages', {}).get('company', 0));
+          && statStep(d.get('pv_pages', {}).get('company', 0),  b.get('pv_pages', {}).get('company', 0))
+          && statStep(d.get('pv_pages', {}).get('guide', 0),    b.get('pv_pages', {}).get('guide', 0))
+          && statStep(d.get('pv_pages', {}).get('diagnose', 0), b.get('pv_pages', {}).get('diagnose', 0));
     }
     function statPageSum(m) {
       return m.get('index', 0) + m.get('analysis', 0) + m.get('scope', 0) + m.get('my', 0)
            + m.get('about', 0) + m.get('waste', 0) + m.get('yeoga', 0) + m.get('agency', 0)
-           + m.get('company', 0);
+           + m.get('company', 0) + m.get('guide', 0) + m.get('diagnose', 0);
     }
 
     match /siteStats/{date} {
