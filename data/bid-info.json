@@ -1,8 +1,16 @@
 {
   "v": 1,
-  "updated": "2026-12-23",
+  "updated": "2026-12-24",
   "howto": "about.html 입찰정보 박스가 이 파일을 읽는다. 새 글은 items 배열 맨 앞에 넣으면 최신순으로 노출된다. 필수 필드: id, badge, title, summary, href, date. 상세 팝업을 쓰려면 sections[{h,p,ul[]}]를 넣고, 없으면 카드를 누를 때 href로 바로 이동한다.",
   "items": [
+    {
+      "id": "suitability-credit-score",
+      "badge": "적격심사 · 연말 갱신",
+      "title": "적격심사 경영상태·신인도 점수 챙기는 법 — 1월 입찰 전에 꼭 확인할 4가지",
+      "summary": "나라장터 공고 중 금액이 확인된 15,690건 가운데 2억 원 이상이 2,765건(17.6%)입니다. 공고일 전 신용평가 갱신, 재무제표 선택, 신인도 감점·가점 증빙 확인법 4가지를 정리했습니다.",
+      "date": "2026-12-24",
+      "href": "guide/suitability-credit-score/"
+    },
     {
       "id": "waste-license-codes",
       "badge": "참가자격·업종코드",
