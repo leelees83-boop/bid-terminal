@@ -902,5 +902,6 @@ function fill(){const need=Math.max(innerWidth,screen.width||0,document.document
 fill();let tm;addEventListener('resize',()=>{clearTimeout(tm);tm=setTimeout(fill,200)});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{lastW=0;fill()});})();
 </script>
+<script src="js/counter.js" defer></script>
 </body>
 </html>
