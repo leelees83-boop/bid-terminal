@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ko" data-pg="guide">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>소액수의견적과 일반경쟁입찰 차이 — 폐기물 업체가 견적 제출 전에 확인할 4가지 | 입찰 터미널(입찰터미널)</title>
+<meta name="description" content="폐기물 처리업체가 나라장터 소액수의견적에 참여할 때 일반·제한경쟁입찰(적격심사)과 다른 점 4가지를 군산·전북 실제 공고·개찰 데이터 기준으로 정리했습니다.">
+<link rel="canonical" href="https://leelees83-boop.github.io/bid-terminal/guide/small-direct-bid-diff/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="입찰터미널">
+<meta property="og:title" content="소액수의견적과 일반경쟁입찰 차이 — 폐기물 업체가 견적 제출 전에 확인할 4가지 | 입찰 터미널(입찰터미널)">
+<meta property="og:description" content="열린 전북 폐기물 공고 13건 중 7건이 소액수의견적(전원 하한 88.0%)입니다. 적격심사 유무, 추정가격 기준, 결격사유 체크법 4가지를 정리했습니다.">
+<meta property="og:url" content="https://leelees83-boop.github.io/bid-terminal/guide/small-direct-bid-diff/">
+<meta property="og:image" content="https://leelees83-boop.github.io/bid-terminal/guide/small-direct-bid-diff/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta property="article:published_time" content="2026-12-25">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="소액수의견적과 일반경쟁입찰 차이 — 견적 제출 전 확인할 4가지">
+<meta name="twitter:description" content="폐기물 업체가 소액수의견적 제출 전에 꼭 알아야 할 하한율·적격심사 유무·결격사유 4가지 — 입찰 터미널(입찰터미널).">
+<meta name="twitter:image" content="https://leelees83-boop.github.io/bid-terminal/guide/small-direct-bid-diff/og.png">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root{
+    --paper:#f7f5f0; --card:#fffefb; --ink:#14202b; --ink2:#3c4b58; --muted:#77848f;
+    --line:#e4ded2; --navy:#0d1520; --mint:#0a7365; --mint-l:#10b981;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--paper);color:var(--ink);line-height:1.8;
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--mint);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .bar{border-bottom:1px solid var(--line);background:rgba(247,245,240,.94);
+    position:sticky;top:0;z-index:50;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  .bar-in{max-width:820px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;
+    justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .brand{display:inline-flex;align-items:center;gap:9px;font-weight:900;color:var(--navy);letter-spacing:-.02em;font-size:17px}
+  .brand i{width:11px;height:11px;border-radius:3px;background:linear-gradient(140deg,var(--mint-l),var(--mint));display:inline-block;transform:rotate(12deg)}
+  .brand small{font-weight:800;font-size:10px;letter-spacing:.22em;color:var(--muted)}
+  .nav{display:flex;gap:16px;font-size:13.5px;font-weight:800;color:var(--ink2)}
+  .nav a{color:var(--ink2)}
+  .nav a:hover{color:var(--mint)}
+  .wrap{max-width:820px;margin:0 auto;padding:0 20px 72px}
+  .crumb{font-size:12.5px;color:var(--muted);padding:20px 0 0;font-weight:700}
+  .crumb a{color:var(--muted)}
+  .crumb span{margin:0 6px;opacity:.6}
+  article{padding-top:14px}
+  .badge{display:inline-block;font-size:12px;font-weight:900;color:var(--mint);
+    background:rgba(16,185,129,.1);border:1px solid rgba(10,115,101,.24);
+    border-radius:999px;padding:4px 11px;letter-spacing:.02em}
+  h1{font-size:clamp(26px,4.2vw,38px);line-height:1.34;letter-spacing:-.03em;margin:14px 0 12px;color:var(--navy);word-break:keep-all}
+  .metaline{font-size:13px;color:var(--muted);font-weight:700;margin-bottom:26px}
+  .metaline b{color:var(--ink2);font-weight:800}
+  p{font-size:18px;line-height:1.95;color:var(--ink2);margin:0 0 20px;letter-spacing:-.01em}
+  p strong{color:var(--navy);font-weight:800}
+  h2{font-size:clamp(20px,2.6vw,23px);line-height:1.45;letter-spacing:-.02em;color:var(--navy);
+    margin:44px 0 14px;padding-left:14px;border-left:4px solid var(--mint-l)}
+  h2 .num{color:var(--mint-l);font-weight:900;margin-right:8px}
+  .lead{font-size:19px;line-height:1.9;color:var(--ink);font-weight:600}
+  figure{margin:8px 0 34px;background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:14px;box-shadow:0 10px 26px rgba(20,32,43,.05)}
+  figure img{width:100%;height:auto;display:block;border-radius:10px}
+  figcaption{font-size:12.5px;color:var(--muted);font-weight:700;margin-top:10px;text-align:center;line-height:1.6}
+  .cta{background:var(--navy);color:#eaf3f2;border-radius:18px;padding:26px 24px;margin:40px 0 10px}
+  .cta h3{font-size:19px;color:#fff;letter-spacing:-.02em;margin-bottom:8px}
+  .cta p{color:#b9c8cd;font-size:15.5px;line-height:1.8;margin-bottom:16px}
+  .cta .btns{display:flex;gap:10px;flex-wrap:wrap}
+  .cta .btns a{display:inline-block;font-size:14px;font-weight:900;padding:11px 18px;border-radius:999px;
+    background:linear-gradient(180deg,#4df1d4,#2ee6c5);color:#06231d}
+  .cta .btns a.ghost{background:transparent;color:#8ff5e2;border:1px solid rgba(46,230,197,.5)}
+  .note{background:#fff8ef;border:1px solid #efdcbf;border-radius:14px;padding:16px 18px;margin:26px 0 0;
+    font-size:15px;line-height:1.85;color:#6b4c1d;font-weight:600}
+  .note b{color:#8a5a13}
+  footer{border-top:1px solid var(--line);margin-top:44px;padding-top:22px;font-size:12.5px;color:var(--muted);line-height:1.9;font-weight:600}
+  footer a{color:var(--muted);text-decoration:underline}
+  @media (max-width:560px){
+    p{font-size:17.5px;line-height:1.9}
+    .lead{font-size:18px}
+    .wrap{padding:0 16px 60px}
+    .nav{gap:12px;font-size:12.5px}
+  }
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article",
+"mainEntityOfPage":{"@type":"WebPage","@id":"https://leelees83-boop.github.io/bid-terminal/guide/small-direct-bid-diff/"},
+"headline":"소액수의견적과 일반경쟁입찰 차이 — 폐기물 업체가 견적 제출 전에 확인할 4가지",
+"description":"폐기물 처리업체가 나라장터 소액수의견적에 참여할 때 일반·제한경쟁입찰(적격심사)과 다른 점 4가지를 군산·전북 실제 공고·개찰 데이터 기준으로 정리했습니다.",
+"image":["https://leelees83-boop.github.io/bid-terminal/guide/small-direct-bid-diff/og.png","https://leelees83-boop.github.io/bid-terminal/guide/small-direct-bid-diff/direct-diff.png"],
+"author":{"@type":"Organization","name":"입찰터미널","alternateName":"입찰 터미널","url":"https://leelees83-boop.github.io/bid-terminal/"},
+"publisher":{"@type":"Organization","name":"입찰터미널","alternateName":"입찰 터미널","logo":{"@type":"ImageObject","url":"https://leelees83-boop.github.io/bid-terminal/guide/small-direct-bid-diff/og.png"}},
+"datePublished":"2026-12-25","dateModified":"2026-12-25",
+"inLanguage":"ko-KR",
+"keywords":["소액수의견적","폐기물 입찰","소액수의 하한율","적격심사 차이","전북 폐기물 입찰","군산 건설폐기물"],
+"about":{"@type":"Thing","name":"폐기물 처리용역 소액수의견적과 경쟁입찰 비교"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+{"@type":"ListItem","position":1,"name":"입찰터미널","item":"https://leelees83-boop.github.io/bid-terminal/"},
+{"@type":"ListItem","position":2,"name":"가이드","item":"https://leelees83-boop.github.io/bid-terminal/guide/"},
+{"@type":"ListItem","position":3,"name":"소액수의견적과 일반경쟁입찰 차이 — 폐기물 업체가 견적 제출 전에 확인할 4가지","item":"https://leelees83-boop.github.io/bid-terminal/guide/small-direct-bid-diff/"}]}
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/bt-theme.css?v=20261222-9">
+</head>
+<body>
+<div class="bar">
+  <div class="bar-in">
+    <a class="brand" href="../../"><i></i>입찰터미널 <small>BID TERMINAL</small></a>
+    <nav class="nav">
+      <a href="../../">홈</a>
+      <a href="../../waste.html">열린 공고</a>
+      <a href="../">가이드</a>
+      <a href="../../company/">업체 이력</a>
+    </nav>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="crumb"><a href="../../">홈</a><span>›</span><a href="../">가이드</a><span>›</span>투찰 실무</div>
+  <article>
+    <span class="badge">투찰 실무</span>
+    <h1>소액수의견적과 일반경쟁입찰 차이 — 폐기물 업체가 견적 제출 전에 확인할 4가지</h1>
+    <div class="metaline"><b>입찰터미널</b> · 2026년 12월 25일 발행 · 읽는 시간 약 3분</div>
+
+    <p class="lead">나라장터에 올라오는 폐기물 공고 제목을 보면 ‘입찰’ 대신 <strong>‘소액수의견적’</strong>이라고 적힌 건이 꽤 많습니다. 2026년 12월 25일 기준 전북 지역 열린 폐기물 공고 <strong>13건 가운데 7건(53.8%)</strong>이 소액수의견적입니다.</p>
+
+    <p>금액이 작다고 대충 견적만 넣었다가는 <strong>하한율 미달 탈락</strong>이나 <strong>결격사유 배제</strong>를 당하기 쉽습니다. 소액수의견적과 일반·제한경쟁(적격심사) 입찰이 실제로 무엇이 다른지 4가지로 정리했습니다.</p>
+
+    <figure>
+      <img src="direct-diff.png" alt="소액수의견적과 적격심사 핵심 비교 및 최근 전북 폐기물 개찰 115건 하한율 분포">
+      <figcaption>근거: 입찰터미널 notices.json (2026-12-25 07:06 수집, 전북 폐기물·건설폐기물 용역 열린 공고 13건 · 최근 개찰 115건)</figcaption>
+    </figure>
+
+    <h2><span class="num">01</span>적격심사가 없습니다 — 하한선 위 1순위가 바로 계약 대상</h2>
+    <p>일반·제한경쟁입찰(적격심사)은 1순위가 되어도 <strong>수행실적·경영상태·신인도</strong> 서류 심사를 통과해야 낙찰자가 됩니다. 반면 소액수의견적은 별도의 적격심사 점수 계산 없이, 예정가격 이하이면서 <strong>낙찰하한율 이상 최저가</strong>를 쓴 1순위 업체가 바로 계약 상대자로 결정됩니다.</p>
+    <p>실적이나 신용등급 점수가 아직 약한 신규·소규모 폐기물 업체라면 소액수의견적부터 꾸준히 실적을 쌓는 쪽이 현실적인 출발선입니다.</p>
+
+    <h2><span class="num">02</span>‘견적’이라고 하한선이 없는 게 아닙니다</h2>
+    <p>가장 많이 하는 오해가 소액수의견적은 그냥 제일 싸게 쓰면 되는 줄 아는 것입니다. 실제로는 입찰과 마찬가지로 <strong>복수예비가격 추첨과 낙찰하한율</strong>이 적용됩니다.</p>
+    <p>2026년 12월 25일 열린 전북 소액수의견적 7건은 <strong>전부 하한율 88.0%</strong>입니다. 반면 같은 날 열린 적격심사 5건은 <strong>85.495%~87.745%</strong>로 하한율이 더 낮습니다. 최근 전북 개찰 115건(11.10~12.24)을 봐도 <strong>88.0% 구간이 67건(58.3%)</strong>으로 가장 많습니다.</p>
+
+    <h2><span class="num">03</span>추정가격 기준과 발주처별 규정이 다릅니다</h2>
+    <p>소액수의견적은 보통 지자체·국가계약법령에서 정한 소액 기준 아래의 용역에 쓰입니다. 다만 <strong>지자체·교육청·공기업</strong>마다 지역제한 범위, 여성·장애인기업 우대 기준, 복수예가 개수·예가범위(±2% 또는 ±3%)가 조금씩 다릅니다.</p>
+    <p>공고문 첫 페이지의 ‘견적제출 방식’과 ‘적용 규정(예가범위·하한율)’을 투찰 전에 한 번 더 확인하세요. 같은 금액이라도 예가범위와 하한율 0.255% 차이가 1순위를 가릅니다.</p>
+
+    <h2><span class="num">04</span>심사가 없어도 ‘결격사유’ 확인은 그대로 합니다</h2>
+    <p>적격심사는 생략되지만, <strong>영업대상 폐기물 품목·업종코드·지역제한·부정당업자 여부·최근 계약 미이행 이력</strong> 같은 결격사유는 발주처가 그대로 확인합니다. 특히 정당한 이유 없이 1순위가 된 뒤 계약을 포기하면 일정 기간 소액수의견적 배제 사유가 될 수 있으니, 원가와 운반 거리를 먼저 따져 보고 참여하세요.</p>
+
+    <div class="note"><b>참고 · 한계</b> 이 글의 수치(열린 공고 13건 중 소액수의 7건·전원 88.0%, 적격심사 5건·85.495%~87.745%, 최근 개찰 115건 중 88.0% 67건)는 2026년 12월 25일 07시 수집된 입찰터미널 데이터 기준입니다. 개별 공고의 소액수의 적용 여부·하한율·결격사유는 반드시 해당 공고문을 최종 기준으로 확인하세요.</div>
+
+    <p style="margin-top:26px">하한선 계산에서 자주 생기는 실수는 <a href="../bid-floor-mistakes/">낙찰하한선 아래로 떨어지는 가장 흔한 이유</a>, 예가범위 차이는 <a href="../yeoga-range-diff/">예가범위 ±2%와 ±3% 차이 쉽게 이해하기</a>에서 바로 보실 수 있습니다.</p>
+
+    <div class="cta">
+      <h3>우리 지역 소액수의·적격심사 공고를 한눈에 보고 싶으신가요?</h3>
+      <p>입찰터미널에서 전북·전국 열린 폐기물 공고와 최근 개찰 하한율·낙찰 기록을 무료로 확인해 보세요. 투찰 가격 기준이 헷갈리는 공고는 편하게 문의해 주세요. 대표전화 <strong style="color:#9ff7e8">010-9947-0078</strong>.</p>
+      <div class="btns">
+        <a href="../../diagnose.html">무료 진단 받기</a>
+        <a class="ghost" href="../../waste.html">열린 폐기물 공고 보기</a>
+      </div>
+    </div>
+  </article>
+
+  <footer>
+    <a href="../">← 가이드 목록으로 돌아가기</a> · <a href="../../">입찰터미널 홈</a><br>
+    입찰 터미널(입찰터미널) · 대표 이강영 · 사업자등록번호 304-39-01444 · 본 자료는 공개 공고·개찰 데이터 및 일반 실무 기준 안내이며 특정 공고의 낙찰을 보장하지 않습니다.
+  </footer>
+</div>
+<script src="../../js/quick-nav.js?v=20261222-1" defer></script>
+<script src="../../js/counter.js" defer></script>
+</body>
+</html>

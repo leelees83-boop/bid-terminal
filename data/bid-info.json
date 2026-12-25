@@ -1,8 +1,16 @@
 {
   "v": 1,
-  "updated": "2026-12-24",
+  "updated": "2026-12-25",
   "howto": "about.html 입찰정보 박스가 이 파일을 읽는다. 새 글은 items 배열 맨 앞에 넣으면 최신순으로 노출된다. 필수 필드: id, badge, title, summary, href, date. 상세 팝업을 쓰려면 sections[{h,p,ul[]}]를 넣고, 없으면 카드를 누를 때 href로 바로 이동한다.",
   "items": [
+    {
+      "id": "small-direct-bid-diff",
+      "badge": "투찰 실무",
+      "title": "소액수의견적과 일반경쟁입찰 차이 — 폐기물 업체가 견적 제출 전에 확인할 4가지",
+      "summary": "열린 전북 폐기물 공고 13건 중 7건이 소액수의견적(전원 하한 88.0%)입니다. 적격심사 유무, 88% 하한선, 발주처별 규정, 결격사유 확인법 4가지를 정리했습니다.",
+      "date": "2026-12-25",
+      "href": "guide/small-direct-bid-diff/"
+    },
     {
       "id": "suitability-credit-score",
       "badge": "적격심사 · 연말 갱신",
