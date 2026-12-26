@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ko" data-pg="guide">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>폐기물 입찰 유찰·재공고 떴을 때, 다시 들어가기 전 확인할 4가지 | 입찰 터미널(입찰터미널)</title>
+<meta name="description" content="폐기물 업체가 유찰·재공고 공고를 다시 볼 때 확인할 4가지 — 유찰 사유 구분, 재입찰과 재공고입찰 차이, 기초금액·예가범위·자격 변경, 수의계약 전환을 전북 공고 데이터 기준으로 정리했습니다.">
+<link rel="canonical" href="https://leelees83-boop.github.io/bid-terminal/guide/rebid-failed-auction-guide/">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="입찰터미널">
+<meta property="og:title" content="폐기물 입찰 유찰·재공고 떴을 때, 다시 들어가기 전 확인할 4가지 | 입찰 터미널(입찰터미널)">
+<meta property="og:description" content="2026년 마감 폐기물 공고 15,781건 중 '재공고' 150건(0.95%). 유찰 사유 구분, 재입찰·재공고 차이, 조건 변경 확인, 수의계약 전환 4가지를 정리했습니다.">
+<meta property="og:url" content="https://leelees83-boop.github.io/bid-terminal/guide/rebid-failed-auction-guide/">
+<meta property="og:image" content="https://leelees83-boop.github.io/bid-terminal/guide/rebid-failed-auction-guide/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta property="article:published_time" content="2026-12-26">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="폐기물 입찰 유찰·재공고 떴을 때, 다시 들어가기 전 확인할 4가지">
+<meta name="twitter:description" content="유찰 사유부터 재입찰·재공고 차이, 기초금액·예가범위·자격 변경, 수의계약 전환까지 — 입찰 터미널(입찰터미널).">
+<meta name="twitter:image" content="https://leelees83-boop.github.io/bid-terminal/guide/rebid-failed-auction-guide/og.png">
+<link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root{
+    --paper:#f7f5f0; --card:#fffefb; --ink:#14202b; --ink2:#3c4b58; --muted:#77848f;
+    --line:#e4ded2; --navy:#0d1520; --mint:#0a7365; --mint-l:#10b981;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--paper);color:var(--ink);line-height:1.8;
+    font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--mint);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .bar{border-bottom:1px solid var(--line);background:rgba(247,245,240,.94);
+    position:sticky;top:0;z-index:50;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  .bar-in{max-width:820px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;
+    justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .brand{display:inline-flex;align-items:center;gap:9px;font-weight:900;color:var(--navy);letter-spacing:-.02em;font-size:17px}
+  .brand i{width:11px;height:11px;border-radius:3px;background:linear-gradient(140deg,var(--mint-l),var(--mint));display:inline-block;transform:rotate(12deg)}
+  .brand small{font-weight:800;font-size:10px;letter-spacing:.22em;color:var(--muted)}
+  .nav{display:flex;gap:16px;font-size:13.5px;font-weight:800;color:var(--ink2)}
+  .nav a{color:var(--ink2)}
+  .nav a:hover{color:var(--mint)}
+  .wrap{max-width:820px;margin:0 auto;padding:0 20px 72px}
+  .crumb{font-size:12.5px;color:var(--muted);padding:20px 0 0;font-weight:700}
+  .crumb a{color:var(--muted)}
+  .crumb span{margin:0 6px;opacity:.6}
+  article{padding-top:14px}
+  .badge{display:inline-block;font-size:12px;font-weight:900;color:var(--mint);
+    background:rgba(16,185,129,.1);border:1px solid rgba(10,115,101,.24);
+    border-radius:999px;padding:4px 11px;letter-spacing:.02em}
+  h1{font-size:clamp(26px,4.2vw,38px);line-height:1.34;letter-spacing:-.03em;margin:14px 0 12px;color:var(--navy);word-break:keep-all}
+  .metaline{font-size:13px;color:var(--muted);font-weight:700;margin-bottom:26px}
+  .metaline b{color:var(--ink2);font-weight:800}
+  p{font-size:18px;line-height:1.95;color:var(--ink2);margin:0 0 20px;letter-spacing:-.01em}
+  p strong{color:var(--navy);font-weight:800}
+  h2{font-size:clamp(20px,2.6vw,23px);line-height:1.45;letter-spacing:-.02em;color:var(--navy);
+    margin:44px 0 14px;padding-left:14px;border-left:4px solid var(--mint-l);word-break:keep-all}
+  h2 .num{color:var(--mint-l);font-weight:900;margin-right:8px}
+  .lead{font-size:19px;line-height:1.9;color:var(--ink);font-weight:600}
+  figure{margin:8px 0 34px;background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:14px;box-shadow:0 10px 26px rgba(20,32,43,.05)}
+  figure img{width:100%;height:auto;display:block;border-radius:10px}
+  figcaption{font-size:12.5px;color:var(--muted);font-weight:700;margin-top:10px;text-align:center;line-height:1.6}
+  .cta{background:var(--navy);color:#eaf3f2;border-radius:18px;padding:26px 24px;margin:40px 0 10px}
+  .cta h3{font-size:19px;color:#fff;letter-spacing:-.02em;margin-bottom:8px}
+  .cta p{color:#b9c8cd;font-size:15.5px;line-height:1.8;margin-bottom:16px}
+  .cta .btns{display:flex;gap:10px;flex-wrap:wrap}
+  .cta .btns a{display:inline-block;font-size:14px;font-weight:900;padding:11px 18px;border-radius:999px;
+    background:linear-gradient(180deg,#4df1d4,#2ee6c5);color:#06231d}
+  .cta .btns a.ghost{background:transparent;color:#8ff5e2;border:1px solid rgba(46,230,197,.5)}
+  .note{background:#fff8ef;border:1px solid #efdcbf;border-radius:14px;padding:16px 18px;margin:26px 0 0;
+    font-size:15px;line-height:1.85;color:#6b4c1d;font-weight:600}
+  .note b{color:#8a5a13}
+  footer{border-top:1px solid var(--line);margin-top:44px;padding-top:22px;font-size:12.5px;color:var(--muted);line-height:1.9;font-weight:600}
+  footer a{color:var(--muted);text-decoration:underline}
+  @media (max-width:560px){
+    p{font-size:17.5px;line-height:1.9}
+    .lead{font-size:18px}
+    .wrap{padding:0 16px 60px}
+    .nav{gap:12px;font-size:12.5px}
+  }
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article",
+"mainEntityOfPage":{"@type":"WebPage","@id":"https://leelees83-boop.github.io/bid-terminal/guide/rebid-failed-auction-guide/"},
+"headline":"폐기물 입찰 유찰·재공고 떴을 때, 다시 들어가기 전 확인할 4가지",
+"description":"폐기물 업체가 유찰·재공고 공고를 다시 볼 때 확인할 4가지 — 유찰 사유 구분, 재입찰과 재공고입찰 차이, 기초금액·예가범위·자격 변경, 수의계약 전환을 전북 공고 데이터 기준으로 정리했습니다.",
+"image":["https://leelees83-boop.github.io/bid-terminal/guide/rebid-failed-auction-guide/og.png","https://leelees83-boop.github.io/bid-terminal/guide/rebid-failed-auction-guide/flow.png"],
+"author":{"@type":"Organization","name":"입찰터미널","alternateName":"입찰 터미널","url":"https://leelees83-boop.github.io/bid-terminal/"},
+"publisher":{"@type":"Organization","name":"입찰터미널","alternateName":"입찰 터미널","logo":{"@type":"ImageObject","url":"https://leelees83-boop.github.io/bid-terminal/guide/rebid-failed-auction-guide/og.png"}},
+"datePublished":"2026-12-26","dateModified":"2026-12-26",
+"inLanguage":"ko-KR",
+"keywords":["폐기물 입찰 유찰","재공고입찰","재입찰 차이","유찰 사유","수의계약 전환","전북 폐기물 입찰","군산 폐기물 입찰"],
+"about":{"@type":"Thing","name":"폐기물 처리용역 입찰의 유찰·재공고·재입찰·수의계약"}}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+{"@type":"ListItem","position":1,"name":"입찰터미널","item":"https://leelees83-boop.github.io/bid-terminal/"},
+{"@type":"ListItem","position":2,"name":"가이드","item":"https://leelees83-boop.github.io/bid-terminal/guide/"},
+{"@type":"ListItem","position":3,"name":"폐기물 입찰 유찰·재공고 떴을 때, 다시 들어가기 전 확인할 4가지","item":"https://leelees83-boop.github.io/bid-terminal/guide/rebid-failed-auction-guide/"}]}
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../css/bt-theme.css?v=20261222-9">
+</head>
+<body>
+<div class="bar">
+  <div class="bar-in">
+    <a class="brand" href="../../"><i></i>입찰터미널 <small>BID TERMINAL</small></a>
+    <nav class="nav">
+      <a href="../../">홈</a>
+      <a href="../../waste.html">열린 공고</a>
+      <a href="../">가이드</a>
+      <a href="../../company/">업체 이력</a>
+    </nav>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="crumb"><a href="../../">홈</a><span>›</span><a href="../">가이드</a><span>›</span>투찰 실무</div>
+  <article>
+    <span class="badge">투찰 실무</span>
+    <h1>폐기물 입찰 유찰·재공고 떴을 때, 다시 들어가기 전 확인할 4가지</h1>
+    <div class="metaline"><b>입찰터미널</b> · 2026년 12월 26일 발행 · 읽는 시간 약 3분</div>
+
+    <p class="lead">나라장터에 <strong>‘재공고’</strong>가 붙은 폐기물 공고는 흔합니다. 2026년 마감 폐기물 공고 <strong>15,781건 가운데 제목에 ‘재공고’가 들어간 건이 150건(0.95%)</strong>입니다. 오늘 아침 기준 전북에서 열린 폐기물 공고 13건 중에도 1건이 재공고로 올라와 있습니다. 군산해양경찰서 <strong>(재공고) 2027년 불법조업 외국어선 압수물 위탁보관 폐기 용역</strong>(12월 31일 11시 마감, 소액수의견적·하한 88.0%)입니다.</p>
+
+    <p>유찰된 공고가 다시 올라오면 지난번 투찰가를 그대로 넣고 싶어지기 쉽습니다. 하지만 유찰 이유에 따라 다시 들어가기 전 확인할 것이 달라집니다. 네 가지만 짚어 보겠습니다.</p>
+
+    <figure>
+      <img src="flow.png" alt="입찰 유찰 뒤 세 갈래(재입찰·재공고입찰·수의계약 전환)와 재공고문에서 다시 확인할 4가지 흐름 도식">
+      <figcaption>근거: 입찰터미널 notices.json (2026-12-26 07:12 수집, 전북 열린 공고 13건) · jeokgyeok-notices.json (2026-12-22, 2026년 마감 폐기물 공고 15,781건)</figcaption>
+    </figure>
+
+    <h2><span class="num">01</span>유찰 사유부터 나눕니다 — ‘사람이 없어서’인지 ‘다 떨어져서’인지</h2>
+    <p>개찰이 유찰로 끝나는 이유는 크게 두 갈래입니다. 하나는 <strong>입찰자 없음·참가 부족</strong>입니다. 2곳도 안 되면 입찰이 성립하지 않습니다. 다른 하나는 <strong>입찰은 성립했는데 낙찰자가 없는 경우</strong>입니다. 전원 무효·부적격이거나, 다들 낙찰하한율 아래로 썼거나, 예정가격을 넘긴 경우입니다.</p>
+    <p>이 둘은 다음에 할 일이 다릅니다. 사람이 없어서 유찰됐다면 지역제한이나 자격 조건이 좁았을 가능성이 크고, 전원이 떨어졌다면 투찰가 계산이나 서류에서 다들 같은 실수를 했다는 뜻입니다. 나라장터 개찰결과의 유찰 사유와 횟수를 먼저 확인하세요.</p>
+
+    <h2><span class="num">02</span>재입찰과 재공고입찰은 다릅니다 — 공고번호부터 보세요</h2>
+    <p>재입찰은 <strong>같은 공고에서 조건을 그대로 두고 다시 하는 입찰</strong>입니다. 공고번호가 그대로이고 기한만 바뀌며, 입찰자·입찰 횟수 제한도 없습니다(국가계약법 시행령 제20조, 지방계약법 시행령 제19조).</p>
+    <p>재공고입찰은 <strong>새 공고를 내는 것</strong>입니다. 공고번호와 마감일이 새로 붙고, 지난번에 참여하지 못했던 업체도 새로 들어올 수 있습니다. 어느 쪽이든 기한을 빼면 가격과 조건을 바꿀 수 없는 게 법령상 원칙입니다. 공고번호와 마감일부터 지난번 것과 맞춰 보세요.</p>
+
+    <h2><span class="num">03</span>기초금액·예가범위·참가자격이 그대로인지 대조합니다</h2>
+    <p>재공고문은 제목만 바꿔 다시 올린 경우가 많지만, 유찰 사유를 반영해 조건을 바꿔 공고하기도 합니다. 그래서 <strong>① 기초금액과 추정가격 ② 예가범위(±2%·±3%)와 낙찰하한율 ③ 업종코드·지역제한·실적제한, 공동수급 허용 여부</strong>를 지난 공고와 나란히 놓고 봐야 합니다.</p>
+    <p>‘재공고니까 똑같겠지’ 하고 지난 투찰가를 그대로 넣었다가는 예가범위나 하한율이 바뀐 공고에서 하한선을 놓치기 쉽습니다. 예가범위는 <a href="../yeoga-range-diff/">예가범위 ±2%와 ±3% 차이</a>, 하한선은 <a href="../bid-floor-mistakes/">하한선 아래로 떨어지는 이유</a>에서 이어서 볼 수 있습니다.</p>
+
+    <h2><span class="num">04</span>두 번 유찰되면 수의계약으로 갈 수 있습니다 — 다음 공고를 지켜보세요</h2>
+    <p>1차 입찰에 입찰자나 낙찰자가 없어 재공고까지 갔는데, 재공고에서도 입찰자나 낙찰자가 없으면 발주처는 수의계약으로 갈 수 있습니다(국가계약법 시행령 제27조, 지방계약법 시행령 제26조). 이때도 기한과 보증금을 빼면 처음 정한 가격과 조건을 바꿀 수 없습니다. 12월 22일에도 공고명에 <strong>‘2회 유찰 후 수의견적 제출안내 공고’</strong>가 붙은 음식물류폐기물 수집·운반 용역 공고가 올라왔습니다.</p>
+    <p>수의계약·견적 공고로 바뀌면 참여 방법도 마감도 달라집니다. 유찰 뒤 발주처가 어떤 방식으로 다시 공고하는지 지켜보세요. 무효·부적격으로 유찰됐다면 <a href="../bid-invalid-checklist/">제출 전 6가지 체크리스트</a>부터 다시 보세요.</p>
+
+    <div class="note"><b>참고 · 한계</b> 이 글의 수치(2026년 마감 폐기물 공고 15,781건 중 제목에 ‘재공고’ 150건·0.95%, 2026년 12월 26일 07시 기준 전북 열린 공고 13건 중 재공고 1건)는 입찰터미널 데이터 기준입니다. 유찰 사유·유찰 횟수·조건 변경 여부는 반드시 해당 공고문과 나라장터 개찰결과를 최종 기준으로 확인하세요.</div>
+
+    <p style="margin-top:26px">입찰터미널 <a href="../../board.html">낙찰판</a>에서 전북·전국의 개찰 결과와 낙찰률을, <a href="../../agency.html">발주처별 투찰 편차</a>에서 발주처별 흐름도 무료로 볼 수 있습니다. 고민되는 재공고는 <a href="../../about.html">상담 안내</a>로 문의해 주세요.</p>
+
+    <div class="cta">
+      <h3>재공고로 다시 들어갈지, 기다릴지 헷갈리시나요?</h3>
+      <p>입찰터미널 낙찰판에서 전북·전국 폐기물 공고의 개찰 결과와 낙찰률을 무료로 확인해 보세요. 유찰 사유가 헷갈리는 공고는 편하게 문의해 주세요. 대표전화 <strong style="color:#9ff7e8">010-9947-0078</strong>.</p>
+      <div class="btns">
+        <a href="../../board.html">낙찰판 보기</a>
+        <a class="ghost" href="../../diagnose.html">무료 진단 받기</a>
+        <a class="ghost" href="../../about.html">상담 안내</a>
+      </div>
+    </div>
+  </article>
+
+  <footer>
+    <a href="../">← 가이드 목록으로 돌아가기</a> · <a href="../../">입찰터미널 홈</a><br>
+    입찰 터미널(입찰터미널) · 대표 이강영 · 사업자등록번호 304-39-01444 · 본 자료는 공개 공고·개찰 데이터 및 일반 실무 기준 안내이며 특정 공고의 낙찰을 보장하지 않습니다.
+  </footer>
+</div>
+<script src="../../js/quick-nav.js?v=20261222-1" defer></script>
+<script src="../../js/counter.js" defer></script>
+</body>
+</html>
