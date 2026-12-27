@@ -1,8 +1,16 @@
 {
   "v": 1,
-  "updated": "2026-12-26",
+  "updated": "2026-12-27",
   "howto": "about.html 입찰정보 박스가 이 파일을 읽는다. 새 글은 items 배열 맨 앞에 넣으면 최신순으로 노출된다. 필수 필드: id, badge, title, summary, href, date. 상세 팝업을 쓰려면 sections[{h,p,ul[]}]를 넣고, 없으면 카드를 누를 때 href로 바로 이동한다.",
   "items": [
+    {
+      "id": "bid-contract-bond-guide",
+      "badge": "입찰·계약 실무",
+      "title": "폐기물 입찰보증금·계약보증금 납부·면제·귀속 기준 — 투찰 전 확인할 4가지",
+      "summary": "입찰금액 5%, 계약금액 10% 기준과 면제 조건을 정리했습니다. 면제 업체도 지급각서는 필수이며, 정당한 사유 없이 계약을 포기하면 현금으로 징수됩니다.",
+      "date": "2026-12-27",
+      "href": "guide/bid-contract-bond-guide/"
+    },
     {
       "id": "rebid-failed-auction-guide",
       "badge": "투찰 실무",
