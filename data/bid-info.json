@@ -1,8 +1,16 @@
 {
   "v": 1,
-  "updated": "2026-12-27",
+  "updated": "2026-12-28",
   "howto": "about.html 입찰정보 박스가 이 파일을 읽는다. 새 글은 items 배열 맨 앞에 넣으면 최신순으로 노출된다. 필수 필드: id, badge, title, summary, href, date. 상세 팝업을 쓰려면 sections[{h,p,ul[]}]를 넣고, 없으면 카드를 누를 때 href로 바로 이동한다.",
   "items": [
+    {
+      "id": "waste-quantity-settlement-guide",
+      "badge": "낙찰 후 실무",
+      "title": "폐기물 용역 낙찰 뒤 물량이 늘었을 때 — 설계변경·정산 받는 4가지",
+      "summary": "단가계약은 발주처가 요청한 물량에 계약단가를 곱해 정산합니다. 이행 전 과업내용 변경과 계약단가·낙찰률 적용, 완료대가 받기 전 조정 청구까지 4가지를 정리했습니다.",
+      "date": "2026-12-28",
+      "href": "guide/waste-quantity-settlement-guide/"
+    },
     {
       "id": "bid-contract-bond-guide",
       "badge": "입찰·계약 실무",
