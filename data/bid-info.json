@@ -1,8 +1,16 @@
 {
   "v": 1,
-  "updated": "2026-12-29",
+  "updated": "2026-12-30",
   "howto": "about.html 입찰정보 박스가 이 파일을 읽는다. 새 글은 items 배열 맨 앞에 넣으면 최신순으로 노출된다. 필수 필드: id, badge, title, summary, href, date. 상세 팝업을 쓰려면 sections[{h,p,ul[]}]를 넣고, 없으면 카드를 누를 때 href로 바로 이동한다.",
   "items": [
+    {
+      "id": "performance-cert-issuance-guide",
+      "badge": "실적관리",
+      "title": "폐기물 용역이행실적증명서 발급 방법 — 연초 입찰 전 챙길 4가지",
+      "summary": "실적증명서는 나라장터 계약실적증명에서 요청해 발주기관 승인을 받은 뒤 출력합니다. 이행 완료 시점 기준 최근 5년(창업·소기업·소상공인 7년) 실적을 부가가치세 제외 금액으로 합산하고, 공동수급은 지분율 내역을 따로 적어야 합니다.",
+      "date": "2026-12-30",
+      "href": "guide/performance-cert-issuance-guide/"
+    },
     {
       "id": "delay-penalty-extension-guide",
       "badge": "낙찰 후 실무",
