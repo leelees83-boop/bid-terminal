@@ -234,7 +234,7 @@ service cloud.firestore {
     function statStep(next, prev) {
       return next is int && prev is int && next >= prev && next <= prev + 1;
     }
-    // 페이지별 조회수 11칸 — 없는 칸은 0으로 봅니다
+    // 페이지별 조회수 14칸 — 없는 칸은 0으로 봅니다
     function statPageSteps(d, b) {
       return statStep(d.get('pv_pages', {}).get('index', 0),    b.get('pv_pages', {}).get('index', 0))
           && statStep(d.get('pv_pages', {}).get('analysis', 0), b.get('pv_pages', {}).get('analysis', 0))
@@ -246,12 +246,16 @@ service cloud.firestore {
           && statStep(d.get('pv_pages', {}).get('agency', 0),   b.get('pv_pages', {}).get('agency', 0))
           && statStep(d.get('pv_pages', {}).get('company', 0),  b.get('pv_pages', {}).get('company', 0))
           && statStep(d.get('pv_pages', {}).get('guide', 0),    b.get('pv_pages', {}).get('guide', 0))
-          && statStep(d.get('pv_pages', {}).get('diagnose', 0), b.get('pv_pages', {}).get('diagnose', 0));
+          && statStep(d.get('pv_pages', {}).get('diagnose', 0), b.get('pv_pages', {}).get('diagnose', 0))
+          && statStep(d.get('pv_pages', {}).get('calc', 0),     b.get('pv_pages', {}).get('calc', 0))
+          && statStep(d.get('pv_pages', {}).get('jeokgyeok', 0),b.get('pv_pages', {}).get('jeokgyeok', 0))
+          && statStep(d.get('pv_pages', {}).get('doc', 0),      b.get('pv_pages', {}).get('doc', 0));
     }
     function statPageSum(m) {
       return m.get('index', 0) + m.get('analysis', 0) + m.get('scope', 0) + m.get('my', 0)
            + m.get('about', 0) + m.get('waste', 0) + m.get('yeoga', 0) + m.get('agency', 0)
-           + m.get('company', 0) + m.get('guide', 0) + m.get('diagnose', 0);
+           + m.get('company', 0) + m.get('guide', 0) + m.get('diagnose', 0)
+           + m.get('calc', 0) + m.get('jeokgyeok', 0) + m.get('doc', 0);
     }
 
     match /siteStats/{date} {
