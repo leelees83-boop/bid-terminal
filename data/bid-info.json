@@ -1,8 +1,16 @@
 {
   "v": 1,
-  "updated": "2026-12-30",
+  "updated": "2026-12-31",
   "howto": "about.html 입찰정보 박스가 이 파일을 읽는다. 새 글은 items 배열 맨 앞에 넣으면 최신순으로 노출된다. 필수 필드: id, badge, title, summary, href, date. 상세 팝업을 쓰려면 sections[{h,p,ul[]}]를 넣고, 없으면 카드를 누를 때 href로 바로 이동한다.",
   "items": [
+    {
+      "id": "jan-2027-first-week-bids",
+      "badge": "공고·일정",
+      "title": "2027년 1월 첫 주 전북 폐기물 입찰 — 새해 첫 공고 8건, 마감 전 확인할 4가지",
+      "summary": "2026년 12월 31일 오전 7시 기준 전북 열린 폐기물 공고 11건 중 8건이 2027년 1월 4~6일 마감합니다. 소액수의견적 6건·적격심사 2건, 낙찰하한율 86.245~90.0%, 마감 10시·16시, 단가계약 4건을 정리했습니다.",
+      "date": "2026-12-31",
+      "href": "guide/jan-2027-first-week-bids/"
+    },
     {
       "id": "performance-cert-issuance-guide",
       "badge": "실적관리",
