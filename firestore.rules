@@ -228,7 +228,7 @@ service cloud.firestore {
     // '한 번에 +1'만 통과시키고 다른 필드 추가·변경은 막습니다. 읽기는 관리자만.
     // d = 그 문서의 날짜(문서 ID 와 같아야 함) — 카운터가 "없으면 만들기"를 확실히 하려고 함께 씁니다.
     function statPageKeys() {
-      return ['index', 'analysis', 'scope', 'my', 'about', 'waste', 'yeoga', 'agency', 'company', 'guide', 'diagnose'];
+      return ['index', 'analysis', 'scope', 'my', 'about', 'waste', 'yeoga', 'agency', 'company', 'guide', 'diagnose', 'calc', 'jeokgyeok', 'doc'];
     }
     // 값이 그대로이거나 정확히 1만 늘었는지 (정수 · 줄거나 크게 늘면 거절)
     function statStep(next, prev) {

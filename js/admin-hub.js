@@ -513,6 +513,9 @@ const STAT_PAGES = [
   { k: 'company',  n: '업체 페이지' },
   { k: 'guide',    n: '입찰 가이드' },
   { k: 'diagnose', n: '무료 진단' },
+  { k: 'calc',     n: '투찰금액 계산기' },
+  { k: 'jeokgyeok', n: '적격심사 관리' },
+  { k: 'doc',      n: '준공계·청구서' },
 ];
 const STAT_EMPTY = { pv: 0, uv: 0, pages: {} };
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);

@@ -96,6 +96,9 @@
       case 'yeoga':    return 'yeoga';
       case 'agency':   return 'agency';
       case 'diagnose': return 'diagnose';
+      case 'calc':     return 'calc';
+      case 'jeokgyeok':return 'jeokgyeok';
+      case 'doc':      return 'doc';
       default:         return null;   /* 모르는 페이지는 보내지 않습니다 */
     }
   }
