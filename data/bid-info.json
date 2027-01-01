@@ -1,8 +1,16 @@
 {
   "v": 1,
-  "updated": "2026-12-31",
+  "updated": "2027-01-01",
   "howto": "about.html 입찰정보 박스가 이 파일을 읽는다. 새 글은 items 배열 맨 앞에 넣으면 최신순으로 노출된다. 필수 필드: id, badge, title, summary, href, date. 상세 팝업을 쓰려면 sections[{h,p,ul[]}]를 넣고, 없으면 카드를 누를 때 href로 바로 이동한다.",
   "items": [
+    {
+      "id": "allbaro-handover-penalty-guide",
+      "badge": "낙찰 후 실무",
+      "title": "올바로시스템 전자인계서 입력 기한·오류 정정 — 과태료 피하는 4가지",
+      "summary": "배출자는 인계 전, 운반·처리자는 인수·처리 후 2일 이내 입력해야 하며 불일치·기한초과 오류는 3일 이내 정정해야 합니다. 미입력·부실입력 및 전자장부 지연(10일 초과) 과태료(50/70/100만 원)와 현장정보 전송 기준을 정리했습니다.",
+      "date": "2027-01-01",
+      "href": "guide/allbaro-handover-penalty-guide/"
+    },
     {
       "id": "jan-2027-first-week-bids",
       "badge": "공고·일정",
