@@ -1,8 +1,16 @@
 {
   "v": 1,
-  "updated": "2027-01-01",
+  "updated": "2027-01-02",
   "howto": "about.html 입찰정보 박스가 이 파일을 읽는다. 새 글은 items 배열 맨 앞에 넣으면 최신순으로 노출된다. 필수 필드: id, badge, title, summary, href, date. 상세 팝업을 쓰려면 sections[{h,p,ul[]}]를 넣고, 없으면 카드를 누를 때 href로 바로 이동한다.",
   "items": [
+    {
+      "id": "payment-claim-deadline-guide",
+      "badge": "낙찰 후 실무",
+      "title": "폐기물 용역 대금 청구·지급 기한 — 준공 후 선금·지연이자 확인하는 4가지",
+      "summary": "완료통지 뒤 검사 14일, 청구 뒤 지급 5일(공휴일·토요일 제외), 선금 70% 한도와 청구일부터 14일 지급, 대가 지급 지연이자 계산 기준(국가는 한국은행 대출평균금리·지방은 금고 연체이자율)을 국가·지방계약법 조문으로 정리했습니다.",
+      "date": "2027-01-02",
+      "href": "guide/payment-claim-deadline-guide/"
+    },
     {
       "id": "allbaro-handover-penalty-guide",
       "badge": "낙찰 후 실무",
